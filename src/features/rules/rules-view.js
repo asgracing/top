@@ -1,4 +1,4 @@
-import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,SUBMISSION_FIELDS,RULE_LINKS,RULES_VERSION} from './rules-content.js?v=20261016rules1';
+import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,SUBMISSION_FIELDS,RULE_LINKS,RULES_VERSION} from './rules-content.js?v=20261210strikedecay';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const mounted = new WeakMap();

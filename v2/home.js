@@ -300,7 +300,7 @@ function showReference(key,trigger){
   if(key==='rules'){
     const request=++rulesRequest;
     showDialog(label('rules'),`<p role="status">${text('Загружаем правила…','Loading rules…')}</p>`,trigger);
-    import('/src/features/rules/rules-view.js?v=20261016rules1').then(({mountRules})=>{
+    import('/src/features/rules/rules-view.js?v=20261210strikedecay').then(({mountRules})=>{
       if(request===rulesRequest&&$('modal').open&&$('modal').dataset.kind==='rules')mountRules($('modal-body'),language);
     }).catch(()=>{
       if(request===rulesRequest&&$('modal').open&&$('modal').dataset.kind==='rules')$('modal-body').textContent=text('Не удалось загрузить правила. Закройте окно и попробуйте ещё раз.','Rules could not be loaded. Close this window and try again.');

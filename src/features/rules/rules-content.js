@@ -1,9 +1,9 @@
-// Authoritative project text supplied by ASG Racing, updated 16 October 2026.
+// ASG Racing rules of 16 October 2026, with the strike expiry rule of 10 December 2026.
 // RU is the original; EN is the corresponding translation for the English UI.
 const pair = (ru, en) => ({ru, en});
 const item = (code, ru, en, extra = {}) => ({code, text:pair(ru,en), ...extra});
 const section = (id, ru, en, items, extra = {}) => ({id, title:pair(ru,en), items, ...extra});
-export const RULES_VERSION = '20261016rules1';
+export const RULES_VERSION = '20261210strikedecay';
 export const RULE_LINKS = Object.freeze({
   report:'https://discord.com/channels/1000721957978910740/1491160572601831575',
   strikes:'https://discord.com/channels/1000721957978910740/1543262134236876970',
@@ -132,6 +132,7 @@ export const PENALTY_SECTIONS = [
   ],{reference:'rejoin'}),
 ];
 export const PENALTY_NOTES = [
+  pair('Сгорает один страйк за 60 дней. Первый срок считается от выдачи, следующий — от предыдущего сгорания. Новый страйк срок не сбрасывает. При трёх активных страйках действует бан, отсчёт возобновляется после ручного снятия страйка.','One strike expires every 60 days. Count from the first issue, then from the last expiry. New strikes do not reset the timer. Three active strikes impose a ban and pause the timer until manual removal.'),
   pair('Позицию, полученную вне трассы, необходимо вернуть в течение одного круга. Штраф за невозврат — 5 секунд.','A position gained off track must be returned within one lap. Failure to return it carries a 5-second penalty.'),
   pair('Наказание может изменяться с учётом последствий, умысла и повторяемости.','A penalty may be adjusted for consequences, intent and repeated behaviour.'),
   pair('Намеренное оттормаживание соперника является снижением темпа времени круга на ±20% без учёта борьбы и вылета с трассы.','Deliberately slowing an opponent means a reduction in lap-time pace of ±20%, excluding battles and excursions off track.'),
