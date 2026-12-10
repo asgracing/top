@@ -6386,8 +6386,10 @@ async function loadDriverProfile(publicId, options) {
   const { liveDriverProfile } = await import('/v2/live-stats.js');
   const live = await liveDriverProfile(publicId, options);
   const data = live ?? await loadTopDataV2Json(`drivers/${encodeURIComponent(publicId)}.json`);
+  const { confirmedRaceNumber } = await import('/src/shared/race-number-authority.js');
+  const number = await confirmedRaceNumber(publicId);
   const { normalizeDriverProfile } = await dataSchemaModulePromise;
-  return normalizeDriverProfile(data);
+  return normalizeDriverProfile(number === undefined ? data : { ...data, race_number: number });
 }
 
 async function loadDriverSteamAvatar(publicId) {

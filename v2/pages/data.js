@@ -14,6 +14,7 @@ import {resolveBanProfiles,sortBans} from './bans-model.js?v=20261007v2pages11';
 import {archiveApiSource,isArchiveRaceId,readArchivePage,readRaceProtocol,readRecentHourlyRaces} from './race-archive-api.js';
 import {liveDriverProfile,liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js';
 import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js?v=20261110hourlynext2';
+import {confirmedRaceNumber} from '../../src/shared/race-number-authority.js';
 const DATA = 'https://data.asgracing.ru/';
 const reads = new Map();
 export async function readJson(url) {
@@ -239,9 +240,9 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
       const [profile,rank]=await Promise.all([native().profile(id),loadLeaderboardRank(id,{legacyOnly:true})]);
       return profileWithLeaderboardRank(profile,rank);
     };
-    const [profile,achievement,avatar,title]=await Promise.all([
+    const [profile,achievement,avatar,title,confirmedNumber]=await Promise.all([
       loadProfile(),readJson(publicUrl(`achievements/v1/drivers/${encodeURIComponent(id)}.json`)).catch(()=>null),
-      native().steamAvatar(id).catch(()=>null),native().driverTitle(id).catch(()=>undefined),
+      native().steamAvatar(id).catch(()=>null),native().driverTitle(id).catch(()=>undefined),confirmedRaceNumber(id),
       native().prepareAffiliations().catch(()=>{})
     ]);
     const eloByRace=new Map(),eloByFile=new Map();
@@ -256,7 +257,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
       return {...r,elo:value!=null&&Number.isFinite(Number(value))?Number(value):null,elo_rating_delta:r.elo_rating_delta??entry?.rating_delta};
     });
     const favorite=native().favorite({...profile,race_history:history}) || profile.favorite_car;
-    return {profile:{...profile.summary,...profile,public_id:id,avatar_url:avatar||profile.avatar_url,achievementTitle:title,
+    return {profile:{...profile.summary,...profile,...(confirmedNumber === undefined ? {} : { race_number:confirmedNumber }),public_id:id,avatar_url:avatar||profile.avatar_url,achievementTitle:title,
       races:typeof profile.races==='number'?profile.races:profile.summary?.races,
       race_history:history,favorite_car:favorite,driver:profile.driver || profile.summary?.driver || id},achievement};
   }

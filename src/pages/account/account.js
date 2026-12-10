@@ -206,6 +206,7 @@ const COPY = {
     numberPending: "You already have a pending number request. Cancel it before choosing another number.",
     numberCooldown: "You cannot change your number yet. Refresh the page to check when it becomes available.",
     numberSending: "Processing your request…",
+    numberAwaitingMain: "Saved. Awaiting confirmation from Main.",
     failed: "The operation could not be completed. Try again.",
     navSpecial: "Special Event", navChampionship: "Championship", navRules: "Rules",
     navNews: "News", navRacing: "Racing", navLastRaces: "Last Races",
@@ -393,6 +394,7 @@ const COPY = {
     numberPending: "У вас уже есть заявка на номер. Отмените её, чтобы выбрать другой номер.",
     numberCooldown: "Изменить номер пока нельзя. Обновите страницу, чтобы проверить дату следующего изменения.",
     numberSending: "Выполняем запрос…",
+    numberAwaitingMain: "Запрос сохранён. Ожидается подтверждение Main.",
     failed: "Не удалось выполнить операцию. Попробуйте ещё раз.",
     navSpecial: "Спецсобытие", navChampionship: "Чемпионат", navRules: "Правила",
     navNews: "Новости", navRacing: "Гонки", navLastRaces: "Последние гонки",
@@ -1432,19 +1434,20 @@ function renderSettings(root, auth) {
       <p class="account-muted" id="race-number-retention">${t("numberRetention")}</p>
       ${preferences.expiresAt ? `<p class="account-status">${t("numberExpires", formatMoscowDateTime(preferences.expiresAt, language() === 'en' ? 'en-GB' : 'ru-RU'))} ${language() === 'en' ? 'MSK' : 'МСК'}</p>` : ""}
       ${pending ? `<p class="account-status">${t("pending", pending.raceNumber)}</p>` : ""}
+      ${preferences.numberProcessing ? `<p class="account-status">${t("numberAwaitingMain")}</p>` : ""}
       ${blocked ? `<p class="account-message" data-kind="error">${t("blocked")}</p>` : ""}
       ${preferences.nextChangeAt ? `<p class="account-status">${t("cooldown", preferences.nextChangeAt)}</p>` : ""}
       <div class="account-field">
         <label for="race-number-input">${t("numberLabel")}</label>
         <input id="race-number-input" type="number" min="1" max="999" step="1" inputmode="numeric" aria-describedby="race-number-message race-number-retention"
-          ${blocked || pending || preferences.nextChangeAt ? "disabled" : ""}>
+          ${blocked || pending || preferences.numberProcessing || preferences.nextChangeAt ? "disabled" : ""}>
       </div>
       <p class="account-message" id="race-number-message" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="account-form-actions">
         <button class="account-action account-action--primary" id="race-number-submit"
-          ${blocked || pending || preferences.nextChangeAt ? "disabled" : ""}>${t("submit")}</button>
-        ${pending ? `<button class="account-action" id="race-number-cancel" ${blocked ? "disabled" : ""}>${t("cancel")}</button>` : ""}
-        ${preferences.raceNumber ? `<button class="account-action account-action--danger" id="race-number-release" ${blocked || preferences.nextChangeAt ? "disabled" : ""}>${t("release")}</button>` : ""}
+          ${blocked || pending || preferences.numberProcessing || preferences.nextChangeAt ? "disabled" : ""}>${t("submit")}</button>
+        ${pending ? `<button class="account-action" id="race-number-cancel" ${blocked || preferences.numberProcessing ? "disabled" : ""}>${t("cancel")}</button>` : ""}
+        ${preferences.raceNumber ? `<button class="account-action account-action--danger" id="race-number-release" ${blocked || preferences.numberProcessing || preferences.nextChangeAt ? "disabled" : ""}>${t("release")}</button>` : ""}
         <a class="account-action" href="/account/">${t("overview")}</a>
       </div>
       <div class="race-number-picker" id="race-number-picker"></div>
@@ -1466,7 +1469,7 @@ function renderSettings(root, auth) {
     authBaseUrl: AUTH_BASE_URL, preferences, language: document.documentElement.lang.startsWith('en') ? 'en' : 'ru' });
 }
 
-async function mutation(path, csrfToken, body) {
+async function mutation(path, csrfToken, body, numberOperation) {
   const response = await fetch(`${AUTH_BASE_URL}${path}`, {
     method: "POST",
     credentials: "include",
@@ -1474,7 +1477,8 @@ async function mutation(path, csrfToken, body) {
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      "X-CSRF-Token": csrfToken
+      "X-CSRF-Token": csrfToken,
+      ...(numberOperation ? { "X-Number-Operation": numberOperation } : {})
     },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
@@ -1493,15 +1497,27 @@ async function runAction(button, action, successText, requestedNumber) {
   button.setAttribute("aria-busy", "true");
   setMessage(t("numberSending"), "info", "race-number-message");
   try {
-    await action();
-    setMessage(successText, "success", "race-number-message");
+    const intent = button.dataset.numberOperation || crypto.randomUUID();
+    button.dataset.numberOperation = intent;
+    const result = await action(intent);
+    const { readNumberOutcome } = await import("/src/shared/race-number-authority.js");
+    const receipt = await readNumberOutcome(result?.number_operation, async id => {
+      const response = await fetch(`${AUTH_BASE_URL}/v1/race-number-operations/${encodeURIComponent(id)}`,
+        { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(3500) });
+      if (!response.ok) throw new Error("number_receipt_unavailable");
+      return response.json();
+    });
+    delete button.dataset.numberOperation;
+    const awaiting = receipt?.status === "queued";
     await refreshAccountState();
+    setMessage(awaiting ? t("numberAwaitingMain") : successText, awaiting ? "info" : "success", "race-number-message");
   } catch (error) {
     const keys = {
       race_number_taken: "taken", invalid_race_number: "numberInvalid",
       race_number_already_assigned: "numberOwn", race_number_request_pending: "numberPending",
       race_number_cooldown: "numberCooldown", driver_banned: "blocked"
     };
+    if (error?.code) delete button.dataset.numberOperation;
     setMessage(t(keys[error?.code] || "failed", requestedNumber), "error", "race-number-message");
     if (error?.code === 'race_number_taken') document.getElementById('race-number-picker')?.dispatchEvent(new Event('race-number-refresh'));
     if (["race_number_taken", "invalid_race_number", "race_number_already_assigned"].includes(error?.code)) {
@@ -1526,7 +1542,7 @@ function submitNumber(auth) {
   const button = document.getElementById("race-number-submit");
   void runAction(
     button,
-    () => mutation("/v1/me/race-number", auth.csrfToken, { race_number: number }),
+    key => mutation("/v1/me/race-number", auth.csrfToken, { race_number: number }, key),
     t("submitted"),
     number
   );
@@ -1536,7 +1552,7 @@ function cancelRequest(auth) {
   const button = document.getElementById("race-number-cancel");
   void runAction(
     button,
-    () => mutation("/v1/me/race-number/cancel", auth.csrfToken),
+    key => mutation("/v1/me/race-number/cancel", auth.csrfToken, undefined, key),
     t("cancelled")
   );
 }
@@ -1546,7 +1562,7 @@ async function releaseNumber(auth) {
   const button = document.getElementById("race-number-release");
   void runAction(
     button,
-    () => mutation("/v1/me/race-number", auth.csrfToken, { race_number: null }),
+    key => mutation("/v1/me/race-number", auth.csrfToken, { race_number: null }, key),
     t("released")
   );
 }

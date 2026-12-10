@@ -216,6 +216,8 @@ export function normalizeAuthPayload(payload) {
         }
       : null,
     canChange: rawPreferences.can_change === true,
+    ...(Array.isArray(rawPreferences.number_operations) && rawPreferences.number_operations.length
+      ? { numberProcessing: true } : {}),
     permanent: retention.permanent === true,
     ...(supportProtection && {supportProtection}),
     expiresAt: retention.activity_verified === true ? safeText(retention.expires_at, 64) || null : null,

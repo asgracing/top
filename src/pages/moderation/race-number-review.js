@@ -1,7 +1,10 @@
+import { readNumberOutcome } from '../../shared/race-number-authority.js';
+
 const COPY = {
   ru: {
     title: "Заявки на гоночные номера", refresh: "Обновить заявки",
     hint: "Подтвердите номер или отклоните заявку с указанием причины. Подтверждённый номер поступит на основной сервер при следующей синхронизации.",
+    awaitingMain: "Решение сохранено. Ожидается подтверждение Main.",
     loading: "Загружаем заявки…", empty: "Нет заявок на подтверждение.",
     approve: "Подтвердить", current: "Текущий номер", blocked: "Пилот не допущен",
     confirm: "Подтвердить номер #{number} для {name}?", approved: "Номер подтверждён.",
@@ -17,6 +20,7 @@ const COPY = {
   en: {
     title: "Race number requests", refresh: "Refresh requests",
     hint: "Approve a number or reject the request with a reason. Approved numbers reach the main server on the next sync.",
+    awaitingMain: "Decision saved. Awaiting confirmation from Main.",
     loading: "Loading requests…", empty: "No requests awaiting approval.",
     approve: "Approve", current: "Current number", blocked: "Driver is not eligible",
     confirm: "Approve #{number} for {name}?", approved: "Number approved.",
@@ -158,12 +162,20 @@ export function createRaceNumberReview({ api, language, getAuth, authBaseUrl, co
         .replace("{number}", () => entry.requested_number).replace("{name}", () => entry.display_name).replace("{reason}", () => reason);
       if (!await confirmAction(confirmation)) return;
       if (current !== generation || auth !== getAuth() || !auth?.authenticated || !auth?.permissions?.moderationIssue || !auth?.csrfToken) return;
-      await api(`/v1/moderation/race-number-requests/${encodeURIComponent(entry.request_id)}/${decision}`, {
-        method: "POST", headers: { "X-CSRF-Token": auth.csrfToken,
+      const key = `review:${entry.request_id}:${decision}`;
+      const reply = await api(`/v1/moderation/race-number-requests/${encodeURIComponent(entry.request_id)}/${decision}`, {
+        method: "POST", headers: { "X-CSRF-Token": auth.csrfToken, "X-Number-Operation": key,
           ...(decision === "reject" ? { "Content-Type": "application/json" } : {}) },
         ...(decision === "reject" ? { body: JSON.stringify({ reason }) } : {})
       });
+      const receipt = await readNumberOutcome(reply?.number_operation,
+        id => api(`/v1/race-number-operations/${encodeURIComponent(id)}`));
       if (current !== generation) return;
+      if (receipt?.status === "queued") {
+        row.querySelectorAll("button").forEach(button => { button.disabled = true; });
+        status(t("awaitingMain"), "info");
+        return;
+      }
       row.remove();
       if (!list.children.length) render([]);
       status(t(decision === "reject" ? "rejected" : "approved"), "success");
