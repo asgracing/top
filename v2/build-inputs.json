@@ -80,7 +80,7 @@
     },
     {
       "path": "scripts/build-v2.mjs",
-      "sha256": "1fb07deb51d0bad5cf3efca2be4a9ce0c5ced8a1e4566e973eb223c3740139b4"
+      "sha256": "56c416602bba0a5a37d6af29a959c530345ba03bef5a7a7a7f86aef8a7687b8a"
     },
     {
       "path": "scripts/faq-page.mjs",
@@ -253,6 +253,10 @@
     {
       "path": "src/pages/driver/achievements-widget.js",
       "sha256": "f1a471f8a83b544003953272f52f00ffdcd458d3a2ae816ec3077cb4d4f9d5e6"
+    },
+    {
+      "path": "src/pages/driver/strike-status.js",
+      "sha256": "6673bcd1b94ea6c5b9c28dba99086508c8de3bcbd4774deeb103e3ecd7cca70a"
     },
     {
       "path": "src/pages/home/deferred-sections.js",
@@ -700,7 +704,7 @@
     },
     {
       "path": "v2-source/pages/core.js",
-      "sha256": "cb22f4fcb891171b111b96019da17c9e474cbb4fae972a92fef792e468398121"
+      "sha256": "4ee7f3c471358932b208b9db24880550adfa24e4a405ed016b550a833a0b29c8"
     },
     {
       "path": "v2-source/pages/editorial.js",
@@ -728,7 +732,7 @@
     },
     {
       "path": "v2-source/pages/pages.css",
-      "sha256": "00f01b08b6ad0db142b1692058cab865a8fae75ae91c049f29e76cd9c0722457"
+      "sha256": "860f0c2e7ff2cb61c0b30685f3d11d734cddc7d76baa8250459fd26e3edc47e9"
     },
     {
       "path": "v2-source/pages/r24-pages.css",
@@ -880,7 +884,7 @@
     },
     {
       "path": "v2/pages/controller.js",
-      "sha256": "42940f0e9fc7e2915b5980fccee7a4fc4d7e193c42c1b661941d5aa6f8b0e09e"
+      "sha256": "dc0f2602f3dc38cdcbd0db23e7c46088f8beea7d678eabdd092b8f9fac5ad6cc"
     },
     {
       "path": "v2/pages/data.js",

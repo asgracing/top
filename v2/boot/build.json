@@ -3,24 +3,28 @@
   "entry": "/v2/boot/home.js",
   "files": [
     {
-      "path": "/v2/boot/chunks/controller-TDOYTWOQ.js",
-      "bytes": 348571
+      "path": "/v2/boot/chunks/strike-status-5LJQGR6S.js",
+      "bytes": 4312
     },
     {
-      "path": "/v2/boot/chunks/account-RMNVMOG6.js",
-      "bytes": 24687
+      "path": "/v2/boot/chunks/controller-TKGAYMHG.js",
+      "bytes": 348930
     },
     {
-      "path": "/v2/boot/chunks/moderation-page-KA76ZSXY.js",
-      "bytes": 32884
+      "path": "/v2/boot/chunks/account-5FK2S4SV.js",
+      "bytes": 24720
     },
     {
-      "path": "/v2/boot/chunks/portal-ops-page-PWDVCRYC.js",
-      "bytes": 114325
+      "path": "/v2/boot/chunks/moderation-page-TZQS6GSX.js",
+      "bytes": 32912
     },
     {
-      "path": "/v2/boot/chunks/control-RUHFFEHN.js",
-      "bytes": 45930
+      "path": "/v2/boot/chunks/portal-ops-page-S5FK2AYO.js",
+      "bytes": 114358
+    },
+    {
+      "path": "/v2/boot/chunks/control-XKG6VOZN.js",
+      "bytes": 45958
     },
     {
       "path": "/v2/boot/chunks/profile-effects-art-TQ5L6QER.js",
@@ -43,11 +47,11 @@
       "bytes": 9154
     },
     {
-      "path": "/v2/boot/chunks/home-H474FBYS.js",
-      "bytes": 499257
+      "path": "/v2/boot/chunks/home-4B7X5DG5.js",
+      "bytes": 499290
     },
     {
-      "path": "/v2/boot/chunks/chunk-RPPHWGPY.js",
+      "path": "/v2/boot/chunks/chunk-V6JMH27T.js",
       "bytes": 5289
     },
     {
@@ -71,23 +75,23 @@
       "bytes": 107705
     },
     {
-      "path": "/v2/boot/chunks/project-support-MVJMDEPD.js",
-      "bytes": 38076
+      "path": "/v2/boot/chunks/project-support-GXJO7RUL.js",
+      "bytes": 38104
     },
     {
       "path": "/v2/boot/chunks/chunk-4WCAUY4O.js",
       "bytes": 2769
     },
     {
-      "path": "/v2/boot/chunks/account-34WDY5YD.js",
-      "bytes": 418
+      "path": "/v2/boot/chunks/account-5VXIXYF3.js",
+      "bytes": 446
     },
     {
-      "path": "/v2/boot/chunks/chunk-HOL7V2VG.js",
-      "bytes": 127543
+      "path": "/v2/boot/chunks/chunk-ATCSBM7M.js",
+      "bytes": 127576
     },
     {
-      "path": "/v2/boot/chunks/chunk-Q563CAP4.js",
+      "path": "/v2/boot/chunks/chunk-ZL2A6KGM.js",
       "bytes": 15476
     },
     {
@@ -228,18 +232,18 @@
     },
     {
       "path": "/v2/boot/home.js",
-      "bytes": 182428
+      "bytes": 182463
     },
     {
-      "path": "/v2/boot/chunks/chunk-WTCCK3PF.js",
-      "bytes": 219754
+      "path": "/v2/boot/chunks/chunk-ERVHWQRW.js",
+      "bytes": 220237
     },
     {
       "path": "/v2/boot/chunks/chunk-LGR4ZW6B.js",
       "bytes": 117693
     },
     {
-      "path": "/v2/boot/chunks/chunk-7XQXLCVI.js",
+      "path": "/v2/boot/chunks/chunk-E6CIF76F.js",
       "bytes": 26285
     },
     {
@@ -263,8 +267,12 @@
       "bytes": 616
     },
     {
-      "path": "/v2/boot/chunks/chunk-LRKUX2CX.js",
-      "bytes": 39212
+      "path": "/v2/boot/chunks/chunk-6W2KX5KG.js",
+      "bytes": 37659
+    },
+    {
+      "path": "/v2/boot/chunks/chunk-757VSIYX.js",
+      "bytes": 1613
     },
     {
       "path": "/v2/boot/chunks/chunk-5XMZSNZS.js",
