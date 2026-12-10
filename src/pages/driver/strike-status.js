@@ -77,7 +77,9 @@ export function mountProfileStrikeStatus({root, modal, publicId, showDialog, lan
       message.textContent = describeStrikeStatus(status, language);
   }, {signal: lifetime.signal});
   modal.addEventListener('close', render, {signal: lifetime.signal});
-  window.addEventListener('pagehide', () => lifetime.abort(), {once: true});
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) lifetime.abort();
+  }, {signal: lifetime.signal});
   void refresh();
   return {render};
 }
