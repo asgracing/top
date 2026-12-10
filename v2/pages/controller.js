@@ -21,7 +21,6 @@ import {createCarLapsLoader} from './cars-laps-model.js?v=20261111siteviews1';
 import {paintRace} from './views/race-modal.js?v=20261116teamsreports2';
 import {createPageData} from './data.js?v=20261120hourlydata1';
 import {createDriverAchievementsController} from '/src/pages/driver/achievements-widget.js?v=20261011hourlyru1';
-import {mountProfileStrikeStatus} from '/src/pages/driver/strike-status.js?v=20261210strikeclock1';
 import {v2Route,v2EntityLinks,currentV2Path,migratedPaths} from '../routes.js?v=20261007v2pages14';
 import {screenPath,scopeSiteHref,siteContext} from '../site-routing.js?v=20261007root1';
 import {eventKind as resolveKind} from '../models.js?v=20261006v2k';
@@ -437,10 +436,13 @@ export async function startPage(api) {
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
     }else{
+      const strikeModule=import('/src/pages/driver/strike-status.js?v=20261210strikeclock1').catch(()=>null);
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;
       for(const r of result.profile.race_history||[])if(r.car_model_id!=null)raw.car_models[r.car_model_id]=r.car_name;
       document.title=result.profile.driver+' · ASG Racing';paint();
-      profileStrikeStatus=mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text});
+      void strikeModule.then(module=>{
+        if(module)profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text});
+      });
     }
   } catch(error) {view.innerHTML=error.status===404?informationViews.missing(screen,state.id):informationViews.unavailable();if(error.status===404)document.title=view.querySelector('h1').textContent+' · ASG Racing';}
   // Failed or missing records must not become indexable error pages. Reviews
