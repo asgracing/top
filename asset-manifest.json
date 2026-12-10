@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "d944b65499e9aa4a7fade7117d6e62d0858503bb",
-  "files": 1662,
-  "bytes": 226124311,
+  "revision": "2113b00bbfc6ad58e48907e93fee79a5938951fb",
+  "files": 1663,
+  "bytes": 226215307,
   "assets": [
     {
       "path": "404.html",
@@ -2396,18 +2396,18 @@
     },
     {
       "path": "src/features/rules/rules-content.js",
-      "bytes": 36014,
-      "sha256": "b1caa16b439de371d0074e3e717cc8cf4b5f729e86748a138da71f487369d6bf"
+      "bytes": 36662,
+      "sha256": "7b04ac3ad1d471d7ec7da8026028f87e2cf15f61a5e310417fbeed1366b66abb"
     },
     {
       "path": "src/features/rules/rules-legacy.js",
-      "bytes": 2034,
-      "sha256": "a5876bbe452ff474e06e3880f2e897eca682a4b5f26bb3f2e3b48ddb12b4581a"
+      "bytes": 2039,
+      "sha256": "1797de76cc598b70091eb84439dfcc9133b43a2e2de8c0c5b3ba563b8f7e633e"
     },
     {
       "path": "src/features/rules/rules-view.js",
-      "bytes": 13569,
-      "sha256": "b629c4b205587b1797fa845c7fdbcf38bb2e14e76de4abd15de1494a14acb141"
+      "bytes": 13574,
+      "sha256": "29cd1b14235ebd15b7dd9e5e21aec5763d9ffaea7cd8a31d8b57b3e980674bd9"
     },
     {
       "path": "src/features/server-status/conditions.js",
@@ -3357,7 +3357,7 @@
     {
       "path": "v2/boot/build.json",
       "bytes": 7870,
-      "sha256": "1fd4360137edb23ba7e996d952020c7eaa407248b94a7f267bafce06016ee5fe"
+      "sha256": "c008881bb887c410a778d08cbb717a2453608447297e97895dbc56031859cc24"
     },
     {
       "path": "v2/boot/chunks/account-2NDTNJRL.js",
@@ -7105,6 +7105,11 @@
       "sha256": "d7ce81460bf99a6d2707e3b287b373ef345c3b17f2aacc0affa70151e981a29b"
     },
     {
+      "path": "v2/boot/chunks/rules-view-HAXOVBQC.js",
+      "bytes": 90333,
+      "sha256": "7156f116478300688a451ef97862f4cfda17e27c7acc878fe9472f8e4905bceb"
+    },
+    {
       "path": "v2/boot/chunks/rules-view-OL2U7L3F.js",
       "bytes": 88948,
       "sha256": "8ee9184cd1b4a80178c9007608d247b10bc5ba8df6963f43c49ba04df1553f1a"
@@ -7222,7 +7227,7 @@
     {
       "path": "v2/boot/home.js",
       "bytes": 182463,
-      "sha256": "e97be2b49759c4cb997b6e3e714fd5a9501fc7ffe9c9bc878597be418425620a"
+      "sha256": "bc8796b68fc8fb99ba51c332e5e3a9ca15b941ebc068027c53309ad372c48dfe"
     },
     {
       "path": "v2/bridge.js",
@@ -7232,7 +7237,7 @@
     {
       "path": "v2/build-inputs.json",
       "bytes": 38216,
-      "sha256": "de16fd51c0b2b3e5a6caef998f05fbb8619cd6df579751fd62bbd41070389cf4"
+      "sha256": "de13edecb0f782b0ae38ca722c7e961d66b02f8d1f2d26e5898ff9f4140fa31c"
     },
     {
       "path": "v2/copy.js",
@@ -7486,8 +7491,8 @@
     },
     {
       "path": "v2/home.js",
-      "bytes": 53641,
-      "sha256": "7a62fbb3bf7f6820d27e39688fc31da446557b48683c6ab97a81821bbef7d204"
+      "bytes": 53646,
+      "sha256": "11ed39f1668df79a5e63f3dfc28f0a010d7d2529be92acabd0261c8d5a79caf1"
     },
     {
       "path": "v2/index.html",

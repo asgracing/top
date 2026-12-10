@@ -24,8 +24,13 @@ test('confirmed return deadline, track limits and October sanctions supersede Au
   assert.match(main.find(r=>r.code==='1.12').text.ru,/менее двух колёс/);
   assert.equal(PENALTY_SECTIONS[0].items.find(r=>r.code==='2.8').penalty.ru,'10 секунд');
   assert.equal(PENALTY_SECTIONS[0].items.find(r=>r.code==='2.3').penalty.ru,'5 секунд');
-  assert.match(PENALTY_NOTES[0].ru,/одного круга/);
-  assert.match(PENALTY_NOTES[2].ru,/±20%/);
+  const notes=PENALTY_NOTES.map(note=>note.ru).join('\n');
+  assert.match(notes,/одного круга/);
+  assert.match(notes,/±20%/);
+});
+test('published penalty notes explain the strike expiry rule in both languages',()=>{
+  assert.match(renderRules('ru'),/один страйк за 60 дней.*от предыдущего сгорания/);
+  assert.match(renderRules('en'),/One strike expires every 60 days.*from the last expiry/);
 });
 test('templates retain all nine report and eight appeal fields and reject unknown kinds',()=>{
   for(const lang of ['ru','en']){

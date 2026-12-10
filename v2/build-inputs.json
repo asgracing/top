@@ -140,11 +140,11 @@
     },
     {
       "path": "src/features/rules/rules-content.js",
-      "sha256": "0a2b51410fb7fca438a6865f6296b1fb35c3075017c6cbd5e7ea6c37c80a58a4"
+      "sha256": "38a7e947897cca2cb26b5357bdf0e341ef15d1b68db1d9be20a679d9e5b02c22"
     },
     {
       "path": "src/features/rules/rules-view.js",
-      "sha256": "c2660b92396e784ed7515e8fc393ea3a9d0f5e29615b029860a3bf4cf7deac1d"
+      "sha256": "7081ad0fc70a0af48ef6e6fdca7082b3e570ea1116e88742dc812a5cd6a64ffe"
     },
     {
       "path": "src/features/server-status/conditions.js",
@@ -780,7 +780,7 @@
     },
     {
       "path": "v2/home.js",
-      "sha256": "abac6751e09dd1568bc6ea3a19d8be28a9b5b188a675b51f1dea70938c8dca8e"
+      "sha256": "b596763addcb7e7b905d6d369c246eb93e0ad43c44deac92d6fad0f5341f5141"
     },
     {
       "path": "v2/live-stats.js",
