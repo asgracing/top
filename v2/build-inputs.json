@@ -8,7 +8,7 @@
     },
     {
       "path": "app.js",
-      "sha256": "8eae7846a157c2fc426a4ba1c3ff6b1c20f20cb4aa91d9ec2ec9cf129aca7bca"
+      "sha256": "c4bc070dc740d8a242c18e39114793e25504e96e86b80a81d34667864fd68807"
     },
     {
       "path": "assets/content/safety-rating-v3.json",
@@ -120,7 +120,7 @@
     },
     {
       "path": "src/features/auth/header-auth.js",
-      "sha256": "9b0844381d56c6e67ecebb54d7ba46c8caed40dce9f970a5624e04f6b450088c"
+      "sha256": "f9b8f68979dbd98a38d7991c422fdca948082601c304ea653d8a4c8d4ca9d14a"
     },
     {
       "path": "src/features/auth/personal-notifications.js",
@@ -196,7 +196,7 @@
     },
     {
       "path": "src/pages/account/account.js",
-      "sha256": "9e50c336d4e2952054c46cfecab9437ed78852cc2b6e7fc591e5dfe73980282d"
+      "sha256": "b8b51c8cfd46b8f7b7e47b54f772a556559a139551cab545d5796096b50e5416"
     },
     {
       "path": "src/pages/account/clubs-teams-command-model.js",
@@ -296,7 +296,7 @@
     },
     {
       "path": "src/pages/moderation/race-number-review.js",
-      "sha256": "4045bb7ab9eaae8eb58fda27168828c77da499688522f46944d537b9e42c8f41"
+      "sha256": "68d0c99678f7d627464b5d1ad359fb85752ef707afecff123ae95a9cb51e0dff"
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-model.js",
@@ -393,6 +393,10 @@
     {
       "path": "src/shared/query-cache.js",
       "sha256": "bdf7cdab4436b15579a3aa9a30c30dacfd470071fb616916c9f70409b561729e"
+    },
+    {
+      "path": "src/shared/race-number-authority.js",
+      "sha256": "0ec07b3e16e8220fa7b29bba5bd4346e4354a5f60f486876d6e7b3ec340cf2a2"
     },
     {
       "path": "src/shared/race-number-validity.js",
@@ -880,7 +884,7 @@
     },
     {
       "path": "v2/pages/data.js",
-      "sha256": "63bdd06ef427aabed13a5f63e5698a8e825a86e7f275e3bcde6edef9d9187888"
+      "sha256": "a9c0e814cea3ee7040d65fedb63dd3def3f271b258a2a1cdcc20da45e9a98815"
     },
     {
       "path": "v2/pages/driver-safety.js",
