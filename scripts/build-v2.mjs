@@ -220,8 +220,8 @@ for (const language of ['ru','en']) {
     }
     if (screen === 'support') owningHead=owningHead.replace('20261123supportrefresh','20261127palette');
     if (screen === 'driver') {
-      owningHead=owningHead.replace('pages.css?v='+profileStylesVersion,'pages.css?v=20261120profile1');
-      owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=20261121publicpaddock`);
+      owningHead=owningHead.replace('pages.css?v='+profileStylesVersion,'pages.css?v=20261210strikeclock1');
+      owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=20261210strikeclock1`);
       owningHead+='<link rel="stylesheet" href="/styles/components/project-support.css?v=20261127palette">';
     }
     if (screen === 'driver') owningHead+='<link rel="stylesheet" href="/v2/pages/profile-appearance.css?v=20261127palette"><link rel="stylesheet" href="/v2/pages/profile-badges-podium.css?v=20261127palette">';
