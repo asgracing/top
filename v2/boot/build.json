@@ -3,12 +3,12 @@
   "entry": "/v2/boot/home.js",
   "files": [
     {
-      "path": "/v2/boot/chunks/strike-status-5LJQGR6S.js",
-      "bytes": 4312
+      "path": "/v2/boot/chunks/strike-status-XKZXBI32.js",
+      "bytes": 5087
     },
     {
-      "path": "/v2/boot/chunks/controller-TKGAYMHG.js",
-      "bytes": 348930
+      "path": "/v2/boot/chunks/controller-JMVVXYYB.js",
+      "bytes": 349311
     },
     {
       "path": "/v2/boot/chunks/account-5FK2S4SV.js",
@@ -235,8 +235,8 @@
       "bytes": 182463
     },
     {
-      "path": "/v2/boot/chunks/chunk-ERVHWQRW.js",
-      "bytes": 220237
+      "path": "/v2/boot/chunks/chunk-PNE2MYLB.js",
+      "bytes": 220362
     },
     {
       "path": "/v2/boot/chunks/chunk-LGR4ZW6B.js",

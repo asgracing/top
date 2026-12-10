@@ -80,7 +80,7 @@
     },
     {
       "path": "scripts/build-v2.mjs",
-      "sha256": "56c416602bba0a5a37d6af29a959c530345ba03bef5a7a7a7f86aef8a7687b8a"
+      "sha256": "976f3818bea0e9261de58205c41cfea144d9100311295fa0aea0b4d4ad6bffc4"
     },
     {
       "path": "scripts/faq-page.mjs",
@@ -256,7 +256,7 @@
     },
     {
       "path": "src/pages/driver/strike-status.js",
-      "sha256": "6673bcd1b94ea6c5b9c28dba99086508c8de3bcbd4774deeb103e3ecd7cca70a"
+      "sha256": "acbc9b2cb97d34e6c4f95dd138be68cec5fa4f957b52db07ea7b2e09b8bc2151"
     },
     {
       "path": "src/pages/home/deferred-sections.js",
@@ -704,7 +704,7 @@
     },
     {
       "path": "v2-source/pages/core.js",
-      "sha256": "4ee7f3c471358932b208b9db24880550adfa24e4a405ed016b550a833a0b29c8"
+      "sha256": "b96a296e1e33078c278bc1445bce1afcb1e15ff3d7163240d8c9214a7a9b0e35"
     },
     {
       "path": "v2-source/pages/editorial.js",
@@ -884,7 +884,7 @@
     },
     {
       "path": "v2/pages/controller.js",
-      "sha256": "dc0f2602f3dc38cdcbd0db23e7c46088f8beea7d678eabdd092b8f9fac5ad6cc"
+      "sha256": "27f2a7026e0b6bafb8640b6ebd49da4296fb528853818043dbb6ee7b1aa3a194"
     },
     {
       "path": "v2/pages/data.js",
