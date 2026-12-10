@@ -6,14 +6,30 @@ const utcPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 export function parseStrikeStatus(value, publicId) {
   if (value?.public_id !== publicId) return null;
-  const {active_strikes: count, decay_state: state, next_decay_at: deadline} = value;
+  const {active_strikes: count, decay_state: state, next_decay_at: deadline, active_issue_dates: dates} = value;
   if (!Number.isInteger(count) || count < 0 || count > 100) return null;
-  if (count === 0 && state === 'none' && deadline === null) return {count, state, deadline};
-  if (count >= 3 && state === 'paused' && deadline === null) return {count, state, deadline};
-  if (count > 0 && state === 'unavailable' && deadline === null) return {count, state, deadline};
-  if (count > 0 && count < 3 && state === 'scheduled' && typeof deadline === 'string'
-      && utcPattern.test(deadline) && Number.isFinite(Date.parse(deadline))) return {count, state, deadline};
+  const validDate = date => typeof date === 'string' && utcPattern.test(date) && Number.isFinite(Date.parse(date));
+  if (dates !== undefined && (!Array.isArray(dates) || dates.length > count || !dates.every(validDate))) return null;
+  const status = {count, state, deadline, dates};
+  if (count === 0 && state === 'none' && deadline === null) return status;
+  if (count >= 3 && state === 'paused' && deadline === null) return status;
+  if (count > 0 && state === 'unavailable' && deadline === null) return status;
+  if (count > 0 && count < 3 && state === 'scheduled' && validDate(deadline)) return status;
   return null;
+}
+
+export function alignStrikeDetails(items, status) {
+  if (!status.count) return [];
+  if (status.dates === undefined) return items;
+  const archived = Array.isArray(items) ? [...items] : [];
+  const rows = status.dates.map(issued_at => {
+    const index = archived.findIndex(row => Math.floor(Date.parse(row?.issued_at) / 1000) === Date.parse(issued_at) / 1000);
+    return index >= 0 ? archived.splice(index, 1)[0] : {issued_at};
+  });
+  const unknown = status.count - rows.length;
+  // Archive details can fill unknown dates only when their total still matches the live registry.
+  const remaining = Array.isArray(items) && items.length === status.count && archived.length === unknown ? archived : [];
+  return rows.concat(remaining, Array.from({length: unknown - remaining.length}, () => ({})));
 }
 
 export function describeStrikeStatus(status, language, now = Date.now()) {
@@ -32,7 +48,7 @@ export function describeStrikeStatus(status, language, now = Date.now()) {
 }
 
 // Fetch separately from the profile so a slow moderation response cannot delay statistics or the rest of the page.
-export function mountProfileStrikeStatus({root, modal, publicId, showDialog, language, text, request = globalThis.fetch}) {
+export function mountProfileStrikeStatus({root, modal, publicId, showDialog, language, text, onStatus, request = globalThis.fetch}) {
   if (!publicIdPattern.test(publicId)) return null;
   const lifetime = new AbortController();
   let latest = null;
@@ -43,6 +59,7 @@ export function mountProfileStrikeStatus({root, modal, publicId, showDialog, lan
     const trigger = root.querySelector('[data-profile-strike-status]');
     if (!latest || !metric || !trigger) return;
     metric.textContent = `${latest.count} / 3`;
+    onStatus?.(latest);
     // Keep the dialog's focus target available until it closes if the last strike disappears while it is open.
     trigger.hidden = latest.count === 0 && !modal.open;
   }

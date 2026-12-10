@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {describeStrikeStatus, parseStrikeStatus} from '../../src/pages/driver/strike-status.js';
+import {alignStrikeDetails, describeStrikeStatus, parseStrikeStatus} from '../../src/pages/driver/strike-status.js';
 
 const id = 'drv_000000000001';
 const deadline = '2027-02-08T13:41:32Z';
 const now = Date.parse('2026-12-10T14:00:00Z');
 const status = (count, state, next = null) => ({
   public_id: id, active_strikes: count, decay_state: state, next_decay_at: next,
+});
+
+test('keeps only the archival details of the still-active strike after retrospective expiry', () => {
+  const first = {issued_at: '2026-10-08T22:24:13+03:00', reason: 'First'};
+  const second = {issued_at: '2026-10-08T22:25:31+03:00', reason: 'Second'};
+  const parsed = parseStrikeStatus({...status(1, 'scheduled', deadline), active_issue_dates: ['2026-10-08T19:25:31Z']}, id);
+  assert.deepEqual(alignStrikeDetails([first, second], parsed), [second]);
+  assert.deepEqual(alignStrikeDetails([first, second], {count: 0, dates: []}), []);
+  assert.deepEqual(alignStrikeDetails([first, second], {count: 1, dates: []}), [{}]);
 });
 
 test('renders the Main deadline in Moscow time in both site languages', () => {

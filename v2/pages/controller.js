@@ -9,7 +9,7 @@ import {createHistoryViews} from './views/history.js?v=20261007v2pages14';
 import {markNewsRead} from '/news-read-state.js';
 import {editorialImage} from './editorial-model.js?v=20261007v2pages14';
 import {getCommunityPostKey} from '/src/pages/community/feed-model.js';
-import {createPageViews} from './views/core.js?v=20261210strikeclock1';
+import {createPageViews} from './views/core.js?v=20261210strikeclock2';
 import {createArchiveViews} from './views/archive.js?v=20261015pagination1';
 import {createChampionshipViews} from './views/championships.js?v=20261015pagination1';
 import {createEntityViews} from './views/entities.js?v=20261015pagination1';
@@ -436,12 +436,22 @@ export async function startPage(api) {
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
     }else{
-      const strikeModule=import('/src/pages/driver/strike-status.js?v=20261210strikeclock1').catch(()=>null);
+      const strikeModule=import('/src/pages/driver/strike-status.js?v=20261210strikeclock2').catch(()=>null);
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;
       for(const r of result.profile.race_history||[])if(r.car_model_id!=null)raw.car_models[r.car_model_id]=r.car_name;
       document.title=result.profile.driver+' · ASG Racing';paint();
       void strikeModule.then(module=>{
-        if(module)profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text});
+        if(!module)return;
+        const onStatus=status=>{
+          const details=view.querySelector('[data-profile-strike-details]');
+          if(!details)return;
+          const profile=result.profile;
+          const items=module.alignStrikeDetails(profile.strikes?.items,status);
+          const html=views.moderationDetails({...profile,strikes:{...profile.strikes,items}});
+          if(details.innerHTML!==html)details.innerHTML=html;
+          details.hidden=!html;
+        };
+        profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text,onStatus});
       });
     }
   } catch(error) {view.innerHTML=error.status===404?informationViews.missing(screen,state.id):informationViews.unavailable();if(error.status===404)document.title=view.querySelector('h1').textContent+' · ASG Racing';}
