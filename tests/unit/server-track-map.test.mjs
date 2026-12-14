@@ -141,7 +141,7 @@ test('only reviewed layouts use assets; other track fallback and TTL stay unchan
   assert.match(html,/ACC Race Control · MIT/);
 });
 
-test('all Race Control outlines draw sector ends and finish, including uncalibrated tracks',async()=>{
+test('all Race Control outlines draw sector ends and finish, and project live cars',async()=>{
   const {tracks}=JSON.parse(await readFile(new URL('../../assets/track-maps/race-control-source.json',import.meta.url)));
   const calibrations=JSON.parse(await readFile(new URL('../../assets/track-maps/race-control-calibration.json',import.meta.url)));
   assert.equal(Object.keys(tracks).length,19);
@@ -161,13 +161,9 @@ test('all Race Control outlines draw sector ends and finish, including uncalibra
     assert.match(html,/Start \/ finish/);
     assert.match(html,/End of sector 1/);
     assert.match(html,/End of sector 2/);
-    if(code==='monza'||Object.hasOwn(calibrations,code)) {
-      assert.match(html,/class="track-car/,code);
-    } else {
-      assert.equal(map.project,null,code);
-      assert.doesNotMatch(html,/class="track-car/,code);
-      assert.match(renderTrackMap({...input,track_map:null,drivers:[]},'ru',now),/Схема трассы/);
-    }
+    assert.ok(code==='monza'||Object.hasOwn(calibrations,code),code);
+    assert.equal(typeof map.project,'function',code);
+    assert.match(html,/class="track-car/,code);
   }
 });
 
@@ -281,4 +277,12 @@ test('Spa calibration agrees with a second independently recorded ACC lap and th
   assert.ok(bruxelles[0]>1000&&bruxelles[1]>lesCombes[1],'Bruxelles right and below Les Combes');
   const a=map.project(-670.45,-1765.92),b=map.project(-650.45,-1765.92);
   assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>5,'Off-track/pit offsets retain physical distance');
+});
+
+test('Misano projects independent ACCReplay samples onto the circuit',()=>{
+  const map=trackMapGeometry({track_code:'misano'});
+  const scale=Math.hypot(...map.worldToMap[0]);
+  for(const point of [[73.9865, 14.4372], [-259.1328, 396.719], [-285.4084, 297.2812], [36.8956, -200.35], [-331.8681, -138.4981], [420.0379, -300.3625], [495.4144, -137.7167]]) {
+    assert.ok(distanceToOutline(map.project(...point),map.points)/scale<15);
+  }
 });

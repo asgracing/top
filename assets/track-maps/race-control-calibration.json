@@ -16,5 +16,1041 @@
       "withheldP95Metres": 6.446,
       "maxMetres": 10.569
     }
+  },
+  "imola": {
+    "worldToLocal": [
+      [
+        0.0009076280049124136,
+        -1.0223541400405545
+      ],
+      [
+        1.022354140040555,
+        0.0009076280049121358
+      ]
+    ],
+    "localOffset": [
+      396.37024184850725,
+      236.59305923579265
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1965174",
+        "1965220"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1965262",
+          "points": 1452,
+          "p95Metres": 2.47,
+          "maxMetres": 3.18
+        },
+        {
+          "lap": "1965297",
+          "points": 1463,
+          "p95Metres": 3.02,
+          "maxMetres": 4.47
+        },
+        {
+          "lap": "1965387",
+          "points": 1656,
+          "p95Metres": 3.39,
+          "maxMetres": 5.02
+        },
+        {
+          "lap": "1965399",
+          "points": 1471,
+          "p95Metres": 2.4,
+          "maxMetres": 3.22
+        },
+        {
+          "lap": "1965498",
+          "points": 1471,
+          "p95Metres": 2.66,
+          "maxMetres": 5.95
+        },
+        {
+          "lap": "1965517",
+          "points": 1489,
+          "p95Metres": 3.03,
+          "maxMetres": 7.27
+        }
+      ]
+    }
+  },
+  "brands_hatch": {
+    "worldToLocal": [
+      [
+        0.0036312207983825342,
+        -1.0096123511664663
+      ],
+      [
+        1.0096123511664665,
+        0.0036312207983828686
+      ]
+    ],
+    "localOffset": [
+      391.4749774994693,
+      -139.43697239015924
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1965986",
+        "1965996"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1966055",
+          "points": 1218,
+          "p95Metres": 2.98,
+          "maxMetres": 4.3
+        },
+        {
+          "lap": "1975445",
+          "points": 2277,
+          "p95Metres": 5.8,
+          "maxMetres": 6.49
+        },
+        {
+          "lap": "2018524",
+          "points": 2811,
+          "p95Metres": 3.02,
+          "maxMetres": 4.0
+        },
+        {
+          "lap": "2018690",
+          "points": 2801,
+          "p95Metres": 2.53,
+          "maxMetres": 3.58
+        },
+        {
+          "lap": "2024879",
+          "points": 1183,
+          "p95Metres": 2.93,
+          "maxMetres": 5.27
+        },
+        {
+          "lap": "2033956",
+          "points": 2893,
+          "p95Metres": 4.52,
+          "maxMetres": 9.2
+        }
+      ]
+    }
+  },
+  "paul_ricard": {
+    "worldToLocal": [
+      [
+        -0.001194092342975024,
+        -1.0217101505746413
+      ],
+      [
+        1.0217101505746413,
+        -0.0011940923429750226
+      ]
+    ],
+    "localOffset": [
+      1521.5245668559867,
+      1789.4995541254516
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1996472",
+        "1996479"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1996503",
+          "points": 2585,
+          "p95Metres": 5.18,
+          "maxMetres": 6.56
+        },
+        {
+          "lap": "1996524",
+          "points": 3266,
+          "p95Metres": 8.87,
+          "maxMetres": 23.64
+        },
+        {
+          "lap": "1996527",
+          "points": 3114,
+          "p95Metres": 8.44,
+          "maxMetres": 14.54
+        },
+        {
+          "lap": "2027066",
+          "points": 1616,
+          "p95Metres": 4.81,
+          "maxMetres": 7.61
+        },
+        {
+          "lap": "2103431",
+          "points": 3325,
+          "p95Metres": 5.12,
+          "maxMetres": 7.2
+        },
+        {
+          "lap": "2130325",
+          "points": 2896,
+          "p95Metres": 5.46,
+          "maxMetres": 7.75
+        }
+      ]
+    }
+  },
+  "valencia": {
+    "worldToLocal": [
+      [
+        -0.009555966459751585,
+        -1.0186029569456427
+      ],
+      [
+        1.0186029569456427,
+        -0.009555966459751618
+      ]
+    ],
+    "localOffset": [
+      -211.8318552772238,
+      -329.4764304950219
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2024868",
+        "2103313"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2103316",
+          "points": 902,
+          "p95Metres": 4.18,
+          "maxMetres": 6.51
+        },
+        {
+          "lap": "2276328",
+          "points": 1297,
+          "p95Metres": 4.85,
+          "maxMetres": 5.64
+        },
+        {
+          "lap": "2360729",
+          "points": 915,
+          "p95Metres": 4.14,
+          "maxMetres": 5.16
+        },
+        {
+          "lap": "2596852",
+          "points": 1299,
+          "p95Metres": 4.73,
+          "maxMetres": 8.23
+        },
+        {
+          "lap": "2596861",
+          "points": 1299,
+          "p95Metres": 4.62,
+          "maxMetres": 6.06
+        },
+        {
+          "lap": "2612762",
+          "points": 909,
+          "p95Metres": 5.39,
+          "maxMetres": 7.08
+        }
+      ]
+    }
+  },
+  "zandvoort": {
+    "worldToLocal": [
+      [
+        0.003278202728199448,
+        -1.0166961776926253
+      ],
+      [
+        1.016696177692625,
+        0.0032782027281997965
+      ]
+    ],
+    "localOffset": [
+      49.561723830846546,
+      -236.89051161821683
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1974885",
+        "1974889"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2067473",
+          "points": 1353,
+          "p95Metres": 2.85,
+          "maxMetres": 4.68
+        },
+        {
+          "lap": "2103210",
+          "points": 2573,
+          "p95Metres": 2.75,
+          "maxMetres": 4.51
+        },
+        {
+          "lap": "2153629",
+          "points": 1367,
+          "p95Metres": 3.12,
+          "maxMetres": 4.49
+        },
+        {
+          "lap": "2191877",
+          "points": 1366,
+          "p95Metres": 3.21,
+          "maxMetres": 4.78
+        },
+        {
+          "lap": "2261168",
+          "points": 2598,
+          "p95Metres": 2.97,
+          "maxMetres": 4.79
+        },
+        {
+          "lap": "2273420",
+          "points": 1362,
+          "p95Metres": 3.1,
+          "maxMetres": 4.7
+        }
+      ]
+    }
+  },
+  "zolder": {
+    "worldToLocal": [
+      [
+        -0.0001826509969190289,
+        -1.0183201949802698
+      ],
+      [
+        1.0183201949802696,
+        -0.00018265099691891227
+      ]
+    ],
+    "localOffset": [
+      1053.3888563064706,
+      1341.2730455753974
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2067460",
+        "2103233"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2153656",
+          "points": 1261,
+          "p95Metres": 1.86,
+          "maxMetres": 3.76
+        },
+        {
+          "lap": "2176638",
+          "points": 530,
+          "p95Metres": 1.97,
+          "maxMetres": 2.96
+        },
+        {
+          "lap": "2188030",
+          "points": 2611,
+          "p95Metres": 7.41,
+          "maxMetres": 16.31
+        },
+        {
+          "lap": "2188325",
+          "points": 2268,
+          "p95Metres": 2.41,
+          "maxMetres": 4.47
+        },
+        {
+          "lap": "2191854",
+          "points": 1256,
+          "p95Metres": 1.96,
+          "maxMetres": 3.75
+        },
+        {
+          "lap": "2235681",
+          "points": 2278,
+          "p95Metres": 2.76,
+          "maxMetres": 7.31
+        }
+      ]
+    }
+  },
+  "cota": {
+    "worldToLocal": [
+      [
+        -0.0007581283680390324,
+        -1.0188464140374178
+      ],
+      [
+        1.018846414037418,
+        -0.0007581283680391702
+      ]
+    ],
+    "localOffset": [
+      79.21217779680447,
+      631.398679163129
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1974641",
+        "2009935"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2009970",
+          "points": 842,
+          "p95Metres": 8.64,
+          "maxMetres": 9.94
+        },
+        {
+          "lap": "2009976",
+          "points": 1221,
+          "p95Metres": 7.28,
+          "maxMetres": 9.38
+        },
+        {
+          "lap": "2010005",
+          "points": 765,
+          "p95Metres": 8.88,
+          "maxMetres": 10.21
+        },
+        {
+          "lap": "2010037",
+          "points": 1252,
+          "p95Metres": 7.22,
+          "maxMetres": 8.7
+        },
+        {
+          "lap": "2010094",
+          "points": 1163,
+          "p95Metres": 7.99,
+          "maxMetres": 9.78
+        },
+        {
+          "lap": "2010167",
+          "points": 951,
+          "p95Metres": 7.31,
+          "maxMetres": 8.85
+        }
+      ]
+    }
+  },
+  "donington": {
+    "worldToLocal": [
+      [
+        0.0005770872078877755,
+        -1.017888504804873
+      ],
+      [
+        1.017888504804873,
+        0.0005770872078875493
+      ]
+    ],
+    "localOffset": [
+      -89.84617723944307,
+      -226.46530198340824
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1972357",
+        "2027074"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2082491",
+          "points": 2103,
+          "p95Metres": 3.13,
+          "maxMetres": 4.61
+        },
+        {
+          "lap": "2101599",
+          "points": 1239,
+          "p95Metres": 2.96,
+          "maxMetres": 4.53
+        },
+        {
+          "lap": "2114936",
+          "points": 2232,
+          "p95Metres": 3.01,
+          "maxMetres": 5.65
+        },
+        {
+          "lap": "2115045",
+          "points": 2236,
+          "p95Metres": 3.49,
+          "maxMetres": 4.87
+        },
+        {
+          "lap": "2135392",
+          "points": 2441,
+          "p95Metres": 4.31,
+          "maxMetres": 5.84
+        },
+        {
+          "lap": "2135415",
+          "points": 2381,
+          "p95Metres": 2.46,
+          "maxMetres": 4.01
+        }
+      ]
+    }
+  },
+  "hungaroring": {
+    "worldToLocal": [
+      [
+        -0.0003904504981847486,
+        -1.0179878654500554
+      ],
+      [
+        1.0179878654500554,
+        -0.0003904504981847717
+      ]
+    ],
+    "localOffset": [
+      -565.7308804062757,
+      -93.52050225136543
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1973567",
+        "1975260"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1975367",
+          "points": 1252,
+          "p95Metres": 5.78,
+          "maxMetres": 8.07
+        },
+        {
+          "lap": "1987904",
+          "points": 1800,
+          "p95Metres": 3.94,
+          "maxMetres": 6.53
+        },
+        {
+          "lap": "1988561",
+          "points": 2734,
+          "p95Metres": 3.7,
+          "maxMetres": 6.78
+        },
+        {
+          "lap": "1988565",
+          "points": 2650,
+          "p95Metres": 3.1,
+          "maxMetres": 5.56
+        },
+        {
+          "lap": "1988626",
+          "points": 1359,
+          "p95Metres": 4.9,
+          "maxMetres": 6.38
+        },
+        {
+          "lap": "1996758",
+          "points": 2685,
+          "p95Metres": 4.43,
+          "maxMetres": 6.9
+        }
+      ]
+    }
+  },
+  "indianapolis": {
+    "worldToLocal": [
+      [
+        0.003169204542913234,
+        -1.0131505552810087
+      ],
+      [
+        1.013150555281009,
+        0.003169204542912875
+      ]
+    ],
+    "localOffset": [
+      -253.40252391477912,
+      -372.8283449853948
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2101590",
+        "2130274"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2153569",
+          "points": 1367,
+          "p95Metres": 4.89,
+          "maxMetres": 7.55
+        },
+        {
+          "lap": "2191837",
+          "points": 1363,
+          "p95Metres": 4.75,
+          "maxMetres": 7.17
+        },
+        {
+          "lap": "2204525",
+          "points": 2520,
+          "p95Metres": 5.52,
+          "maxMetres": 9.09
+        },
+        {
+          "lap": "2273467",
+          "points": 1372,
+          "p95Metres": 4.66,
+          "maxMetres": 7.05
+        },
+        {
+          "lap": "2369105",
+          "points": 573,
+          "p95Metres": 5.76,
+          "maxMetres": 7.57
+        },
+        {
+          "lap": "2369147",
+          "points": 866,
+          "p95Metres": 5.71,
+          "maxMetres": 7.24
+        }
+      ]
+    }
+  },
+  "misano": {
+    "worldToLocal": [
+      [
+        -0.0006630707485661312,
+        -1.009640242428222
+      ],
+      [
+        1.009640242428222,
+        -0.0006630707485661449
+      ]
+    ],
+    "localOffset": [
+      15.74591088580264,
+      97.36760652614934
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1973468",
+        "1973513"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1973523",
+          "points": 2627,
+          "p95Metres": 7.91,
+          "maxMetres": 9.29
+        },
+        {
+          "lap": "1979213",
+          "points": 2503,
+          "p95Metres": 8.54,
+          "maxMetres": 10.05
+        },
+        {
+          "lap": "1979245",
+          "points": 1399,
+          "p95Metres": 9.27,
+          "maxMetres": 11.81
+        },
+        {
+          "lap": "2014739",
+          "points": 888,
+          "p95Metres": 8.85,
+          "maxMetres": 12.79
+        },
+        {
+          "lap": "2018863",
+          "points": 2526,
+          "p95Metres": 7.64,
+          "maxMetres": 8.95
+        },
+        {
+          "lap": "2027813",
+          "points": 2519,
+          "p95Metres": 8.89,
+          "maxMetres": 10.6
+        }
+      ]
+    }
+  },
+  "oulton_park": {
+    "worldToLocal": [
+      [
+        0.00032183100423819895,
+        -1.0060372654102345
+      ],
+      [
+        1.0060372654102347,
+        0.0003218310042382989
+      ]
+    ],
+    "localOffset": [
+      359.69354787966824,
+      268.0468234808503
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2067503",
+        "2101580"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2153443",
+          "points": 1327,
+          "p95Metres": 4.38,
+          "maxMetres": 6.06
+        },
+        {
+          "lap": "2164903",
+          "points": 2453,
+          "p95Metres": 4.57,
+          "maxMetres": 6.55
+        },
+        {
+          "lap": "2164915",
+          "points": 2637,
+          "p95Metres": 4.81,
+          "maxMetres": 8.47
+        },
+        {
+          "lap": "2164926",
+          "points": 930,
+          "p95Metres": 4.43,
+          "maxMetres": 5.74
+        },
+        {
+          "lap": "2164931",
+          "points": 953,
+          "p95Metres": 3.52,
+          "maxMetres": 4.75
+        },
+        {
+          "lap": "2164940",
+          "points": 2447,
+          "p95Metres": 4.08,
+          "maxMetres": 5.89
+        }
+      ]
+    }
+  },
+  "silverstone": {
+    "worldToLocal": [
+      [
+        0.0032485581166159403,
+        -1.0174140891208658
+      ],
+      [
+        1.0174140891208658,
+        0.0032485581166159477
+      ]
+    ],
+    "localOffset": [
+      866.1232959885951,
+      78.79576179715419
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2024894",
+        "2103372"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2125440",
+          "points": 1586,
+          "p95Metres": 6.55,
+          "maxMetres": 9.79
+        },
+        {
+          "lap": "2125640",
+          "points": 1149,
+          "p95Metres": 6.74,
+          "maxMetres": 9.84
+        },
+        {
+          "lap": "2125664",
+          "points": 1271,
+          "p95Metres": 6.87,
+          "maxMetres": 9.96
+        },
+        {
+          "lap": "2125736",
+          "points": 3248,
+          "p95Metres": 7.34,
+          "maxMetres": 11.75
+        },
+        {
+          "lap": "2126345",
+          "points": 1312,
+          "p95Metres": 6.36,
+          "maxMetres": 10.58
+        },
+        {
+          "lap": "2126355",
+          "points": 2482,
+          "p95Metres": 7.19,
+          "maxMetres": 10.8
+        }
+      ]
+    }
+  },
+  "snetterton": {
+    "worldToLocal": [
+      [
+        -0.0059915669953658655,
+        -1.0097839051074478
+      ],
+      [
+        1.0097839051074475,
+        -0.005991566995365993
+      ]
+    ],
+    "localOffset": [
+      -180.19512468344578,
+      -152.36328244654584
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2027056",
+        "2101606"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2153547",
+          "points": 1520,
+          "p95Metres": 4.29,
+          "maxMetres": 6.71
+        },
+        {
+          "lap": "2169519",
+          "points": 1519,
+          "p95Metres": 4.45,
+          "maxMetres": 6.61
+        },
+        {
+          "lap": "2273408",
+          "points": 1517,
+          "p95Metres": 4.52,
+          "maxMetres": 7.2
+        }
+      ]
+    }
+  },
+  "suzuka": {
+    "worldToLocal": [
+      [
+        0.0026713100665802137,
+        -1.014011289562779
+      ],
+      [
+        1.0140112895627793,
+        0.0026713100665805554
+      ]
+    ],
+    "localOffset": [
+      72.39320720155597,
+      641.385012739304
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2024853",
+        "2028149"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2103436",
+          "points": 3516,
+          "p95Metres": 5.73,
+          "maxMetres": 9.38
+        },
+        {
+          "lap": "2113482",
+          "points": 1700,
+          "p95Metres": 5.7,
+          "maxMetres": 8.81
+        },
+        {
+          "lap": "2113489",
+          "points": 1695,
+          "p95Metres": 5.81,
+          "maxMetres": 10.03
+        },
+        {
+          "lap": "2135665",
+          "points": 1298,
+          "p95Metres": 8.76,
+          "maxMetres": 9.7
+        },
+        {
+          "lap": "2135676",
+          "points": 1206,
+          "p95Metres": 8.41,
+          "maxMetres": 10.23
+        },
+        {
+          "lap": "2135684",
+          "points": 1332,
+          "p95Metres": 5.6,
+          "maxMetres": 9.24
+        }
+      ]
+    }
+  },
+  "watkins_glen": {
+    "worldToLocal": [
+      [
+        -1.308799502650403e-06,
+        -1.0271179853069818
+      ],
+      [
+        1.0271179853069818,
+        -1.3087995028752973e-06
+      ]
+    ],
+    "localOffset": [
+      -586.8224308800951,
+      1135.0545646545324
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "2024992",
+        "2025012"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "2025032",
+          "points": 2951,
+          "p95Metres": 3.21,
+          "maxMetres": 4.7
+        },
+        {
+          "lap": "2025038",
+          "points": 1359,
+          "p95Metres": 3.61,
+          "maxMetres": 4.65
+        },
+        {
+          "lap": "2025049",
+          "points": 1197,
+          "p95Metres": 3.33,
+          "maxMetres": 4.49
+        },
+        {
+          "lap": "2025052",
+          "points": 2267,
+          "p95Metres": 3.91,
+          "maxMetres": 5.12
+        },
+        {
+          "lap": "2025072",
+          "points": 1367,
+          "p95Metres": 3.18,
+          "maxMetres": 6.77
+        },
+        {
+          "lap": "2025080",
+          "points": 1034,
+          "p95Metres": 3.77,
+          "maxMetres": 5.47
+        }
+      ]
+    }
+  },
+  "laguna_seca": {
+    "worldToLocal": [
+      [
+        -0.003010396748482277,
+        -1.016993551705468
+      ],
+      [
+        1.0169935517054682,
+        -0.003010396748481907
+      ]
+    ],
+    "localOffset": [
+      240.18727564597822,
+      -304.73645399996633
+    ],
+    "reference": {
+      "source": "ACCReplay",
+      "fitLaps": [
+        "1968044",
+        "1996692"
+      ],
+      "method": "Similarity ICP, both limits and two laps, 400 samples each",
+      "checks": [
+        {
+          "lap": "1996699",
+          "points": 2211,
+          "p95Metres": 4.35,
+          "maxMetres": 5.25
+        },
+        {
+          "lap": "1996728",
+          "points": 854,
+          "p95Metres": 3.46,
+          "maxMetres": 4.98
+        },
+        {
+          "lap": "2017843",
+          "points": 1623,
+          "p95Metres": 4.72,
+          "maxMetres": 5.77
+        },
+        {
+          "lap": "2018853",
+          "points": 2424,
+          "p95Metres": 4.82,
+          "maxMetres": 6.13
+        },
+        {
+          "lap": "2027091",
+          "points": 1166,
+          "p95Metres": 4.2,
+          "maxMetres": 5.9
+        },
+        {
+          "lap": "2101627",
+          "points": 1178,
+          "p95Metres": 4.41,
+          "maxMetres": 5.86
+        }
+      ]
+    }
   }
 }

@@ -40,6 +40,8 @@ try {
           world_x:world_x+(i===0?reads:0),world_z,
           coordinates_source:'acc-native-world-xz',position_observed_at:observed,position_age_ms:20,
           pit_state:'on_track',pit_observed_at:observed}));
+        const misanoPoints=[[73.9865, 14.4372], [-259.1328, 396.719], [-285.4084, 297.2812], [36.8956, -200.35], [-331.8681, -138.4981], [420.0379, -300.3625], [495.4144, -137.7167]];
+        const misanoDrivers=drivers.map((d,i)=>({...d,world_x:misanoPoints[i][0],world_z:misanoPoints[i][1]}));
         const row={source:'acc-local-telemetry',status:'online',telemetry_state:'live',
           roster_complete:true,source_age_ms:0,observed_at:observed,updated_at:observed,
           players_online:7,drivers_connected:7,driver_capacity:34,track:'monza',track_code:'monza',
@@ -47,9 +49,9 @@ try {
         return route.fulfill({status:200,json:{schema_version:3,source:'asg-live-telemetry-status',updated_at:observed,
           servers:{main:{...row,id:'main',name:'Monza Main'},sunset:{...row,id:'sunset',name:'Monza Sunset',
             track_map:{source:'acc-native-complete-lap',points:Array.from({length:20},(_,n)=>[100*Math.cos(n),100*Math.sin(n)])}},
-            hourly:{...row,id:'hourly',name:'Silverstone Hourly',track:'silverstone',track_code:'silverstone'}}}});
+            hourly:{...row,id:'hourly',name:'Misano Hourly',track:'misano',track_code:'misano',drivers:misanoDrivers,classification:misanoDrivers}}}});
       }
-      return tools.fixture(route,[]);
+      return tools.fixture(route,[],{signed:true});
     });
     await page.goto(tools.base+(lang==='en'?'/en/':'/'),{waitUntil:'domcontentloaded'});
     await page.locator('#v2-servers [data-server="main"]').waitFor();
@@ -82,13 +84,15 @@ try {
       await page.waitForFunction(()=>!document.querySelector('#v2-modal')?.open);
     }
     await page.locator('#v2-servers [data-server="hourly"]').click();
-    const staticMap=page.locator('#v2-modal .server-track-map[data-track-map="silverstone"]');
-    await staticMap.waitFor();
-    assert.equal(await staticMap.locator('.track-timing-mark').count(),3);
-    assert.equal(await staticMap.locator('.track-car').count(),0);
-    assert.match(await staticMap.textContent(),lang==='ru'?/Схема трассы/:/Circuit map/);
-    await page.screenshot({path:path.join(taskScratchPath('browser'),`silverstone-${lang}-${width}.png`)});
-    reports.push({lang,width,key:'hourly',fixedMap:true,markers:0,timingMarks:3});
+    const misanoMap=page.locator('#v2-modal .server-track-map[data-track-map="misano"]');
+    await misanoMap.waitFor();
+    if(!await misanoMap.evaluate(el=>el.open))await misanoMap.locator('summary').click();
+    await misanoMap.scrollIntoViewIfNeeded();
+    assert.equal(await misanoMap.locator('.track-timing-mark').count(),3);
+    assert.equal(await misanoMap.locator('.track-car').count(),7);
+    assert.match(await misanoMap.textContent(),lang==='ru'?/Машины на трассе/:/Cars on track/);
+    await page.screenshot({path:path.join(taskScratchPath('browser'),`misano-${lang}-${width}.png`)});
+    reports.push({lang,width,key:'hourly',fixedMap:true,markers:7,timingMarks:3});
     assert.deepEqual(errors,[]);await page.close();
   }
   assert.equal(trackMapGeometry({track_code:'monza'}).points.length,201);
