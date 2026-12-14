@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "revision": "2113b00bbfc6ad58e48907e93fee79a5938951fb",
-  "builtAt": "2026-12-10T15:04:56.661Z",
+  "revision": "fbafcf447374435e04dd988a9882c5cf085c0bf0",
+  "builtAt": "2026-12-14T13:30:15.448Z",
   "rollbackArtifact": "../v2-root-release-candidate.previous",
   "worktreeDirty": false,
   "siteLayout": "root-release-candidate",
-  "sourceSnapshotSha256": "f7b204f7267ea954a66d780412ea95f8e371609898dc3550ff955058806e4f2a"
+  "sourceSnapshotSha256": "7d3f9baa0f23008d4b76d6ee3345f4b1d2223ca360dc2f0d5f7ff73e7e1475ec"
 }
