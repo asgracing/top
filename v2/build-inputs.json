@@ -36,7 +36,7 @@
     },
     {
       "path": "assets/track-maps/race-control.js",
-      "sha256": "951ad42d98fbb91299742da9992ee6e954d1f470a284997e5f80e676ecb35671"
+      "sha256": "1d1282a5fe980e7ccb8af5bc5bbe23267bb30edee46869cb0801a6ebecb98243"
     },
     {
       "path": "assets/track-maps/spa.js",
@@ -188,7 +188,7 @@
     },
     {
       "path": "src/features/server-status/track-map.js",
-      "sha256": "af7dbff9723c8cfcacd0d4b8649a334fbaab3597b44128ce2f9f0089ba04c278"
+      "sha256": "9336673dde28e23e4b4ed783a07e028f9d867d7bad90466c9b3b56b7ce25aa43"
     },
     {
       "path": "src/features/stats/table-engine.js",
