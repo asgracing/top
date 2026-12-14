@@ -84,8 +84,11 @@ const additional = Object.entries(tracks).filter(([code]) => code !== 'monza').m
     map.worldToMap = calibration.worldToLocal.map(row => row.map(value => roundProjection(value * scale)));
     map.worldOffset = calibration.localOffset.map((value, axis) => roundProjection(value * scale + offset[axis]));
   }
-  return `  ${JSON.stringify(code)}: ${JSON.stringify(map)}`;
+  // Keep shared attribution and viewport once in the browser module.
+  const {source: attribution, viewBox: viewport, ...geometry} = map;
+  return `  ${JSON.stringify(code)}: {source,viewBox,${JSON.stringify(geometry).slice(1)}`;
 });
 await writeFile(resolve(directory, 'monza.js'), header + `export const MONZA_MAP = ${JSON.stringify(monza)};\n`);
 await writeFile(resolve(directory, 'race-control.js'), header +
+  `const source = ${JSON.stringify(source)};\nconst viewBox = ${JSON.stringify(viewBox)};\n` +
   `export const RACE_CONTROL_MAPS = {\n${additional.join(',\n')}\n};\n`);
