@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "59fdd892a5482a3a0b243b3445bb5724ef84126e",
+  "revision": "f3d745b95678bbfd60a5b53fc8579a3b86132b33",
   "files": 1667,
-  "bytes": 226802371,
+  "bytes": 226801354,
   "assets": [
     {
       "path": "404.html",
@@ -7736,13 +7736,13 @@
     },
     {
       "path": "v2/pages/moderation/board-live.js",
-      "bytes": 54422,
-      "sha256": "43ef7dc0ba73c3f47786c54d7264859b942c3caa67d65c2a3f6cf3dbbeae4cd1"
+      "bytes": 53405,
+      "sha256": "02948d7ac8a3c5f3a4746c290dd0a309a34a5e3cef6cd34463fe6037521bbede"
     },
     {
       "path": "v2/pages/moderation/moderation-live.js",
       "bytes": 11966,
-      "sha256": "6429c7f47bc6008aa61f5050c1bb6d14a8f01b28723d51cc814b9e3090980d06"
+      "sha256": "003eecd2ded41875ebe170d4c290c99ef6cd16d479d5daefa3e323c0345560d1"
     },
     {
       "path": "v2/pages/pagination.js",
