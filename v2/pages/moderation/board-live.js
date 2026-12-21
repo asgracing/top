@@ -207,12 +207,12 @@ export function mount(host) {
       )
     );
   }
-  function commit(a) {
+  function commit(a, action = "edit") {
     if (!valid(a)) throw Error("Неверные поля");
     undo.push(rows);
     if (undo.length > 24) undo.shift();
     rows = a;
-    persist();
+    persist(action);
   }
   function clearFilters() {
     for (let k of ["search", "area", "priority", "who", "stage", "markFilter"])
@@ -556,7 +556,7 @@ export function mount(host) {
   $("undo").onclick = () => {
     if (undo.length) {
       rows = undo.pop();
-      persist();
+      persist("undo");
       message("Отмена…");
     }
   };
@@ -652,7 +652,7 @@ export function mount(host) {
   $("apply").onclick = () => {
     if (pending && confirm("Заменить задачи общей доски из файла?")) {
       clearFilters();
-      commit(pending);
+      commit(pending, "restore");
       $("copies").close();
       message("Восстановление…");
     }
@@ -982,13 +982,13 @@ export function mount(host) {
       reading = false;
     }
   }
-  async function persist() {
+  async function persist(action) {
     saving = true;
     draw();
     $("kb").inert = true;
     $("saveinfo").textContent = "Сохраняем…";
     try {
-      const data = JSON.stringify({ version, rows });
+      const data = JSON.stringify({ version, rows, action });
       const body = window.CompressionStream
         ? await new Response(
             new Blob([data])
@@ -1005,6 +1005,8 @@ export function mount(host) {
         body,
       });
       if (result.version !== version + 1) throw Error();
+      // Keep the server's author attribution in the open board and exports.
+      if (valid(result.rows)) rows = result.rows;
       version = result.version;
       $("kb").inert = false;
       info();
