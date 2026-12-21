@@ -80,7 +80,7 @@
     },
     {
       "path": "scripts/build-v2.mjs",
-      "sha256": "976f3818bea0e9261de58205c41cfea144d9100311295fa0aea0b4d4ad6bffc4"
+      "sha256": "7f7f66d4e4e1fc5d2a27a1687527a029199e10bc09185a0d1e333fd63c5667c2"
     },
     {
       "path": "scripts/faq-page.mjs",

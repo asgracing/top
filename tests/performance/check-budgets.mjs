@@ -118,6 +118,8 @@ const metrics = {
   raceResultContextJavaScriptBytes,
   raceResultContextStylesheetBytes,
   moderationJavaScriptBytes,
+  moderationNavigationBytes: await textBytes("v2/pages/moderation/moderation-live.js"),
+  moderationBoardBytes: await textBytes("v2/pages/moderation/board-live.js"),
   moderationStylesheetBytes,
   portalOpsJavaScriptBytes,
   portalOpsStylesheetBytes,

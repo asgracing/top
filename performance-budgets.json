@@ -34,6 +34,8 @@
   "labAccountStylesheetBytes": 3000,
   "stylesheetsBytes": 418000,
   "moderationJavaScriptBytes": 29900,
+  "moderationNavigationBytes": 12500,
+  "moderationBoardBytes": 56000,
   "moderationStylesheetBytes": 5000,
   "portalOpsJavaScriptBytes": 74000,
   "portalOpsStylesheetBytes": 12000,
