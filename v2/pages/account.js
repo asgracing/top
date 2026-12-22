@@ -86,25 +86,12 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
     const clubs=body.querySelector('.account-clubs-teams');
     if(clubs){
       clubs.classList.add('panel');
-      let memberships=clubs.querySelector('.account-memberships');
-      if(auth.clubsTeams?.enabled){
-      if(!memberships){memberships=document.createElement('div');memberships.className='account-memberships';clubs.querySelector('.account-muted')?.replaceWith(memberships);}
-      for(const kind of ['club','team'])if(!auth.clubsTeams?.[kind]){
-        const placeholder=document.createElement('div');placeholder.className='account-membership';
-        placeholder.innerHTML=`<b>${kind==='club'?text('Мой клуб','My club'):text('Моя команда','My team')}</b>${empty(kind==='club'?text('Вы пока не состоите в клубе.','You have not joined a club.'):text('Вы пока не состоите в команде.','You have not joined a team.'))}`;
-        const create=clubs.querySelector(`[data-ct-mode="create"][data-ct-type="${kind}"]`);if(create)placeholder.append(create);memberships.append(placeholder);
-      }
-      }
-      const title=clubs.querySelector('h2');title.textContent=text('Мой клуб и команда','My club & team');
-      const requests=document.createElement('div');requests.innerHTML=panel(text('Заявки и приглашения','Requests & invitations'),'');
-      const requestBody=requests.querySelector('.control-panel-body');
-      clubs.querySelectorAll(':scope>.account-membership-actions,:scope>.account-membership-request').forEach(n=>requestBody.append(n));
-      if(!requestBody.children.length)requestBody.innerHTML=empty(auth.clubsTeams?.enabled?text('Нет ожидающих заявок и приглашений.','No pending requests or invitations.'):text('Данные заявок пока недоступны.','Request data is currently unavailable.'));
+      // account.js renders the whole club/team section (cards, own requests, leader panel); only the ledger moves right.
       const ledger=clubs.querySelector('.account-operation-list');
       const operationCard=document.createElement('div');operationCard.innerHTML=panel(text('Последние операции','Recent operations'),'');
       const operationBody=operationCard.querySelector('.control-panel-body');
       if(ledger){ledger.querySelector('h3')?.remove();operationBody.append(ledger);}else operationBody.innerHTML=empty(auth.clubsTeams?.enabled?text('Операций пока нет.','No operations yet.'):text('Данные операций пока недоступны.','Operation data is currently unavailable.'));
-      left.append(clubs,requests.firstElementChild);right.append(operationCard.firstElementChild);
+      left.append(clubs);right.append(operationCard.firstElementChild);
     }else left.innerHTML=panel(text('Мой клуб и команда','My club & team'),empty(text('Связанный профиль пилота появится после импорта результатов гонок.','Your linked driver profile will appear after race results are imported.')));
     const widget=document.createElement('div');widget.innerHTML=panel(text('Виджет пилота','Driver widget'),empty(text('Настройте отображение пилота для трансляции.','Configure the driver display for your stream.')));
     const widgetBody=widget.querySelector('.control-panel-body');
@@ -125,8 +112,8 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
       profiles.get(key).then(({detail,assetUrl})=>{
         if(!nativeRoot.contains(link)||currentAuth?.driver?.publicId!==auth.driver?.publicId)return;
         if(assetUrl){const image=new Image();image.src=assetUrl;image.alt='';image.width=46;image.height=46;image.className='account-membership-logo';image.addEventListener('error',()=>image.hidden=true,{once:true});link.prepend(image);}
-        const description=document.createElement('p');description.className='page-help';description.textContent=detail['description_'+language]||'';link.after(description);
-        const count=document.createElement('small');count.textContent=text('Пилотов: ','Drivers: ')+detail.roster.length;description.after(count);
+        // The card stays short: logo and roster size; the description lives on the public page.
+        const count=document.createElement('small');count.className='account-membership-count';count.textContent=text('Пилотов: ','Drivers: ')+detail.roster.length;link.after(count);
       }).catch(()=>{profiles.delete(key);});
     }
   }

@@ -8,8 +8,6 @@ import {
   ClubsTeamsCommandError,
   buildCreateEntityCommand,
   buildMembershipLeaveCommand,
-  buildMembershipInviteBatchCommands,
-  buildMembershipRemoveCommand,
   buildMembershipRequestCommand,
   buildMembershipResolveCommand,
   buildTeamClubDetachCommand,
@@ -19,7 +17,9 @@ import {
   buildReviseEntityCommand,
   normalizeCommandResponse
 } from "./clubs-teams-command-model.js?v=20261116paragraphs1";
-import { createPilotSearch } from "./pilot-search-model.js?v=20261111readers1";
+import { createDeliveryStatus, followCommand } from "./clubs-teams-delivery.js?v=20261222clubs1";
+import { MANAGE_COPY, mountManageTab, renderManagePanel } from "./clubs-teams-manage.js?v=20261222clubs1";
+import { membershipActionId } from "../../features/auth/clubs-teams-auth-model.js?v=20261103clubs1";
 import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js?v=20260813logo2";
 import { mountDriverOverlayManager } from "../../../account/driver-overlay.js?v=20260927overlay1";
 import { mountRaceNumberPicker } from "./race-number-picker.js?v=20261031retention1";
@@ -53,9 +53,6 @@ const COPY = {
     pendingOperations: "Pending operations",
     recentOperations: "Recent operations",
     pendingRevision: "Changes awaiting review",
-    ctRole_head: "Head",
-    ctRole_captain: "Captain",
-    ctRole_member: "Member",
     ctStatus_pending: "Pending",
     ctStatus_leased: "Processing",
     ctStatus_applied: "Applied",
@@ -89,11 +86,6 @@ const COPY = {
     logoSubmit: "Send logo for moderation",
     logoQueued: "The logo is queued for secure processing.",
     logoModerationPending: "The logo was processed and is awaiting administrator approval.",
-    logoStatus_pending: "Logo awaiting moderation",
-    logoStatus_approved: "Logo approved",
-    logoStatus_rejected: "Logo rejected",
-    logoStatus_superseded: "Logo replaced by a newer revision",
-    logoRejectedReason: value => `Moderator comment: ${value}`,
     logoInvalid: "Choose a valid square PNG or JPEG within 1024×1024 and 200 KiB.",
     logoTooLarge: "The image exceeds the 200 KiB limit.",
     logoNotSquare: "The logo must be square.",
@@ -122,21 +114,9 @@ const COPY = {
     manageRoster: value => `Manage ${value} roster`,
     invitePilot: "Invite pilot",
     inviteSent: "Invitation sent",
-    selectedPilots: (count, limit) => `${count} of ${limit} selected`,
-    sendBatchInvites: count => `Send ${count} invitation${count === 1 ? "" : "s"}`,
-    confirmBatchInvites: count => `Send ${count} independent invitation${count === 1 ? "" : "s"}?`,
-    batchInvitesQueued: (queued, total) => `${queued} of ${total} invitations were queued.`,
-    batchInvitesRejected: names => `Not queued: ${names}.`,
-    batchInviteLimit: limit => `You can select up to ${limit} pilots in this batch.`,
-    teamInviteFull: "All four team places are occupied or reserved by pending invitations.",
-    pilotSearch: "Search by pilot name",
-    pilotSearchCount: count => `${count} pilots found`,
-    showMorePilots: count => `Show ${count} more`,
-    noPilotResults: "No matching available pilots.",
     removeMember: "Remove",
     confirmRemove: value => `Remove ${value} from this roster?`,
     confirmInvite: value => `Invite ${value}?`,
-    rosterUnavailable: "The current roster or pilot index is unavailable.",
     teamClubActions: "Team and club affiliation",
     teamClubRequest: "Affiliation request",
     teamClubInvitation: "Club invitation",
@@ -217,7 +197,6 @@ const COPY = {
   },
   ru: {
     inviteSent: "\u041f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e",
-    teamInviteFull: "\u0412\u0441\u0435 \u0447\u0435\u0442\u044b\u0440\u0435 \u043c\u0435\u0441\u0442\u0430 \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0435 \u0437\u0430\u043d\u044f\u0442\u044b \u0438\u043b\u0438 \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u043e\u0436\u0438\u0434\u0430\u044e\u0449\u0438\u043c\u0438 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f\u043c\u0438.",
     createClub: "Создать клуб",
     createTeam: "Создать команду",
     editClub: "Редактировать клуб",
@@ -242,11 +221,6 @@ const COPY = {
     logoSubmit: "Отправить логотип на модерацию",
     logoQueued: "Логотип поставлен в очередь безопасной обработки.",
     logoModerationPending: "Логотип обработан и ожидает утверждения администратором.",
-    logoStatus_pending: "Логотип ожидает модерации",
-    logoStatus_approved: "Логотип утверждён",
-    logoStatus_rejected: "Логотип отклонён",
-    logoStatus_superseded: "Логотип заменён более новой версией",
-    logoRejectedReason: value => `Комментарий модератора: ${value}`,
     logoInvalid: "Выберите корректный квадратный PNG или JPEG до 1024×1024 и 200 КиБ.",
     logoTooLarge: "Размер изображения превышает 200 КиБ.",
     logoNotSquare: "Логотип должен быть квадратным.",
@@ -274,20 +248,9 @@ const COPY = {
     manageMembers: "Управлять составом",
     manageRoster: value => `Управление составом: ${value}`,
     invitePilot: "Пригласить пилота",
-    selectedPilots: (count, limit) => `Выбрано: ${count} из ${limit}`,
-    sendBatchInvites: count => `Отправить приглашения (${count})`,
-    confirmBatchInvites: count => `Отправить отдельные приглашения выбранным пилотам (${count})?`,
-    batchInvitesQueued: (queued, total) => `Поставлено в очередь: ${queued} из ${total}.`,
-    batchInvitesRejected: names => `Не поставлены в очередь: ${names}.`,
-    batchInviteLimit: limit => `В эту пачку можно выбрать не более ${limit} пилотов.`,
-    pilotSearch: "Поиск по имени пилота",
-    pilotSearchCount: count => `Найдено пилотов: ${count}`,
-    showMorePilots: count => `Показать ещё: ${count}`,
-    noPilotResults: "Подходящие пилоты не найдены.",
     removeMember: "Исключить",
     confirmRemove: value => `Исключить ${value} из состава?`,
     confirmInvite: value => `Пригласить ${value}?`,
-    rosterUnavailable: "Не удалось загрузить актуальный состав или список пилотов.",
     teamClubActions: "Связь команды и клуба",
     teamClubRequest: "Заявка на присоединение",
     teamClubInvitation: "Приглашение от клуба",
@@ -340,9 +303,6 @@ const COPY = {
     pendingOperations: "Операций в ожидании",
     recentOperations: "Последние операции",
     pendingRevision: "Изменения ожидают проверки",
-    ctRole_head: "Руководитель",
-    ctRole_captain: "Капитан",
-    ctRole_member: "Участник",
     ctStatus_pending: "Ожидает",
     ctStatus_leased: "Обрабатывается",
     ctStatus_applied: "Выполнено",
@@ -422,6 +382,30 @@ Object.assign(COPY.ru, {
   ctSuspendedHint: 'Работа сообщества приостановлена. Для возобновления обратитесь к администратору.',
   ctProfileSubmitted: 'Профиль отправлен на проверку. Решение администратора появится в карточке сообщества.',
   ctCreateClubBlocked: 'Для нового клуба сначала завершите участие в независимой команде. Капитану потребуется помощь администратора с передачей руководства.',
+  ctSectionTitle: 'Клуб и команда', ctSectionHint: 'Можно состоять в одном клубе и одной команде. Ваши гонки приносят им очки со следующей гонки после вступления.',
+  ctCatalog: 'Каталог клубов и команд', ctFindClub: 'Найти клуб', ctFindTeam: 'Найти команду',
+  ctEmptyClubHint: 'Вступите в клуб из каталога или создайте свой — тогда вы станете его руководителем.',
+  ctEmptyTeamHint: 'Команда — до 4 пилотов. Можно вступить в команду или создать свою и стать капитаном.',
+  ctYouAre: role => `Вы — ${role}`, ctRoleLower_head: 'руководитель', ctRoleLower_captain: 'капитан', ctRoleLower_member: 'участник',
+  ctPointsHint_club: 'Ваши гонки приносят очки клубу.', ctPointsHint_team: 'Ваши гонки приносят очки команде.',
+  ctNewRequests: n => `Новых заявок: ${n}`, ctNoNewRequests: 'Новых заявок нет.',
+  ctManage: 'Управление', ctPage: 'Страница', ctLeave_club: 'Выйти из клуба', ctLeave_team: 'Выйти из команды',
+  ctOnReview: 'На проверке у администрации', ctOnReviewHint: 'Появится в каталоге после проверки. Обычно — в течение суток.',
+  ctRejected: 'Отклонено администрацией', ctFix: 'Исправить и отправить снова',
+  ctMine: 'Мои заявки и приглашения', ctMineEmpty: 'Заявок нет. Здесь будет каждая ваша заявка и приглашение для вас.',
+  ctMyRequest: 'Заявка', ctInviteForYou: 'Приглашение для вас', ctWaitsLeader: until => `Ждёт решения руководителя · до ${until}`,
+  ctWaitsYou: until => `Ответьте до ${until}`, ctWaitsPilot: until => `Ждёт ответа пилота · до ${until}`,
+  ctJoinTitle: name => `Вступление в «${name}»`,
+  ctJoinRules: ['Заявку рассматривает руководитель. Заявка действует 7 дней, потом закрывается сама.', 'После одобрения ваши очки идут ему со следующей гонки. Прошлые гонки не переносятся.', 'Можно состоять в одном клубе и одной команде. Заявки можно подать в несколько — вы вступите туда, где одобрят первым.', 'Ответ придёт в кабинет и уведомления.'],
+  ctJoinSend: 'Отправить заявку', ctJoinBlocked_club: 'Вы уже состоите в клубе. Чтобы перейти, сначала выйдите из него.', ctJoinBlocked_team: 'Вы уже состоите в команде. Чтобы перейти, сначала выйдите из неё.',
+  ctProfilePending: 'Изменения на проверке у администрации',
+  ctConfirmLeave_club: 'Выйти из клуба? С этого момента ваши гонки не приносят ему очков. Уже набранные очки остаются у клуба. Вернуться можно по новой заявке.',
+  ctConfirmLeave_team: 'Выйти из команды? С этого момента ваши гонки не приносят ей очков. Уже набранные очки остаются у команды.',
+  ctConfirmReject: name => `Отклонить заявку ${name}? Пилот увидит, что заявка отклонена, и сможет подать новую позже.`,
+  ctPendingBadge: 'Ожидает', ctSyncSent: 'Отправлено', ctSyncAccepted: 'Принято сервером ASG', ctSyncSaved: 'Сохранено',
+  ctSyncLater: 'Принято. Изменение применится в течение минуты.',
+  ctSyncTitle_request: 'Заявка отправлена', ctSyncTitle_resolve: 'Решение по заявке', ctSyncTitle_leave: 'Выход', ctSyncTitle_remove: 'Исключение из состава',
+  ctSyncTitle_invite: 'Приглашение', ctSyncTitle_create: 'Отправлено на проверку', ctSyncTitle_revise: 'Изменения отправлены', ctSyncTitle_affiliation: 'Привязка команды',
 });
 Object.assign(COPY.en, {
   ctWorkspaceHint: 'Manage your community profile, logo, members and requests here.',
@@ -440,7 +424,33 @@ Object.assign(COPY.en, {
   ctSuspendedHint: 'This community is suspended. Contact an administrator to resume it.',
   ctProfileSubmitted: 'Profile submitted for review. The administrator’s decision will appear on the community card.',
   ctCreateClubBlocked: 'Leave your independent team before creating a club. Captains need an administrator to transfer leadership first.',
+  ctSectionTitle: 'Club & team', ctSectionHint: 'You can belong to one club and one team. Your races score points for them from the next race after joining.',
+  ctCatalog: 'Clubs & teams catalog', ctFindClub: 'Find a club', ctFindTeam: 'Find a team',
+  ctEmptyClubHint: 'Join a club from the catalog or create your own and lead it.',
+  ctEmptyTeamHint: 'A team has up to 4 drivers. Join a team or create one as its captain.',
+  ctYouAre: role => `You are the ${role}`, ctRoleLower_head: 'head', ctRoleLower_captain: 'captain', ctRoleLower_member: 'member',
+  ctPointsHint_club: 'Your races score points for the club.', ctPointsHint_team: 'Your races score points for the team.',
+  ctNewRequests: n => `New requests: ${n}`, ctNoNewRequests: 'No new requests.',
+  ctManage: 'Manage', ctPage: 'Page', ctLeave_club: 'Leave club', ctLeave_team: 'Leave team',
+  ctOnReview: 'Under administrator review', ctOnReviewHint: 'It appears in the catalog after review, usually within a day.',
+  ctRejected: 'Rejected by administrators', ctFix: 'Fix and resubmit',
+  ctMine: 'My requests & invitations', ctMineEmpty: 'Nothing here yet. Your requests and invitations for you appear here.',
+  ctMyRequest: 'Request', ctInviteForYou: 'Invitation for you', ctWaitsLeader: until => `Awaiting the leader · until ${until}`,
+  ctWaitsYou: until => `Reply by ${until}`, ctWaitsPilot: until => `Awaiting the driver · until ${until}`,
+  ctJoinTitle: name => `Join “${name}”`,
+  ctJoinRules: ['The leader reviews the request. It is valid for 7 days and then closes by itself.', 'After approval your points go to it from the next race. Past races do not move.', 'You can belong to one club and one team. You may request several — you join the first that approves.', 'The answer appears in your account and notifications.'],
+  ctJoinSend: 'Send request', ctJoinBlocked_club: 'You already belong to a club. Leave it first to switch.', ctJoinBlocked_team: 'You already belong to a team. Leave it first to switch.',
+  ctProfilePending: 'Changes are under administrator review',
+  ctConfirmLeave_club: 'Leave the club? Your races stop scoring for it from now on; points already earned stay with the club. You can return by a new request.',
+  ctConfirmLeave_team: 'Leave the team? Your races stop scoring for it from now on; points already earned stay with the team.',
+  ctConfirmReject: name => `Reject the request from ${name}? The driver sees it was rejected and may request again later.`,
+  ctPendingBadge: 'Pending', ctSyncSent: 'Sent', ctSyncAccepted: 'Accepted by ASG server', ctSyncSaved: 'Saved',
+  ctSyncLater: 'Accepted. The change applies within a minute.',
+  ctSyncTitle_request: 'Request sent', ctSyncTitle_resolve: 'Decision', ctSyncTitle_leave: 'Leaving', ctSyncTitle_remove: 'Roster change',
+  ctSyncTitle_invite: 'Invitation', ctSyncTitle_create: 'Sent for review', ctSyncTitle_revise: 'Changes sent', ctSyncTitle_affiliation: 'Team affiliation',
 });
+Object.assign(COPY.ru, MANAGE_COPY.ru);
+Object.assign(COPY.en, MANAGE_COPY.en);
 
 function language() {
   return resolvePageLocale({ documentRef: document, windowRef: window }).language;
@@ -549,71 +559,166 @@ function affiliationTargetFromLocation() {
   return { action, targetPublicId, targetName };
 }
 
-function renderMembershipEntity(entity, canEdit = false, canManage = false, canLeave = false, canUploadLogo = false) {
-  if (!entity) return "";
-  const href = entity.type === "club"
-    ? `/clubs/?slug=${encodeURIComponent(entity.slug)}`
-    : `/teams/detail/?slug=${encodeURIComponent(entity.slug)}`;
-  return `
-    <div class="account-membership">
-      <a class="account-membership-link" href="${href}">
-        <span class="account-membership-kind">${t(entity.type)}</span>
-        <strong>${escapeHtml(entity.displayName)}</strong>
-        <span>${t(`ctRole_${entity.role}`)} · ${t(`ctStatus_${entity.status}`)}</span>
-        ${entity.pendingRevision ? `<em>${t("pendingRevision")}</em>` : ""}
-        ${entity.logoModeration ? `<em class="account-logo-status" data-status="${entity.logoModeration.status}">${escapeHtml(t(`logoStatus_${entity.logoModeration.status}`))}${entity.logoModeration.reason ? `<small>${escapeHtml(t("logoRejectedReason", entity.logoModeration.reason))}</small>` : ""}</em>` : ""}
-      </a>
-      <p class="account-membership-hint">${entity.status==='rejected' ? escapeHtml(entity.revisionRejectionReason || t('ctStatus_rejected')) : t(entity.status === 'suspended' ? 'ctSuspendedHint' : entity.pendingRevision ? 'ctReviewHint' : entity.role === 'member' ? 'ctMemberHint' : 'ctReadyHint')}</p>
-      ${['head','captain'].includes(entity.role) ? `<button class="account-entity-action" type="button" data-ct-mode="revise" data-ct-type="${entity.type}"${canEdit?'':' disabled'}>${t(entity.type === "club" ? "editClub" : "editTeam")}</button>` : ""}
-      ${canUploadLogo ? `<button class="account-entity-action" type="button" data-ct-upload-logo="${entity.type}">${t("uploadLogo")}</button>` : ""}
-      ${canManage ? `<button class="account-entity-action" type="button" data-ct-manage-members="${entity.type}">${t("manageMembers")}</button>` : ""}
-      ${canLeave ? `<button class="account-entity-action account-entity-action--danger" type="button" data-ct-leave="${entity.type}">${t("leaveMembership")}</button>` : ""}
-    </div>`;
+function entityHref(type, slug) {
+  return type === "club"
+    ? `/clubs/?slug=${encodeURIComponent(slug)}`
+    : `/teams/detail/?slug=${encodeURIComponent(slug)}`;
 }
 
-function renderMembershipActions(actions, mutationReady) {
-  const visibleActionIds = new Set(actions.map(action => action.id));
+function leaderRole(type) {
+  return type === "club" ? "head" : "captain";
+}
+
+// Manager-side actions for one entity: pilot requests and team/club affiliation requests to answer.
+function managerActions(state, entity) {
+  const membership = state.membershipActions.filter(action => action.resolutionRole === "manager"
+    && action.targetType === entity.type && action.targetPublicId === entity.publicId);
+  const affiliation = state.teamClubActions.filter(action => action.resolutionRole === "manager"
+    && (entity.type === "club" ? action.clubPublicId === entity.publicId : action.teamPublicId === entity.publicId));
+  return { membership, affiliation, count: membership.length + affiliation.length };
+}
+
+/**
+ * One card per kind (club, team): state and a single main action.
+ * The link keeps .account-membership-link so the V2 shell can add the published logo.
+ */
+function renderMembershipEntity(entity, state, flags) {
+  const kind = t(entity.type);
+  const leader = entity.role === leaderRole(entity.type);
+  const link = `<a class="account-membership-link" href="${entityHref(entity.type, entity.slug)}">
+        <span class="account-membership-kind">${kind}</span>
+        <strong>${escapeHtml(entity.displayName)}</strong>
+        <span>${escapeHtml(t("ctYouAre", t(`ctRoleLower_${entity.role}`)))}</span>
+      </a>`;
+  if (entity.status === "pending" || entity.status === "rejected") {
+    const rejected = entity.status === "rejected";
+    return `<article class="account-membership" data-ct-card="${entity.type}">${link}
+      <span class="status-badge ${rejected ? "status-rejected" : "status-pending"}">${t(rejected ? "ctRejected" : "ctOnReview")}</span>
+      <p class="account-membership-hint">${escapeHtml(rejected ? (entity.revisionRejectionReason || t("ctStatus_rejected")) : t("ctOnReviewHint"))}</p>
+      ${leader && rejected ? `<div class="account-membership-action-buttons"><button class="account-action account-action--primary" type="button" data-ct-mode="revise" data-ct-type="${entity.type}"${flags.canEdit ? "" : " disabled"}>${t("ctFix")}</button></div>` : ""}
+    </article>`;
+  }
+  if (entity.status === "suspended" || entity.status === "archived") {
+    return `<article class="account-membership" data-ct-card="${entity.type}">${link}
+      <span class="status-badge status-rejected">${t(`ctStatus_${entity.status}`)}</span>
+      <p class="account-membership-hint">${t("ctSuspendedHint")}</p></article>`;
+  }
+  const requests = leader ? managerActions(state, entity).count : 0;
+  return `<article class="account-membership" data-ct-card="${entity.type}">${link}
+      ${leader
+        ? `<p class="account-membership-hint">${requests ? `<span class="status-badge status-pending">${t("ctNewRequests", requests)}</span>` : t("ctNoNewRequests")}</p>`
+        : `<p class="account-membership-hint">${t(`ctPointsHint_${entity.type}`)}</p>`}
+      ${entity.pendingRevision ? `<p class="account-membership-hint"><span class="status-badge status-pending">${t("ctProfilePending")}</span></p>` : ""}
+      <div class="account-membership-action-buttons">
+        ${leader && flags.canManage ? `<button class="account-action account-action--primary" type="button" data-ct-manage="${entity.type}">${t("ctManage")}</button>` : ""}
+        <a class="account-action" href="${entityHref(entity.type, entity.slug)}">${t("ctPage")}</a>
+        ${flags.canLeave ? `<button class="account-action account-action--danger" type="button" data-ct-leave="${entity.type}">${t(`ctLeave_${entity.type}`)}</button>` : ""}
+      </div>
+    </article>`;
+}
+
+function renderEmptyEntity(type, state, mutationReady) {
+  const blocked = type === "club" && Boolean(state.team);
+  return `<article class="account-membership account-membership--empty" data-ct-card="${type}">
+    <span class="account-membership-kind">${t(type)}</span>
+    <strong>${t(type === "club" ? "ctNoClub" : "ctNoTeam")}</strong>
+    <p class="account-membership-hint">${t(blocked ? "ctCreateClubBlocked" : type === "club" ? "ctEmptyClubHint" : "ctEmptyTeamHint")}</p>
+    <div class="account-membership-action-buttons">
+      <a class="account-action account-action--primary" href="/teams/${type === "team" ? "?type=teams" : ""}">${t(type === "club" ? "ctFindClub" : "ctFindTeam")}</a>
+      ${mutationReady && !blocked ? `<button class="account-action" type="button" data-ct-mode="create" data-ct-type="${type}">${t(type === "club" ? "createClub" : "createTeam")}</button>` : ""}
+    </div>
+  </article>`;
+}
+
+// The driver's own side: requests they sent and invitations addressed to them.
+function renderMyActions(state, mutationReady, myPublicId) {
+  const visibleActionIds = new Set(state.membershipActions.map(action => membershipActionKey(action)));
   for (const actionId of pendingMembershipResolutionIds) {
     if (!visibleActionIds.has(actionId)) pendingMembershipResolutionIds.delete(actionId);
   }
-  if (!actions.length) return "";
-  return `<div class="account-membership-actions">
-    <h3>${t("membershipActions")}</h3>
-    ${actions.map((action, index) => {
-      const resolvable = mutationReady && ["subject", "manager"].includes(action.resolutionRole);
-      const resolutionPending = pendingMembershipResolutionIds.has(action.id);
-      const href = action.targetType === "club"
-        ? `/clubs/?slug=${encodeURIComponent(action.targetSlug)}`
-        : `/teams/detail/?slug=${encodeURIComponent(action.targetSlug)}`;
-      const subjectHref = `/driver/?id=${encodeURIComponent(action.subjectPublicId)}`;
-      return `<article class="account-membership-action">
-        <div><span>${t(action.actionType === "request" ? "membershipRequest" : "membershipInvitation")}</span>
-          <a href="${href}">${escapeHtml(action.targetDisplayName)}</a>
-          <span>${t(action.actionType === "request" ? "membershipApplicant" : "membershipInvitee")}:
-            <a href="${subjectHref}">${escapeHtml(action.subjectDisplayName)}</a></span>
-          <time>${escapeHtml(t("membershipExpires", formatAccountDate(action.expiresAt)))}</time></div>
-        ${resolvable ? `<div class="account-membership-action-buttons">
-          <button class="account-action account-action--primary" type="button" data-ct-resolve="accepted" data-ct-action-index="${index}"${resolutionPending ? " disabled" : ""}>${t("acceptMembership")}</button>
-          <button class="account-action" type="button" data-ct-resolve="rejected" data-ct-action-index="${index}"${resolutionPending ? " disabled" : ""}>${t("rejectMembership")}</button>
-        </div>` : ""}
-      </article>`;
-    }).join("")}
+  const mine = state.membershipActions
+    .map((action, index) => ({ action, index }))
+    .filter(({ action }) => action.resolutionRole === "subject"
+      || (action.resolutionRole === "observer" && action.subjectPublicId === myPublicId));
+  const rows = mine.map(({ action, index }) => {
+    const invitation = action.actionType === "invitation";
+    const resolving = pendingMembershipResolutionIds.has(membershipActionKey(action));
+    const answer = invitation && action.resolutionRole === "subject" && mutationReady;
+    return `<li class="account-membership-action">
+      <div><span>${t(invitation ? "ctInviteForYou" : "ctMyRequest")} · ${t(action.targetType)}</span>
+        <a href="${entityHref(action.targetType, action.targetSlug)}">${escapeHtml(action.targetDisplayName)}</a>
+        <time>${escapeHtml(t(invitation ? "ctWaitsYou" : "ctWaitsLeader", formatAccountDate(action.expiresAt)))}</time></div>
+      ${answer ? `<div class="account-membership-action-buttons">
+        <button class="account-action account-action--primary" type="button" data-ct-resolve="accepted" data-ct-action-index="${index}"${resolving ? " disabled" : ""}>${t("acceptMembership")}</button>
+        <button class="account-action" type="button" data-ct-resolve="rejected" data-ct-action-index="${index}"${resolving ? " disabled" : ""}>${t("rejectMembership")}</button>
+      </div>` : `<span class="status-badge status-pending">${t("ctPendingBadge")}</span>`}
+    </li>`;
+  });
+  return `<div class="account-my-actions">
+    <h3>${t("ctMine")}</h3>
+    ${rows.length ? `<ul class="account-my-action-list">${rows.join("")}</ul>` : `<p class="account-muted">${t("ctMineEmpty")}</p>`}
   </div>`;
 }
 
+function membershipActionKey(action) {
+  return membershipActionId(action) || "";
+}
+
+// Join confirmation opened from the catalog or a club page (?membership_type=...).
+function renderJoinRequest(requested, state, mutationReady) {
+  const already = state[requested.targetType] && state[requested.targetType].status === "approved";
+  return `<div class="account-membership-request account-join-request" role="region" aria-label="${escapeHtml(t("ctJoinTitle", requested.targetName))}">
+    <span class="account-membership-kind">${t(requested.targetType)}</span>
+    <strong>${escapeHtml(t("ctJoinTitle", requested.targetName))}</strong>
+    ${already
+      ? `<p class="account-membership-hint">${t(`ctJoinBlocked_${requested.targetType}`)}</p>`
+      : `<ul class="account-join-rules">${t("ctJoinRules").map(rule => `<li>${escapeHtml(rule)}</li>`).join("")}</ul>`}
+    <div class="account-membership-action-buttons">
+      ${!already && mutationReady ? `<button class="account-action account-action--primary" type="button" data-ct-request-membership>${t("ctJoinSend")}</button>` : ""}
+      <button class="account-action" type="button" data-ct-request-cancel>${t("cancelEntity")}</button>
+    </div>
+  </div>`;
+}
+
+// Leader panel: tabs over the entity the driver leads. Roster-based tabs load the public detail.
+let clubsManage = null;
+
+// What the leader panel module needs from the account page.
+const manageContext = {
+  t,
+  escapeHtml,
+  formatAccountDate,
+  entityHref,
+  leaderRole,
+  managerActions,
+  membershipActionKey,
+  pendingResolutions: pendingMembershipResolutionIds,
+  confirm: message => confirmAccountAction(message),
+  submit: submitMembershipCommand,
+  fail(auth, error) {
+    clubsTeamsFlash = { text: commandErrorText(error?.code), kind: "error" };
+    closeAccountWorkspace(auth);
+  },
+  flash(text, kind) {
+    clubsTeamsFlash = { text, kind };
+  },
+  loadDetail: loadApprovedEntityDetail,
+  dataBaseUrl: topDataBaseUrl,
+  mutation,
+  refresh: refreshAccountState
+};
+
 function renderTeamClubActions(actions, mutationReady) {
-  if (!actions.length) return "";
+  // Affiliation actions for a leader are answered in the management panel; others only observe.
+  const observed = actions.filter(action => action.resolutionRole !== "manager");
+  if (!observed.length) return "";
   return `<div class="account-membership-actions account-team-club-actions">
     <h3>${t("teamClubActions")}</h3>
-    ${actions.map((action, index) => `<article class="account-membership-action">
+    ${observed.map(action => `<article class="account-membership-action">
       <div><span>${t(action.actionType === "request" ? "teamClubRequest" : "teamClubInvitation")}</span>
-        <strong><a href="/teams/detail/?slug=${encodeURIComponent(action.teamSlug)}">${escapeHtml(action.teamDisplayName)}</a>
-          ↔ <a href="/clubs/?slug=${encodeURIComponent(action.clubSlug)}">${escapeHtml(action.clubDisplayName)}</a></strong>
+        <strong><a href="${entityHref("team", action.teamSlug)}">${escapeHtml(action.teamDisplayName)}</a>
+          ↔ <a href="${entityHref("club", action.clubSlug)}">${escapeHtml(action.clubDisplayName)}</a></strong>
         <time>${escapeHtml(t("affiliationExpires", formatAccountDate(action.expiresAt)))}</time></div>
-      ${mutationReady && action.resolutionRole === "manager" ? `<div class="account-membership-action-buttons">
-        <button class="account-action account-action--primary" type="button" data-ct-team-club-resolve="accepted" data-ct-team-club-index="${index}">${t("acceptMembership")}</button>
-        <button class="account-action" type="button" data-ct-team-club-resolve="rejected" data-ct-team-club-index="${index}">${t("rejectMembership")}</button>
-      </div>` : ""}
     </article>`).join("")}
   </div>`;
 }
@@ -621,7 +726,7 @@ function renderTeamClubActions(actions, mutationReady) {
 function renderClubsTeams(auth) {
   const state = auth.clubsTeams;
   if (!state?.enabled) {
-    return `<section class="account-clubs-teams"><h2>${t("clubsTeams")}</h2><p class="account-muted">${t("clubsTeamsUnavailable")}</p></section>`;
+    return `<section class="account-clubs-teams"><h2>${t("ctSectionTitle")}</h2><p class="account-muted">${t("clubsTeamsUnavailable")}</p></section>`;
   }
   const stale = !state.snapshot.available || state.snapshot.stale;
   const operations = [...state.notifications, ...state.assetNotifications]
@@ -645,31 +750,32 @@ function renderClubsTeams(auth) {
     ))
   );
   const affiliationReady = mutationReady && affiliationEligible;
-  const canEditClub = mutationReady && state.club?.role === "head" && ['approved','rejected'].includes(state.club.status) && !state.club.pendingRevision;
-  const canEditTeam = mutationReady && state.team?.role === "captain" && ['approved','rejected'].includes(state.team.status) && !state.team.pendingRevision;
-  const canManageClub = managementReady && state.club?.role === "head" && state.club.status === "approved";
-  const canManageTeam = managementReady && state.team?.role === "captain" && state.team.status === "approved";
-  const canUploadClubLogo = canUploadEntityLogo(state.club, mutationReady);
-  const canUploadTeamLogo = canUploadEntityLogo(state.team, mutationReady);
-  const emptyEntity = type => `<article class="account-membership account-membership--empty"><span class="account-membership-kind">${t(type)}</span><strong>${t(type === 'club'?'ctNoClub':'ctNoTeam')}</strong><p class="account-membership-hint">${t(type === 'club'?(state.team?'ctCreateClubBlocked':'ctCreateClubHint'):'ctCreateTeamHint')}</p><button class="account-action account-action--primary" type="button" data-ct-mode="create" data-ct-type="${type}"${mutationReady&&!(type==='club'&&state.team)?'':' disabled'}>${t(type === 'club'?'createClub':'createTeam')}</button></article>`;
+  const flagsFor = entity => entity ? {
+    canEdit: mutationReady && entity.role === leaderRole(entity.type) && ["approved", "rejected"].includes(entity.status) && !entity.pendingRevision,
+    canManage: managementReady && entity.role === leaderRole(entity.type) && entity.status === "approved",
+    canLeave: mutationReady && entity.role === "member" && entity.status === "approved"
+  } : null;
+  const managed = clubsManage && state[clubsManage.type]
+    && state[clubsManage.type].role === leaderRole(clubsManage.type) && state[clubsManage.type].status === "approved" && managementReady
+    ? state[clubsManage.type] : null;
+  if (!managed) clubsManage = null;
+  const card = type => state[type] ? renderMembershipEntity(state[type], state, flagsFor(state[type])) : renderEmptyEntity(type, state, mutationReady);
   return `
     <section class="account-clubs-teams">
       <div class="account-section-heading">
-        <h2>${t("clubsTeams")}</h2>
+        <h2>${t("ctSectionTitle")}</h2>
         ${pending ? `<span class="account-operation-count">${t("pendingOperations")}: ${pending}</span>` : ""}
+        <a class="account-action" href="/teams/">${t("ctCatalog")}</a>
       </div>
-      <p class="account-muted">${t('ctWorkspaceHint')}</p>
+      <p class="account-muted">${t("ctSectionHint")}</p>
       ${clubsTeamsFlash.text ? `<p class="account-command-summary" data-kind="${escapeHtml(clubsTeamsFlash.kind)}" role="status">${escapeHtml(clubsTeamsFlash.text)}</p>` : ""}
       ${stale ? `<p class="account-snapshot-warning" role="status">${t("clubsTeamsStale")}</p>` : ""}
-      <div class="account-memberships">${state.club?renderMembershipEntity(state.club, canEditClub, canManageClub, mutationReady && state.club?.role === "member", canUploadClubLogo):emptyEntity('club')}${state.team?renderMembershipEntity(state.team, canEditTeam, canManageTeam, mutationReady && state.team?.role === "member", canUploadTeamLogo):emptyEntity('team')}</div>
-      ${renderMembershipActions(state.membershipActions, mutationReady)}
+      ${!auth.discord?.linked ? `<p class="account-snapshot-warning">${t("discordRequired")}</p>` : ""}
+      ${requestedMembership ? renderJoinRequest(requestedMembership, state, mutationReady) : ""}
+      <div class="account-memberships">${card("club")}${card("team")}</div>
+      ${managed ? renderManagePanel(manageContext, state, managed, clubsManage.tab || "requests") : ""}
+      ${renderMyActions(state, mutationReady, auth.driver?.publicId || "")}
       ${renderTeamClubActions(state.teamClubActions, mutationReady)}
-      ${requestedMembership ? `<div class="account-membership-request">
-        <strong>${escapeHtml(t("requestedMembership", requestedMembership.targetName))}</strong>
-        ${mutationReady && !state[requestedMembership.targetType]
-          ? `<button class="account-action account-action--primary" type="button" data-ct-request-membership>${t("sendMembershipRequest")}</button>`
-          : ""}
-      </div>` : ""}
       ${affiliationTarget ? `<div class="account-membership-request account-affiliation-request">
         <div><strong>${escapeHtml(t(
           affiliationTarget.action === "request" ? "requestAffiliation" : affiliationTarget.action === "invite" ? "inviteAffiliation" : "detachAffiliation",
@@ -683,11 +789,7 @@ function renderClubsTeams(auth) {
           <h3>${t("recentOperations")}</h3>
           ${operations.map(operation => `<div class="account-operation"><span>${t(`ctStatus_${operation.status}`)}</span><time>${escapeHtml(formatAccountDate(operation.createdAt))}</time></div>`).join("")}
         </div>` : ""}
-      ${!auth.discord?.linked ? `<p class="account-muted">${t("discordRequired")}</p>` : ""}
       ${pending ? `<p class="account-muted">${t("managementBlocked")}</p>` : ""}
-      <div class="account-actions">
-        <a class="account-action" href="/teams/">${t("clubsTeamsCatalog")}</a>
-      </div>
     </section>`;
 }
 
@@ -774,16 +876,24 @@ function commandErrorText(code) {
   return t("commandRejected");
 }
 
-async function pollClubsTeamsCommand(commandId) {
-  let latest = { id: commandId, status: "pending", final: false, errorCode: null };
-  for (let attempt = 0; attempt < 4 && !latest.final; attempt += 1) {
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    const response = await fetch(`${AUTH_BASE_URL}/v1/clubs-teams/commands/${encodeURIComponent(commandId)}`, {
-      method: "GET", credentials: "include", cache: "no-store", headers: { Accept: "application/json" }
-    });
-    if (!response.ok) break;
-    latest = normalizeCommandResponse(await response.json());
-  }
+async function readClubsTeamsCommand(commandId) {
+  const response = await fetch(`${AUTH_BASE_URL}/v1/clubs-teams/commands/${encodeURIComponent(commandId)}`, {
+    method: "GET", credentials: "include", cache: "no-store", headers: { Accept: "application/json" }
+  });
+  if (!response.ok) throw new ClubsTeamsCommandError(`http_${response.status}`);
+  return normalizeCommandResponse(await response.json());
+}
+
+// Shows the three delivery stages while the command travels to Main and back (1-3 s normally).
+async function pollClubsTeamsCommand(commandId, kind = "request") {
+  const status = createDeliveryStatus(document, {
+    title: t(`ctSyncTitle_${kind}`),
+    labels: [t("ctSyncSent"), t("ctSyncAccepted"), t("ctSyncSaved")]
+  });
+  const latest = await followCommand(commandId, { read: readClubsTeamsCommand, onStage: index => status.stage(index) });
+  if (latest.status === "applied") status.finish("success", "");
+  else if (latest.final) status.finish("error", commandErrorText(latest.errorCode || latest.status));
+  else status.finish("info", t("ctSyncLater"));
   return latest;
 }
 
@@ -810,7 +920,7 @@ async function submitEntityForm({ auth, mode, entityType, fieldsSource, form }) 
     });
     accepted = true;
     const queued = normalizeCommandResponse(queuedPayload);
-    const completed = await pollClubsTeamsCommand(queued.id);
+    const completed = await pollClubsTeamsCommand(queued.id, mode === "create" ? "create" : "revise");
     if (completed.status === "applied") {
       clubsTeamsFlash = { text: t("ctProfileSubmitted"), kind: "success" };
       await refreshAccountState();
@@ -905,7 +1015,7 @@ function logoErrorText(code) {
 
 async function pollClubsTeamsAsset(assetId) {
   let latest = { id: assetId, status: "pending", final: false, errorCode: null };
-  for (let attempt = 0; attempt < 4 && !latest.final; attempt += 1) {
+  for (let attempt = 0; attempt < 20 && !latest.final; attempt += 1) {
     await new Promise(resolve => setTimeout(resolve, 1000));
     const response = await fetch(`${AUTH_BASE_URL}/v1/clubs-teams/assets/${encodeURIComponent(assetId)}`, {
       method: "GET", credentials: "include", cache: "no-store", headers: { Accept: "application/json" }
@@ -1008,184 +1118,13 @@ async function openLogoUpload(auth, entityType) {
   input.focus();
 }
 
-function memberManagerMarkup(entity, roster) {
-  const removable = roster.filter(member => member.role === "member");
-  return `<div class="account-member-manager">
-    <div class="account-section-heading"><h2>${escapeHtml(t("manageRoster", entity.displayName))}</h2>
-      <button class="account-action" type="button" data-ct-cancel>${t("cancelEntity")}</button></div>
-    <div class="account-manager-roster">
-      ${roster.map(member => `<div class="account-manager-member">
-        <a href="/driver/?id=${encodeURIComponent(member.public_id)}"><strong>${escapeHtml(member.display_name)}</strong><span>${t(`ctRole_${member.role}`)}</span></a>
-        ${removable.includes(member) ? `<button class="account-action account-action--danger" type="button" data-ct-remove-member="${member.public_id}" data-ct-member-name="${escapeHtml(member.display_name)}">${t("removeMember")}</button>` : ""}
-      </div>`).join("")}
-    </div>
-    <div class="account-pilot-search">
-      <h3>${t("invitePilot")}</h3>
-      <label>${t("pilotSearch")}<input type="search" maxlength="80" autocomplete="off" data-ct-pilot-search></label>
-      <p class="account-command-message" data-ct-invite-status role="status" aria-live="polite"></p>
-      <p class="account-muted" data-ct-pilot-count aria-live="polite" hidden></p>
-      <div class="account-pilot-results" role="list" aria-live="polite"></div>
-      <button class="account-action" type="button" data-ct-show-more hidden></button>
-      <div class="account-invite-batch" data-ct-invite-batch>
-        <span data-ct-selected-count></span>
-        <button class="account-action account-action--primary" type="button" data-ct-send-invites disabled></button>
-      </div>
-    </div>
-  </div>`;
-}
-
-async function openMemberManager(auth, entityType) {
-  const section = document.querySelector(".account-clubs-teams");
-  const entity = auth.clubsTeams[entityType];
-  const expectedRole = entityType === "club" ? "head" : "captain";
-  if (!section || !entity || entity.role !== expectedRole) return;
-  section.dataset.accountWorkspace = "members";
-  section.innerHTML = `<p class="account-muted" role="status">${t("loadingEntity")}</p>`;
-  try {
-    const client = createHttpClient({ fetchImpl: globalThis.fetch, defaultTimeoutMs: 8000 });
-    const detail = await loadApprovedEntityDetail(entity);
-    const pilotSearch = createPilotSearch({client,dataBaseUrl:topDataBaseUrl()});
-    let pilots=[],morePilots=false,searchTicket=0,searchTimer;
-    const rosterIds = detail.roster.map(member => member.public_id);
-    const pendingInviteIds = new Set([
-      ...auth.clubsTeams.pendingInvites
-        .filter(invite => invite.targetType === entityType)
-        .map(invite => invite.subjectPublicId),
-      ...auth.clubsTeams.membershipActions
-        .filter(action => action.actionType === "invitation"
-          && action.targetType === entityType
-          && action.targetPublicId === entity.publicId)
-        .map(action => action.subjectPublicId)
-    ]);
-    const selectedPilots = new Map();
-    section.innerHTML = memberManagerMarkup(entity, detail.roster);
-    section.querySelector("[data-ct-cancel]")?.addEventListener("click", () => closeAccountWorkspace(auth));
-    section.querySelectorAll("[data-ct-remove-member]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const name = button.dataset.ctMemberName || "";
-        if (!await confirmAccountAction(t("confirmRemove", name))) return;
-        try {
-          void submitMembershipCommand(auth, buildMembershipRemoveCommand({ entity, subjectPublicId: button.dataset.ctRemoveMember }), button);
-        } catch (error) {
-          clubsTeamsFlash = { text: commandErrorText(error?.code), kind: "error" };
-          closeAccountWorkspace(auth);
-        }
-      });
-    });
-    const input = section.querySelector("[data-ct-pilot-search]");
-    const results = section.querySelector(".account-pilot-results");
-    const inviteStatus = section.querySelector("[data-ct-invite-status]");
-    const resultCount = section.querySelector("[data-ct-pilot-count]");
-    const showMore = section.querySelector("[data-ct-show-more]");
-    const selectedCount = section.querySelector("[data-ct-selected-count]");
-    const sendInvites = section.querySelector("[data-ct-send-invites]");
-    const pageSize = 50;
-    const availableTeamPlaces = entityType === "team"
-      ? Math.max(0, 4 - detail.roster.length - pendingInviteIds.size)
-      : 20;
-    const batchLimit = Math.min(20, availableTeamPlaces);
-    let visibleLimit = pageSize;
-    const renderBatch = () => {
-      selectedCount.textContent = t("selectedPilots", selectedPilots.size, batchLimit);
-      sendInvites.textContent = t("sendBatchInvites", selectedPilots.size);
-      sendInvites.disabled = selectedPilots.size === 0;
-    };
-    const renderResults = () => {
-      const queryReady = input.value.normalize("NFKC").trim().length >= 2;
-      const matches = pilots;
-      const visibleMatches = matches.slice(0, visibleLimit);
-      const teamCapacityReached = batchLimit === 0;
-      results.innerHTML = visibleMatches.length ? visibleMatches.map(pilot => `<div class="account-pilot-result" role="listitem">
-        <label><input type="checkbox" data-ct-select-pilot="${pilot.publicId}" data-ct-pilot-name="${escapeHtml(pilot.displayName)}"
-          ${selectedPilots.has(pilot.publicId) ? "checked" : ""}
-          ${!selectedPilots.has(pilot.publicId) && selectedPilots.size >= batchLimit ? "disabled" : ""}>
-          <span>${escapeHtml(pilot.displayName)}</span></label>
-        <a href="/driver/?id=${encodeURIComponent(pilot.publicId)}">${t("profile")}</a>
-      </div>`).join("") : (queryReady ? `<p class="account-muted">${t("noPilotResults")}</p>` : "");
-      resultCount.hidden = !queryReady;
-      resultCount.textContent = queryReady ? t("pilotSearchCount", matches.length) : "";
-      const remaining = Math.max(0, matches.length - visibleMatches.length);
-      showMore.hidden = remaining === 0 && !morePilots;
-      showMore.textContent = morePilots ? t("showMorePilots",pageSize) : remaining ? t("showMorePilots", Math.min(pageSize, remaining)) : "";
-      if (inviteStatus && teamCapacityReached) inviteStatus.textContent = t("teamInviteFull");
-      results.querySelectorAll("[data-ct-select-pilot]").forEach(checkbox => {
-        checkbox.addEventListener("change", () => {
-          const publicId = checkbox.dataset.ctSelectPilot;
-          if (checkbox.checked) {
-            if (selectedPilots.size >= batchLimit) {
-              checkbox.checked = false;
-              inviteStatus.textContent = t("batchInviteLimit", batchLimit);
-              return;
-            }
-            selectedPilots.set(publicId, checkbox.dataset.ctPilotName || publicId);
-          } else {
-            selectedPilots.delete(publicId);
-          }
-          inviteStatus.textContent = "";
-          renderBatch();
-          renderResults();
-        });
-      });
-    };
-    const searchResults = async () => {
-      const ticket=++searchTicket,query=input.value;
-      pilotSearch.cancel();
-      if(query.normalize('NFKC').trim().length<2){pilots=[];morePilots=false;renderResults();return;}
-      showMore.disabled=true;
-      try {
-        const result=await pilotSearch.search(query,{limit:visibleLimit,excludedPublicIds:[...rosterIds,...pendingInviteIds]});
-        if(ticket!==searchTicket||!input.isConnected||input.value!==query)return;
-        pilots=result.items;morePilots=result.more;renderResults();
-      }catch(error){if(ticket===searchTicket&&input.isConnected&&error.name!=='AbortError')results.textContent=t('rosterUnavailable');}
-      finally{if(ticket===searchTicket)showMore.disabled=false;}
-    };
-    input.addEventListener("input", () => {
-      visibleLimit = pageSize;clearTimeout(searchTimer);++searchTicket;pilotSearch.cancel();
-      pilots=[];morePilots=false;renderResults();
-      searchTimer=setTimeout(()=>void searchResults(),250);
-    });
-    showMore.addEventListener("click", () => {
-      visibleLimit += pageSize;
-      void searchResults();
-    });
-    sendInvites.addEventListener("click", async () => {
-      const recipients = [...selectedPilots.entries()].map(([publicId, displayName]) => ({ publicId, displayName }));
-      if (!recipients.length || !await confirmAccountAction(t("confirmBatchInvites", recipients.length))) return;
-      sendInvites.disabled = true;
-      input.disabled = true;
-      inviteStatus.textContent = t("commandQueued");
-      const commands = buildMembershipInviteBatchCommands({
-        entity,
-        subjectPublicIds: recipients.map(recipient => recipient.publicId)
-      });
-      const outcomes = await Promise.allSettled(commands.map(command => mutation("/v1/clubs-teams/commands", auth.csrfToken, {
-        command_type: command.commandType,
-        payload: command.payload
-      }).then(payload => {
-        const normalized = normalizeCommandResponse(payload);
-        if (normalized.final && normalized.status !== "applied") {
-          throw new ClubsTeamsCommandError(normalized.errorCode || normalized.status);
-        }
-        return normalized;
-      })));
-      const rejectedNames = [];
-      outcomes.forEach((outcome, index) => {
-        if (outcome.status === "fulfilled") pendingInviteIds.add(recipients[index].publicId);
-        else rejectedNames.push(recipients[index].displayName);
-      });
-      const queued = recipients.length - rejectedNames.length;
-      const summary = `${t("batchInvitesQueued", queued, recipients.length)}${rejectedNames.length ? ` ${t("batchInvitesRejected", rejectedNames.join(", "))}` : ""}`;
-      clubsTeamsFlash = { text: summary, kind: rejectedNames.length ? "warning" : "success" };
-      await refreshAccountState();
-    });
-    renderBatch();
-    renderResults();
-    input.focus();
-  } catch {
-    section.innerHTML = `<p class="account-snapshot-warning" role="alert">${t("rosterUnavailable")}</p>
-      <button class="account-action" type="button" data-ct-cancel>${t("cancelEntity")}</button>`;
-    section.querySelector("[data-ct-cancel]")?.addEventListener("click", () => closeAccountWorkspace(auth));
-  }
+function syncKind(commandType) {
+  if (commandType === "membership.request") return "request";
+  if (commandType === "membership.resolve" || commandType === "team_club.resolve") return "resolve";
+  if (commandType === "membership.leave") return "leave";
+  if (commandType === "membership.remove") return "remove";
+  if (commandType.startsWith("team_club.")) return "affiliation";
+  return "request";
 }
 
 async function submitMembershipCommand(auth, command, button) {
@@ -1206,7 +1145,7 @@ async function submitMembershipCommand(auth, command, button) {
     });
     const queued = normalizeCommandResponse(payload);
     retainPendingResolution = Boolean(actionId);
-    const completed = await pollClubsTeamsCommand(queued.id);
+    const completed = await pollClubsTeamsCommand(queued.id, syncKind(command.commandType));
     if (completed.final && completed.status !== "applied") {
       retainPendingResolution = completed.errorCode === "action_not_pending";
       throw new ClubsTeamsCommandError(completed.errorCode || completed.status);
@@ -1227,7 +1166,9 @@ function bindClubsTeamsActions(auth) {
     button.addEventListener("click", async () => {
       const action = auth.clubsTeams.membershipActions[Number(button.dataset.ctActionIndex)];
       const decision = button.dataset.ctResolve;
-      const prompt = decision === "accepted" ? t("confirmAccept") : t("confirmReject");
+      const prompt = decision === "accepted"
+        ? t("confirmAccept")
+        : action?.resolutionRole === "manager" ? t("ctConfirmReject", action.subjectDisplayName) : t("confirmReject");
       if (!action || !await confirmAccountAction(prompt)) return;
       try {
         void submitMembershipCommand(auth, buildMembershipResolveCommand({ action, decision }), button);
@@ -1240,7 +1181,7 @@ function bindClubsTeamsActions(auth) {
   document.querySelectorAll("[data-ct-leave]").forEach(button => {
     button.addEventListener("click", async () => {
       const entity = auth.clubsTeams[button.dataset.ctLeave];
-      if (!entity || !await confirmAccountAction(t("confirmLeave"))) return;
+      if (!entity || !await confirmAccountAction(t(`ctConfirmLeave_${entity.type}`))) return;
       try {
         void submitMembershipCommand(auth, buildMembershipLeaveCommand(entity), button);
       } catch (error) {
@@ -1249,8 +1190,26 @@ function bindClubsTeamsActions(auth) {
       }
     });
   });
-  document.querySelectorAll("[data-ct-manage-members]").forEach(button => {
-    button.addEventListener("click", () => void openMemberManager(auth, button.dataset.ctManageMembers));
+  document.querySelectorAll("[data-ct-manage]").forEach(button => {
+    button.addEventListener("click", () => {
+      const type = button.dataset.ctManage;
+      clubsManage = { type, tab: clubsManage?.type === type ? clubsManage.tab : "requests" };
+      render(latestAccountAuth || auth);
+      document.getElementById("ct-manage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-ct-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!clubsManage) return;
+      clubsManage = { ...clubsManage, tab: button.dataset.ctTab };
+      render(latestAccountAuth || auth);
+    });
+  });
+  const manageBody = document.querySelector("[data-ct-manage-body]");
+  if (manageBody && clubsManage) void mountManageTab(manageContext, auth, manageBody, auth.clubsTeams[clubsManage.type], clubsManage.tab);
+  document.querySelector("[data-ct-request-cancel]")?.addEventListener("click", () => {
+    history.replaceState({}, "", location.pathname + (language() === "ru" && new URLSearchParams(location.search).get("lang") === "ru" ? "?lang=ru" : ""));
+    render(latestAccountAuth || auth);
   });
   document.querySelectorAll("[data-ct-upload-logo]").forEach(button => {
     button.addEventListener("click", () => void openLogoUpload(auth, button.dataset.ctUploadLogo));

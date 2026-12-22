@@ -16,6 +16,8 @@ async function create(language='ru',width=1920,mode='owner'){
  if(mode==='guest')auth={authenticated:false};
  if(mode==='disabled')auth.clubs_teams.enabled=false;
  page.on('pageerror',e=>errors.push(e.message));
+ // Every Auth request below is fulfilled by this route, so the preview's read-only guard can be lifted for write scenarios.
+ await page.addInitScript(()=>Object.defineProperty(window,'ASG_LOCAL_READ_ONLY_TRANSPORT',{value:false,writable:false}));
  await page.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url());
   if(u.hostname==='auth.asgracing.ru'&&u.pathname==='/v1/me')return r.fulfill({status:mode==='error'?503:200,contentType:'application/json',body:JSON.stringify(auth)});
@@ -38,11 +40,11 @@ try{
  for(const language of ['ru','en'])for(const width of [1920,1280,768,390,320]){
   const c=await create(language,width),{page}=c;
   await page.locator('.control-account-hero').waitFor();
-  assert.equal(await page.locator('.control-summary>article').count(),4);
+  assert.equal(await page.locator('.control-summary>article').count(),5);
   assert.equal(await page.locator('.dashboard>aside:visible').count(),0);
   assert.equal(await page.locator('#account-content h1').textContent(),'Fixture Pilot [ASG]');
   assert.equal(await page.locator('[data-ct-mode="create"][data-ct-type="team"]').count(),1);
-  assert.ok((await page.locator('.account-membership-link').getAttribute('href')).startsWith(`/v2/${language}/clubs/`));
+  assert.match(await page.locator(".account-membership-link").first().getAttribute("href"),/^\/(en\/)?clubs\//);
   assert.ok(await page.locator('#account-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   assert.match(await page.locator('head meta[name="robots"]').getAttribute('content'),/noindex/);
@@ -71,6 +73,7 @@ try{
  c.setFail();await page.locator('[data-ct-mode="create"][data-ct-type="team"]').click();await page.locator('#account-entity-form [name="displayName"]').fill('Denied Team');await page.locator('#account-entity-form [type="submit"]').click();await page.waitForTimeout(200);
  assert.equal(await page.locator('.account-command-reauth').isVisible(),true);assert.equal(await page.locator('#account-entity-form [type="submit"]').isDisabled(),false);
  assert.deepEqual(c.errors,[]);await page.close();
- const legacy=await create();await legacy.page.goto(base+'/account/?lang=ru',{waitUntil:'networkidle'});await legacy.page.locator('.account-title').waitFor();assert.equal(await legacy.page.locator('.control-account-hero').count(),0);assert.equal(await legacy.page.locator('.account-title').textContent(),'Fixture Pilot [ASG]');assert.equal(await legacy.page.locator('[data-ct-mode="create"][data-ct-type="team"]').count(),1);assert.deepEqual(legacy.errors,[]);await legacy.page.close();
+ // The pre-V2 account page exists only while site-release.json keeps the legacy layout enabled.
+ if(JSON.parse(await fs.readFile(path.join(root,'site-release.json'),'utf8')).legacyEnabled!==false){const legacy=await create();await legacy.page.goto(base+'/account/?lang=ru',{waitUntil:'networkidle'});await legacy.page.locator('.account-title').waitFor();assert.equal(await legacy.page.locator('.control-account-hero').count(),0);assert.equal(await legacy.page.locator('.account-title').textContent(),'Fixture Pilot [ASG]');assert.equal(await legacy.page.locator('[data-ct-mode="create"][data-ct-type="team"]').count(),1);assert.deepEqual(legacy.errors,[]);await legacy.page.close();}
  await fs.writeFile(out+'/report.json',JSON.stringify(reports,null,2));console.log(`Account checks passed: ${reports.length} layout/access scenarios, intercepted create/failure, confirmation cancel and active-workspace refresh.`);
 }finally{await browser.close()}

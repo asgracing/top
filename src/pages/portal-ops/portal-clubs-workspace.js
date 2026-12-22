@@ -10,7 +10,7 @@ const labels = {
     title: 'Клубы и команды', intro: 'Создавайте сообщества, назначайте руководителей и управляйте профилями и составом.',
     refresh: 'Обновить', create: 'Создать', club: 'Клуб', team: 'Команда', all: 'Все', search: 'Найти по названию',
     approved: 'Активен', pending: 'На проверке', rejected: 'Отклонён', suspended: 'Приостановлен', archived: 'В архиве', review: 'Требуют проверки',
-    loading: 'Загружаем…', unavailable: 'Данные недоступны. Повторите обновление.', stale: 'Данные устарели. Изменения станут доступны после синхронизации.',
+    loading: 'Загружаем…', unavailable: 'Данные недоступны. Повторите обновление.', needSignIn: 'Войдите через Steam, чтобы управлять клубами.', noRight: 'У этого аккаунта нет права управления порталом.', stale: 'Данные устарели. Изменения станут доступны после синхронизации.',
     empty: 'Ничего не найдено. Измените фильтры или создайте клуб либо команду.', select: 'Выберите клуб или команду слева — здесь откроется управление.',
     profile: 'Профиль', roster: 'Состав и руководство', logo: 'Логотип', moderation: 'Проверка изменений', settings: 'Статус и клуб', history: 'История',
     displayName: 'Название', shortName: 'Короткое название / тег', descriptionRu: 'Описание на русском', descriptionEn: 'Описание на английском', websiteUrl: 'Сайт',
@@ -44,7 +44,7 @@ const labels = {
   en: {
     title: 'Clubs & teams', intro: 'Create communities, appoint leaders and manage profiles and rosters.',
     refresh: 'Refresh', create: 'Create', club: 'Club', team: 'Team', all: 'All', search: 'Find by name', approved: 'Active', pending: 'Under review', rejected: 'Rejected', suspended: 'Suspended', archived: 'Archived', review: 'Needs review',
-    loading: 'Loading…', unavailable: 'Data is unavailable. Try refreshing.', stale: 'Data is out of date. Changes become available after synchronization.', empty: 'No matches. Change the filters or create a club or team.', select: 'Select a club or team to open its management workspace.',
+    loading: 'Loading…', unavailable: 'Data is unavailable. Try refreshing.', needSignIn: 'Sign in with Steam to manage clubs.', noRight: 'This account cannot manage the portal.', stale: 'Data is out of date. Changes become available after synchronization.', empty: 'No matches. Change the filters or create a club or team.', select: 'Select a club or team to open its management workspace.',
     profile: 'Profile', roster: 'Roster & leadership', logo: 'Logo', moderation: 'Review changes', settings: 'Status & club', history: 'History', displayName: 'Name', shortName: 'Short name / tag', descriptionRu: 'Russian description', descriptionEn: 'English description', websiteUrl: 'Website',
     fieldsHint: 'Name: 2–80 characters. Tag: up to 24. Renaming keeps the public address.', leader: 'Club head / team captain', leaderHint: 'Find and select a driver. They receive leadership rights. The administrator does not join the roster.',
     searchPilot: 'Driver name or ID (2+ characters)', noPilots: 'No drivers found.', pilotUnavailable: 'Search unavailable. Try again later.', selected: 'Selected', affiliation: 'Team club', independent: 'Independent team', affiliationHint: 'A club team leader must belong to the selected club. An independent team needs a leader without a club.',
@@ -80,6 +80,14 @@ Object.assign(labels.en, {
 const pause = () => new Promise(resolve => setTimeout(resolve, 1500));
 const profileKeys = ['displayName', 'shortName', 'descriptionRu', 'descriptionEn', 'websiteUrl'];
 const snake = ['display_name', 'short_name', 'description_ru', 'description_en', 'website_url'];
+
+// A 401/403 is not an outage: tell the visitor to sign in or that the account lacks the right.
+function accessProblem(error) {
+  const reason = String(error?.message || '');
+  if (/authentication_required|http_401/.test(reason)) return 'needSignIn';
+  if (/forbidden|permission|http_403/.test(reason)) return 'noRight';
+  return 'unavailable';
+}
 
 export function mountClubsManagement({ root, api, auth, confirmAction, onError, language }) {
   const t = key => labels[language()][key] || labels.en[key] || key;
@@ -209,7 +217,7 @@ export function mountClubsManagement({ root, api, auth, confirmAction, onError, 
     try{const data=await api('/v1/portal-ops/clubs-teams');if(token!==generation)return;state=data;$('[data-summary]').textContent=data.available?`${data.entities?.length||0} · ${t('synced')}: ${date(data.generated_at)}${data.stale?' · '+t('stale'):''}`:t('unavailable');
       if(selected){const current=(data.entities||[]).find(entity=>entity.public_id===selected.public_id);if(current){if(!preserve||!dirty){selected=current;render();}else if(current.row_version!==selected.row_version)feedback(t('version_conflict'),'error');}else if(!dirty){selected=null;render();}}
       list();
-    }catch{state=null;$('[data-summary]').textContent=t('unavailable');controls();}
+    }catch(error){state=null;$('[data-summary]').textContent=t(accessProblem(error));controls();}
   }
   $('[data-refresh]').onclick=()=>void load();
   root.querySelectorAll('[data-create]').forEach(button=>button.onclick=async()=>{if(ready()&&await leave()){creating=button.dataset.create;chosenPilot=null;render();}});

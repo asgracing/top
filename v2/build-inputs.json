@@ -196,11 +196,19 @@
     },
     {
       "path": "src/pages/account/account.js",
-      "sha256": "b8b51c8cfd46b8f7b7e47b54f772a556559a139551cab545d5796096b50e5416"
+      "sha256": "07530469d94c8b5a4f69a42f108dc18cba93948e59725b3a6b22dd4fe09e4548"
     },
     {
       "path": "src/pages/account/clubs-teams-command-model.js",
       "sha256": "b73d919f377b0d2ee2e77f7242d7e38bbc160a939defda9f7adbbc87698dc2ac"
+    },
+    {
+      "path": "src/pages/account/clubs-teams-delivery.js",
+      "sha256": "fa0e9e28e4849f2e78fe46868303c680205fa39b52e36a8becd026bdfd29e5e3"
+    },
+    {
+      "path": "src/pages/account/clubs-teams-manage.js",
+      "sha256": "49a8e9e9c5eb1df498ead2d0e0eb65940990c2a17953cbe2ae4127fb5882a462"
     },
     {
       "path": "src/pages/account/logo-upload-model.js",
@@ -308,7 +316,7 @@
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-workspace.js",
-      "sha256": "eaf53aaf6a2916b578f244ac28238ccaa96e7d638932722b2af0d1d62c0b6b1e"
+      "sha256": "7fe0de65a0d7e22d8d1d21347d4f668c1b95298a7516927abaea4b9fe105e418"
     },
     {
       "path": "src/pages/portal-ops/portal-ops-model.js",
@@ -316,7 +324,7 @@
     },
     {
       "path": "src/pages/portal-ops/portal-ops-page.js",
-      "sha256": "e1696cee897af1002ac75778bafbb5bf5192fb1a6970a3e952661823305dde91"
+      "sha256": "5d0580355d945dbcdeb0681db986100f1a985e030ceaa79e580d58e2d92731ce"
     },
     {
       "path": "src/pages/portal-ops/support-budget.js",
@@ -712,7 +720,7 @@
     },
     {
       "path": "v2-source/pages/entities.js",
-      "sha256": "5f7a096ea0030cb443f5525847d15b87ff6de6d0ad491d7abe3651032c662bdb"
+      "sha256": "d7e6f70abba8ac7f79f9e405f6fa8e1ccbf90763b179b225c640d382cd79483e"
     },
     {
       "path": "v2-source/pages/faq.json",
@@ -744,7 +752,7 @@
     },
     {
       "path": "v2-source/pages/site-pages.css",
-      "sha256": "e1af75e7a176155ea08640e4a2ee3ad87b003096876a7708e2301a7d8c865689"
+      "sha256": "babb15c47f858dfe7e81e11843e974f1b500eb6f9c56a585e80b5c7bb0d2642a"
     },
     {
       "path": "v2/donations.js",
@@ -864,7 +872,7 @@
     },
     {
       "path": "v2/pages/account.js",
-      "sha256": "c3bc44785226da422c4503f90b7742b8e0884a2286134ddafbe4f8d8aa0a9e39"
+      "sha256": "5e49f991e3569bd4a047be08366cba029ad43f84af44087733cc10855ffda4e5"
     },
     {
       "path": "v2/pages/bans-model.js",

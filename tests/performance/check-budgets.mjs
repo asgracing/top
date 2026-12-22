@@ -62,6 +62,8 @@ const personalNotificationsJavaScriptBytes = await textBytes("src/features/auth/
 const personalNotificationsStylesheetBytes = await textBytes("styles/components/personal-notifications.css");
 const raceNumberPickerJavaScriptBytes = await textBytes('src/pages/account/race-number-picker.js');
 const raceNumberPickerStylesheetBytes = await textBytes('styles/components/race-number-picker.css');
+// The account club section keeps its leader panel and delivery status in their own capped modules.
+const accountClubsTeamsJavaScriptBytes = await textBytes('src/pages/account/clubs-teams-manage.js') + await textBytes('src/pages/account/clubs-teams-delivery.js');
 const raceNumberValidityJavaScriptBytes = await textBytes('src/shared/race-number-validity.js');
 const raceNumberValidityStylesheetBytes = await textBytes('styles/components/race-number-validity.css');
 const serverTrackMapJavaScriptBytes = await textBytes("src/features/server-status/track-map.js");
@@ -87,7 +89,7 @@ const metrics = {
   membershipStylesheetBytes: await treeBytes('v2/membership',new Set(['.css'])),
   membershipArtworkBytes: (await Promise.all(['mustang-panorama.webp','mustang-panorama-mobile.webp','mustang-rear.webp'].map(name=>fileBytes('v2/membership/'+name)))).reduce((a,b)=>a+b,0),
   appJavaScriptBytes: await textBytes("app.js"),
-  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - moderationJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
+  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - moderationJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
   driverStrikeStatusJavaScriptBytes,
   faqJavaScriptBytes,
   faqStylesheetBytes: await treeBytes('src/pages/faq', new Set(['.css'])),
@@ -112,6 +114,7 @@ const metrics = {
   reportsTotalJavaScriptBytes,
   reportsStylesheetBytes: await textBytes('v2/reports/reports.css'),
   raceNumberPickerJavaScriptBytes,
+  accountClubsTeamsJavaScriptBytes,
   raceNumberPickerStylesheetBytes,
   raceNumberValidityJavaScriptBytes,
   raceNumberValidityStylesheetBytes,

@@ -53,8 +53,8 @@ try {
    const detail=screen==='clubs'?club:team;
    assert.equal(await page.locator('#site-roster-content tbody tr').count(),detail.roster.length);
    assert.equal(await page.locator('#site-entity-races [data-page-race]').count(),10);
-   assert.equal(await page.locator('.site-reader a[href*="membership_target"]').count(),1);
-   const request=new URL(await page.locator('.site-reader a[href*="membership_target"]').getAttribute('href'),base);assert.equal(request.searchParams.get('membership_target'),detail.public_id);assert.equal(request.searchParams.get('membership_type'),screen==='clubs'?'club':'team');
+   assert.equal(await page.locator('.site-join-bar a[href*="membership_target"]').count(),1);
+   const request=new URL(await page.locator('.site-join-bar a[href*="membership_target"]').getAttribute('href'),base);assert.equal(request.searchParams.get('membership_target'),detail.public_id);assert.equal(request.searchParams.get('membership_type'),screen==='clubs'?'club':'team');
    assert.equal(await page.locator('.dashboard').evaluate(node=>node.classList.contains('page-wide')),true);
    assert.ok(await page.locator('.site-entity-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));
   }
