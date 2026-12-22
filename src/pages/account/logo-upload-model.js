@@ -1,6 +1,8 @@
-const MAX_LOGO_BYTES = 200 * 1024;
-const MAX_LOGO_DIMENSION = 1024;
-const MEDIA_TYPES = new Set(["image/png", "image/jpeg"]);
+// The person may choose a large picture; the browser sends at most 1024×1024 and the server stores its own copy up to 200 KB.
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const MAX_LOGO_DIMENSION = 8192;
+const SENT_DIMENSION = 1024;
+const MEDIA_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const ASSET_STATUSES = new Set(["pending", "leased", "applied", "rejected", "expired", "dead_letter"]);
 
 export class LogoUploadError extends Error {
@@ -24,7 +26,25 @@ export function validateLogoFile(file) {
   return { mediaType: file.type, byteSize: file.size };
 }
 
-export async function inspectLogoFile(file, { decode = globalThis.createImageBitmap } = {}) {
+// Redraws the picture at the sent size. Halving first keeps thin lines and lettering readable in every browser.
+async function redrawLogo(bitmap, side, mediaType) {
+  let source = bitmap;
+  let size = bitmap.width;
+  while (size !== side || source === bitmap) {
+    size = Math.max(side, Math.ceil(size / 2));
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(source, 0, 0, size, size);
+    source = canvas;
+  }
+  return new Promise(resolve => source.toBlob(resolve, mediaType, 0.95));
+}
+
+// Returns the picture's own size and `file`, the version to upload.
+export async function inspectLogoFile(file, { decode = globalThis.createImageBitmap, redraw = redrawLogo } = {}) {
   const basic = validateLogoFile(file);
   if (typeof decode !== "function") throw new LogoUploadError("image_preview_unavailable");
   let decoded;
@@ -39,7 +59,13 @@ export async function inspectLogoFile(file, { decode = globalThis.createImageBit
       throw new LogoUploadError("image_dimensions_too_large");
     }
     if (width !== height) throw new LogoUploadError("image_not_square");
-    return { ...basic, width, height, recommendedSizeMet: width >= 256 };
+    let prepared = file;
+    if (width > SENT_DIMENSION || basic.mediaType === "image/webp") {
+      prepared = await redraw(decoded, Math.min(width, SENT_DIMENSION), basic.mediaType === "image/jpeg" ? "image/jpeg" : "image/png");
+      if (!prepared) throw new LogoUploadError("image_decode_failed");
+      if (prepared.size > MAX_LOGO_BYTES) throw new LogoUploadError("image_too_large");
+    }
+    return { ...basic, width, height, recommendedSizeMet: width >= 256, file: prepared };
   } catch (error) {
     if (error instanceof LogoUploadError) throw error;
     throw new LogoUploadError("image_decode_failed");

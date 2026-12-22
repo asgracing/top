@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "75345de80fe932d67e023afe258dc1c1ccdc6a53",
-  "files": 1700,
-  "bytes": 230281391,
+  "revision": "43f3b4818fb93fa0786cbc2a6828525e8da051f8",
+  "files": 1707,
+  "bytes": 231007785,
   "assets": [
     {
       "path": "404.html",
@@ -1512,7 +1512,7 @@
     {
       "path": "en/hourly/index.html",
       "bytes": 81213,
-      "sha256": "91aa4fff8c21d70ffbe9225364368a146a0a56f6090f2592e9f63ab33d1dc015"
+      "sha256": "b3a901ca850f37947c1689c59c468fe8b59e15c0409de06f6aa316ae1679e521"
     },
     {
       "path": "en/hourly/privacy/index.html",
@@ -1772,7 +1772,7 @@
     {
       "path": "hourly/index.html",
       "bytes": 86349,
-      "sha256": "1757701fe947dc9c5efc74a106ca535eeb40f815b76e63d5d918015529f8d995"
+      "sha256": "9f04bd337aaf417c45036ddc9f286819e53a020499d74aa11be35585e2d0b92f"
     },
     {
       "path": "hourly/index.ru.html",
@@ -2516,8 +2516,8 @@
     },
     {
       "path": "src/pages/account/account.js",
-      "bytes": 96402,
-      "sha256": "54c4809b870337cc42b65f5cddb7f11ab912da94ca22612c48b2e0993a882547"
+      "bytes": 96551,
+      "sha256": "1731b03031f4db57653a013d9f04793aca7403b261ee0715ea5402f88762c07d"
     },
     {
       "path": "src/pages/account/clubs-teams-command-model.js",
@@ -2536,8 +2536,8 @@
     },
     {
       "path": "src/pages/account/logo-upload-model.js",
-      "bytes": 3102,
-      "sha256": "175ae80933376e9cf609bee7e3beb036e8ee191205f506bd00cf0d11bff928c9"
+      "bytes": 4435,
+      "sha256": "1252e5aed8e33a237ecdcd9468cdf6192d212202f7d93902d60030158c63a610"
     },
     {
       "path": "src/pages/account/pilot-search-model.js",
@@ -2831,8 +2831,8 @@
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-workspace.js",
-      "bytes": 40181,
-      "sha256": "39889e7fa85c575b9587f5a996cf4b46fbcf4d4b6bfb9e556d9291fe14af0c28"
+      "bytes": 40305,
+      "sha256": "6e7bf93fdd0ad338682a462dc1dde6e45005730624e01cc43b255ba929dfde5d"
     },
     {
       "path": "src/pages/portal-ops/portal-ops-model.js",
@@ -3367,7 +3367,7 @@
     {
       "path": "v2/boot/build.json",
       "bytes": 7870,
-      "sha256": "1fe509c1e9d472764b8cc38aef222c4263bec8d0fe0adb50848b7731ea200248"
+      "sha256": "df918f024e642c9d2a965e1fbacd05d80a1485afa212a8c45c76c87d0f0a0003"
     },
     {
       "path": "v2/boot/chunks/account-27QG65E2.js",
@@ -3528,6 +3528,11 @@
       "path": "v2/boot/chunks/account-GQTBPJ2A.js",
       "bytes": 390,
       "sha256": "58570c5bb192600c95153d771cca69caeed312459ce16bedb31539058c129d4a"
+    },
+    {
+      "path": "v2/boot/chunks/account-H23P4AEX.js",
+      "bytes": 446,
+      "sha256": "17c57048195c8fb58291797e48f3d577af9c11f78cbb995f561eb3689149dbf9"
     },
     {
       "path": "v2/boot/chunks/account-H3PYPFPG.js",
@@ -3703,6 +3708,11 @@
       "path": "v2/boot/chunks/account-V2AN4RCF.js",
       "bytes": 17546,
       "sha256": "66ab617415e458699078637c4db476c8c3e2798e3f56da55ad3adfa28f305c54"
+    },
+    {
+      "path": "v2/boot/chunks/account-VMWL4LL5.js",
+      "bytes": 22308,
+      "sha256": "3f91d501f27f47d4755c874f1de347dfffa226f8078a5e72f8a73e3dda5e5a34"
     },
     {
       "path": "v2/boot/chunks/account-VNLUEY3D.js",
@@ -4140,6 +4150,11 @@
       "sha256": "69184b91370fd82641541b53a0f00c1c47bc2c00cccbe58c28ac741ce932619a"
     },
     {
+      "path": "v2/boot/chunks/chunk-DGDX5WYL.js",
+      "bytes": 172539,
+      "sha256": "84131c26b0c097ef809205fde5124467cc73f1c2c312ef4defe321fe77b360ba"
+    },
+    {
       "path": "v2/boot/chunks/chunk-DJNAVWVP.js",
       "bytes": 19251,
       "sha256": "9c9e53a74fe39902b5ccaf117dfaf9c67446a1bba4fe8bed72b2249dbb04581b"
@@ -4248,6 +4263,11 @@
       "path": "v2/boot/chunks/chunk-FICNRPAI.js",
       "bytes": 3589,
       "sha256": "203bdf3e6c753936b4abddd2f453b44c647d4d250f4f4d0e8f1f991f6eafe967"
+    },
+    {
+      "path": "v2/boot/chunks/chunk-FNAKWVZF.js",
+      "bytes": 16229,
+      "sha256": "4b6299dd05107fba21f4fdbd8fc11c511abe49b5e4d5652ef7afb33a6a632deb"
     },
     {
       "path": "v2/boot/chunks/chunk-FSJDUHR2.js",
@@ -5290,6 +5310,11 @@
       "sha256": "2f9800223ee0c37b3a0b5c2d13b23c96b398b2fce42b8c39d226a4765a8aec48"
     },
     {
+      "path": "v2/boot/chunks/control-3H6JIYT5.js",
+      "bytes": 45958,
+      "sha256": "f9b87ce9cd8d19f483823f5ca5255269ef544428eea677a3adcc85b50d6d4077"
+    },
+    {
       "path": "v2/boot/chunks/control-4RE6ZJNR.js",
       "bytes": 45930,
       "sha256": "8865586aee1e198ddf094ba8ca085fc53d841eef71aa6fb69012c95065760bc3"
@@ -5853,6 +5878,11 @@
       "path": "v2/boot/chunks/controller-PNV7NGQX.js",
       "bytes": 339337,
       "sha256": "1d9062277c5570f96095f12cf0433feeff4209f8019e5eba4255f48c276f9767"
+    },
+    {
+      "path": "v2/boot/chunks/controller-PQRLUE2Q.js",
+      "bytes": 350543,
+      "sha256": "6b48f60edb51b3a7725c8659e02cce8b2cc041c518acbd7d62c8eb6f826a2135"
     },
     {
       "path": "v2/boot/chunks/controller-Q3IIXVZQ.js",
@@ -6835,6 +6865,11 @@
       "sha256": "a84f9e19235562d368ca6a590e84963a50d1f16b7f80e41bc5e2f7dadff4e30d"
     },
     {
+      "path": "v2/boot/chunks/portal-ops-page-F2HPYXHJ.js",
+      "bytes": 116765,
+      "sha256": "4ab489132cb8ed8c0e67c00283f99e018d56f7bc3fe43f3a34d4214d58ad1aed"
+    },
+    {
       "path": "v2/boot/chunks/portal-ops-page-FEGIWR46.js",
       "bytes": 113711,
       "sha256": "fbc642406aa6c35a710f66ebeb7e8d7cfa1288f3e10c24a3c6b83b84ec406679"
@@ -7402,7 +7437,7 @@
     {
       "path": "v2/boot/home.js",
       "bytes": 182463,
-      "sha256": "42a5fea962baede4883d1dccf9769c50ca7fcc3aa83bc645439845badaee44e3"
+      "sha256": "8c405a323b8351935d214479320a2a6f5d61f80aaccad59dcb1285b430c84795"
     },
     {
       "path": "v2/bridge.js",
@@ -7412,7 +7447,7 @@
     {
       "path": "v2/build-inputs.json",
       "bytes": 38524,
-      "sha256": "53817f172c3810d7a56768cb4bff1ead01abf9eb7a64652540abf7397cb88e79"
+      "sha256": "fce9f464518dfcdf5dd9be0a81afdbad883d37d2131a7790f76d920a0538a4fa"
     },
     {
       "path": "v2/copy.js",

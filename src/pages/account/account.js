@@ -20,7 +20,7 @@ import {
 import { createDeliveryStatus, followCommand } from "./clubs-teams-delivery.js?v=20261222clubs1";
 import { MANAGE_COPY, mountManageTab, renderManagePanel } from "./clubs-teams-manage.js?v=20261222clubs1";
 import { membershipActionId } from "../../features/auth/clubs-teams-auth-model.js?v=20261103clubs1";
-import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js?v=20260813logo2";
+import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js?v=20261222logo3";
 import { mountDriverOverlayManager } from "../../../account/driver-overlay.js?v=20260927overlay1";
 import { mountRaceNumberPicker } from "./race-number-picker.js?v=20261031retention1";
 import { renderRaceNumberValidity, ensureRaceNumberValidityStyle } from "../../shared/race-number-validity.js?v=20261120supportnumber1";
@@ -79,17 +79,17 @@ const COPY = {
     saveEntity: "Send for moderation",
     uploadLogo: "Upload logo",
     logoTitle: value => `Logo for ${value}`,
-    logoRequirements: "PNG or JPEG, square, up to 1024×1024 and 200 KiB.",
+    logoRequirements: "Square PNG, JPEG or WebP up to 5 MB. We resize it to 1024×1024 and keep only our copy.",
     logoCurrent: "Current approved logo",
     logoNone: "No approved logo yet.",
     logoSelected: (width, height, size) => `${width}×${height} · ${size} KiB`,
     logoSubmit: "Send logo for moderation",
     logoQueued: "The logo is queued for secure processing.",
     logoModerationPending: "The logo was processed and is awaiting administrator approval.",
-    logoInvalid: "Choose a valid square PNG or JPEG within 1024×1024 and 200 KiB.",
-    logoTooLarge: "The image exceeds the 200 KiB limit.",
+    logoInvalid: "Could not read the image. Choose a square PNG, JPEG or WebP up to 5 MB.",
+    logoTooLarge: "The image is larger than 5 MB.",
     logoNotSquare: "The logo must be square.",
-    logoDimensionsTooLarge: "The logo must not exceed 1024×1024.",
+    logoDimensionsTooLarge: "The image is larger than 8192×8192.",
     logoUploadFailed: "The logo could not be uploaded safely.",
     cancelEntity: "Cancel",
     loadingEntity: "Loading the approved profile…",
@@ -207,17 +207,17 @@ const COPY = {
     saveEntity: "Отправить на модерацию",
     uploadLogo: "Загрузить логотип",
     logoTitle: value => `Логотип: ${value}`,
-    logoRequirements: "PNG или JPEG, квадрат, до 1024×1024 и 200 КиБ.",
+    logoRequirements: "Квадратное изображение PNG, JPEG или WebP до 5 МБ. Мы уменьшим его до 1024×1024 и сохраним только свою копию.",
     logoCurrent: "Текущий утверждённый логотип",
     logoNone: "Утверждённого логотипа пока нет.",
     logoSelected: (width, height, size) => `${width}×${height} · ${size} КиБ`,
     logoSubmit: "Отправить логотип на модерацию",
     logoQueued: "Логотип поставлен в очередь безопасной обработки.",
     logoModerationPending: "Логотип обработан и ожидает утверждения администратором.",
-    logoInvalid: "Выберите корректный квадратный PNG или JPEG до 1024×1024 и 200 КиБ.",
-    logoTooLarge: "Размер изображения превышает 200 КиБ.",
+    logoInvalid: "Не удалось прочитать изображение. Выберите квадратный PNG, JPEG или WebP до 5 МБ.",
+    logoTooLarge: "Изображение больше 5 МБ.",
     logoNotSquare: "Логотип должен быть квадратным.",
-    logoDimensionsTooLarge: "Размер логотипа не должен превышать 1024×1024.",
+    logoDimensionsTooLarge: "Изображение больше 8192×8192.",
     logoUploadFailed: "Не удалось безопасно загрузить логотип.",
     cancelEntity: "Отмена",
     loadingEntity: "Загружаем подтверждённый профиль…",
@@ -980,7 +980,7 @@ function logoUploadMarkup(entity, currentAssetUrl) {
         <div class="account-logo-empty" data-ct-logo-placeholder>—</div></figure>
     </div>
     <label class="account-logo-picker">${t("uploadLogo")}
-      <input type="file" accept="image/png,image/jpeg" data-ct-logo-file>
+      <input type="file" accept="image/png,image/jpeg,image/webp" data-ct-logo-file>
     </label>
     <p class="account-muted" data-ct-logo-details></p>
     <div class="account-form-actions">
@@ -1061,7 +1061,7 @@ async function openLogoUpload(auth, entityType) {
       preview.hidden = false;
       placeholder.hidden = true;
       details.textContent = t("logoSelected", inspected.width, inspected.height, Math.ceil(inspected.byteSize / 1024));
-      selectedFile = file;
+      selectedFile = inspected.file;
       submit.disabled = false;
     } catch (error) {
       input.value = "";
