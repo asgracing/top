@@ -1,6 +1,6 @@
 import {createHttpClient} from '/src/shared/http-client.js';
 import {APPEARANCE_URL,normalizeEffect} from './profile-effects.js?v=20261121studiopolish';
-import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js?v=20261121publicpaddock';
+import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js?v=20261222mottos1';
 import {passProfile} from './profile-racing-pass.js?v=20261121publicpaddock';
 
 const client = createHttpClient({defaultTimeoutMs:8000});
@@ -33,7 +33,7 @@ export async function openPaddock({root,profile,language,text,signal,publicAppea
     const owner=Boolean(auth?.csrfToken && current.can_edit===true && Number.isInteger(current.revision));
     await loadDriverSupportStyles();
     if(signal.aborted)return;
-    const controller=mountDriverSupport({root,profile:passProfile(profile,root.closest('#page-view')),language,owner,settings:current.effect,advanced:current.pass_editor_version===2,
+    const controller=mountDriverSupport({root,profile:passProfile(profile,root.closest('#page-view')),language,owner,settings:current.effect,mottoReview:current.motto_review,advanced:current.pass_editor_version===2,
       async onSave(changes){
         const result=await client.requestJson(APPEARANCE_URL,{
           ...request,method:'POST',headers:{...headers,'Content-Type':'application/json','X-CSRF-Token':auth.csrfToken},
@@ -42,6 +42,7 @@ export async function openPaddock({root,profile,language,text,signal,publicAppea
         if(!Number.isInteger(result.revision) || result.revision<=current.revision)throw new Error('appearance_revision');
         current={...current,revision:result.revision,effect:{...current.effect,...changes}};
         onSave?.();
+        return result.motto_review;
       },
     });
     signal.addEventListener('abort',()=>controller?.destroy(),{once:true});

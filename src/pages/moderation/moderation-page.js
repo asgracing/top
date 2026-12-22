@@ -1,5 +1,6 @@
 import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js?v=20261011notifications1";
 import { createRaceNumberReview } from "./race-number-review.js?v=20261016numberreject1";
+import { createMottoReview } from "./motto-review.js?v=20261222mottos1";
 import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
 import {
   createIdempotencyKey,
@@ -64,6 +65,7 @@ let retryIdempotencyKey = null;
 let searchController = null;
 let searchTimer = null;
 let raceNumberReview = null;
+let mottoReview = null;
 let confirmModerationAction = message => globalThis.confirm(message);
 
 function language() {
@@ -115,6 +117,7 @@ function renderGate(auth) {
   const workspace = document.getElementById("moderation-workspace");
   authState = auth;
   raceNumberReview?.update(auth);
+  mottoReview?.update(auth);
   if (!auth?.authenticated) {
     gate.textContent = t("signIn"); gate.hidden = false; workspace.hidden = true; return;
   }
@@ -258,6 +261,7 @@ document.getElementById("moderation-search").addEventListener("input", () => {
 });
 document.getElementById("moderation-form").addEventListener("submit", event => void submit(event));
 raceNumberReview = createRaceNumberReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: confirmModerationAction });
+mottoReview = createMottoReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: message => confirmModerationAction(message) });
 if (standalone) createAuthHeaderController({ onAuthChange: renderGate });
 return { update: renderGate };
 }

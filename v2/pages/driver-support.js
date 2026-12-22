@@ -16,7 +16,7 @@ export function loadDriverSupportStyles(){
   });return stylesPromise;
 }
 
-export function mountDriverSupport({root,profile,language='ru',now,owner=false,advanced=false,settings,onSave}) {
+export function mountDriverSupport({root,profile,language='ru',now,owner=false,advanced=false,settings,mottoReview,onSave}) {
   if(!root || !profile) return null;
   const bundle=bundleFromProfile(profile,now);
   const text=(ru,en)=>language==='en'?en:ru;
@@ -46,20 +46,26 @@ export function mountDriverSupport({root,profile,language='ru',now,owner=false,a
   const requestedSection=new URLSearchParams(location.search).get('paddock');
   let section=['showcase','progress','card','pass'].includes(requestedSection)?requestedSection:'showcase';
   let selectedRace=(!owner && preferences.pins[0])||(bundle.races[0]?raceKey(bundle.races[0]):'');
-  let format='wide',noticeTimer,alive=true,notice='';
+  let format='wide',noticeTimer,alive=true,notice=mottoText(mottoReview);
   const first=bundle.races.find(race=>race.track==='monza')||bundle.races[0];
   let filters={track:first?.track||'monza',car:first?.car||'',days:90};
+  // Сомнительный девиз ждёт администратора, на карточке остаётся прежний.
+  function mottoText(review) {
+    if(review?.status==='pending')return text(`Девиз «${review.motto}» на проверке. Пока на карточке виден прежний.`,`Your motto “${review.motto}” is being reviewed. The previous one is shown for now.`);
+    if(review?.status==='rejected')return text(`Девиз «${review.motto}» не прошёл проверку. Напиши другой.`,`Your motto “${review.motto}” was not approved. Please choose another.`);
+    return '';
+  }
   function notify(message){notice=message;const box=root.querySelector('[data-pro-notice]');if(box)box.textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice='';const current=root.querySelector('[data-pro-notice]');if(alive&&current)current.textContent='';},5000);}
   async function save(changes) {
     saving=true;
     const controls=[...root.querySelectorAll('button, select, input')].filter(el=>!el.disabled);
     controls.forEach(el=>{el.disabled=true;});
     try {
-      await onSave(changes);
+      const review=await onSave(changes);
       if(!alive)return;
       preferences={...preferences,...changes,...(Object.hasOwn(changes,'pass_style')?passSettings(changes):{})};
       render();
-      notify(text('Настройки сохранены.','Settings saved.'));
+      notify((Object.hasOwn(changes,'pass_motto')&&mottoText(review))||text('Настройки сохранены.','Settings saved.'));
     } catch(error) {
       if(!alive)return;
       notify(error.status===409
