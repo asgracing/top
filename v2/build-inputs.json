@@ -763,12 +763,16 @@
       "sha256": "43a64199b00a39ed27f42cecf3d39ce91b84d796744b168c7d5d444492f93b4e"
     },
     {
+      "path": "v2/driver-insights-model.js",
+      "sha256": "a7ba9b2ca164deacc6cb80dfc816d38ad8f576c4ca40e8aa5a38adc949178da9"
+    },
+    {
       "path": "v2/driver-safety-model.js",
       "sha256": "49cc746c7b43f310300e48851c924a81b339e51e593a0493c7a2ddb2498fc038"
     },
     {
       "path": "v2/driver-support-model.js",
-      "sha256": "96404ef35cc7862ae14243cf54061b7f7a091f08d534e0e3a95f5ecc962fd7f0"
+      "sha256": "f3f1d6aba3ca21a1d442d76a54633a10ad76ca2aff6a46a864ea2e7099c8826a"
     },
     {
       "path": "v2/guide.js",
@@ -816,7 +820,7 @@
     },
     {
       "path": "v2/membership/locale.js",
-      "sha256": "c58a167caa71dcac6292c5f46fbcd910033c8d5652df4afe55a00762b6ec8663"
+      "sha256": "42a66266bbbfa6fa8e8025e5dd00b33fa52d8fe0ad2af1bd977678075bbcde77"
     },
     {
       "path": "v2/membership/offer.js",
@@ -824,7 +828,7 @@
     },
     {
       "path": "v2/membership/profile-demo.js",
-      "sha256": "755a8026e3d25562b13d97b56cd6605576b86cc5a1ecf4bb012bb7efb1c731d1"
+      "sha256": "b92fa2b41e191537a215220ab351e9d054d8313350263dba7dd9f6ca184226d9"
     },
     {
       "path": "v2/membership/project-stats.js",
@@ -836,7 +840,7 @@
     },
     {
       "path": "v2/membership/support-template.js",
-      "sha256": "19badd35c4683493e90ef03296a6adcaa3eb42a498649020d8a2e1c3639be29a"
+      "sha256": "8812485af4c00cd76cf3e10b0a02007d9c0e9a74f26c769fca3eb0a16af5c85a"
     },
     {
       "path": "v2/membership/support.js",
@@ -903,12 +907,16 @@
       "sha256": "a9c0e814cea3ee7040d65fedb63dd3def3f271b258a2a1cdcc20da45e9a98815"
     },
     {
+      "path": "v2/pages/driver-insights.js",
+      "sha256": "7044463ca4ec4bbb09bb19e4805c9868a309cbfc2751d469d18081c5338bb110"
+    },
+    {
       "path": "v2/pages/driver-safety.js",
       "sha256": "cb29e359b6b7c28da8c5676fd76f0d44ea6ef71379aa7f0d6bb377f86556817c"
     },
     {
       "path": "v2/pages/driver-support.js",
-      "sha256": "2841f6b6071b1e24f8e1004af3c8636b40fdd2ed7bfd18b15b11a7239f0520b2"
+      "sha256": "24bc98ec75835d647d522e7b0132273e78e508037a9cb00a7a51c96afc6f89e2"
     },
     {
       "path": "v2/pages/editorial-model.js",
@@ -940,7 +948,7 @@
     },
     {
       "path": "v2/pages/profile-appearance-editor.js",
-      "sha256": "ae13e8a8cabf4222efca8e65d1a0262b1c35398db4dfc95677deda8038e7d0be"
+      "sha256": "768a79ae8548d2bef9583b15e62435288d0b90ab98f4ac05191cbee91a0f4135"
     },
     {
       "path": "v2/pages/profile-effects-art.js",
@@ -948,23 +956,23 @@
     },
     {
       "path": "v2/pages/profile-effects.js",
-      "sha256": "cbb7e2a97dbae14c97b4762b23945e085063c025cf6e1a3870d0e32dce1079e1"
+      "sha256": "6824f2001a38c919da187504489ff62eb870403d1dcb77740d115d4f80203256"
     },
     {
       "path": "v2/pages/profile-paddock.js",
-      "sha256": "6a343152effb1d69481ef9399029e63ce2d86ee10ad20b55622cc0e774a9aeb7"
+      "sha256": "ffc9c079876a6b23f6094dead381f7e104f95c01dba2d9e00271bc25cfe168ac"
     },
     {
       "path": "v2/pages/profile-racing-pass.js",
-      "sha256": "21ab7c645a410f0b563d1a3868f13608a36ca613df6b5e3ae26692dd2d2b494e"
+      "sha256": "b42d80d1c214aacf6b601597515405b05d4910a957bf2276d2b18606b1d1fd9a"
     },
     {
       "path": "v2/pages/profile-studio-layout.js",
-      "sha256": "fbba6209e094d53bcb2124c37a61f2f34cea2012d2970ff43d68477fcc9d8691"
+      "sha256": "f2d43fe45c5dbea8acbb1efa55e2fd34f62832b8a0b62a6367a7e7ff356335ea"
     },
     {
       "path": "v2/pages/project-support.js",
-      "sha256": "f90f35f27e1f7cc2d8d66fcd39a8692e79de42a212cf8af3efb801c33a6abd34"
+      "sha256": "bcd5442a291dbe863617636078551eeb75a7cf953b13227d02504f13b54d595b"
     },
     {
       "path": "v2/pages/race-archive-api.js",
