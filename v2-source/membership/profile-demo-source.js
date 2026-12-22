@@ -89,13 +89,8 @@ function openEditor() {
   });
 }
 shadow.querySelector(".native-open-editor").onclick = openEditor;
-host.addEventListener("profile-demo-open",event=>{
-  if(event.detail==="pro") paddock.querySelector('[data-section="style"]').click();
-  else openEditor();
-  host.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
-});
 localizeTree(shadow,language);
 openEditor();
 
-return {open(tier){if(tier==="pro")paddock.querySelector('[data-section="style"]').click();else openEditor();},destroy(){editorSession?.abort();animation.destroy();host.replaceChildren();}};
+return {open(tier){const section=tier==="pro"?"style":tier;(paddock.querySelector(`[data-section="${section}"]`)||{click:openEditor}).click();},destroy(){editorSession?.abort();animation.destroy();host.replaceChildren();}};
 }

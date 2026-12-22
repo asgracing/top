@@ -841,3 +841,12 @@
 #support-content [data-trial-status]:empty{display:none}
 #support-content [data-trial-status] a{color:#edc7a1;text-decoration:underline}
 #support-content [data-support-trial]:disabled{opacity:.55;cursor:default}
+
+#support-content .paddock-tools{grid-template-columns:repeat(4,1fr);margin:18px 0}
+#support-content .race-showcase.paddock-tools article:nth-child(n){min-height:0;background:#111c28!important}
+#support-content .paddock-tools article span{font-size:14px;font-weight:700;letter-spacing:0;color:#f1f4f7}
+#support-content .paddock-tools article::before{content:none}
+#support-content .race-showcase.paddock-tools article b{font-size:32px;margin:12px 0 8px}
+#support-content .paddock-section>.button{margin-top:18px}
+@media(max-width:1100px){#support-content .paddock-tools{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){#support-content .paddock-tools{grid-template-columns:1fr}}
