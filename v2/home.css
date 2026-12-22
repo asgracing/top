@@ -42,6 +42,7 @@ body[data-v2] .track-backdrop { z-index:0; pointer-events:none; }
 /* Static track photos between short fades; no continuous zoom or paint pulses. */
 body[data-v2] .track-layer,body[data-v2] .track-layer.is-active { animation:none; transform:none; }
 body[data-v2] .points-pulse { animation:none; color:#ffe48d; text-shadow:0 0 5px #ffc33655; }
+body[data-v2] .event-elo { color:#9fdcff; }
 body[data-v2] .progress span::after { animation:none; opacity:0; transform:translateX(-120%); }
 body[data-v2] .modal-overlay:not(.is-open) .loading::before { animation:none; }
 body[data-v2].v2-motion-paused *,body[data-v2].v2-motion-paused *::before,body[data-v2].v2-motion-paused *::after { animation-play-state:paused!important; }
