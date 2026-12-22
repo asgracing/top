@@ -72,7 +72,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "64fdc005b3003f5eeaaecf9f90a9f9d2329cc2bbc89f985a44f47ecaed096483"
+      "sha256": "440b28ee0a27d4e79e5a2ef2d78b35c01492ae99648858d6b414467d456e6719"
     },
     {
       "path": "scripts/build-v2-boot.mjs",
@@ -304,7 +304,11 @@
     },
     {
       "path": "src/pages/moderation/moderation-page.js",
-      "sha256": "10fde632e27a067b8303529f5721ab55e9a7806aa512454090e151fab091f9bd"
+      "sha256": "11a222326e45a7c1d61d914f9347c8f071742f71bb52036e8b633f673e60ce27"
+    },
+    {
+      "path": "src/pages/moderation/motto-review.js",
+      "sha256": "c27ea0dbd88fd9436536f7eaff72a2e3a1a69737d10f2690dbf12809b5978c91"
     },
     {
       "path": "src/pages/moderation/race-number-review.js",
@@ -652,7 +656,7 @@
     },
     {
       "path": "v1-source/html/moderation/index.html",
-      "sha256": "85a64384717e3374f91b683d7d14f165efa853a64f841c3c17118abe420c5a2a"
+      "sha256": "82963d8b44390c4fd6a1f8b675c099cc8c836ec418bab0ed567f5496629ddc9f"
     },
     {
       "path": "v1-source/html/news/index.html",
@@ -820,7 +824,7 @@
     },
     {
       "path": "v2/membership/profile-demo.js",
-      "sha256": "8c0bcf7d24b07de435c690ee7b43c4761b3ae6a7533b0713e701e7a46b1d76d0"
+      "sha256": "755a8026e3d25562b13d97b56cd6605576b86cc5a1ecf4bb012bb7efb1c731d1"
     },
     {
       "path": "v2/membership/project-stats.js",
@@ -888,11 +892,11 @@
     },
     {
       "path": "v2/pages/control.js",
-      "sha256": "55d3ed1f6446794b6f535db0b6c8150854e7e94b60ad1c3812e6d895553a053a"
+      "sha256": "1551e4a3f0b31d966937cb84a750e91afd444354adcb28d724c8d2f12f3f768a"
     },
     {
       "path": "v2/pages/controller.js",
-      "sha256": "27f2a7026e0b6bafb8640b6ebd49da4296fb528853818043dbb6ee7b1aa3a194"
+      "sha256": "93385358ac796aa6ea8ad272ad645f444059c7e43fd298905bfe45f2e10bbcaf"
     },
     {
       "path": "v2/pages/data.js",
@@ -904,7 +908,7 @@
     },
     {
       "path": "v2/pages/driver-support.js",
-      "sha256": "5ba0e2c2995bd0e1f7e83efa52fdc5c01c477ca75e40398a1aa27e3cd9e55739"
+      "sha256": "2841f6b6071b1e24f8e1004af3c8636b40fdd2ed7bfd18b15b11a7239f0520b2"
     },
     {
       "path": "v2/pages/editorial-model.js",
@@ -948,7 +952,7 @@
     },
     {
       "path": "v2/pages/profile-paddock.js",
-      "sha256": "21ea6ee33e2b42e3345e690a5aa1089d4f8995a9b104dc4f99fc3040043d6536"
+      "sha256": "6a343152effb1d69481ef9399029e63ce2d86ee10ad20b55622cc0e774a9aeb7"
     },
     {
       "path": "v2/pages/profile-racing-pass.js",
