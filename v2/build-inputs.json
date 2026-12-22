@@ -304,7 +304,7 @@
     },
     {
       "path": "src/pages/moderation/moderation-page.js",
-      "sha256": "11a222326e45a7c1d61d914f9347c8f071742f71bb52036e8b633f673e60ce27"
+      "sha256": "e8a23c8bc609bf8487ffc8af2170cab4426c638c36ea8ad4e12ded192d165ef5"
     },
     {
       "path": "src/pages/moderation/motto-review.js",
@@ -312,7 +312,7 @@
     },
     {
       "path": "src/pages/moderation/race-number-review.js",
-      "sha256": "68d0c99678f7d627464b5d1ad359fb85752ef707afecff123ae95a9cb51e0dff"
+      "sha256": "815956507b2ce59274914372eb9c2b2f63dc1684ec4ce9a21c1967679c1b2940"
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-model.js",
@@ -656,7 +656,7 @@
     },
     {
       "path": "v1-source/html/moderation/index.html",
-      "sha256": "82963d8b44390c4fd6a1f8b675c099cc8c836ec418bab0ed567f5496629ddc9f"
+      "sha256": "6238a262ad72def5efc8809c538921e9c48c42f1eee11453c0207017ded2874f"
     },
     {
       "path": "v1-source/html/news/index.html",
@@ -892,7 +892,7 @@
     },
     {
       "path": "v2/pages/control.js",
-      "sha256": "1551e4a3f0b31d966937cb84a750e91afd444354adcb28d724c8d2f12f3f768a"
+      "sha256": "0d9fed2689fe3489dcda25a63d0807730e0df482c34a95706eac8e4a777e660a"
     },
     {
       "path": "v2/pages/controller.js",
