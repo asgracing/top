@@ -161,15 +161,22 @@ export function createRaceNumberReview({ api, language, getAuth, authBaseUrl, co
       const confirmation = t(decision === "reject" ? "confirmReject" : "confirm")
         .replace("{number}", () => entry.requested_number).replace("{name}", () => entry.display_name).replace("{reason}", () => reason);
       if (!await confirmAction(confirmation)) return;
-      if (current !== generation || auth !== getAuth() || !auth?.authenticated || !auth?.permissions?.moderationIssue || !auth?.csrfToken) return;
+      // The session object is replaced on every refresh, so compare its token rather than the object.
+      const now = getAuth();
+      if (current !== generation || !auth?.csrfToken || now?.csrfToken !== auth.csrfToken || !now.authenticated || !now.permissions?.moderationIssue) return;
       const key = `review:${entry.request_id}:${decision}`;
       const reply = await api(`/v1/moderation/race-number-requests/${encodeURIComponent(entry.request_id)}/${decision}`, {
         method: "POST", headers: { "X-CSRF-Token": auth.csrfToken, "X-Number-Operation": key,
           ...(decision === "reject" ? { "Content-Type": "application/json" } : {}) },
         ...(decision === "reject" ? { body: JSON.stringify({ reason }) } : {})
       });
-      const receipt = await readNumberOutcome(reply?.number_operation,
-        id => api(`/v1/race-number-operations/${encodeURIComponent(id)}`));
+      const poll = id => api(`/v1/race-number-operations/${encodeURIComponent(id)}`);
+      let receipt = await readNumberOutcome(reply?.number_operation, poll);
+      // Main usually answers within half a minute; keep the row until then.
+      for (let round = 0; round < 5 && current === generation && receipt?.status === "queued"; round++) {
+        status(t("awaitingMain"), "info");
+        receipt = await readNumberOutcome(receipt, poll);
+      }
       if (current !== generation) return;
       if (receipt?.status === "queued") {
         row.querySelectorAll("button").forEach(button => { button.disabled = true; });
