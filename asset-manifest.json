@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "43f3b4818fb93fa0786cbc2a6828525e8da051f8",
+  "revision": "9a363eae1f060158cdf910a40e71e45927ae494c",
   "files": 1707,
-  "bytes": 231007785,
+  "bytes": 231009053,
   "assets": [
     {
       "path": "404.html",
@@ -2526,13 +2526,13 @@
     },
     {
       "path": "src/pages/account/clubs-teams-delivery.js",
-      "bytes": 2946,
-      "sha256": "fa0e9e28e4849f2e78fe46868303c680205fa39b52e36a8becd026bdfd29e5e3"
+      "bytes": 3025,
+      "sha256": "588e4bf24aae131237a4e74f2d03eecde48e0c68bcc2306456d4482d4a9b98ff"
     },
     {
       "path": "src/pages/account/clubs-teams-manage.js",
-      "bytes": 33546,
-      "sha256": "bd03f4cf0a475d4805cfcd3f7ba241a1579ec43f88948d640f7205c5c58327c4"
+      "bytes": 33989,
+      "sha256": "d0afd31e9dd6512d31763c7125000eacee84b32ebe41048151e0a28abc8b7f7d"
     },
     {
       "path": "src/pages/account/logo-upload-model.js",
@@ -2831,8 +2831,8 @@
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-workspace.js",
-      "bytes": 40305,
-      "sha256": "6e7bf93fdd0ad338682a462dc1dde6e45005730624e01cc43b255ba929dfde5d"
+      "bytes": 40535,
+      "sha256": "477ffbd52f68dc3d44b0093c8e13bc36849e94899715b6b64b4388b2d34e7ac8"
     },
     {
       "path": "src/pages/portal-ops/portal-ops-model.js",
@@ -7696,8 +7696,8 @@
     },
     {
       "path": "v2/home.css",
-      "bytes": 61992,
-      "sha256": "b46f0851720c97dd032c7ceb2ef713bd9b17ca5080008e7463f204165cc414d0"
+      "bytes": 61986,
+      "sha256": "6e78ed22f063a8224f0e3ea7e6cd3cd37ea4181c2a85cd610d8152b3ddd20ebb"
     },
     {
       "path": "v2/home.js",
@@ -8411,8 +8411,8 @@
     },
     {
       "path": "v2/server-cards.css",
-      "bytes": 10427,
-      "sha256": "eb799977d7bc0776ef3a7391bd5152c16eb4fee51db960a9c8f8645660f9a4d6"
+      "bytes": 10949,
+      "sha256": "8e0b78f550a72f4f48108ac514e734c3c818a071b58ebd7e0a2af9ba28821a72"
     },
     {
       "path": "v2/server-cards.js",
