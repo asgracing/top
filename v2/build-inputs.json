@@ -716,7 +716,7 @@
     },
     {
       "path": "v2-source/pages/core.js",
-      "sha256": "b96a296e1e33078c278bc1445bce1afcb1e15ff3d7163240d8c9214a7a9b0e35"
+      "sha256": "dc13507ec7dd348fae2123a7b58218d39b9f84f540f5ad73820379c429b51b8c"
     },
     {
       "path": "v2-source/pages/editorial.js",
@@ -744,7 +744,7 @@
     },
     {
       "path": "v2-source/pages/pages.css",
-      "sha256": "860f0c2e7ff2cb61c0b30685f3d11d734cddc7d76baa8250459fd26e3edc47e9"
+      "sha256": "a91ce542333121523335b689c96685cec2c510c782ac43bf88832837f64111b0"
     },
     {
       "path": "v2-source/pages/r24-pages.css",
@@ -775,6 +775,10 @@
       "sha256": "f3f1d6aba3ca21a1d442d76a54633a10ad76ca2aff6a46a864ea2e7099c8826a"
     },
     {
+      "path": "v2/elo-duration.js",
+      "sha256": "424e25c70a9b5f3e7f75ddd2e5f935310e9cd46ef20555f0ab3307e80516cbee"
+    },
+    {
       "path": "v2/guide.js",
       "sha256": "544744ce8e66b2f7c971e731c557e953879ec32164ca6ccb9f2a225f065546c2"
     },
@@ -796,7 +800,7 @@
     },
     {
       "path": "v2/home.js",
-      "sha256": "b596763addcb7e7b905d6d369c246eb93e0ad43c44deac92d6fad0f5341f5141"
+      "sha256": "de9b0312a5278c84dce06ac4f68068344f87adaf1f9586dbdb3c39634bd27227"
     },
     {
       "path": "v2/live-stats.js",
@@ -988,7 +992,7 @@
     },
     {
       "path": "v2/presentation.js",
-      "sha256": "f0b81f27341b51b5aaef306dc5092eb7caeb2aa5af90677dcaaddea6f86e5399"
+      "sha256": "1bd5b53f14221403eac92ed809d1dee7ba5ab49ef36b43bfb47315c491aaf6e8"
     },
     {
       "path": "v2/profile-races.js",
