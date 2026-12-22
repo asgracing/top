@@ -30,8 +30,8 @@ function ratings(profile) {
   const classId=Number(profile.elo_category_id)||([1350,1250,1150,1050,950].findIndex(value=>elo>=value)+1 || 6);
   const safety=sr>=5?'A':sr>=2.5?'B':'C';
   return [
-    ['ELO',score(elo),'C'+classId,'elo-'+classId],
-    ['SR',Number.isFinite(sr)?sr.toFixed(2):'—',safety,'sr-'+safety.toLowerCase()],
+    ['ELO',score(elo),Number.isFinite(elo)?'C'+classId:'','elo-'+classId],
+    ['SR',Number.isFinite(sr)?sr.toFixed(2):'—',Number.isFinite(sr)?safety:'','sr-'+safety.toLowerCase()],
   ];
 }
 const totals=(profile,text)=>[
@@ -56,11 +56,10 @@ export function passCard({profile,settings,side,text,large=false}) {
     </div></div>`;
 }
 
-const sideButton=(face,side,text,compact=false)=>`<button class="button" type="button" data-pass-side="${face}" aria-pressed="${side===face}">${compact
-  ? face==='front'?text('Лицевая','Front'):text('Оборотная','Back')
-  : face==='front'?text('Лицевая сторона','Front side'):text('Оборотная сторона','Back side')}${compact?'':' ↻'}</button>`;
+const sideButton=(face,side,text)=>`<button class="button" type="button" data-pass-side="${face}" aria-pressed="${side===face}">${
+  face==='front'?text('Лицевая сторона','Front side'):text('Оборотная сторона','Back side')} ↻</button>`;
 
-export function passMarkup({profile,settings,side,owner,advanced,text}) {
+export function passMarkup({profile,settings,owner,advanced,mottoReview,text}) {
   if(!owner){
     if(!settings.pass_visible)return `<p class="page-empty">${text('Карточка пилота скрыта.','The driver card is hidden.')}</p>`;
     return `<h3>${text('Карточка пилота','Driver card')}</h3><div class="studio-public-passes">${['front','back'].map(face=>passCard({profile,settings,side:face,text,large:true})).join('')}</div>`;
@@ -68,19 +67,25 @@ export function passMarkup({profile,settings,side,owner,advanced,text}) {
   const styles={carbon:text('Карбон','Carbon'),holographic:text('Голографический','Holographic'),classic:text('Гоночная классика','Racing classic')};
   if(!advanced)styles.hidden=text('Скрыть из профиля','Hide from profile');
   return `<header class="studio-pass-editor-head"><h3>${text('Карточка пилота','Driver card')}</h3>
-    ${owner?`<p>${text('Имя, номер и результаты берутся из профиля. Оформление выбираешь ты.','Your name, number and results come from your profile. You choose the design.')}</p>`:''}</header>
-    <div class="studio-card-layout">
-    <div class="studio-card-preview"><div data-pass-preview>${passCard({profile,settings,side,text,large:true})}</div>
-    <div class="studio-face-controls">${sideButton('front',side,text,true)}${sideButton('back',side,text,true)}
-    <a class="button" href="${escape(profileUrl(profile))}">${text('Профиль','Profile')} ↗</a></div></div>
-    ${owner?`<div class="studio-card-controls"><label>${text('Материал','Material')}
+    <p>${text('Имя, номер и результаты берутся из профиля. Оформление выбираешь ты.','Your name, number and results come from your profile. You choose the design.')}</p></header>
+    <div class="studio-card-pair" data-pass-preview>${['front','back'].map(face=>`<figure>${passCard({profile,settings,side:face,text,large:true})}
+      <figcaption><span>${face==='front'?text('Лицевая сторона','Front side'):text('Оборотная сторона','Back side')}</span>
+        <button class="button" type="button" data-export-pass="${face}">${text('Скачать PNG','Download PNG')} ↓</button></figcaption></figure>`).join('')}</div>
+    <div class="studio-card-controls"><label>${text('Материал','Material')}
     <select id="pass-style">${Object.entries(styles).map(([id,label])=>`<option value="${id}"${id===(advanced||settings.pass_visible?settings.pass_style:'hidden')?' selected':''}>${label}</option>`).join('')}</select></label>
     ${advanced?`<fieldset class="studio-colors"><legend>${text('Цвет акцента','Accent colour')}</legend>
     ${ACCENTS.map((color,index)=>`<input type="radio" name="pass-accent" aria-label="${text(...ACCENT_LABELS[index])}" value="${color}" style="--swatch:${color}"${color===settings.pass_accent?' checked':''}>`).join('')}</fieldset>
-    <label>${text('Гоночная фраза','Racing motto')} <input id="pass-motto" type="text" maxLength="48" value="${escape(settings.pass_motto)}"></label>
+    <label class="studio-motto"><span>${text('Гоночная фраза','Racing motto')} <small data-motto-length>${settings.pass_motto.length} / 48</small></span>
+      <input id="pass-motto" type="text" maxLength="48" value="${escape(settings.pass_motto)}" aria-describedby="pass-motto-help">
+      <small id="pass-motto-help" class="motto-state" data-state="${escape(mottoReview?.status??'')}">${mottoState(mottoReview,text)}</small></label>
     <label class="studio-checkbox"><input id="pass-visible" type="checkbox"${settings.pass_visible?' checked':''}>${text('Показывать в профиле','Show on profile')}</label>`:''}
-    <button class="button studio-export" type="button" data-export-pass>${side==='front'?text('Скачать лицевую сторону · PNG','Download front · PNG'):text('Скачать оборотную сторону · PNG','Download back · PNG')}</button>
-    <button class="button studio-save-pass" type="button" data-save-pass>${text('Сохранить настройки','Save settings')}</button></div>`:''}</div>`;
+    <button class="button primary studio-save-pass" type="button" data-save-pass>${text('Сохранить карточку','Save card')}</button></div>`;
+}
+
+function mottoState(review,text) {
+  if(review?.status==='pending')return text('На проверке у модератора. Пока все видят прежнюю фразу.','Waiting for a moderator. Everyone sees the previous motto for now.');
+  if(review?.status==='rejected')return text(`Фраза «${escape(review.motto)}» отклонена. Напиши другую.`,`“${escape(review.motto)}” was rejected. Please write another one.`);
+  return text('Проверяется при сохранении. Спорную фразу сначала посмотрит модератор.','Checked when you save. A moderator reviews doubtful ones first.');
 }
 
 const mounted=new WeakMap();
@@ -102,7 +107,7 @@ export function mountSidebarPass({root,profile,appearance,owner,text}) {
   const render=()=>{
     panel.innerHTML=`<div class="panel-head"><h2>${text('Карточка пилота','Driver card')}</h2><span>${appearance.tier==='admin'?'ADMIN':'PRO'}</span></div>
       ${passCard({profile,settings,side,text})}<div class="studio-pass-actions">${sideButton(side==='front'?'back':'front',side,text)}
-      ${owner?`<a class="button" href="?id=${encodeURIComponent(profile.public_id)}&amp;profileTab=paddock&amp;paddock=pass&amp;passSide=${side}">${text('Настроить','Edit')} ↗</a>`:''}</div>`;
+      ${owner?`<a class="button" href="?id=${encodeURIComponent(profile.public_id)}&amp;profileTab=paddock&amp;paddock=pass">${text('Настроить','Edit')} ↗</a>`:''}</div>`;
   };
   side=root.dataset.passSide==='back' || new URLSearchParams(location.search).get('passSide')==='back'?'back':'front';
   panel.onclick=event=>{
@@ -110,7 +115,6 @@ export function mountSidebarPass({root,profile,appearance,owner,text}) {
     if(!flip)return;
     side=flip.dataset.passSide;
     root.dataset.passSide=side;
-    root.dispatchEvent(new CustomEvent('profile-pass-side',{detail:side}));
     render();
     panel.querySelector('[data-pass-side]').focus({preventScroll:true});
   };

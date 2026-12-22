@@ -22,8 +22,8 @@ export function startSupportPage({view, text, esc, language}) {
     supporter:text('Значок профиля, защита гоночного номера и роль Discord.','Profile badge, race number protection and Discord role.'),
     vip:text('Бонусы Supporter и анимированное оформление профиля. Резерв и красный ник в игровом чате готовятся.',
       'Supporter benefits and animated profile styling. Reserved slots and red chat names are in development.'),
-    pro:text('Бонусы VIP. Эксклюзивные фоны и «Мой паддок» с витриной, прогрессом и карточками заездов готовятся.',
-      'VIP benefits. Exclusive backgrounds and My Paddock with a race showcase, progress and race cards are in development.'),
+    pro:text('Бонусы VIP, эксклюзивные фоны и «Мой паддок» с витриной, прогрессом и карточками.',
+      'VIP benefits, exclusive backgrounds and My Paddock with a race showcase, progress and cards.'),
   };
   view.innerHTML = `<div class="page-breadcrumb"><a href="${v2Route('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Поддержка','Support')}</b></div>
     <section class="panel project-support-panel">

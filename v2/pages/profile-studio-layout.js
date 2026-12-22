@@ -19,16 +19,12 @@ export function profileHeaderImage(document) {
 }
 
 export function setProfileLayout(root, hero, modern, text) {
-  const workspace=root.querySelector('.profile-workspace');
-  const main=workspace?.querySelector('.profile-main');
-  const analysis=main?.querySelector('.profile-analysis');
-  const discipline=hero.querySelector('.profile-discipline');
-  const stats=main?.querySelector('.profile-stat-grid');
-  if(!workspace || !main || !analysis || !stats || !discipline)return;
-
-  root.ownerDocument.body.classList.toggle('studio-refreshed',modern);
+  const refreshed=on=>root.ownerDocument.body.classList.toggle('studio-refreshed',on);
   const previous=layouts.get(hero);
+  // The modern layout moves the discipline block out of the header, so the way back
+  // relies on the saved places and never on searching the header again.
   if(!modern){
+    refreshed(false);
     if(!previous)return;
     for(const [marker,node] of previous.origins)marker.replaceWith(node);
     previous.summary.remove();
@@ -36,7 +32,18 @@ export function setProfileLayout(root, hero, modern, text) {
     layouts.delete(hero);
     return;
   }
-  if(previous)return;
+  if(previous){
+    refreshed(true);
+    return;
+  }
+
+  const workspace=root.querySelector('.profile-workspace');
+  const main=workspace?.querySelector('.profile-main');
+  const analysis=main?.querySelector('.profile-analysis');
+  const discipline=hero.querySelector('.profile-discipline');
+  const stats=main?.querySelector('.profile-stat-grid');
+  if(!workspace || !main || !analysis || !stats || !discipline)return;
+  refreshed(true);
 
   const doc=root.ownerDocument;
   const summary=doc.createElement('section');

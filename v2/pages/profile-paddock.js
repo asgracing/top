@@ -1,5 +1,5 @@
 import {createHttpClient} from '/src/shared/http-client.js';
-import {APPEARANCE_URL,normalizeEffect} from './profile-effects.js?v=20261121studiopolish';
+import {APPEARANCE_URL,SAVED_EVENT,normalizeEffect} from './profile-effects.js?v=20261121studiopolish';
 import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js?v=20261222mottos1';
 import {passProfile} from './profile-racing-pass.js?v=20261121publicpaddock';
 
@@ -34,13 +34,25 @@ export async function openPaddock({root,profile,language,text,signal,publicAppea
     await loadDriverSupportStyles();
     if(signal.aborted)return;
     const controller=mountDriverSupport({root,profile:passProfile(profile,root.closest('#page-view')),language,owner,settings:current.effect,mottoReview:current.motto_review,advanced:current.pass_editor_version===2,
+      loadRace:archive=>client.requestJson('/v3/api/race/'+archive,{signal,headers}),
       async onSave(changes){
-        const result=await client.requestJson(APPEARANCE_URL,{
+        const write=()=>client.requestJson(APPEARANCE_URL,{
           ...request,method:'POST',headers:{...headers,'Content-Type':'application/json','X-CSRF-Token':auth.csrfToken},
           body:JSON.stringify({expected_revision:current.revision,effect:{...normalizeEffect(current.effect),...changes}}),
         });
+        let result;
+        try{result=await write();}
+        catch(error){
+          // The header and effect are saved by another panel of this page. Take its version
+          // and send only our own fields again.
+          if(error.status!==409)throw error;
+          current=await client.requestJson(APPEARANCE_URL,request);
+          result=await write();
+        }
         if(!Number.isInteger(result.revision) || result.revision<=current.revision)throw new Error('appearance_revision');
+        const base=current.revision;
         current={...current,revision:result.revision,effect:{...current.effect,...changes}};
+        root.closest('#page-view')?.dispatchEvent(new CustomEvent(SAVED_EVENT,{detail:{base,revision:result.revision,changes}}));
         onSave?.();
         return result.motto_review;
       },

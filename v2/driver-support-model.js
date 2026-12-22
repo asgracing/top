@@ -1,5 +1,8 @@
 // Published race results for the V2 profile workspace. No entitlement or owner claims.
-export const TRACKS = Object.freeze({ monza: 'Monza', suzuka: 'Suzuka', barcelona: 'Barcelona', nurburgring_24h: 'Nürburgring 24h', nurburgring: 'Nürburgring', spa: 'Spa-Francorchamps', imola: 'Imola', zolder: 'Zolder', silverstone: 'Silverstone' });
+export const TRACKS = Object.freeze({ monza: 'Monza', suzuka: 'Suzuka', barcelona: 'Barcelona', nurburgring_24h: 'Nürburgring 24h', nurburgring: 'Nürburgring', spa: 'Spa-Francorchamps', imola: 'Imola', zolder: 'Zolder', silverstone: 'Silverstone',
+  brands_hatch: 'Brands Hatch', cota: 'COTA', donington: 'Donington', hungaroring: 'Hungaroring', indianapolis: 'Indianapolis', kyalami: 'Kyalami',
+  laguna_seca: 'Laguna Seca', misano: 'Misano', mount_panorama: 'Mount Panorama', oulton_park: 'Oulton Park', paul_ricard: 'Paul Ricard',
+  red_bull_ring: 'Red Bull Ring', snetterton: 'Snetterton', valencia: 'Valencia', watkins_glen: 'Watkins Glen', zandvoort: 'Zandvoort' });
 export const raceKey = race => `${race.source}:${race.id}`;
 export const finite = value => typeof value === 'number' && Number.isFinite(value);
 export const positive = value => finite(value) && value > 0;
@@ -73,12 +76,33 @@ export function parseTarget(value) {
   const ms = Number(match[1]) * 60000 + Number(match[2]) * 1000 + Number(match[3]);
   return positive(ms) ? ms : null;
 }
-export function chartPoints(races, width = 760, height = 160) {
-  const values = races.filter(race => positive(race.bestLapMs));
-  if (!values.length) return [];
-  const min = Math.min(...values.map(race => race.bestLapMs)), max = Math.max(...values.map(race => race.bestLapMs));
-  const span = Math.max(max - min, 500);
-  return values.map((race, index) => ({ ...race, x: values.length === 1 ? width / 2 : 22 + index / (values.length - 1) * (width - 44), y: 16 + (race.bestLapMs - min) / span * (height - 32) }));
+const TICK_STEPS = [100, 200, 250, 500, 1000, 2000, 5000, 10000, 15000, 30000, 60000];
+// Positions are percentages of the plot, 0 is the fastest line at the top.
+// One slow race would flatten the whole chart, so laps far outside the usual range
+// stay at the bottom edge and are marked as such.
+export function paceChart(races, target = null) {
+  const timed = races.filter(race => positive(race.bestLapMs));
+  if (!timed.length) return null;
+  const values = timed.map(race => race.bestLapMs), best = Math.min(...values);
+  const upper = quantile(values, .75), limit = upper + Math.max(3 * (upper - quantile(values, .25)), 1000);
+  const slowest = Math.max(...values.filter(value => value <= limit));
+  const showTarget = positive(target) && target <= slowest + 1000 && best - target <= 3000;
+  const from = Math.min(best, showTarget ? target : best), to = Math.max(slowest, showTarget ? target : slowest);
+  const step = TICK_STEPS.find(value => (to - from) / value <= 5) ?? 60000;
+  const low = Math.floor((from - 1) / step) * step, high = Math.max(Math.ceil((to + 1) / step) * step, low + step * 2);
+  const top = value => (value - low) / (high - low) * 100;
+  return {
+    low, high, target: showTarget ? top(target) : null,
+    ticks: Array.from({length: Math.round((high - low) / step) + 1}, (_, index) => low + index * step).map(value => ({value, top: top(value)})),
+    points: timed.map((race, index) => ({race, left: timed.length === 1 ? 50 : index / (timed.length - 1) * 100,
+      top: Math.min(100, top(race.bestLapMs)), slow: race.bestLapMs > high, best: race.bestLapMs === best})),
+  };
+}
+
+// V3 sends every lap as [car, slot, number, ms, s1, s2, s3, valid].
+export function lapValidity(laps) {
+  const driven = (Array.isArray(laps) ? laps : []).filter(lap => Array.isArray(lap) && positive(lap[3]) && lap[3] < 2147483647);
+  return driven.length ? {laps: driven.length, invalid: driven.filter(lap => !lap[7]).length} : null;
 }
 
 // Reuse the full, revision-checked profile already loaded by the existing page.
@@ -88,14 +112,15 @@ export function bundleFromProfile(profile, now = new Date().toISOString()) {
   const safety = new Map((profile?.safety_history || []).map(row => [row.race_id, row]));
   const rows = (profile?.race_history || []).filter(row => row.counted_for_stats !== false && row.race_id && Number.isFinite(Date.parse(row.finished_at)));
   const races = rows.map(row => {
-    const sr = safety.get(row.race_id);
+    const sr = safety.get(row.race_id), driven = lapValidity(row.laps);
     return {id:String(row.race_id),source:String(row.source || 'legacy'),date:row.finished_at,
       track:String(row.track_code || row.track || ''),car:String(row.car_name || '—'),carId:numeric(row.car_model_id),
       start:numeric(row.start_position),finish:numeric(row.position),positions:numeric(row.positions_delta),points:numeric(row.points),
       bestLapMs:numeric(row.best_lap_ms),bestLap:row.best_lap,
       eloAfter:numeric(row.elo),eloBefore:numeric(row.elo) !== null && numeric(row.elo_rating_delta) !== null ? Number(row.elo)-Number(row.elo_rating_delta) : null,
       eloDelta:numeric(row.elo_rating_delta),srBefore:numeric(sr?.old_sr),srAfter:numeric(sr?.new_sr),srDelta:numeric(sr?.delta_sr),
-      laps:numeric(sr?.completed_laps),invalid:numeric(sr?.invalid_laps),incidentStatus:sr?.incident_binding_status || null};
+      laps:driven?.laps ?? numeric(sr?.completed_laps),invalid:driven?.invalid ?? numeric(sr?.invalid_laps),incidentStatus:sr?.incident_binding_status || null,
+      lapRows:Array.isArray(row.laps) ? row.laps : [],wet:numeric(row.wet),archive:/^hist_([0-9a-f]{64})$/.exec(row.race_id)?.[1] ?? null};
   }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   return validateBundle({profile:{...profile},races,source:{read_at:now,counted_races:races.length,
     revision:profile.leaderboard_rank?.revision ?? null,generated_at:profile.leaderboard_rank?.generated_at ?? null,

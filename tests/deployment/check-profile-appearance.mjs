@@ -84,16 +84,16 @@ async function open({lang='ru',route='account',tier='vip',signed=true,reduced='r
 try{
   for(const [tier,lang,width] of [['vip','ru',390],['pro','en',1280],['admin','ru',320]]){
     const {page,editor,requests,errors,prefix}=await open({tier,lang,width});
-    await editor.locator('.project-support-badge[data-tier="'+tier+'"]').waitFor();
-    await editor.locator('[data-vip-theme="night"].vip-paused').waitFor();
-    assert.equal(await editor.locator('select[name="preset"] option').count(),9);
-    const select=editor.locator('select[name="preset"]');
+    const view=page.locator('#page-view');
+    await page.locator('#page-view[data-vip-theme="night"]').waitFor();
+    assert.equal(await editor.locator('input[name="preset"]').count(),9);
+    // The profile below the editor is the preview, nothing is saved while choosing.
     for(const preset of ['apex','victory','telemetry','finish','heat','pink','violet']){
-      await select.selectOption(preset);
-      const art=editor.locator('[data-vip-theme="'+preset+'"] .vip-hero-fx');
-      await art.waitFor();
-      assert.equal(await art.locator('svg').count()>0,true);
+      await editor.locator('input[name="preset"][value="'+preset+'"]').check({force:true});
+      await page.locator('#page-view[data-vip-theme="'+preset+'"] .vip-hero-fx').first().waitFor({state:'attached'});
+      assert.ok(await view.locator('.vip-hero-fx svg').count()>0);
     }
+    assert.deepEqual(requests,[]);
     await editor.locator('input[name="paused"]').check();
     await editor.getByRole('checkbox',{name:lang==='en'?'Panel outlines':'Контуры плашек'}).uncheck();
     await editor.locator('[data-save]').click();
@@ -118,9 +118,8 @@ try{
   }
   for(const tier of [null,'supporter']){
     const {page,editor,requests}=await open({tier,editable:false});
-    await editor.locator('.profile-appearance-preview').waitFor();
+    await editor.locator('a[href*="support/#plans"]').waitFor();
     assert.equal(await editor.locator('form').count(),0);
-    if(tier)await editor.locator('.project-support-badge[data-tier="supporter"]').waitFor();
     assert.deepEqual(requests,[]);
     await page.close();
   }
@@ -166,7 +165,7 @@ try{
   const {page,editor,requests}=await open({conflict:true});
   await editor.locator('[data-save]').click();
   await editor.getByRole('status').getByText('Настройки изменились в другом окне. Загружена последняя версия.').waitFor();
-  assert.equal(await editor.locator('select[name="preset"]').inputValue(),'pink');
+  assert.equal(await editor.locator('input[name="preset"]:checked').inputValue(),'pink');
   await editor.locator('[data-save]').click();
   await editor.getByRole('status').getByText('Оформление сохранено.').waitFor();
   assert.deepEqual(requests.map(write=>write.expected_revision),[3,4]);
@@ -174,8 +173,16 @@ try{
   const publicData=process.env.ASG_PROFILE_QA_DATA
     ?JSON.parse(await fs.readFile(process.env.ASG_PROFILE_QA_DATA,'utf8')):profile;
   const admin=await open({tier:'admin',route:'edit',paddock:true,driverData:publicData,width:1600});
-  await admin.editor.locator('select[name="header"]').selectOption('modern');
-  await admin.editor.locator('.profile-hero[data-profile-header="modern"]').waitFor();
+  const header=value=>admin.editor.locator('input[name="header"][value="'+value+'"]').check({force:true});
+  const refreshed=()=>admin.page.evaluate(()=>document.body.classList.contains('studio-refreshed'));
+  await header('modern');
+  await admin.page.locator('#page-view > .profile-hero[data-profile-header="modern"]').waitFor();
+  assert.equal(await refreshed(),true);
+  // The way back used to leave the page in the new layout.
+  await header('classic');
+  await admin.page.locator('.profile-hero[data-profile-header="classic"] .profile-discipline').waitFor();
+  assert.equal(await refreshed(),false);
+  await header('modern');
   await admin.editor.locator('[data-save]').click();
   await admin.page.locator('#page-view .profile-hero[data-profile-header="modern"]').waitFor();
   await admin.page.locator('#page-view > .profile-hero + .studio-key-metrics > .page-metric').first().waitFor();
@@ -189,8 +196,14 @@ try{
   await padded.locator('#lap-target').fill('1:46.000');
   await padded.locator('[data-save-goal]').click();
   await padded.getByText('Настройки сохранены.').waitFor();
-  await padded.getByRole('tab',{name:'Карточка заезда'}).click();
+  await padded.getByRole('tab',{name:'Витрина'}).click();
+  await padded.locator('[data-card]').first().click();
   await padded.locator('canvas[data-ready="true"]').waitFor();
+  const wide=await padded.locator('canvas').evaluate(canvas=>({
+    aspect:canvas.clientWidth/canvas.clientHeight,
+    fills:canvas.clientWidth===canvas.parentElement.clientWidth,
+  }));
+  assert.ok(wide.fills && Math.abs(wide.aspect-16/9)<0.02);
   await padded.locator('#card-format').selectOption('square');
   const square=await padded.locator('canvas[data-ready="true"]').evaluate(canvas=>({
     pixels:[canvas.width,canvas.height],
@@ -208,18 +221,17 @@ try{
   await padded.getByRole('tab',{name:'Карточка пилота'}).click();
   const preview=padded.locator('[data-pass-preview]');
   const controls=padded.locator('.studio-card-controls');
-  assert.ok((await controls.boundingBox()).x>(await preview.boundingBox()).x);
+  assert.equal(await preview.locator('.pass-front:visible, .pass-back:visible').count(),2);
   await admin.page.setViewportSize({width:390,height:844});
   assert.ok((await controls.boundingBox()).y>(await preview.boundingBox()).y+(await preview.boundingBox()).height);
   const colors=await padded.getByRole('radio').evaluateAll(inputs=>inputs.map(input=>getComputedStyle(input).backgroundColor));
   assert.equal(new Set(colors).size,6);
   assert.ok(colors.every(color=>color!=='rgba(0, 0, 0, 0)'));
-  const passCard=preview.locator('.racing-pass');
-  const passColors=()=>passCard.evaluate(card=>({
-    stripe:getComputedStyle(card.querySelector('.pass-front .pass-top')).borderBottomColor,
-    rearTitle:getComputedStyle(card.querySelector('.pass-back .pass-top > span')).color,
-    frame:getComputedStyle(card).borderTopColor,
-    rating:getComputedStyle(card.querySelector('.pass-rating b')).color,
+  const passColors=()=>preview.evaluate(pair=>({
+    stripe:getComputedStyle(pair.querySelector('.pass-front .pass-top')).borderBottomColor,
+    rearTitle:getComputedStyle(pair.querySelector('.pass-back .pass-top > span')).color,
+    frame:getComputedStyle(pair.querySelector('.racing-pass')).borderTopColor,
+    rating:getComputedStyle(pair.querySelector('.pass-rating b')).color,
   }));
   for(const material of ['carbon','classic','holographic']){
     await padded.locator('#pass-style').selectOption(material);
@@ -236,15 +248,13 @@ try{
   await admin.page.setViewportSize({width:1600,height:900});
   await padded.locator('#pass-style').selectOption('holographic');
   await padded.locator('#pass-motto').fill('See you on track');
-  assert.equal(await padded.locator('.pass-front .pass-bottom span').innerText(),'See you on track');
+  assert.equal(await padded.locator('.pass-front:visible .pass-bottom span').innerText(),'See you on track');
   await padded.locator('[data-save-pass]').click();
   await admin.page.locator('.studio-pass-panel .racing-pass[data-card-style="holographic"]').waitFor();
   assert.equal(await admin.page.locator('.studio-pass-panel .pass-front .pass-top').evaluate(el=>getComputedStyle(el).borderBottomColor),'rgb(181, 239, 112)');
   assert.ok(admin.requests.some(write=>write.effect.pass_accent==='#b5ef70'));
-  await padded.locator('[data-pass-side="back"]').click();
-  assert.match(await padded.locator('[data-export-pass]').innerText(),/оборотную сторону/);
   const passDownload=admin.page.waitForEvent('download');
-  await padded.locator('[data-export-pass]').click();
+  await padded.locator('[data-export-pass="back"]').click();
   assert.match((await passDownload).suggestedFilename(),/-back\.png$/);
   assert.deepEqual(admin.errors,[]);
   await admin.page.close();
@@ -266,7 +276,7 @@ try{
   await visitor.page.getByRole('tab',{name:'Мой паддок'}).click();
   const publicPaddock=visitor.page.locator('#profile-paddock-panel');
   await publicPaddock.getByRole('tab',{name:'Витрина'}).waitFor();
-  assert.deepEqual(await publicPaddock.getByRole('tab').allTextContents(),['Витрина','Прогресс','Карточка заезда','Карточка пилота']);
+  assert.deepEqual(await publicPaddock.getByRole('tab').allTextContents(),['Витрина','Прогресс','Трассы и старты','Карточка пилота']);
   const featured=publicPaddock.locator('.race-highlight').first();
   await featured.waitFor();
   assert.match(await featured.evaluate(el=>getComputedStyle(el,'::before').backgroundSize),/cover/);
@@ -281,14 +291,9 @@ try{
   }
   assert.equal(await publicPaddock.locator('.goal-panel, [data-report]').count(),0);
   await visitor.page.setViewportSize({width:390,height:844});
-  await publicPaddock.getByRole('tab',{name:'Карточка заезда'}).click();
-  await publicPaddock.locator('#card-race').selectOption({index:1});
-  await publicPaddock.locator('canvas[data-ready="true"]').waitFor();
-  const wide=await publicPaddock.locator('canvas').evaluate(canvas=>({
-    aspect:canvas.clientWidth/canvas.clientHeight,
-    fills:canvas.clientWidth===canvas.parentElement.clientWidth,
-  }));
-  assert.ok(wide.fills && Math.abs(wide.aspect-16/9)<0.02);
+  await publicPaddock.getByRole('tab',{name:'Витрина'}).click();
+  // The picture for social media is the owner's tool.
+  assert.equal(await publicPaddock.locator('[data-card]').count(),0);
   await publicPaddock.getByRole('tab',{name:'Карточка пилота'}).click();
   assert.equal(await publicPaddock.locator('.studio-public-passes :is(.pass-front,.pass-back):visible').count(),2);
   assert.equal(await publicPaddock.locator('[data-add-pin], #lap-target, #card-format, [data-export-png], [data-save-pass], [data-pass-side], .studio-card-controls').count(),0);

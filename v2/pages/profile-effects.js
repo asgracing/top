@@ -9,13 +9,17 @@ export const PRESETS = Object.freeze({
   telemetry:'Telemetry X', finish:'Finish Attack', heat:'Redline Heat',
   pink:'Pink Velocity', violet:'Violet Eclipse',
 });
+export const COVERS = Object.freeze(['track','carbon','night','gold']);
+export const PREVIEW_EVENT = 'profile-appearance-preview';
+// Another panel of the page saved the appearance: {base, revision, changes}.
+export const SAVED_EVENT = 'profile-appearance-saved';
 export const LAYERS = Object.freeze(['avatar','banner','cards','entry']);
 const BADGES = {
   supporter:['♥','Supporter'], vip:['ϟ','VIP'], pro:['»','PRO'], admin:['◆','ADMIN'],
 };
 const REQUEST = {cache:'no-store',headers:{Accept:'application/json'}};
 const client = createHttpClient({defaultTimeoutMs:6000});
-const stylesheet = '/v2/pages/profile-effects-art.css?v=20261120profile1';
+const stylesheet = '/v2/pages/profile-effects-art.css?v=20261222studio1';
 let styles;
 
 export function normalizeEffect(raw) {
@@ -157,30 +161,47 @@ export function mountPublicAppearance({root,text,onAppearance}) {
   let request;
   let animation;
   let introduced = false;
+  let shownPreset;
   let lastCheck = 0;
   let profile, viewer;
+  // Unsaved choice from the editor. Only the owner's own page shows it.
+  let draft = null;
   const plain = new URLSearchParams(root.ownerDocument.defaultView.location.search).get('style') === 'original';
 
   function render() {
     if (!hero) return;
-    hero.querySelector('.project-support-badge')?.remove();
-    appendBadge(hero.querySelector('.profile-heading h1'),result?.tier);
+    const badge = hero.querySelector('.project-support-badge');
+    if (badge?.dataset.tier !== result?.tier) {
+      badge?.remove();
+      appendBadge(hero.querySelector('.profile-heading h1'),result?.tier);
+    }
+    const effect = draft ?? result?.effect;
     const allowed = ['vip','pro','admin'].includes(result?.tier);
-    const settings = normalizeEffect(allowed && !plain ? result.effect : null);
-    const modern=allowed && result.effect?.header === 'modern';
+    const settings = normalizeEffect(allowed && !plain ? effect : null);
+    const modern=allowed && effect?.header === 'modern';
     hero.dataset.profileHeader=modern?'modern':'classic';
     setProfileLayout(root,hero,modern,text);
     if(profile)mountSidebarPass({root,profile:passProfile(profile,root),appearance:result,
       owner:viewer?.authenticated && viewer?.linked && viewer.driver?.publicId===driverId,text});
-    const cover = ['pro','admin'].includes(result?.tier) && !plain ? result.effect?.cover : null;
-    if (['carbon','night','gold'].includes(cover)) document.body.dataset.profileProCover = cover;
+    const cover = ['pro','admin'].includes(result?.tier) && !plain ? effect?.cover : null;
+    if (cover && cover !== 'track' && COVERS.includes(cover)) document.body.dataset.profileProCover = cover;
     else delete document.body.dataset.profileProCover;
-    onAppearance?.(result);
+    if (!draft) onAppearance?.(result);
     const enabled = settings.preset !== 'original';
-    const enter = enabled && !introduced;
+    const enter = enabled && (!introduced || shownPreset !== settings.preset);
     introduced ||= enabled;
+    shownPreset = settings.preset;
     void animation.update(settings,{enter});
   }
+
+  root.addEventListener(PREVIEW_EVENT,event=>{
+    if (event.detail?.replay) {
+      animation?.replay();
+      return;
+    }
+    draft = event.detail?.effect ?? null;
+    render();
+  });
 
   async function fetchAppearance(force = false) {
     const id = driverId;
@@ -221,6 +242,7 @@ export function mountPublicAppearance({root,text,onAppearance}) {
         result = null;
         loadedId = null;
         introduced = false;
+        draft = null;
       }
       if (hero !== current || loadedId !== id) {
         animation?.destroy();

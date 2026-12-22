@@ -1,6 +1,6 @@
 import {localizeTree} from '/v2/membership/locale.js';
 import {openAppearanceEditor} from "/v2/pages/profile-appearance-editor.js";
-import {createProfileEffect,appendBadge} from "/v2/pages/profile-effects.js";
+import {createProfileEffect,appendBadge,PREVIEW_EVENT} from "/v2/pages/profile-effects.js";
 import {setProfileLayout,profileHeaderImage} from "/v2/pages/profile-studio-layout.js";
 import {mountDriverSupport} from "/v2/pages/driver-support.js";
 import {demoDriver} from "/v2/membership/demo-card.js";
@@ -33,14 +33,24 @@ discipline.innerHTML = '<h2 class="eyebrow">Форма и дисциплина</
 hero.append(discipline);
 appendBadge(hero.querySelector("h1"),"pro");
 const animation = createProfileEffect(view);
+const editorAnchor = shadow.querySelector(".editor-anchor");
+// The editor shows its unsaved choice on the sample profile, exactly as on a real page.
+let draft = null, shownPreset;
+editorAnchor.addEventListener(PREVIEW_EVENT,event=>{
+  if (event.detail.replay) return animation.replay();
+  draft = event.detail.effect;
+  applyAppearance();
+});
 function applyAppearance() {
-  const modern = state.effect.header === "modern";
+  const effect = draft ?? state.effect;
+  const modern = effect.header === "modern";
   hero.dataset.profileHeader = modern ? "modern" : "classic";
   setProfileLayout(view,hero,modern,text);
   hero.style.setProperty("--studio-hero-image",profileHeaderImage(document));
-  if (state.effect.cover === "track") delete host.dataset.profileProCover;
-  else host.dataset.profileProCover = state.effect.cover;
-  void animation.update(state.effect,{enter:true});
+  if (effect.cover === "track") delete host.dataset.profileProCover;
+  else host.dataset.profileProCover = effect.cover;
+  void animation.update(effect,{enter:effect.preset !== shownPreset});
+  shownPreset = effect.preset;
 }
 applyAppearance();
 const now = "2026-11-26T12:00:00Z";
@@ -48,11 +58,20 @@ const profile = {...demoDriver,public_id:"drv_demo", race_history:Array.from({le
   race_id:"demo-"+i,source:"demo",finished_at:`2026-11-${String(25-i).padStart(2,"0")}T12:00:00Z`,
   track_code:"monza",car_name:"Ford Mustang GT3",car_model_id:36,
   start_position:8-i%4,position:1+i%5,positions_delta:5-i%3,
-  points:18+i,best_lap_ms:109500-i*130,elo:1280+i,elo_rating_delta:8+i
+  points:18+i,best_lap_ms:109500-i*130,elo:1280+i,elo_rating_delta:8+i,
+  laps:Array.from({length:20},(_,lap)=>{
+    const s1=35200-i*40+(lap*53)%310, s2=38600-i*50+(lap*97)%460, s3=35700-i*40+(lap*71)%280;
+    return [0,0,lap+1,s1+s2+s3,s1,s2,s3,(lap+i)%7 ? 1 : 0];
+  })
 }))};
 const paddock = shadow.querySelector(".profile-pro-workspace");
 mountDriverSupport({root:paddock,profile,language,now,owner:true,advanced:true,settings:state.effect,
   async onSave(changes) {saveDemo(changes);applyAppearance();}
+});
+paddock.addEventListener("click",event=>{
+  if (!event.target.closest('a[href*="appearance=edit"]')) return;
+  event.preventDefault();
+  openEditor();
 });
 let editorSession;
 function openEditor() {
@@ -62,7 +81,7 @@ function openEditor() {
   }
   editorSession = new AbortController();
   shadow.querySelector(".native-open-editor").hidden = true;
-  openAppearanceEditor({view:shadow.querySelector(".editor-anchor"),
+  openAppearanceEditor({view:editorAnchor,
     auth:{driver:{displayName:demoDriver.driver},preferences:{raceNumber:27},csrfToken:"local-demo"},
     text,signal:editorSession.signal,
     onClose(){editorSession.abort();editorSession=null;shadow.querySelector(".native-open-editor").hidden=false;},

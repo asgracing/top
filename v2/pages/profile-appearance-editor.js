@@ -1,68 +1,55 @@
 import {createHttpClient} from '/src/shared/http-client.js';
-import {profileHeaderImage} from './profile-studio-layout.js?v=20261121studiopolish';
 import {
-  APPEARANCE_URL, LAYERS, PRESETS, appendBadge, createProfileEffect, normalizeEffect,
+  APPEARANCE_URL, COVERS, LAYERS, PRESETS, PREVIEW_EVENT, SAVED_EVENT, normalizeEffect,
 } from './profile-effects.js?v=20261121studiopolish';
 
+// The profile under the panel is the preview: every choice is shown there at once
+// and only the owner sees it until it is saved.
 export function openAppearanceEditor({view,auth,text,signal,onClose,onSave}) {
   const root = view.ownerDocument.createElement('section');
   root.className = 'panel profile-appearance-editor';
   root.setAttribute('aria-labelledby','profile-appearance-title');
   view.before(root);
-  signal.addEventListener('abort',()=>root.remove(),{once:true});
+  const show = detail=>view.dispatchEvent(new CustomEvent(PREVIEW_EVENT,{detail}));
+  signal.addEventListener('abort',()=>{
+    show({effect:null});
+    root.remove();
+  },{once:true});
   const client = createHttpClient({defaultTimeoutMs:8000});
-  mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave});
+  mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave,show,view});
 }
 
-function mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave}) {
-  const heading = document.createElement('h2');
-  heading.textContent = text('Оформление профиля','Profile appearance');
-  const notice = document.createElement('p');
-  notice.className = 'page-help';
-  notice.setAttribute('role','status');
-  const content = document.createElement('div');
-  heading.id = 'profile-appearance-title';
-  heading.tabIndex = -1;
-  const bar = document.createElement('header');
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'button';
-  close.textContent = text('Закрыть панель','Close editor');
-  close.addEventListener('click',onClose,{once:true});
-  bar.append(heading,close);
-  root.replaceChildren(bar,notice,content);
-  heading.focus({preventScroll:true});
+function mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave,show,view}) {
+  const doc = root.ownerDocument;
+  const language = text('ru','en');
+  root.innerHTML = `<header><div><h2 id="profile-appearance-title" tabindex="-1">${text('Оформление профиля','Profile appearance')}</h2>
+      <p class="page-help" role="status"></p></div>
+    <button type="button" class="button" data-close>${text('Закрыть панель','Close editor')}</button></header><div data-content></div>`;
+  const notice = root.querySelector('[role="status"]');
+  const content = root.querySelector('[data-content]');
+  root.querySelector('[data-close]').addEventListener('click',onClose,{once:true});
+  root.querySelector('h2').focus({preventScroll:true});
 
-  let preview;
   let ownRequest;
   let revision;
+  let adopt = null;
   const headers = {Accept:'application/json'};
   const request = {credentials:'include',cache:'no-store',signal,headers};
   const layerNames = {
     avatar:text('Рамка аватара','Avatar frame'),banner:text('Эффект шапки','Header effect'),
     cards:text('Контуры плашек','Panel outlines'),entry:text('Появление','Entrance'),
   };
-
-  function clear() {
-    ownRequest?.abort();
-    preview?.destroy();
-    content.replaceChildren();
-  }
-
-  signal.addEventListener('abort',clear,{once:true});
-
-  const button = (label, action)=>{
-    const control = document.createElement('button');
-    control.type = 'button';
-    control.className = 'button';
-    control.textContent = label;
-    control.addEventListener('click',action,{once:true});
-    return control;
+  const headerNames = {
+    classic:[text('Старая шапка','Classic header'),text('Компактная, рейтинги и дисциплина в одной строке','Compact, with ratings and discipline in one row')],
+    modern:[text('Новая шапка','New header'),text('Большое фото, итоги отдельной строкой','Large photo with totals in a separate row')],
   };
-  const originalLabel = text('Без эффекта','No effect');
+  const coverNames = {track:text('Трассы ASG','ASG tracks'),carbon:'Carbon Red',night:'Night Grid',gold:'Podium Gold'};
+
+  signal.addEventListener('abort',()=>ownRequest?.abort(),{once:true});
 
   async function load(message) {
-    clear();
+    ownRequest?.abort();
+    content.replaceChildren();
     notice.textContent = message || text('Загружаем оформление…','Loading appearance…');
     try {
       const current = await client.requestJson(APPEARANCE_URL,request);
@@ -74,122 +61,110 @@ function mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave}) {
       if (signal.aborted) return;
       notice.textContent = error.status === 401 ? text('Войдите через Steam снова','Sign in with Steam again')
         : text('Настройки оформления недоступны','Appearance settings unavailable');
-      if (error.status !== 401) content.append(button(text('Повторить','Retry'),()=>void load()));
+      if (error.status === 401) return;
+      const retry = doc.createElement('button');
+      retry.type = 'button';
+      retry.className = 'button';
+      retry.textContent = text('Повторить','Retry');
+      retry.addEventListener('click',()=>void load(),{once:true});
+      content.append(retry);
     }
   }
 
-  function render(current,message) {
-    const doc = root.ownerDocument;
-    const sample = doc.createElement('div');
-    sample.className = 'profile-appearance-preview';
-    sample.innerHTML = `<div class="panel profile-hero">
-      <div class="profile-identity"><div class="profile-portrait"><span>ASG</span><b></b></div>
-      <div class="profile-heading"><h3></h3></div></div></div>
-      <div class="panel profile-appearance-example"><div class="profile-stat-grid"><span></span></div></div>`;
-    sample.querySelector('h3').textContent = auth.driver.displayName;
-    const number = auth.preferences?.raceNumber;
-    const numberBadge = sample.querySelector('.profile-portrait b');
-    if (Number.isInteger(number)) numberBadge.textContent = '#'+number;
-    else numberBadge.remove();
-    sample.querySelector('.profile-stat-grid span').textContent = text('Статистика пилота','Driver statistics');
-    if (auth.steam?.avatarUrl) {
-      const image = doc.createElement('img');
-      image.alt = '';
-      image.addEventListener('error',()=>image.remove(),{once:true});
-      image.src = auth.steam.avatarUrl;
-      sample.querySelector('.profile-portrait span').replaceWith(image);
-    }
+  const tile = ({name,value,label,hint = '',art,checked,disabled = false})=>`<label class="appearance-tile">
+    <input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${disabled ? ' disabled' : ''}>
+    <span class="appearance-art" ${art} aria-hidden="true"></span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</label>`;
 
-    appendBadge(sample.querySelector('h3'),current.tier);
-    content.append(sample);
+  function render(current,message) {
     const editable = current.can_edit === true && ['vip','pro','admin'].includes(current.tier) && auth.csrfToken;
     if (!editable) {
       notice.textContent = message || (current.tier === 'supporter'
-        ? text('Значок Supporter отображается в профиле.','The Supporter badge appears on your profile.')
+        ? text('Значок Supporter отображается в профиле. Эффекты и шапка доступны с VIP.','The Supporter badge appears on your profile. Effects and headers are available with VIP.')
         : text('Эффекты доступны с VIP, PRO или статусом ADMIN.','Effects are available with VIP, PRO or ADMIN.'));
+      const link = doc.createElement('a');
+      link.className = 'button primary';
+      link.href = (language === 'en' ? '/en' : '') + '/support/#plans';
+      link.textContent = text('Сравнить уровни','Compare tiers');
+      content.replaceChildren(link);
       return;
     }
 
-    notice.textContent = message || '';
-    preview = createProfileEffect(sample);
+    const pro = ['pro','admin'].includes(current.tier);
+    const editableHeader = current.paddock_version === 1;
+    let saved = {
+      ...normalizeEffect(current.effect),
+      header:current.effect?.header === 'modern' ? 'modern' : 'classic',
+      cover:COVERS.includes(current.effect?.cover) ? current.effect.cover : 'track',
+    };
     const form = doc.createElement('form');
     form.className = 'profile-appearance-form';
-    form.innerHTML = `<label class="control-field" data-header-label><select name="header"></select></label><label class="control-field" data-effect-label><select name="preset"></select></label>
-      <label class="control-field"><span data-energy-label></span><input type="range" name="energy" min="80" max="140"><output></output></label>
-      <fieldset><legend></legend><div data-effect-layers></div></fieldset>
-      <label class="project-support-consent"><input name="paused" type="checkbox"><span data-static-label></span></label>
-      <div class="control-actions"><button type="button" class="button" data-replay></button>
-      <button type="submit" class="button primary" data-save></button></div>`;
-    const {header,preset,energy,paused} = form.elements;
-    form.querySelector('[data-header-label]').prepend(text('Шапка профиля','Profile header'));
-    header.add(new Option(text('Старая шапка','Classic header'),'classic'));
-    header.add(new Option(text('Новая шапка','New header'),'modern'));
-    header.value = current.effect?.header === 'modern' ? 'modern' : 'classic';
-    const editableHeader=current.paddock_version===1;
-    if(!editableHeader){
-      header.disabled=true;
-      header.closest('label').hidden=true;
-    }
-    const output = form.querySelector('output');
+    form.innerHTML = `
+      <fieldset class="appearance-headers"${editableHeader ? '' : ' hidden disabled'}><legend>${text('Шапка профиля','Profile header')}</legend><div>${
+        Object.entries(headerNames).map(([value,[label,hint]])=>tile({name:'header',value,label,hint,art:`data-header-art="${value}"`,checked:saved.header === value})).join('')}</div></fieldset>
+      <fieldset class="appearance-covers"${editableHeader ? '' : ' hidden disabled'}><legend>${text('Фон','Background')} <span class="studio-pro-chip">PRO</span></legend><div>${
+        COVERS.map(value=>tile({name:'cover',value,label:coverNames[value],art:`data-cover-art="${value}"`,checked:saved.cover === value,disabled:!pro})).join('')}</div>${
+        pro ? '' : `<p class="page-help">${text('Фоны открываются с PRO.','Backgrounds are available with PRO.')}</p>`}</fieldset>
+      <fieldset class="appearance-presets"><legend>${text('Эффект','Effect')}</legend><div>${
+        Object.entries(PRESETS).map(([value,label])=>tile({name:'preset',value,label:label ?? text('Без эффекта','No effect'),art:`data-preset-art="${value}"`,checked:saved.preset === value})).join('')}</div></fieldset>
+      <fieldset class="appearance-tuning"><legend>${text('Слои и движение','Layers and motion')}</legend><div>
+        <label class="appearance-energy"><span>${text('Насыщенность','Intensity')} <output></output></span><input type="range" name="energy" min="80" max="140" value="${saved.energy}"></label>
+        ${LAYERS.map(name=>`<label class="appearance-toggle"><input type="checkbox" name="layer-${name}"${saved.layers[name] ? ' checked' : ''}><span>${layerNames[name]}</span></label>`).join('')}
+        <label class="appearance-toggle"><input type="checkbox" name="paused"${saved.paused ? ' checked' : ''}><span>${text('Статичный режим','Static appearance')}</span></label>
+        <button type="button" class="button" data-replay>${text('Повторить появление','Replay entrance')}</button></div></fieldset>
+      <div class="appearance-actions"><button type="submit" class="button primary" data-save>${text('Сохранить оформление','Save appearance')}</button>
+        <button type="button" class="button" data-undo>${text('Вернуть сохранённое','Restore saved')}</button><span data-draft-state></span></div>`;
+    const {energy,paused} = form.elements;
     const save = form.querySelector('[data-save]');
+    const undo = form.querySelector('[data-undo]');
     const replay = form.querySelector('[data-replay]');
-    form.querySelector('[data-effect-label]').prepend(text('Эффект','Effect'));
-    form.querySelector('[data-energy-label]').textContent = text('Насыщенность','Intensity');
-    form.querySelector('legend').textContent = text('Слои оформления','Effect layers');
-    form.querySelector('[data-static-label]').textContent = text('Статичный режим','Static appearance');
-    save.textContent = text('Сохранить оформление','Save appearance');
-    replay.textContent = text('Повторить появление','Replay entrance');
-    for (const [id,label] of Object.entries(PRESETS)) preset.add(new Option(label ?? originalLabel,id));
-    const settings = normalizeEffect(current.effect);
-    const layers = {};
-    for (const name of LAYERS) {
-      const label = doc.createElement('label');
-      const toggle = doc.createElement('input');
-      toggle.type = 'checkbox';
-      toggle.checked = settings.layers[name];
-      label.className = 'project-support-consent';
-      label.append(toggle,layerNames[name]);
-      form.querySelector('[data-effect-layers]').append(label);
-      layers[name] = toggle;
-    }
+    const draftState = form.querySelector('[data-draft-state]');
+    notice.textContent = message || text('Профиль ниже меняется сразу. Другие увидят это после сохранения.','The profile below changes at once. Others will see it after you save.');
 
-    preset.value = settings.preset;
-    energy.value = settings.energy;
-    paused.checked = settings.paused;
-    content.prepend(form);
+    const read = ()=>({
+      ...normalizeEffect({preset:form.elements.preset.value,energy:Number(energy.value),paused:paused.checked,
+        layers:Object.fromEntries(LAYERS.map(name=>[name,form.elements['layer-'+name].checked]))}),
+      header:form.elements.header.value,cover:form.elements.cover.value,
+    });
+    const same = (left,right)=>JSON.stringify(left) === JSON.stringify(right);
 
-    function read() {
-      return normalizeEffect({preset:preset.value,energy:Number(energy.value),paused:paused.checked,
-        layers:Object.fromEntries(LAYERS.map(name=>[name,layers[name].checked]))});
-    }
-
-    function refreshPreview(event) {
-      const value = read();
-      const hero=sample.querySelector('.profile-hero');
-      hero.dataset.profileHeader=header.value;
-      if(header.value==='modern')hero.style.setProperty('--studio-hero-image',profileHeaderImage(doc));
-      output.value = value.energy+'%';
+    function refresh() {
+      const value = read(), changed = !same(value,saved);
+      form.querySelector('output').value = value.energy + '%';
+      form.classList.toggle('no-effect',value.preset === 'original');
       replay.disabled = value.preset === 'original' || value.paused || !value.layers.entry;
-      void preview.update(value,{enter:event?.target === preset});
+      undo.disabled = !changed;
+      draftState.textContent = changed ? text('Есть несохранённые изменения','Unsaved changes') : '';
+      show({effect:{...current.effect,...value}});
     }
 
-    form.addEventListener('input',refreshPreview);
-    replay.addEventListener('click',()=>preview.replay());
+    form.addEventListener('input',refresh);
+    replay.addEventListener('click',()=>show({replay:true}));
+    undo.addEventListener('click',()=>{
+      for (const name of ['header','cover','preset']) form.elements[name].value = saved[name];
+      energy.value = saved.energy;
+      paused.checked = saved.paused;
+      for (const name of LAYERS) form.elements['layer-'+name].checked = saved.layers[name];
+      refresh();
+    });
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       if (save.disabled) return;
       save.disabled = true;
       ownRequest = new AbortController();
       const writeSignal = AbortSignal.any([signal,ownRequest.signal]);
+      const {header,cover,...effect} = read();
       try {
+        // VIP may not send PRO fields at all, the service refuses the whole request.
         const response = await client.requestJson(APPEARANCE_URL,{
           ...request,signal:writeSignal,method:'POST',
           headers:{...headers,'Content-Type':'application/json','X-CSRF-Token':auth.csrfToken},
-          body:JSON.stringify({expected_revision:revision,effect:{...read(),...(editableHeader?{header:header.value}:{})}}),
+          body:JSON.stringify({expected_revision:revision,effect:{...effect,...(editableHeader ? {header,...(pro ? {cover} : {})} : {})}}),
         });
         if (writeSignal.aborted) return;
         if (!Number.isInteger(response.revision) || response.revision <= revision) throw Error('appearance_revision');
         revision = response.revision;
+        saved = {...effect,header,cover};
+        refresh();
         onSave?.();
         notice.textContent = text('Оформление сохранено.','Appearance saved.');
       } catch (error) {
@@ -198,6 +173,7 @@ function mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave}) {
           const message = error.status === 403
             ? text('Доступ изменился. Настройки обновлены.','Access changed. Settings were refreshed.')
             : text('Настройки изменились в другом окне. Загружена последняя версия.','Settings changed in another window. The latest version was loaded.');
+          show({effect:null});
           await load(message);
           return;
         }
@@ -206,8 +182,21 @@ function mountAppearanceEditor(root,{auth,client,text,signal,onClose,onSave}) {
         save.disabled = false;
       }
     });
-    refreshPreview();
+    adopt = value=>{
+      saved = {...saved,cover:value};
+      form.elements.cover.value = value;
+      refresh();
+    };
+    content.replaceChildren(form);
+    refresh();
   }
+
+  // The paddock below can save the background while this form is open.
+  // Without this the old draft would cover it and the next save would conflict.
+  view.addEventListener(SAVED_EVENT,({detail})=>{
+    if (detail.base === revision) revision = detail.revision;
+    if (detail.changes.cover) adopt?.(detail.changes.cover);
+  },{signal});
 
   void load();
 }
