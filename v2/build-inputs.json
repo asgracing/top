@@ -820,7 +820,7 @@
     },
     {
       "path": "v2/membership/locale.js",
-      "sha256": "42a66266bbbfa6fa8e8025e5dd00b33fa52d8fe0ad2af1bd977678075bbcde77"
+      "sha256": "ed5e8b5a514b18bad9d439903ba93c6609f11b01e85a3c58e742ee4225a976b7"
     },
     {
       "path": "v2/membership/offer.js",
@@ -828,7 +828,7 @@
     },
     {
       "path": "v2/membership/profile-demo.js",
-      "sha256": "b92fa2b41e191537a215220ab351e9d054d8313350263dba7dd9f6ca184226d9"
+      "sha256": "324fcb00a436fbb07c0788df7a468a28694f405de18d57bb2a802aec240421e5"
     },
     {
       "path": "v2/membership/project-stats.js",
@@ -840,7 +840,7 @@
     },
     {
       "path": "v2/membership/support-template.js",
-      "sha256": "8812485af4c00cd76cf3e10b0a02007d9c0e9a74f26c769fca3eb0a16af5c85a"
+      "sha256": "320b3a5f1e3733ba543f8eb560095f85088b1fe4a9baaa07a9b00a814d9fbec1"
     },
     {
       "path": "v2/membership/support.js",
