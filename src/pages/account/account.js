@@ -93,7 +93,6 @@ const COPY = {
     logoUploadFailed: "The logo could not be uploaded safely.",
     cancelEntity: "Cancel",
     loadingEntity: "Loading the approved profile…",
-    invalidFields: "Check the name, field lengths and website address.",
     commandQueued: "The operation is queued. Its status will update in the account.",
     commandApplied: "The operation was accepted and sent for moderation.",
     membershipActions: "Membership requests and invitations",
@@ -125,16 +124,10 @@ const COPY = {
     inviteAffiliation: value => `Invite ${value} to your club`,
     detachAffiliation: value => `Detach ${value} from its club`,
     sendAffiliation: "Send affiliation action",
-    detachTeam: "Detach and archive team",
-    detachWarning: "Detaching archives the team. Its current public team profile and active team operation will stop.",
-    confirmDetach: "Detach this team from the club and archive it?",
+    detachTeam: "Detach team",
     commandRejected: "The operation was rejected.",
-    actionAlreadyProcessed: "This invitation or request has already been processed.",
-    membershipIncompatible: "This membership conflicts with your current club or team.",
     reauthRequired: "For security, sign in with Steam again and repeat the operation.",
     reauth: "Sign in again",
-    nameTaken: "This club or team name is already reserved.",
-    versionConflict: "The profile changed. Refresh the account before editing it again.",
     detailUnavailable: "The approved profile could not be loaded safely. Editing remains disabled.",
     overlayButton: "OBS widget",
     overlayTitle: "ASG broadcast widget",
@@ -228,7 +221,6 @@ const COPY = {
     logoUploadFailed: "Не удалось безопасно загрузить логотип.",
     cancelEntity: "Отмена",
     loadingEntity: "Загружаем подтверждённый профиль…",
-    invalidFields: "Проверьте название, длину полей и адрес сайта.",
     commandQueued: "Операция поставлена в очередь. Статус обновится в кабинете.",
     commandApplied: "Операция принята и отправлена на модерацию.",
     membershipActions: "Заявки и приглашения",
@@ -259,16 +251,10 @@ const COPY = {
     inviteAffiliation: value => `Пригласить команду ${value} в ваш клуб`,
     detachAffiliation: value => `Отсоединить команду ${value} от клуба`,
     sendAffiliation: "Отправить действие",
-    detachTeam: "Отсоединить и архивировать команду",
-    detachWarning: "Отсоединение архивирует команду. Её публичный профиль и активная работа команды будут остановлены.",
-    confirmDetach: "Отсоединить команду от клуба и архивировать её?",
+    detachTeam: "Отвязать команду",
     commandRejected: "Операция отклонена.",
-    actionAlreadyProcessed: "Это приглашение или заявка уже обработаны.",
-    membershipIncompatible: "Вступление конфликтует с текущим клубом или командой.",
     reauthRequired: "Для безопасности снова войдите через Steam и повторите операцию.",
     reauth: "Войти снова",
-    nameTaken: "Название клуба или команды уже зарезервировано.",
-    versionConflict: "Профиль изменился. Обновите кабинет перед повторным редактированием.",
     detailUnavailable: "Не удалось безопасно загрузить подтверждённый профиль. Редактирование отключено.",
     overlayButton: "Виджет для OBS",
     overlayTitle: "Виджет ASG для трансляции",
@@ -591,17 +577,22 @@ function renderMembershipEntity(entity, state, flags) {
         <span>${escapeHtml(t("ctYouAre", t(`ctRoleLower_${entity.role}`)))}</span>
       </a>`;
   if (entity.status === "pending" || entity.status === "rejected") {
-    const rejected = entity.status === "rejected";
+    // A corrected profile sent again is under review, although the record keeps its last decision.
+    const rejected = entity.status === "rejected" && !entity.pendingRevision;
     return `<article class="account-membership" data-ct-card="${entity.type}">${link}
       <span class="status-badge ${rejected ? "status-rejected" : "status-pending"}">${t(rejected ? "ctRejected" : "ctOnReview")}</span>
       <p class="account-membership-hint">${escapeHtml(rejected ? (entity.revisionRejectionReason || t("ctStatus_rejected")) : t("ctOnReviewHint"))}</p>
-      ${leader && rejected ? `<div class="account-membership-action-buttons"><button class="account-action account-action--primary" type="button" data-ct-mode="revise" data-ct-type="${entity.type}"${flags.canEdit ? "" : " disabled"}>${t("ctFix")}</button></div>` : ""}
+      ${leader ? `<div class="account-membership-action-buttons">
+        ${rejected ? `<button class="account-action account-action--primary" type="button" data-ct-mode="revise" data-ct-type="${entity.type}"${flags.canEdit ? "" : " disabled"}>${t("ctFix")}</button>` : ""}
+        ${flags.canLeave ? `<button class="account-action account-action--danger" type="button" data-ct-leave="${entity.type}">${t("ctWithdraw")}</button>` : ""}
+      </div>` : ""}
     </article>`;
   }
   if (entity.status === "suspended" || entity.status === "archived") {
     return `<article class="account-membership" data-ct-card="${entity.type}">${link}
       <span class="status-badge status-rejected">${t(`ctStatus_${entity.status}`)}</span>
-      <p class="account-membership-hint">${t("ctSuspendedHint")}</p></article>`;
+      <p class="account-membership-hint">${t("ctSuspendedHint")}</p>
+      ${flags.canLeave ? `<div class="account-membership-action-buttons"><button class="account-action account-action--danger" type="button" data-ct-leave="${entity.type}">${t(`ctLeave_${entity.type}`)}</button></div>` : ""}</article>`;
   }
   const requests = leader ? managerActions(state, entity).count : 0;
   return `<article class="account-membership" data-ct-card="${entity.type}">${link}
@@ -753,7 +744,7 @@ function renderClubsTeams(auth) {
   const flagsFor = entity => entity ? {
     canEdit: mutationReady && entity.role === leaderRole(entity.type) && ["approved", "rejected"].includes(entity.status) && !entity.pendingRevision,
     canManage: managementReady && entity.role === leaderRole(entity.type) && entity.status === "approved",
-    canLeave: mutationReady && entity.role === "member" && entity.status === "approved"
+    canLeave: mutationReady && (entity.role === "member" ? ["approved", "suspended"] : ["pending", "rejected"]).includes(entity.status)
   } : null;
   const managed = clubsManage && state[clubsManage.type]
     && state[clubsManage.type].role === leaderRole(clubsManage.type) && state[clubsManage.type].status === "approved" && managementReady
@@ -781,7 +772,7 @@ function renderClubsTeams(auth) {
           affiliationTarget.action === "request" ? "requestAffiliation" : affiliationTarget.action === "invite" ? "inviteAffiliation" : "detachAffiliation",
           affiliationTarget.targetName
         ))}</strong>
-        ${affiliationTarget.action === "detach" ? `<p class="account-snapshot-warning">${t("detachWarning")}</p>` : ""}</div>
+        ${affiliationTarget.action === "detach" ? `<p class="account-snapshot-warning">${escapeHtml(t("ctConfirmDetach", affiliationTarget.targetName))}</p>` : ""}</div>
         ${affiliationReady ? `<button class="account-action ${affiliationTarget.action === "detach" ? "account-action--danger" : "account-action--primary"}" type="button" data-ct-affiliation-action>${t(affiliationTarget.action === "detach" ? "detachTeam" : "sendAffiliation")}</button>` : ""}
       </div>` : ""}
       ${operations.length ? `
@@ -868,12 +859,7 @@ function entityFormMarkup({ mode, entityType, fields, hasClub }) {
 
 function commandErrorText(code) {
   if (code === "recent_auth_required") return t("reauthRequired");
-  if (code === "name_taken") return t("nameTaken");
-  if (code === "version_conflict") return t("versionConflict");
-  if (code === "action_not_pending") return t("actionAlreadyProcessed");
-  if (code === "incompatible_membership") return t("membershipIncompatible");
-  if (["invalid_fields", "invalid_website", "invalid_field", "invalid_name"].includes(code)) return t("invalidFields");
-  return t("commandRejected");
+  return t("ctErrors")[code] || t("commandRejected");
 }
 
 async function readClubsTeamsCommand(commandId) {
@@ -1181,7 +1167,7 @@ function bindClubsTeamsActions(auth) {
   document.querySelectorAll("[data-ct-leave]").forEach(button => {
     button.addEventListener("click", async () => {
       const entity = auth.clubsTeams[button.dataset.ctLeave];
-      if (!entity || !await confirmAccountAction(t(`ctConfirmLeave_${entity.type}`))) return;
+      if (!entity || !await confirmAccountAction(t(entity.role === "member" ? `ctConfirmLeave_${entity.type}` : "ctConfirmWithdraw", entity.displayName))) return;
       try {
         void submitMembershipCommand(auth, buildMembershipLeaveCommand(entity), button);
       } catch (error) {
@@ -1242,7 +1228,7 @@ function bindClubsTeamsActions(auth) {
   });
   document.querySelector("[data-ct-affiliation-action]")?.addEventListener("click", async event => {
     const target = affiliationTargetFromLocation();
-    if (!target || (target.action === "detach" && !await confirmAccountAction(t("confirmDetach")))) return;
+    if (!target || (target.action === "detach" && !await confirmAccountAction(t("ctConfirmDetach", target.targetName)))) return;
     try {
       let command;
       if (target.action === "request") {

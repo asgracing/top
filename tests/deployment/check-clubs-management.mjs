@@ -103,6 +103,21 @@ try{
  ctx.setStale(true);await page.locator('[data-refresh]').click();await page.waitForFunction(()=>document.querySelector('[data-create=club]')?.disabled);
  assert.equal(await page.locator('[data-editor] [type=submit]').isDisabled(),true);
  assert.deepEqual(ctx.errors,[]);await page.close();
+ // Detach and archive: the operator sees what else changes before confirming, and the command is exact.
+ const life=await create();
+ await life.page.locator('[data-entity="tm_fixture"]').click();await life.page.locator('[data-clubs-tab=settings]').click();
+ await life.page.locator('[data-club]').selectOption('');await life.page.locator('[data-reason]').fill('Detach fixture team');
+ await life.page.locator('[data-action="portal.team.set_club"]').click();
+ assert.match(await life.page.locator('dialog[open]').textContent(),/Apex Team · Независимая команда\? .*Независимая команда остаётся активной/);await life.shot('admin-detach');
+ await life.page.locator('[data-control-confirm]').click();
+ await life.page.waitForFunction(()=>document.querySelector('[data-feedback]')?.dataset.kind==='success' && document.querySelector('[data-feedback]')?.closest('[aria-busy]')?.getAttribute('aria-busy')==='false');
+ assert.equal(life.writes.at(-1).body.command_type,'portal.team.set_club');assert.equal(life.writes.at(-1).body.payload.club_public_id,null);
+ await life.page.locator('[data-entity="clb_fixture"]').click();await life.page.locator('[data-clubs-tab=settings]').click();
+ await life.page.locator('[data-reason]').fill('Archive fixture club');await life.page.locator('[data-action$=":archived"]').click();
+ assert.match(await life.page.locator('dialog[open]').textContent(),/Перенести в архив: Apex Racing Club\? .*Команды клуба: Apex Team\./);await life.shot('admin-archive');
+ await life.page.locator('[data-control-confirm]').click();
+ await life.page.waitForFunction(()=>document.querySelector('[data-feedback]')?.dataset.kind==='success' && document.querySelector('[data-feedback]')?.closest('[aria-busy]')?.getAttribute('aria-busy')==='false');
+ assert.equal(life.writes.at(-1).body.payload.status,'archived');assert.deepEqual(life.errors,[]);await life.page.close();
  const waiting=await create();waiting.setHold(true);
  await waiting.page.locator('[data-entity="clb_fixture"]').click();
  await waiting.page.locator('[data-reason]').fill('Persist queued fixture operation');
@@ -131,7 +146,8 @@ try{
  }
  for(const language of ['ru','en']){
    const ctx=await create({screen:'account',admin:false,language}),{page}=ctx;
-   await page.locator('[data-ct-manage-members="club"]').click();
+   await page.locator('[data-ct-manage="club"]').click();
+   await page.locator('[data-ct-tab="invite"]').click();
    await page.locator('[data-ct-pilot-search]').fill('Selected');
    await page.getByText('Selected Leader',{exact:true}).waitFor();
    assert.deepEqual(ctx.errors,[]);assert.equal(ctx.writes.length,0);

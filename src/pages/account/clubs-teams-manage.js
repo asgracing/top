@@ -65,7 +65,28 @@ export const MANAGE_COPY = {
     ctProfileHint: 'Name, description, website and logo are published after administrator review, usually within a day. The current version stays visible until then.',
     ctEditProfile: 'Edit profile',
     ctConfirmRemove: name => `Remove ${name}? Their races stop scoring from now on; points already earned stay. They can return by a new request or invitation.`,
-    ctConfirmDetach: name => `Detach team “${name}”? It becomes independent and stops scoring for the club.`,
+    ctConfirmDetach: name => `Detach team “${name}”? It becomes independent, and its drivers leave the club together with it. Points already earned stay with the club. The team can return by a new request.`,
+    ctErrors: {
+      name_taken: 'This name is already taken by a club or team.',
+      version_conflict: 'The profile changed. Refresh the account and repeat.',
+      action_not_pending: 'This request or invitation is already closed.',
+      action_pending: 'A request or invitation is already waiting for an answer.',
+      incompatible_membership: 'The driver’s club and team must match. Leave the other club or team first.',
+      club_membership_required: 'Join the club first, then create its team.',
+      independent_team_requires_no_club: 'A club member creates a team under that club. Refresh the account.',
+      already_member: 'Already a member of a club or team.', already_in_club: 'You already belong to a club.', already_in_team: 'You already belong to a team.',
+      not_member: 'The driver is no longer in the roster.',
+      team_full: 'The team already has four drivers.',
+      team_membership_blocks_club_exit: 'The driver races for this club’s team. Leave the team first.',
+      team_already_affiliated: 'The team already belongs to a club.', not_affiliated: 'The team is already independent.',
+      leadership_transfer_required: 'The club head races in this team. They must leave the team first, or an administrator must transfer the club.',
+      entity_not_approved: 'The club or team is suspended or not approved yet.', entity_not_found: 'The club or team was not found. Refresh the page.', entity_archived: 'The club or team is archived.', invalid_state: 'This is unavailable in the current status.',
+      forbidden: 'Only the leader can do this.', driver_banned: 'Unavailable while you are banned.', discord_link_required: 'Link Discord first.', identity_links_required: 'Link Discord first.',
+      invalid_fields: 'Check the name, field lengths and website address.', invalid_website: 'Check the website address.', invalid_field: 'Check field lengths and the website address.', invalid_name: 'Check the name.', invalid_payload: 'The text contains characters that cannot be saved.',
+      command_expired: 'The server did not take the command in time. Repeat it.', expired: 'The server did not take the command in time. Repeat it.'
+    },
+    ctWithdraw: 'Withdraw',
+    ctConfirmWithdraw: name => `Withdraw “${name}”? The record is closed for good and the name becomes free. You can then join or create another one.`,
   },
   ru: {
     teamInviteFull: "\u0412\u0441\u0435 \u0447\u0435\u0442\u044b\u0440\u0435 \u043c\u0435\u0441\u0442\u0430 \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0435 \u0437\u0430\u043d\u044f\u0442\u044b \u0438\u043b\u0438 \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u043e\u0436\u0438\u0434\u0430\u044e\u0449\u0438\u043c\u0438 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f\u043c\u0438.",
@@ -119,7 +140,28 @@ export const MANAGE_COPY = {
     ctProfileHint: 'Название, описание, сайт и логотип публикуются после проверки администрацией — обычно в течение суток. До решения на странице остаётся текущая версия.',
     ctEditProfile: 'Изменить профиль',
     ctConfirmRemove: name => `Исключить ${name}? С этого момента его гонки не приносят очков. Уже набранные очки остаются. Вернуться он сможет по новой заявке или приглашению.`,
-    ctConfirmDetach: name => `Отвязать команду «${name}»? Она станет независимой и перестанет приносить очки клубу.`,
+    ctConfirmDetach: name => `Отвязать команду «${name}»? Она станет независимой, её пилоты выйдут из клуба вместе с ней. Набранные очки останутся у клуба. Вернуться можно по новой заявке.`,
+    ctErrors: {
+      name_taken: 'Название уже занято клубом или командой.',
+      version_conflict: 'Профиль изменился. Обновите кабинет и повторите.',
+      action_not_pending: 'Эта заявка или приглашение уже закрыты.',
+      action_pending: 'Заявка или приглашение уже ждёт ответа.',
+      incompatible_membership: 'Клуб и команда пилота должны совпадать. Сначала нужно выйти из другого клуба или команды.',
+      club_membership_required: 'Сначала вступите в клуб, затем создавайте его команду.',
+      independent_team_requires_no_club: 'Участник клуба создаёт команду этого клуба. Обновите кабинет.',
+      already_member: 'Пилот уже состоит в клубе или команде.', already_in_club: 'Вы уже состоите в клубе.', already_in_team: 'Вы уже состоите в команде.',
+      not_member: 'Пилота уже нет в составе.',
+      team_full: 'В команде уже четыре пилота.',
+      team_membership_blocks_club_exit: 'Пилот выступает за команду этого клуба. Сначала нужно выйти из команды.',
+      team_already_affiliated: 'Команда уже состоит в клубе.', not_affiliated: 'Команда уже независима.',
+      leadership_transfer_required: 'В этой команде состоит руководитель клуба. Сначала он должен выйти из команды, либо администратор передаст руководство клубом.',
+      entity_not_approved: 'Клуб или команда приостановлены или ещё не одобрены.', entity_not_found: 'Клуб или команда не найдены. Обновите страницу.', entity_archived: 'Клуб или команда в архиве.', invalid_state: 'В текущем статусе это недоступно.',
+      forbidden: 'Это может только руководитель.', driver_banned: 'Недоступно, пока действует бан.', discord_link_required: 'Сначала привяжите Discord.', identity_links_required: 'Сначала привяжите Discord.',
+      invalid_fields: 'Проверьте название, длину полей и адрес сайта.', invalid_website: 'Проверьте адрес сайта.', invalid_field: 'Проверьте длину полей и адрес сайта.', invalid_name: 'Проверьте название.', invalid_payload: 'В тексте есть символы, которые нельзя сохранить.',
+      command_expired: 'Сервер не успел принять команду. Повторите её.', expired: 'Сервер не успел принять команду. Повторите её.'
+    },
+    ctWithdraw: 'Отозвать',
+    ctConfirmWithdraw: name => `Отозвать «${name}»? Запись закроется навсегда, название освободится. После этого можно вступить в другое сообщество или создать новое.`,
   }
 };
 
@@ -259,7 +301,7 @@ export async function mountManageTab(ctx, auth, body, entity, tab) {
       });
     });
     body.querySelector("[data-ct-detach-own]")?.addEventListener("click", async event => {
-      if (!await ctx.confirm(ctx.t("confirmDetach"))) return;
+      if (!await ctx.confirm(ctx.t("ctConfirmDetach", entity.displayName))) return;
       try {
         void ctx.submit(auth, buildTeamClubDetachCommand({ teamEntity: entity }), event.currentTarget);
       } catch (error) {

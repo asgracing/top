@@ -14,11 +14,13 @@ function payload(mode='owner'){
  const entity={id:'fixture-internal-club',public_id:club.public_id,slug:club.slug,display_name:club.display_name,status:'approved',role:mode==='member'?'member':'head',row_version:1,pending_revision:false};
  const request={id:'fixture-action-1',action_type:'request',target_type:'club',target_public_id:club.public_id,target_slug:club.slug,target_display_name:club.display_name,subject_public_id:'drv_fixture_applicant',initiated_by_public_id:'drv_fixture_applicant',created_at:iso(-3600000),expires_at:iso(6*86400000),resolution_role:'manager',subject_display_name:'Fixture Applicant'};
  const mine={...request,id:'fixture-action-2',subject_public_id:signedDriver,initiated_by_public_id:signedDriver,resolution_role:'observer',subject_display_name:'Fixture Pilot [ASG]'};
+ if(mode==='draft')Object.assign(entity,{status:'rejected',editable_fields:{display_name:club.display_name,short_name:null,description_ru:null,description_en:null,website_url:null},revision_rejection_reason:'Уточните название'});
+ if(mode==='suspended')Object.assign(entity,{status:'suspended',role:'member'});
  const state={public_id:signedDriver,club:mode==='pilot'?null:entity,team:null,membership_actions:mode==='owner'?[request]:mode==='pilot'?[mine]:[]};
  return {authenticated:true,linked:true,driver:{public_id:signedDriver,display_name:'Fixture Pilot [ASG]',profile_url:'/driver/?id='+signedDriver,rank:3,elo:1445,sr:9.99},steam:{persona_name:'Fixture Steam'},discord:{linked:true,sync_status:'synced'},csrf_token:'fixture-csrf',preferences:{race_number:765,can_change:true},titles:{enabled:true,definitions_version:6,active:null,available:[],selected_achievement_id:null},permissions:{moderation_issue:false,portal_manage:false},clubs_teams:{enabled:true,pending_commands:0,pending_assets:0,applied_state:state,notifications:[],asset_notifications:[],snapshot:{available:true,stale:false,revision:1}}};
 }
 async function create(language='ru',width=1920,mode='owner',query=''){
- const page=await browser.newPage({viewport:{width,height:936},reducedMotion:'reduce'}),errors=[],writes=[];let auth=payload(mode),failWrite=false,polls=0;
+ const page=await browser.newPage({viewport:{width,height:936},reducedMotion:'reduce'}),errors=[],writes=[];let auth=payload(mode),failWrite=false,polls=0,refusal=null;
  if(mode==='unlinked')auth={...auth,driver:null,linked:false};
  if(mode==='guest')auth={authenticated:false};
  if(mode==='disabled')auth.clubs_teams.enabled=false;
@@ -35,14 +37,14 @@ async function create(language='ru',width=1920,mode='owner',query=''){
    writes.push({url:u.href,method:req.method(),headers:req.headers(),body:req.postDataJSON()});
    return r.fulfill({status:failWrite?403:200,contentType:'application/json',body:JSON.stringify(failWrite?{detail:'recent_auth_required'}:{command:{command_id:'fixture-command',status:'pending'}})});
   }
-  if(u.hostname==='auth.asgracing.ru'&&u.pathname.includes('/v1/clubs-teams/commands/')){polls+=1;return r.fulfill({contentType:'application/json',body:JSON.stringify({command:{command_id:'fixture-command',status:polls%3===1?'leased':'applied'}})});}
+  if(u.hostname==='auth.asgracing.ru'&&u.pathname.includes('/v1/clubs-teams/commands/')){polls+=1;if(refusal)return r.fulfill({contentType:'application/json',body:JSON.stringify({command:{command_id:'fixture-command',status:'rejected',receipt:{error:{code:refusal}}}})});return r.fulfill({contentType:'application/json',body:JSON.stringify({command:{command_id:'fixture-command',status:polls%3===1?'leased':'applied'}})});}
   return fixture(r,[],{signed:mode!=='guest',admin:mode==='admin'});
  });
  await page.goto(base+`/v2/${language}/account/`+query,{waitUntil:'networkidle'});
  await page.locator('#account-content').waitFor();await page.waitForTimeout(250);
  const consent=page.locator('.asg-legal-banner-btn-secondary');if(await consent.isVisible())await consent.click();
  // Confirm dialogs are answered by the scenario.
- return {page,errors,writes,setFail:()=>failWrite=true};
+ return {page,errors,writes,setFail:()=>failWrite=true,refuse:code=>{refusal=code;}};
 }
 
 const confirm=async page=>{await page.locator('[data-account-confirm]').click();};
@@ -81,6 +83,15 @@ try{
   await page.locator('[data-ct-tab="affiliation"]').click();
   await page.locator('[data-ct-detach-team]').first().waitFor();
   await page.screenshot({path:out+`/${width}-05-teams.png`});
+  // Detach: the confirmation says what happens, and a refusal is explained in words.
+  c.refuse('leadership_transfer_required');
+  await page.locator('[data-ct-detach-team]').first().click();
+  assert.match(await page.locator('body').textContent(),/Она станет независимой, её пилоты выйдут из клуба вместе с ней/);
+  await confirm(page);
+  await page.locator('.ct-sync[data-kind="error"]').waitFor();
+  assert.match(await page.locator('.ct-sync').textContent(),/В этой команде состоит руководитель клуба/);
+  assert.equal(c.writes.at(-1).body.command_type,'team_club.detach');
+  await page.waitForTimeout(300);
   await page.locator('[data-ct-tab="profile"]').click();
   assert.equal(await page.locator('[data-ct-manage-body] [data-ct-mode="revise"]').count(),1);
   assert.ok(await page.locator('#account-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
@@ -94,6 +105,19 @@ try{
   await confirm(m.page);await m.page.waitForTimeout(300);
   assert.equal(m.writes.at(-1).body.command_type,'membership.leave');
   assert.deepEqual(m.errors,[]);await m.page.close();
+
+  // The author of a rejected record may fix or withdraw it; a member may leave a suspended club.
+  for(const [mode,text] of [['draft',/название освободится/],['suspended',/Уже набранные очки остаются/]]){
+   const d=await create('ru',width,mode);
+   if(mode==='draft')assert.equal(await d.page.locator('[data-ct-card="club"] [data-ct-mode="revise"]:enabled').count(),1);
+   await d.page.locator('[data-ct-card="club"]').scrollIntoViewIfNeeded();
+   await d.page.screenshot({path:out+`/${width}-07-${mode}.png`});
+   await d.page.locator('[data-ct-leave="club"]').click();
+   assert.match(await d.page.locator('body').textContent(),text);
+   await confirm(d.page);await d.page.waitForTimeout(300);
+   assert.deepEqual(d.writes.at(-1).body,{command_type:'membership.leave',payload:{entity_type:'club',entity_id:'fixture-internal-club',reason:'leave'}});
+   assert.deepEqual(d.errors,[]);await d.page.close();
+  }
 
   // Pilot: the catalog "Join" link opens the request with rules; own pending request is listed.
   const query='?'+new URLSearchParams({membership_type:'club',membership_target:club.public_id,membership_name:club.display_name});

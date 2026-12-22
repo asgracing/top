@@ -10,7 +10,8 @@ const SAFE_ERROR_CODES = new Set([
   "version_conflict", "forbidden", "invalid_state", "identity_links_required", "asset_not_ready",
   "unexpected_field", "command_expired", "entity_not_found", "entity_not_approved", "already_member",
   "action_pending", "action_not_pending", "invalid_decision", "leadership_transfer_required",
-  "team_already_affiliated", "incompatible_membership", "not_affiliated"
+  "team_already_affiliated", "incompatible_membership", "not_affiliated", "team_full", "not_member",
+  "team_membership_blocks_club_exit", "entity_archived", "invalid_payload"
 ]);
 
 export class ClubsTeamsCommandError extends Error {
@@ -121,7 +122,9 @@ export function buildMembershipResolveCommand({ action, decision }) {
 export function buildMembershipLeaveCommand(entity) {
   const type = requireEntityType(entity?.type);
   const entityId = managementEntityId(entity);
-  if (!entityId || !["member"].includes(entity.role)) throw new ClubsTeamsCommandError("leave_not_allowed");
+  // The author of a record that was never approved withdraws it with the same command.
+  const allowed = entity.role === "member" || ["pending", "rejected"].includes(entity.status);
+  if (!entityId || !allowed) throw new ClubsTeamsCommandError("leave_not_allowed");
   return {
     commandType: "membership.leave",
     payload: { entity_type: type, entity_id: entityId, reason: "leave" },

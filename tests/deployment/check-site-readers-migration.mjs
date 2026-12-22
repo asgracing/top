@@ -72,7 +72,8 @@ try{
    }
    if(route==='account/'){
     await c.page.locator('.control-account-hero').waitFor();
-    await c.page.locator('[data-ct-manage-members="club"]').click();
+    await c.page.locator('[data-ct-manage="club"]').click();
+    await c.page.locator('[data-ct-tab="invite"]').click();
     const input=c.page.locator('[data-ct-pilot-search]');await input.waitFor();
     assert.equal(c.reads.some(u=>u.includes('/stats/directory')),false);
     await input.fill('Fixture');await c.page.locator('[data-ct-select-pilot]').first().waitFor();
