@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "17c6772f4e22de643fbfe22ab32df2648c305aba",
-  "files": 1693,
-  "bytes": 229551473,
+  "revision": "75345de80fe932d67e023afe258dc1c1ccdc6a53",
+  "files": 1700,
+  "bytes": 230281391,
   "assets": [
     {
       "path": "404.html",
@@ -1512,7 +1512,7 @@
     {
       "path": "en/hourly/index.html",
       "bytes": 81213,
-      "sha256": "ae0d40ee0b9999c92f05ab0282805518a4686c449cec4052f980a31e0cc2fb7c"
+      "sha256": "91aa4fff8c21d70ffbe9225364368a146a0a56f6090f2592e9f63ab33d1dc015"
     },
     {
       "path": "en/hourly/privacy/index.html",
@@ -1772,7 +1772,7 @@
     {
       "path": "hourly/index.html",
       "bytes": 86349,
-      "sha256": "18b49dd432b7eca9d9a4dee7664e277039436c7de4c0ca1ef9cd3491eeae2cee"
+      "sha256": "1757701fe947dc9c5efc74a106ca535eeb40f815b76e63d5d918015529f8d995"
     },
     {
       "path": "hourly/index.ru.html",
@@ -2516,13 +2516,13 @@
     },
     {
       "path": "src/pages/account/account.js",
-      "bytes": 97618,
-      "sha256": "9409a623e228d8c86368db2bb5b5446ad65a56a843c0f8e55d8fd486454f568d"
+      "bytes": 96402,
+      "sha256": "54c4809b870337cc42b65f5cddb7f11ab912da94ca22612c48b2e0993a882547"
     },
     {
       "path": "src/pages/account/clubs-teams-command-model.js",
-      "bytes": 10688,
-      "sha256": "e4d26cff012024c0d7ff9d4794dea104323ff2e05d23272570002d5c6f55ffd4"
+      "bytes": 10952,
+      "sha256": "0cf355f07f775e2ba7fcf247fcd1362b64b1b8a3c1dfd912022d1ce15049f970"
     },
     {
       "path": "src/pages/account/clubs-teams-delivery.js",
@@ -2531,8 +2531,8 @@
     },
     {
       "path": "src/pages/account/clubs-teams-manage.js",
-      "bytes": 27430,
-      "sha256": "49a8e9e9c5eb1df498ead2d0e0eb65940990c2a17953cbe2ae4127fb5882a462"
+      "bytes": 33546,
+      "sha256": "bd03f4cf0a475d4805cfcd3f7ba241a1579ec43f88948d640f7205c5c58327c4"
     },
     {
       "path": "src/pages/account/logo-upload-model.js",
@@ -2831,8 +2831,8 @@
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-workspace.js",
-      "bytes": 38821,
-      "sha256": "7fe0de65a0d7e22d8d1d21347d4f668c1b95298a7516927abaea4b9fe105e418"
+      "bytes": 40181,
+      "sha256": "39889e7fa85c575b9587f5a996cf4b46fbcf4d4b6bfb9e556d9291fe14af0c28"
     },
     {
       "path": "src/pages/portal-ops/portal-ops-model.js",
@@ -3367,7 +3367,7 @@
     {
       "path": "v2/boot/build.json",
       "bytes": 7870,
-      "sha256": "0d6988cf0485426011eb2d8667d1da27e18d7b256ae06ed3b50fce296ce3de7b"
+      "sha256": "1fe509c1e9d472764b8cc38aef222c4263bec8d0fe0adb50848b7731ea200248"
     },
     {
       "path": "v2/boot/chunks/account-27QG65E2.js",
@@ -3625,6 +3625,11 @@
       "sha256": "6096f7f1ad5e9de823b5a093dd633df53f369b5edc4dabdd3da9285fe255a4b0"
     },
     {
+      "path": "v2/boot/chunks/account-OWKPKPB5.js",
+      "bytes": 446,
+      "sha256": "362ba6de04ce7c34685f5c08057f3281fcfeee894a2ca4037b2fde49fed50a85"
+    },
+    {
       "path": "v2/boot/chunks/account-P7NK3AYZ.js",
       "bytes": 418,
       "sha256": "c9421914dfc8effb1f9836cc54e4e4120c806f8f03edf0a92be709be0d571733"
@@ -3728,6 +3733,11 @@
       "path": "v2/boot/chunks/account-XSNKTAHS.js",
       "bytes": 17763,
       "sha256": "6d14e0344cd1b859576a7b847ecab49ab53cbd455750cf7198cd03deb0a3fbae"
+    },
+    {
+      "path": "v2/boot/chunks/account-Y7U7JSTQ.js",
+      "bytes": 22308,
+      "sha256": "f7d18bee6db2e9b5f816fdb4a30bf262c9062ce9b68697edc91d0825bdf85c7c"
     },
     {
       "path": "v2/boot/chunks/account-YODZH7EX.js",
@@ -4073,6 +4083,11 @@
       "path": "v2/boot/chunks/chunk-BYXJRXG4.js",
       "bytes": 26265,
       "sha256": "054a7987c02e897f4e6c75d3f17ad643a0ebbfa883201d1d45432953e18a7f39"
+    },
+    {
+      "path": "v2/boot/chunks/chunk-BZZABKVK.js",
+      "bytes": 15384,
+      "sha256": "f0d93aa87b61db57ccfffa8184a9b877cfcbc5d7bceb50e6620d891b05931ba3"
     },
     {
       "path": "v2/boot/chunks/chunk-C7564JCS.js",
@@ -4723,6 +4738,11 @@
       "path": "v2/boot/chunks/chunk-OZOH2AMP.js",
       "bytes": 28526,
       "sha256": "cb02d4bdb76060ef97dbc5a85cde1ee6e60b0e85dd3ff92d5a0f6c61690945ca"
+    },
+    {
+      "path": "v2/boot/chunks/chunk-P24LOL4O.js",
+      "bytes": 172218,
+      "sha256": "0d32ccc169ce253d986021c6a30b4c9fb2aef40dd8ce7e34f11600d5e95d8742"
     },
     {
       "path": "v2/boot/chunks/chunk-P6JLACHE.js",
@@ -5405,6 +5425,11 @@
       "sha256": "51718ee14464f2033e46098262b0470898ed2849543d3f7c997212b8227f9b71"
     },
     {
+      "path": "v2/boot/chunks/control-NP7OOIUW.js",
+      "bytes": 45958,
+      "sha256": "949e2d9ea54159370606a54d1f3a1f5cf990da8de34214f5fd7f3c817cc80bbf"
+    },
+    {
       "path": "v2/boot/chunks/control-NWXEEIHI.js",
       "bytes": 45610,
       "sha256": "059a2019eaf16cdecf791a633dd08cbed71931afae36a0f38f8bc5bc1dfec4d5"
@@ -5598,6 +5623,11 @@
       "path": "v2/boot/chunks/controller-BZOSRLXI.js",
       "bytes": 343361,
       "sha256": "51ab6314b483b3e44de4f78f94b768da9ac51c78c2d1c518dac2a94b61779902"
+    },
+    {
+      "path": "v2/boot/chunks/controller-CAP7WRAK.js",
+      "bytes": 350543,
+      "sha256": "9d86d56eef0c5300872f8fc8df2aefb217c259655eb1537320d8809d8c3a0b74"
     },
     {
       "path": "v2/boot/chunks/controller-CLDJ5LSO.js",
@@ -6895,6 +6925,11 @@
       "sha256": "db78535826a4e0cd3d2058346b9423fc4ffb4511145fbf76370ad4f082ae4a1b"
     },
     {
+      "path": "v2/boot/chunks/portal-ops-page-UOGYKX3H.js",
+      "bytes": 116537,
+      "sha256": "b591113d5660a340061fa54045569b31cf8d398c1d78bd5eac9c4c8d7754e69f"
+    },
+    {
       "path": "v2/boot/chunks/portal-ops-page-UPN64D7P.js",
       "bytes": 82086,
       "sha256": "a24ff9d178a9f37dac7573f87d88e5249b07901776fe8cb00aa74980b2542ecc"
@@ -7367,7 +7402,7 @@
     {
       "path": "v2/boot/home.js",
       "bytes": 182463,
-      "sha256": "d4d48198c4bdfaa6a7049b9da2bc5d105adbcb7f6b1c41b60c4d961b41998a64"
+      "sha256": "42a5fea962baede4883d1dccf9769c50ca7fcc3aa83bc645439845badaee44e3"
     },
     {
       "path": "v2/bridge.js",
@@ -7377,7 +7412,7 @@
     {
       "path": "v2/build-inputs.json",
       "bytes": 38524,
-      "sha256": "07dbbe848938f49b1bd65445201979104311d9b4057904ec9be832ea10238788"
+      "sha256": "53817f172c3810d7a56768cb4bff1ead01abf9eb7a64652540abf7397cb88e79"
     },
     {
       "path": "v2/copy.js",

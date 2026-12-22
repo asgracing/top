@@ -196,11 +196,11 @@
     },
     {
       "path": "src/pages/account/account.js",
-      "sha256": "07530469d94c8b5a4f69a42f108dc18cba93948e59725b3a6b22dd4fe09e4548"
+      "sha256": "a567dd8cfb2a038ed65650796fa2f1dc7e7f1317c31567ce48502d3cae32dfb4"
     },
     {
       "path": "src/pages/account/clubs-teams-command-model.js",
-      "sha256": "b73d919f377b0d2ee2e77f7242d7e38bbc160a939defda9f7adbbc87698dc2ac"
+      "sha256": "7ac9a3e7e7373641e1d058d2eecec890daf3339b41d422b8fdc9f0de05fc4e98"
     },
     {
       "path": "src/pages/account/clubs-teams-delivery.js",
@@ -208,7 +208,7 @@
     },
     {
       "path": "src/pages/account/clubs-teams-manage.js",
-      "sha256": "49a8e9e9c5eb1df498ead2d0e0eb65940990c2a17953cbe2ae4127fb5882a462"
+      "sha256": "bd03f4cf0a475d4805cfcd3f7ba241a1579ec43f88948d640f7205c5c58327c4"
     },
     {
       "path": "src/pages/account/logo-upload-model.js",
@@ -316,7 +316,7 @@
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-workspace.js",
-      "sha256": "7fe0de65a0d7e22d8d1d21347d4f668c1b95298a7516927abaea4b9fe105e418"
+      "sha256": "39889e7fa85c575b9587f5a996cf4b46fbcf4d4b6bfb9e556d9291fe14af0c28"
     },
     {
       "path": "src/pages/portal-ops/portal-ops-model.js",
