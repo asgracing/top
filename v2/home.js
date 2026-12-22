@@ -4,6 +4,7 @@ import {renderTeamRaceSpotlight,teamEntryLabel,refreshTeamRaceLinks} from '/src/
 import {isTeamRace,teamRaceUrl} from '/src/shared/team-racing-client.js?v=20261009teams2';
 import copy from './copy.js?v=20261126srv4half1';
 import { subscribe, getRuntime } from './bridge.js?v=20261006v2k';
+import {eloMultiplier,eloText,eloHint} from './elo-duration.js?v=20261222elo1';
 import {rankingPosition,eventKind,normalizeTablePage,normalizeSafetyRow,paginationPages,serverSrRestriction} from './models.js?v=20261013delivery1';
 import {createPresentation} from './presentation.js?v=20261120circuitatlas';
 import {createRecentRaces} from './recent-races.js?v=20261117home1';
@@ -157,6 +158,17 @@ function renderEvent(){
   $('event-kind').textContent=kind==='team'?text('Командная гонка','Team race'):kind==='mono'?text('Монокласс','Single model'):kind==='championship'?text('Чемпионат','Championship'):kind==='endurance'?text('Эндюранс','Endurance'):text('Часовая гонка','Hourly race');
   $('event-track').textContent=a.track_name||native().track(a.track_code)||'—';
   $('multiplier').textContent=`×${a.points_multiplier??1} ${text('ОЧКОВ В РЕЙТИНГ','RANKING POINTS')}`;
+  let eloBadge=$('elo-multiplier');
+  if(!eloBadge){
+    eloBadge=document.createElement('span');
+    eloBadge.id='v2-elo-multiplier';
+    eloBadge.className='event-badge event-elo';
+    $('multiplier').after(eloBadge);
+  }
+  const elo=eloMultiplier(a);
+  eloBadge.hidden=elo===null;
+  eloBadge.textContent=elo===null?'':`${eloText(elo,language)} ELO`;
+  eloBadge.title=eloHint(language);
   motion.run('points',[a.event_id,a.date,a.start_time_local,a.points_multiplier??1]);
   $('event-date').textContent=`${date(a.date&&a.start_time_local?`${a.date}T${a.start_time_local}:00+03:00`:null)} · ${a.timezone||'UTC+3'}`;
   const restriction=a.car_restriction||a.rules?.car_model,carName=restriction?.mode==='single_model'?restriction.car_model_name:text('Все машины класса GT3','All GT3 cars');
