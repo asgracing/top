@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "395c861ecab6356678643e753a573ebc1bbe881e",
+  "revision": "50112d9744d35bb932d8b918c61bbc34d5ed30c7",
   "files": 1812,
-  "bytes": 239000160,
+  "bytes": 239004966,
   "assets": [
     {
       "path": "404.html",
@@ -1501,8 +1501,8 @@
     },
     {
       "path": "en/faq/index.html",
-      "bytes": 89634,
-      "sha256": "afaeda399420f3373652b2cb50850f28a9b64743434cbcb8b9c90e6592cf6f79"
+      "bytes": 91681,
+      "sha256": "c7cb1c25b220f3d6f0fb8b75e8602b4350d64f3b0d1646470af4eaa2af433e51"
     },
     {
       "path": "en/fun-stats/index.html",
@@ -1646,8 +1646,8 @@
     },
     {
       "path": "faq/index.html",
-      "bytes": 97224,
-      "sha256": "005c9f88672432e33d7480fd70217328c272e8c12cd8afd11680ae213253580c"
+      "bytes": 100024,
+      "sha256": "39fe3e5456435e8d05e3754dec99b8e041d2662b3e218d3e3e1c4d1b9de9d86e"
     },
     {
       "path": "favicon-16x16.png",
@@ -2731,8 +2731,8 @@
     },
     {
       "path": "src/pages/faq/assistant.js",
-      "bytes": 8408,
-      "sha256": "0952fb41518b04e345b82a399563629dac16ec371921831fd8918bbcb57b8854"
+      "bytes": 8367,
+      "sha256": "45b44e1aa55dd7b12ed4963691a979ca5e6e5a843504390b63ec57255e0cf7e8"
     },
     {
       "path": "src/pages/faq/faq.css",
@@ -2742,7 +2742,7 @@
     {
       "path": "src/pages/faq/faq.js",
       "bytes": 2091,
-      "sha256": "d64ed2463f5b1d993371e46b5342552eee4a4aedd45753251ef9a71588a3803e"
+      "sha256": "a9c96b15b76c954444aa7065824b6030b81e4a6adac1353a989e040955817628"
     },
     {
       "path": "src/pages/fun-stats/aggregation-model.js",
@@ -7952,7 +7952,7 @@
     {
       "path": "v2/build-inputs.json",
       "bytes": 39377,
-      "sha256": "4fc798aa5faf59f743c5f4971d2ceb73047391aa533d9caa5977c05f12f36875"
+      "sha256": "962f8e3c9754b181834321aa63a847fe42c5e81f5a440dfa042f056a5b9bfa9a"
     },
     {
       "path": "v2/copy.js",
