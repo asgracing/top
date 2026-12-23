@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revision": "e853f5057d3d1d9aa04c04ae7439de6d60129171",
-  "files": 1810,
-  "bytes": 238422170,
+  "revision": "0ea2e12166da2d07b1748be1946faa88b9a7dde2",
+  "files": 1812,
+  "bytes": 238999787,
   "assets": [
     {
       "path": "404.html",
@@ -1527,7 +1527,7 @@
     {
       "path": "en/hourly/index.html",
       "bytes": 81213,
-      "sha256": "2e291a7f1f24f9a53ea97d93aa00f1d1d321945aef77b1b0eb630efacb939102"
+      "sha256": "73e7bb1c76714bb8aaec15238be17abc4de1dc74bfd76c7ee140470973fa5c77"
     },
     {
       "path": "en/hourly/privacy/index.html",
@@ -1787,7 +1787,7 @@
     {
       "path": "hourly/index.html",
       "bytes": 86349,
-      "sha256": "4afe18012c4ed3b1f316a6419ebedb976671e3117165eb591e4604d1e6819cd9"
+      "sha256": "3b2a4bb205a3e77e963081ca0630362213eefbeb249142da6a0fc2503154a19d"
     },
     {
       "path": "hourly/index.ru.html",
@@ -3392,7 +3392,7 @@
     {
       "path": "v2/boot/build.json",
       "bytes": 7871,
-      "sha256": "aa969dbe4d686e942cc65c43a0de3cd1b28f85dc294911941a117d1af36f7f85"
+      "sha256": "5cb1dccd41075ce4f1b863b067d858ccf0d85d20c4824711a334634dc92bead6"
     },
     {
       "path": "v2/boot/chunks/account-27QG65E2.js",
@@ -4890,6 +4890,11 @@
       "sha256": "0d32ccc169ce253d986021c6a30b4c9fb2aef40dd8ce7e34f11600d5e95d8742"
     },
     {
+      "path": "v2/boot/chunks/chunk-P5JFRISD.js",
+      "bytes": 231180,
+      "sha256": "33f4b328264bf1c45967b311cdfa207ed3786f789932e1cdef9e6ae0c6b36950"
+    },
+    {
       "path": "v2/boot/chunks/chunk-P6JLACHE.js",
       "bytes": 6938,
       "sha256": "160121eaf76e659172db89c395259d9111627d026f2d3f5331d3314c2e83966b"
@@ -6123,6 +6128,11 @@
       "path": "v2/boot/chunks/controller-PDZMBH64.js",
       "bytes": 330896,
       "sha256": "634397af5b73ab8bfe42920f082367536ea3579d1462207129b1179b253997cc"
+    },
+    {
+      "path": "v2/boot/chunks/controller-PFVI6NAR.js",
+      "bytes": 350496,
+      "sha256": "0333ce5592dfafe1c2e93e2b4a8c90ceba4ce1c8c74d46f0e33bd57022e572cb"
     },
     {
       "path": "v2/boot/chunks/controller-PNV7NGQX.js",
@@ -7931,8 +7941,8 @@
     },
     {
       "path": "v2/boot/home.js",
-      "bytes": 187702,
-      "sha256": "6e7a22a8e5da588f0513de6778e21bfb34ec4a720dbd9a250d8c04844829dacf"
+      "bytes": 182287,
+      "sha256": "2c62df7a539d83bed2907c2b2a1cc4225ec3bcb9c3e1a942e9bd96886fce263b"
     },
     {
       "path": "v2/bridge.js",
@@ -7942,7 +7952,7 @@
     {
       "path": "v2/build-inputs.json",
       "bytes": 39377,
-      "sha256": "c25806fd495a9e719f807cae9415f05569aace902e134264e6478b00a82c2e70"
+      "sha256": "b58c9d60f483b2ccd43e4134f4e443d81d1060e324fe48d4e96a00c3a461e5ac"
     },
     {
       "path": "v2/copy.js",
@@ -8406,8 +8416,8 @@
     },
     {
       "path": "v2/pages/controller.js",
-      "bytes": 52209,
-      "sha256": "1699cda1b00865ee88cb4d96d3fcd24a66909d46e0442829a735810e49efaa59"
+      "bytes": 52215,
+      "sha256": "e13c007fae637873766d3b65e576c4d25740bea8dfff03dc0e25ea4648938272"
     },
     {
       "path": "v2/pages/data.js",
@@ -8631,8 +8641,8 @@
     },
     {
       "path": "v2/presentation.js",
-      "bytes": 34649,
-      "sha256": "b13dce00045c01c681f870f34bef23d3a537ac3707b844097180060775c4ee11"
+      "bytes": 34646,
+      "sha256": "d64d30b67791dbfbe7c843d02f969b2ceda316cb3df7f09d0587fa05f34ea239"
     },
     {
       "path": "v2/profile-races.js",
@@ -8641,8 +8651,8 @@
     },
     {
       "path": "v2/rating-period.js",
-      "bytes": 6785,
-      "sha256": "f920c5643da8279de4d2d6bb45582760d1a3e9a166fa027a01a423ec9eef3861"
+      "bytes": 8137,
+      "sha256": "93264b060926d37d5d2abcbc190e7b85f619b691615d2301cc453c37287a0e2a"
     },
     {
       "path": "v2/recent-races.js",
@@ -8686,8 +8696,8 @@
     },
     {
       "path": "v2/reports/notification-copy.js",
-      "bytes": 3130,
-      "sha256": "7ba2a8a61c0f1d0cebdbfc822e3c672baf30804dd409fae1d7355c206d36595f"
+      "bytes": 3131,
+      "sha256": "fc4d54485c8fd561b86eaaed92d6b3d19e6705113c9e33391f1ac0b653d778a5"
     },
     {
       "path": "v2/reports/presentation.js",

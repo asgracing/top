@@ -908,7 +908,7 @@
     },
     {
       "path": "v2/pages/controller.js",
-      "sha256": "93385358ac796aa6ea8ad272ad645f444059c7e43fd298905bfe45f2e10bbcaf"
+      "sha256": "db9bbc56aed65100f53fed1d50fa537c5b402d5016ed03c5891fcf39765024ac"
     },
     {
       "path": "v2/pages/data.js",
@@ -996,7 +996,7 @@
     },
     {
       "path": "v2/presentation.js",
-      "sha256": "ac13b5a95af604efd38db86849dcfcad74055b789260554abdf544e42c8f0c81"
+      "sha256": "56a6b06326af3c936dfdde251f004febf2661ac2467ecfe6b931205bd7fa3e9f"
     },
     {
       "path": "v2/profile-races.js",
@@ -1004,7 +1004,7 @@
     },
     {
       "path": "v2/rating-period.js",
-      "sha256": "4b99654c767c5f187baead661103ac8c447486a45b56a29098a7dbd620599e81"
+      "sha256": "1f7037afb9b16619a0aec401d195ece163d4f15bbfff34cb324a0a56ec04830b"
     },
     {
       "path": "v2/recent-races.js",
