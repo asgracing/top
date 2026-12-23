@@ -41,6 +41,7 @@ const moderationJavaScriptBytes =
   + await textBytes("src/pages/moderation/race-number-review.js");
 // Motto review is a separate panel with its own cap, like the race number picker.
 const mottoReviewJavaScriptBytes = await textBytes("src/pages/moderation/motto-review.js");
+const sanctionDecisionsJavaScriptBytes = await textBytes("src/pages/moderation/sanction-decisions.js");
 const moderationStylesheetBytes = await textBytes("styles/components/moderation.css");
 const racingRulesJavaScriptBytes = await treeBytes("src/features/rules", new Set([".js"]));
 const racingRulesStylesheetBytes = await textBytes("styles/components/racing-rules.css");
@@ -91,7 +92,7 @@ const metrics = {
   membershipStylesheetBytes: await treeBytes('v2/membership',new Set(['.css'])),
   membershipArtworkBytes: (await Promise.all(['mustang-panorama.webp','mustang-panorama-mobile.webp','mustang-rear.webp'].map(name=>fileBytes('v2/membership/'+name)))).reduce((a,b)=>a+b,0),
   appJavaScriptBytes: await textBytes("app.js"),
-  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - moderationJavaScriptBytes - mottoReviewJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
+  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - moderationJavaScriptBytes - mottoReviewJavaScriptBytes - sanctionDecisionsJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
   driverStrikeStatusJavaScriptBytes,
   faqJavaScriptBytes,
   faqStylesheetBytes: await treeBytes('src/pages/faq', new Set(['.css'])),
@@ -124,6 +125,7 @@ const metrics = {
   raceResultContextStylesheetBytes,
   moderationJavaScriptBytes,
   mottoReviewJavaScriptBytes,
+  sanctionDecisionsJavaScriptBytes,
   moderationNavigationBytes: await textBytes("v2/pages/moderation/moderation-live.js"),
   moderationBoardBytes: await textBytes("v2/pages/moderation/board-live.js"),
   moderationStylesheetBytes,
