@@ -71,7 +71,9 @@ export function validateModerationDraft(draft) {
       reason_code: reasonCode,
       comment,
       evidence_url: evidenceUrl || null,
-      event_reference: eventReference || null
+      event_reference: eventReference || null,
+      // Обычный страйк уходит без счётчика: так его понимают и прежние версии сервера.
+      ...(draft?.twoStrikes && action === "strike.issue" ? { strikes: 2 } : {})
     }
   };
 }

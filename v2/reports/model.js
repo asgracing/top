@@ -2,6 +2,9 @@ export const REPORT_EVENTS=['submitted','claim','comment','evidence','request_ev
 export const STATUS={submitted:['Ждёт судью','Waiting for a judge'],late_pending:['Рассмотрение просрочки','Late submission review'],late_rejected:['Подача отклонена','Submission declined'],review:['В работе','In review'],awaiting_evidence:['Ждём материалы','Awaiting evidence'],escalated:['Передано главному судье','Referred to chief judge'],decided:['Решение вынесено','Decision issued'],appealed:['Подана апелляция','Appeal filed'],appeal_late_pending:['Поздняя апелляция','Late appeal'],appeal_review:['Апелляция в работе','Appeal under review'],closed:['Закрыто','Closed'],pending:['Ожидает исполнения','Awaiting execution'],applied:['Решение применено','Decision applied'],rejected:['Исполнение отклонено','Execution rejected'],retryable_error:['Исполнение повторяется','Execution retrying'],not_required:['Не требуется','Not required']};
 export const OUTCOME={upheld:['Подтверждено','Upheld'],rejected:['Не подтверждено','Rejected'],insufficient:['Недостаточно доказательств','Insufficient evidence'],duplicate:['Дубликат','Duplicate'],withdrawn:['Отозвано','Withdrawn']};
 export const SANCTION={none:['Без наказания','No sanction'],strike:['Страйк','Strike'],ban:['Бан','Ban']};
+// Два страйка за одно решение хранятся как страйк со счётчиком 2.
+export const TWO_STRIKES=['Два страйка','Two strikes'];
+export const sanctionPair=f=>f.sanction==='strike'&&f.strikes===2?TWO_STRIKES:SANCTION[f.sanction];
 export const REASON={dangerous_driving:['Опасное вождение','Dangerous driving'],intentional_contact:['Намеренный контакт','Intentional contact'],unsporting_conduct:['Неспортивное поведение','Unsporting conduct'],abusive_behavior:['Оскорбления','Abusive behaviour'],cheating:['Читерство','Cheating'],rule_violation:['Нарушение правил','Rule violation'],other:['Другое','Other']};
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function reportButton(r,d){
@@ -13,7 +16,7 @@ export function reportButton(r,d){
 export const reportHref=(id,lang='ru')=>`${lang==='en'?'/en':''}/reports/?id=${encodeURIComponent(id)}`;
 export function actionsFor(c,me){
  if(!me||c.access!=='private')return [];
- if(Array.isArray(c.available_actions))return c.available_actions.filter(a=>['claim','comment','evidence','request_evidence','extend_evidence','escalate','release','decide','appeal','internal_note','exception','appoint_reviewer','retry_execution'].includes(a));
+ if(Array.isArray(c.available_actions))return c.available_actions.filter(a=>['claim','comment','evidence','request_evidence','extend_evidence','escalate','release','decide','appeal','internal_note','exception','appoint_reviewer','retry_execution','amend'].includes(a));
  const party=[c.author_id,...c.accused].includes(me.public_id),independent=![c.author_id,...c.participants].includes(me.public_id);
  const staff=me.judge||me.chief||me.owner,chief=me.chief||me.owner||c.reviewer_id===me.public_id;
  const result=(!staff&&['closed','late_rejected'].includes(c.status))?[]:['comment','evidence'];

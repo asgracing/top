@@ -1,4 +1,4 @@
-import {esc,STATUS,SANCTION} from './model.js?v=20261117reports1';
+import {esc,STATUS,sanctionPair} from './model.js?v=20261117reports1';
 
 const paths={circle:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18',work:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 9v6 M9 12h6',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 7v5l3 2',check:'M5 12l4 4L19 6',appeal:'M9 5L4 10l5 5 M5 10h9a5 5 0 0 1 0 10',scales:'M12 3v18 M5 21h14 M4 7h16 M6 7l-3 7h6L6 7 M18 7l-3 7h6l-3-7',warning:'M12 3L2 21h20L12 3 M12 9v5 M12 17v1',cross:'M6 6l12 12 M18 6L6 18'};
 const states={submitted:['circle','new'],review:['work','review'],awaiting_evidence:['clock','waiting'],decided:['scales','decided'],closed:['check','closed'],late_rejected:['cross','muted'],appealed:['appeal','appeal'],appeal_review:['scales','appeal'],appeal_late_pending:['clock','appeal'],late_pending:['clock','waiting'],escalated:['appeal','waiting']};
@@ -9,6 +9,6 @@ export function raceTitle(r,tx){const title=String(r.title||'').trim();return ti
 export function raceAnchor(r,tx,language){return `<a href="${language==='en'?'/en':''}/race/?${new URLSearchParams({id:r.race_id,source:r.namespace})}">${esc(raceTitle(r,tx))}</a>`;}
 // «Без наказания» не говорит, почему: нарушения не было или его не удалось доказать.
 const NO_SANCTION={upheld:['нарушение подтверждено','violation confirmed'],rejected:['нарушение не подтверждено','violation not confirmed'],insufficient:['недостаточно доказательств','insufficient evidence'],duplicate:['дубликат','duplicate'],withdrawn:['репорт отозван','report withdrawn']};
-function verdict(f,tx){return tx(...SANCTION[f.sanction])+(f.sanction==='none'&&NO_SANCTION[f.outcome]?': '+tx(...NO_SANCTION[f.outcome]):'');}
+function verdict(f,tx){return tx(...sanctionPair(f))+(f.sanction==='none'&&NO_SANCTION[f.outcome]?': '+tx(...NO_SANCTION[f.outcome]):'');}
 export function decisionSummary(c,tx,language){if(!c.decision)return '';const names={...c.race.drivers,...c.display_names};return `<p>${tx('Решение','Decision')}: ${person(c.decision.judge_id,names,tx,language)} · ${esc(new Date(c.decision.at*1000).toLocaleString(language==='en'?'en-GB':'ru-RU'))}</p><ul class="report-outcomes">${c.decision.findings.map(f=>`<li>${person(f.public_id,names,tx,language)} — ${esc(verdict(f,tx))}</li>`).join('')}</ul>`;}
 export function closureSummary(c,tx,language){const closure=c.closure;if(!closure)return '';const date=closure.at?new Date(closure.at*1000).toLocaleString(language==='en'?'en-GB':'ru-RU'):tx('Дата не записана','Date not recorded');return `<p class="report-closure">${tx('Завершение','Closed')}: ${closure.by?person(closure.by,{...c.race.drivers,...c.display_names},tx,language):tx('Автор закрытия не записан','Closure author not recorded')} · ${esc(date)}</p>`;}

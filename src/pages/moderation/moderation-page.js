@@ -1,30 +1,34 @@
 import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js?v=20261011notifications1";
 import { createRaceNumberReview } from "./race-number-review.js?v=20261222outcome1";
 import { createMottoReview } from "./motto-review.js?v=20261222mottos1";
+import { createSanctionDecisions } from "./sanction-decisions.js?v=20261223judges1";
 import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
 import {
   createIdempotencyKey,
   normalizeModerationSearch,
   validateModerationDraft
-} from "./moderation-model.js";
+} from "./moderation-model.js?v=20261223judges1";
 
 const AUTH_BASE_URL = "https://auth.asgracing.ru";
 const COPY = {
   en: {
     eyebrow: "ADMIN TOOLS", title: "Bans, Strikes & Race Numbers",
-    intro: "Issue a ban or strike. Removing sanctions remains available only in the backend.",
+    intro: "Issue a ban or strike. You can cancel your own decision within 24 hours; later only the chief judge can.",
     banTab: "Bans", strikeTab: "Strikes", pilot: "Pilot", searchPlaceholder: "Name or public profile ID",
     reason: "Reason", selectReason: "Select a reason", reasonDangerous: "Dangerous driving",
     reasonContact: "Intentional contact", reasonUnsporting: "Unsporting conduct", reasonAbusive: "Abusive behavior",
     reasonCheating: "Cheating", reasonRules: "Rule violation", reasonOther: "Other",
     comment: "Comment (at least 20 characters)", evidence: "Evidence URL (HTTPS, optional)",
-    event: "Event reference (optional)", warning: "This action cannot be undone here. Verify the pilot and reason before submitting.",
+    event: "Event reference (optional)", warning: "Verify the pilot and reason before submitting. A mistaken decision can be cancelled below within 24 hours.",
+    twoStrikes: "Two strikes for one decision", twoStrikesHint: "Explain in the comment why two are needed. They expire one after another: the first after 60 days, the second 60 days later.",
+    twoStrikesClosed: "The pilot already has two active strikes: only one more can be issued.", confirmTwo: "Confirm TWO strikes for {name}?",
+    strike_limit_reached: "The pilot already has too many active strikes for this decision.",
     issueBan: "Issue ban", issueStrike: "Issue strike", checking: "Checking administrator access…",
     signIn: "Sign in with Steam to use moderation.", denied: "This Steam account does not have moderation permission.",
     unavailable: "Moderation is temporarily unavailable.", searching: "Searching…", noResults: "No pilots found.",
     searchHint: "Enter at least 2 characters.", selected: "Selected", protected: "Protected administrator",
     banned: "Banned", strikes: "Strikes", rank: "Rank", confirmBan: "Confirm ban for {name}?",
-    confirmStrike: "Confirm strike for {name}?", confirmThird: "This is the third active strike and will globally restrict the pilot. Confirm once more.",
+    confirmStrike: "Confirm strike for {name}?", confirmThird: "The pilot will have three active strikes, which will globally ban the pilot. Confirm once more.",
     queued: "Command queued. Waiting for the primary backend…",
     applied: "Action applied and entrylist updated.", rejected: "Action rejected: {code}",
     pending: "Command remains queued and will be retried safely.", target_required: "Select a pilot.",
@@ -35,19 +39,22 @@ const COPY = {
   },
   ru: {
     eyebrow: "ИНСТРУМЕНТЫ АДМИНИСТРАТОРА", title: "Баны, страйки и гоночные номера",
-    intro: "Здесь можно выдать бан или страйк. Снятие санкций пока доступно только через бэкенд.",
+    intro: "Здесь можно выдать бан или страйк. Своё решение можно отменить в течение 24 часов, позже — только главный судья.",
     banTab: "Баны", strikeTab: "Страйки", pilot: "Пилот", searchPlaceholder: "Имя или публичный ID профиля",
     reason: "Причина", selectReason: "Выберите причину", reasonDangerous: "Опасное вождение",
     reasonContact: "Намеренный контакт", reasonUnsporting: "Неспортивное поведение", reasonAbusive: "Оскорбительное поведение",
     reasonCheating: "Читерство", reasonRules: "Нарушение правил", reasonOther: "Другое",
     comment: "Комментарий (не менее 20 символов)", evidence: "Ссылка на доказательство (HTTPS, необязательно)",
-    event: "Ссылка на событие (необязательно)", warning: "Это действие нельзя отменить здесь. Перед отправкой проверьте пилота и причину.",
+    event: "Ссылка на событие (необязательно)", warning: "Перед отправкой проверьте пилота и причину. Ошибочное решение можно отменить ниже в течение 24 часов.",
+    twoStrikes: "Два страйка за одно решение", twoStrikesHint: "Объясните в комментарии, почему нужны два. Сгорают по очереди: первый через 60 дней, второй ещё через 60.",
+    twoStrikesClosed: "У пилота уже два активных страйка: выдать можно только один.", confirmTwo: "Подтвердить ДВА страйка для {name}?",
+    strike_limit_reached: "У пилота уже слишком много активных страйков для этого решения.",
     issueBan: "Выдать бан", issueStrike: "Выдать страйк", checking: "Проверяем права администратора…",
     signIn: "Войдите через Steam, чтобы использовать модерацию.", denied: "У этого Steam-аккаунта нет прав модератора.",
     unavailable: "Модерация временно недоступна.", searching: "Ищем…", noResults: "Пилоты не найдены.",
     searchHint: "Введите минимум 2 символа.", selected: "Выбран", protected: "Защищённый администратор",
     banned: "Забанен", strikes: "Страйки", rank: "Место", confirmBan: "Подтвердить бан для {name}?",
-    confirmStrike: "Подтвердить страйк для {name}?", confirmThird: "Это третий активный страйк: пилот получит глобальное ограничение. Подтвердите действие ещё раз.",
+    confirmStrike: "Подтвердить страйк для {name}?", confirmThird: "У пилота станет три активных страйка: он будет забанен. Подтвердите действие ещё раз.",
     queued: "Команда поставлена в очередь. Ожидаем основной бэкенд…",
     applied: "Действие применено, entrylist обновлён.", rejected: "Действие отклонено: {code}",
     pending: "Команда остаётся в очереди и будет безопасно повторена.", target_required: "Выберите пилота.",
@@ -66,6 +73,8 @@ let searchController = null;
 let searchTimer = null;
 let raceNumberReview = null;
 let mottoReview = null;
+let sanctionDecisions = null;
+let twoStrikes = null;
 let confirmModerationAction = message => globalThis.confirm(message);
 
 function language() {
@@ -118,6 +127,7 @@ function renderGate(auth) {
   authState = auth;
   raceNumberReview?.update(auth);
   mottoReview?.update(auth);
+  sanctionDecisions?.update(auth);
   if (!auth?.authenticated) {
     gate.textContent = t("signIn"); gate.hidden = false; workspace.hidden = true; return;
   }
@@ -148,12 +158,41 @@ function renderTarget() {
   if (selectedDriver.globalBanned || selectedDriver.manuallyBanned) target.appendChild(makeBadge(t("banned"), true));
 }
 
+// «Два страйка» есть только у страйка и закрыты, когда у пилота уже два активных.
+function createTwoStrikes() {
+  const label = document.createElement("label");
+  label.className = "moderation-field moderation-two-strikes";
+  label.style.cssText = "display:block;grid-column:1/-1";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.id = "moderation-two-strikes";
+  box.style.cssText = "width:auto;margin:0 8px 0 0";
+  const hint = document.createElement("small");
+  hint.style.cssText = "display:block;margin-top:4px;font-weight:400";
+  label.append(box, t("twoStrikes"), hint);
+  document.getElementById("moderation-comment").closest("label").after(label);
+  box.addEventListener("change", () => { retryIdempotencyKey = null; });
+  return {
+    get checked() { return action === "strike.issue" && box.checked; },
+    clear() { box.checked = false; },
+    update() {
+      const closed = (selectedDriver?.activeStrikes || 0) > 1;
+      label.hidden = action !== "strike.issue";
+      label.style.display = label.hidden ? "none" : "block";
+      box.disabled = closed;
+      if (closed) box.checked = false;
+      hint.textContent = t(closed ? "twoStrikesClosed" : "twoStrikesHint");
+    }
+  };
+}
+
 function selectDriver(driver) {
   selectedDriver = driver;
   retryIdempotencyKey = null;
   document.getElementById("moderation-search").value = driver.displayName;
   document.getElementById("moderation-results").replaceChildren();
   renderTarget();
+  twoStrikes.update();
   setMessage(driver.protected ? t("protected") : "", driver.protected ? "error" : "");
 }
 
@@ -193,12 +232,16 @@ async function searchPilots() {
   }
 }
 
+function signIn() {
+  location.assign(`${AUTH_BASE_URL}/v1/auth/steam/start?return_path=${encodeURIComponent(buildAuthReturnPath(window.location))}`);
+}
+
 async function pollCommand(commandId) {
   for (let attempt = 0; attempt < 12; attempt += 1) {
     await new Promise(resolve => setTimeout(resolve, 2000));
     const payload = await api(`/v1/moderation/commands/${encodeURIComponent(commandId)}`);
     const command = payload?.command;
-    if (command?.status === "applied") { setMessage(t("applied"), "success"); return; }
+    if (command?.status === "applied") { setMessage(t("applied"), "success"); twoStrikes.clear(); void sanctionDecisions.reload(); return; }
     if (["rejected", "expired", "dead_letter"].includes(command?.status)) {
       setMessage(t("rejected").replace("{code}", command?.receipt?.code || command.status), "error"); return;
     }
@@ -213,13 +256,14 @@ async function submit(event) {
     reasonCode: document.getElementById("moderation-reason").value,
     comment: document.getElementById("moderation-comment").value,
     evidenceUrl: document.getElementById("moderation-evidence").value,
-    eventReference: document.getElementById("moderation-event").value
+    eventReference: document.getElementById("moderation-event").value,
+    twoStrikes: twoStrikes.checked
   });
   if (!validation.ok) { setMessage(t(validation.code), "error"); return; }
   if (selectedDriver.protected) { setMessage(t("protected"), "error"); return; }
-  const confirmation = t(action === "ban.issue" ? "confirmBan" : "confirmStrike").replace("{name}", selectedDriver.displayName);
+  const confirmation = t(action === "ban.issue" ? "confirmBan" : validation.value.strikes ? "confirmTwo" : "confirmStrike").replace("{name}", selectedDriver.displayName);
   if (!await confirmModerationAction(confirmation)) return;
-  if (action === "strike.issue" && selectedDriver.activeStrikes === 2 && !await confirmModerationAction(t("confirmThird"))) return;
+  if (action === "strike.issue" && selectedDriver.activeStrikes + (validation.value.strikes || 1) === 3 && !await confirmModerationAction(t("confirmThird"))) return;
   if (!authState?.authenticated || !authState.permissions?.moderationIssue || !authState.csrfToken) return;
   const button = document.getElementById("moderation-submit");
   button.disabled = true;
@@ -235,10 +279,10 @@ async function submit(event) {
     await pollCommand(payload.command.command_id);
   } catch (error) {
     if (error.message === "recent_auth_required") {
-      location.assign(`${AUTH_BASE_URL}/v1/auth/steam/start?return_path=${encodeURIComponent(buildAuthReturnPath(window.location))}`);
+      signIn();
       return;
     }
-    setMessage(error.message && !error.message.startsWith("http_") ? `${t("rejected").replace("{code}", error.message)}` : t("submitFailed"), "error");
+    setMessage(error.message && !error.message.startsWith("http_") ? `${COPY.en[error.message] ? t(error.message) : t("rejected").replace("{code}", error.message)}` : t("submitFailed"), "error");
   } finally { button.disabled = false; }
 }
 
@@ -254,14 +298,18 @@ document.querySelectorAll("[data-action]").forEach(tab => tab.addEventListener("
   const submitButton = document.getElementById("moderation-submit");
   submitButton.dataset.copy = action === "ban.issue" ? "issueBan" : "issueStrike";
   submitButton.textContent = t(submitButton.dataset.copy);
+  twoStrikes.update();
 }));
+twoStrikes = createTwoStrikes();
+twoStrikes.update();
 document.getElementById("moderation-search").addEventListener("input", () => {
-  selectedDriver = null; retryIdempotencyKey = null; renderTarget();
+  selectedDriver = null; retryIdempotencyKey = null; renderTarget(); twoStrikes.update();
   clearTimeout(searchTimer); searchTimer = setTimeout(() => void searchPilots(), 250);
 });
 document.getElementById("moderation-form").addEventListener("submit", event => void submit(event));
 raceNumberReview = createRaceNumberReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: confirmModerationAction });
 mottoReview = createMottoReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: message => confirmModerationAction(message) });
+sanctionDecisions = createSanctionDecisions({ api, language, getAuth: () => authState, signIn, createKey: createIdempotencyKey });
 if (standalone) createAuthHeaderController({ onAuthChange: renderGate });
 return { update: renderGate };
 }
