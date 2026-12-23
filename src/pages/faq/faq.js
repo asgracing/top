@@ -21,7 +21,7 @@ if (page || dock) {
       trigger.setAttribute('aria-busy', 'true');
       try {
         if (!open) {
-          const {createChat} = await import('./assistant.js?v=20261119faq1');
+          const {createChat} = await import('./assistant.js?v=20261223faq2');
           open = createChat();
         }
         open(trigger);

@@ -113,7 +113,7 @@ export function createChat() {
     message.textContent = text;
     for (const action of actions) {
       if (typeof action?.label !== 'string' || typeof action.href !== 'string') continue;
-      const internal = /^\/(?:en\/)?(?:servers\/|hourly\/|reports\/|#worst-safety)$/.test(action.href);
+      const internal = /^\/(?!\/)[\w/#-]*$/.test(action.href);
       if (!internal && !Object.values(community).includes(action.href)) continue;
       const link = document.createElement('a');
       link.href = action.href;

@@ -13,8 +13,8 @@
     },
     {
       "id":"alpine","group":"connection","intents":["alpine_access"],
-      "ru":{"question":"Почему на сервере GT3 игра просит Alpine GT4?","answer":"На GT3-сервере ASG это сообщение может означать, что доступ ограничен из-за SR или бана. Проверьте свой SR и условия сервера. Если рейтинг недавно вырос, сервер может получить обновлённый допуск позже. Покупка GT4 такое ограничение не снимет.","action":"Проверить условия сервера"},
-      "en":{"question":"Why does a GT3 server ask for an Alpine GT4?","answer":"On an ASG GT3 server, this message can indicate an access restriction due to SR or a ban. Check your SR and the server requirements. If your rating recently increased, the server may take time to update. Buying GT4 will not lift this restriction.","action":"Check server requirements"},
+      "ru":{"question":"Почему на сервере GT3 игра просит Alpine GT4?","answer":"На GT3-сервере ASG это сообщение означает, что доступ закрыт: не хватает ASG SR или действует бан. Для Main нужен SR 2.00, для часовых гонок — 3.30. Если рейтинг недавно вырос, допуск обновится не сразу: зайдите ещё раз в следующей сессии. Покупать GT4 не нужно.","action":"Проверить условия сервера"},
+      "en":{"question":"Why does a GT3 server ask for an Alpine GT4?","answer":"On an ASG GT3 server this message means access is closed: your ASG SR is too low or you are banned. Main needs SR 2.00, hourly races need 3.30. If your rating has just increased, access does not update instantly: try again in the next session. You do not need to buy GT4.","action":"Check server requirements"},
       "link":"servers/"
     },
     {
@@ -25,20 +25,20 @@
     },
     {
       "id":"hourly","group":"connection","intents":["hourly_registration"],
-      "ru":{"question":"Где расписание и как поехать часовую гонку?","answer":"Откройте «Часовые гонки», выберите событие и проверьте время, допуск и условия регистрации. Если есть кнопка регистрации, используйте её. Анонсы и напоминания приходят в Telegram.","action":"Часовые гонки"},
-      "en":{"question":"Where is the schedule and how do I enter an hourly race?","answer":"Open Hourly Races, select an event and check its start time, entry requirements and registration instructions. Use the registration button if available. Join Telegram for announcements and reminders.","action":"Hourly races"},
+      "ru":{"question":"Где расписание и как поехать часовую гонку?","answer":"Откройте «Часовые гонки» и проверьте время и допуск: нужны SR 3.30 и SA 50. Кнопка «Я хочу поехать!» показывает, сколько соберётся пилотов, но место не бронирует. В день гонки зайдите на сервер ASG Racing 1H Race с 19:00 по Москве. Анонсы и напоминания приходят в Telegram.","action":"Часовые гонки"},
+      "en":{"question":"Where is the schedule and how do I enter an hourly race?","answer":"Open Hourly Races and check the start time and requirements: SR 3.30 and SA 50. Signing up shows how many drivers plan to race but does not reserve a slot. On race day, join the ASG Racing 1H Race server from 19:00 Moscow time. Join Telegram for announcements and reminders.","action":"Hourly races"},
       "link":"hourly/"
     },
     {
       "id":"what-is-sr","group":"ratings","intents":["asg_sr","profile_find"],
-      "ru":{"question":"Что такое ASG SR и где его посмотреть?","answer":"ASG SR — рейтинг безопасности ASG Racing. Найдите себя по игровому имени в таблице пилотов. В профиле откройте «Обзор и SR», чтобы увидеть историю, формулу SRv4 и пример на 10 кругов. ACC рассчитывает отдельный игровой рейтинг SA.","action":"Таблица пилотов"},
-      "en":{"question":"What is ASG SR and where can I see it?","answer":"ASG SR is ASG Racing’s safety rating. Find your in-game name in the driver standings. Open Overview & SR in your profile for your history, the SRv4 formula and a 10-lap example. ACC calculates the separate in-game SA rating.","action":"Driver standings"},
+      "ru":{"question":"Что такое ASG SR и где его посмотреть?","answer":"ASG SR — рейтинг безопасности ASG Racing. Новичок начинает с 3.00. Рейтинг растёт за дистанцию и валидные круги, снижается за контакты и штрафы, но не больше чем на 0.50 за гонку. Найдите себя по игровому имени в таблице пилотов: в профиле есть значение и история. SA — отдельный рейтинг самой ACC.","action":"Таблица пилотов"},
+      "en":{"question":"What is ASG SR and where can I see it?","answer":"ASG SR is ASG Racing’s safety rating. Newcomers start at 3.00. It rises with distance and valid laps and falls after contact and penalties, by no more than 0.50 per race. Search the driver standings for your in-game name: your profile shows the value and its history. SA is a separate rating calculated by ACC.","action":"Driver standings"},
       "link":"#worst-safety"
     },
     {
       "id":"raise-sr","group":"ratings","intents":["sr_recovery"],
-      "ru":{"question":"Где и как поднять ASG SR?","answer":"Выберите доступный сервер ASG и проезжайте валидные круги, избегая контактов и штрафов. На обычных трассах завершённые круги зачётной гонки учитываются с первого круга, даже если вы сошли до 50% дистанции лидера.","action":"Посмотреть серверы"},
-      "en":{"question":"Where and how can I improve my ASG SR?","answer":"Choose an ASG server you can join and complete valid laps while avoiding contact and penalties. On standard circuits, your completed laps count from lap one in an eligible race, even if you retire before 50% of the leader’s distance.","action":"See servers"},
+      "ru":{"question":"Где и как поднять ASG SR?","answer":"Зайдите на сервер с SR Gainer в названии: ASG SR там не требуется. Проезжайте гонку до финиша без контактов и срезок. Если проехать меньше половины дистанции лидера, рейтинг не вырастет. В часовой гонке прибавка вдвое больше. Место на финише на SR не влияет.","action":"Посмотреть серверы"},
+      "en":{"question":"Where and how can I improve my ASG SR?","answer":"Join a server with SR Gainer in its name: it has no ASG SR requirement. Finish the race without contact or cutting. If you complete less than half of the leader’s distance, your rating will not rise. Hourly races give twice the gain. Your finishing position does not affect SR.","action":"See servers"},
       "link":"servers/"
     },
     {
@@ -74,6 +74,30 @@
       "ru":{"question":"Как подать репорт или оспорить решение по нему?","answer":"Откройте «Репорты» на сайте. Для гоночного инцидента подготовьте ссылку на гонку, имена участников, время эпизода и видео.","action":"Открыть репорты"},
       "en":{"question":"How do I file a report or appeal a decision?","answer":"Open Reports on the site. For a racing incident, have the race link, driver names, incident timestamp and video ready.","action":"Open Reports"},
       "link":"reports/"
+    },
+    {
+      "id":"race-times","group":"connection","intents":[],
+      "ru":{"question":"Что начинается в 20:00 — квалификация или гонка?","answer":"Обычно сервер и практика открываются в 19:00, квалификация — в 20:00, гонка — около 20:22 по Москве. В расписании указано время квалификации. Пароль сервера написан в его названии: ghbdtn.","action":"Часовые гонки"},
+      "en":{"question":"What starts at 20:00, qualifying or the race?","answer":"The server and practice usually open at 19:00, qualifying starts at 20:00 and the race at about 20:22 Moscow time. The schedule shows the qualifying time. The password is in the server name: ghbdtn.","action":"Hourly races"},
+      "link":"hourly/"
+    },
+    {
+      "id":"points","group":"ratings","intents":[],
+      "ru":{"question":"За какие места дают очки и что такое сплит?","answer":"В каждом сплите очки получают первые десять мест: 25, 18, 15, 12, 10, 8, 6, 4, 2 и 1. Лучший круг даёт ещё 1 очко. В часовой гонке сумма умножается на 5. Сплит — группа пилотов с близким Elo: все едут вместе, а очки и Elo считаются внутри группы.","action":"Гонки"},
+      "en":{"question":"Which places score points and what is a split?","answer":"The top ten in each split score 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1. The fastest lap adds 1 point. An hourly race multiplies the total by 5. A split is a group of drivers with similar Elo: everyone races together, while points and Elo are calculated within the group.","action":"Races"},
+      "link":"races/"
+    },
+    {
+      "id":"nickname","group":"community-help","intents":[],
+      "ru":{"question":"Как поменять имя на сайте?","answer":"Сайт берёт имя из ACC. Поменяйте его в профиле пилота в игре и проедьте гонку на сервере ASG Racing. Статистика сохранится: она привязана к Steam.","action":"Аккаунт"},
+      "en":{"question":"How do I change my name on the website?","answer":"The website uses your ACC name. Change it in the in-game driver profile and finish a race on an ASG Racing server. Your statistics stay because they are linked to Steam.","action":"Account"},
+      "link":"account/"
+    },
+    {
+      "id":"teams","group":"community-help","intents":[],
+      "ru":{"question":"Как создать команду или вступить в неё?","answer":"Войдите через Steam, привяжите Discord и откройте в аккаунте раздел «Клуб и команда». Чтобы вступить, выберите команду в каталоге и отправьте заявку капитану. В команде до четырёх пилотов.","action":"Клубы и команды"},
+      "en":{"question":"How do I create or join a team?","answer":"Sign in with Steam, link Discord and open Club and team in your account. To join, choose a team in the catalogue and send a request to its captain. A team has up to four drivers.","action":"Clubs and teams"},
+      "link":"teams/"
     }
   ]
 }
