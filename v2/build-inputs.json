@@ -300,11 +300,11 @@
     },
     {
       "path": "src/pages/moderation/moderation-model.js",
-      "sha256": "af5262edad7a6fea23fd22c07cccec3fd4029297c2439b36a1e85355046f3d06"
+      "sha256": "cade5ff4f4e6e27b0d8a8f483f0d39c053d4fe0aefcc78312bb2afbaff1c141e"
     },
     {
       "path": "src/pages/moderation/moderation-page.js",
-      "sha256": "e8a23c8bc609bf8487ffc8af2170cab4426c638c36ea8ad4e12ded192d165ef5"
+      "sha256": "cf1088d8f06d38de4d1015b31e25581f27b8065ab6ffb2a84859c174ae8322a1"
     },
     {
       "path": "src/pages/moderation/motto-review.js",
@@ -313,6 +313,10 @@
     {
       "path": "src/pages/moderation/race-number-review.js",
       "sha256": "815956507b2ce59274914372eb9c2b2f63dc1684ec4ce9a21c1967679c1b2940"
+    },
+    {
+      "path": "src/pages/moderation/sanction-decisions.js",
+      "sha256": "df2bc6a88a825c6133ae14d025cc4eed042d20b5baaea7f1fb6e09f60bd7bb61"
     },
     {
       "path": "src/pages/portal-ops/portal-clubs-model.js",
@@ -1008,7 +1012,7 @@
     },
     {
       "path": "v2/reports/case.js",
-      "sha256": "f8fdcdf0a6947052f3d3c0e5ee90fa4d5844cf851c3abde487597456bc23864f"
+      "sha256": "cbbda548c882d0216beac832792128667ff86c8faeef67e35741dd83f569b278"
     },
     {
       "path": "v2/reports/help.js",
@@ -1016,7 +1020,7 @@
     },
     {
       "path": "v2/reports/index.js",
-      "sha256": "548d3cc515f607f84e3e347f6ef9afb13565326dcbc7a0a833b8927dc00f1ad5"
+      "sha256": "dc05f2d1c838999d08911dabfed0dd479afd11b2ae450e19e3f5125b6cf5c4be"
     },
     {
       "path": "v2/reports/intake.js",
@@ -1024,23 +1028,23 @@
     },
     {
       "path": "v2/reports/judicial.js",
-      "sha256": "a46a7b204c12c4e6f6785464b044adbcede6c7d41cf4b51b4cb89cf40f51c7b3"
+      "sha256": "a832b5a46159f7783769a801fd4b26b1527b2482662bd04e9a295e7521a312a8"
     },
     {
       "path": "v2/reports/model.js",
-      "sha256": "885aaf9d9e1578a82641ec621863e2248024804ec8989cdec818f1a19ad8d3cd"
+      "sha256": "45fd135aaa9d11282150bca1d74eafe53877ea8044538363a7003bf1e32797fc"
     },
     {
       "path": "v2/reports/notification-copy.js",
-      "sha256": "004fdb48ef948fb0474c9c94ac0adfa59df0bdbc03ab54438d727e982c3e1a30"
+      "sha256": "cdc0f4a8388b8b8fd9a24a3f2e32247d059abf03d4996c1a55858c70cf605ac9"
     },
     {
       "path": "v2/reports/presentation.js",
-      "sha256": "d3f33a6c66eff3b2993f1e7a9af5eb7b49e4694db7720bff31295837a30ec72b"
+      "sha256": "d44575aa2eec494025de46bbe0148d84e55447083f29b25c7213e50d55ecad8d"
     },
     {
       "path": "v2/reports/registry.js",
-      "sha256": "d69fa32428747c0c623900e56ea7532ed30bc9925efcc208e403adac6611b052"
+      "sha256": "55ca352f2f81c673ad92bf8bb3449779ec1944f9f02c0e4d31b5514ecb1ce7a7"
     },
     {
       "path": "v2/reports/statistics.js",
@@ -1048,7 +1052,7 @@
     },
     {
       "path": "v2/reports/ux.js",
-      "sha256": "e687f5c6ecfb45579b954532e697da842653f5b92ad274d466e7ed9eae2b68c7"
+      "sha256": "c0fd791c9b7f99eb01aecd506aad3d8a9e7d8f875c5747dbc2322e9b07ad89cd"
     },
     {
       "path": "v2/routes.js",
