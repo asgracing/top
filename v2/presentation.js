@@ -10,6 +10,7 @@ import {serverPilotCount} from '../src/features/server-status/live-details.js?v=
 import {serverConditions} from '../src/features/server-status/conditions.js?v=20261027weather1';
 import {LiveServerStream} from '../src/features/server-status/live-stream.js?v=20261119telemetry';
 import {animateLiveMap} from '../src/features/server-status/live-map.js?v=20261120circuitatlas';
+import {changeHistoryDay,periodBody,periodControls,periodPoints} from './rating-period.js?v=20261223period1';
 import {safetyHistoryComponents} from './safety-history.js?v=20261010profile1';
 import {loadLeaderboardRank,profileWithLeaderboardRank} from '/src/shared/leaderboard-rank.js?v=20261111rank1';
 import {createOnlineActivity} from './online-activity.js?v=20261102activity3';
@@ -98,12 +99,11 @@ export function createPresentation({$,native,getModel,esc,text,label,date,number
   function renderHistory(){
     ++inspectionRequest;
     const v=historyView,d=flatten(profile),info=native().ratingInfo(profile,v.kind)||{history:[]};
-    const points=native().historyPoints(info,v.period,v.offset),periods=['all','365','180','90','30','7','1'];
     $('modal-title').textContent=(v.kind==='elo'?'ELO':'Safety Rating')+' · '+name(profile);
-    $('modal-body').innerHTML=`<div class="rating-history-summary"><div><span class="eyebrow">${text('Текущий рейтинг','Current rating')}</span>${rating(d,v.kind)}</div><p>${text('История изменения рейтинга по зачтённым гонкам.','Rating history across counted races.')}</p><a class="text-link" href="${driverHref(d.public_id)}">${esc(name(profile))}</a></div><div class="rating-history-controls"><div class="segmented-control">${periods.map(p=>`<button type="button" data-history-period="${p}" class="${p===v.period?'active':''}">${p==='all'?text('Всё время','All time'):p==='1'?text('День','Day'):p+' '+text('дн.','days')}</button>`).join('')}</div><label>${text('Сетка','Grid')} <select id="v2-history-grid">${['low','medium','high'].map((g,i)=>`<option value="${g}"${g===v.grid?' selected':''}>${[text('Редкая','Low'),text('Средняя','Medium'),text('Частая','High')][i]}</option>`).join('')}</select></label></div>${v.period==='all'?'':`<div class="rating-period-pager"><button type="button" data-history-step="older">‹</button><span>${esc(native().historyPeriod(points,v.period)||text('Нет гонок в этом периоде','No races in this period'))}</span><button type="button" data-history-step="newer"${v.offset===0?' disabled':''}>›</button></div>`}<div class="rating-chart-wrap">${native().ratingChart(info,v.kind,v.period,v.grid,v.offset)}</div><div id="v2-sr-inspection"></div>${v.kind==='sr'?`<div class="rating-summary-metrics">${detail(text('Зачтённых гонок','Counted races'),d.safety_races??info.racesCount??info.history.length)}${detail(text('Кругов','Laps'),d.safety_total_laps)}${detail(text('Невалидных кругов','Invalid laps'),d.safety_total_invalid_laps)}${detail(text('Инциденты','Incidents'),d.safety_total_incident_points)}${detail(text('Автоштрафы','Penalties'),d.safety_total_counted_penalties)}</div>`:''}${parent?`<button class="button" data-profile-return>${text('← Вернуться к пилоту','← Back to driver')}</button>`:''}`;
+    $('modal-body').innerHTML=`<div class="rating-history-summary"><div><span class="eyebrow">${text('Текущий рейтинг','Current rating')}</span>${rating(d,v.kind)}</div><p>${text('История изменения рейтинга по зачтённым гонкам.','Rating history across counted races.')}</p><a class="text-link" href="${driverHref(d.public_id)}">${esc(name(profile))}</a></div><div class="rating-history-controls">${periodControls(v,text)}<label>${text('Сетка','Grid')} <select id="v2-history-grid">${['low','medium','high'].map((g,i)=>`<option value="${g}"${g===v.grid?' selected':''}>${[text('Редкая','Low'),text('Средняя','Medium'),text('Частая','High')][i]}</option>`).join('')}</select></label></div><div id="v2-history-view">${periodBody({info,view:v,text,chart:native().ratingChart})}</div>${v.kind==='sr'?`<div class="rating-summary-metrics">${detail(text('Зачтённых гонок','Counted races'),d.safety_races??info.racesCount??info.history.length)}${detail(text('Кругов','Laps'),d.safety_total_laps)}${detail(text('Невалидных кругов','Invalid laps'),d.safety_total_invalid_laps)}${detail(text('Инциденты','Incidents'),d.safety_total_incident_points)}${detail(text('Автоштрафы','Penalties'),d.safety_total_counted_penalties)}</div>`:''}${parent?`<button class="button" data-profile-return>${text('← Вернуться к пилоту','← Back to driver')}</button>`:''}`;
   }
   async function inspectSr(index){
-    const points=native().historyPoints(native().ratingInfo(profile,'sr'),historyView.period,historyView.offset),p=points[index];if(!p)return;
+    const points=periodPoints(native().ratingInfo(profile,'sr')?.history,historyView),p=points[index];if(!p)return;
     const raw=(profile.safety_history||profile.summary?.safety_history||[])[p.index]||{};
     const ticket=++inspectionRequest,owner=request,container=$('sr-inspection');
     const numeric=value=>value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
@@ -190,6 +190,7 @@ export function createPresentation({$,native,getModel,esc,text,label,date,number
     const id=e.target.id;
     if(id==='v2-driver-track')$('driver-lap-value').innerHTML=lapValue(profile?.best_laps_by_track?.[Number(e.target.value)]);
     if($('modal').dataset.kind==='online'&&onlineActivity.change(e.target))refreshOnline('#'+id);
+    if(historyView&&changeHistoryDay(e.target,$('modal-body'),{info:native().ratingInfo(profile,historyView.kind)||{history:[]},view:historyView,text,chart:native().ratingChart})){++inspectionRequest;return}
     if(id==='v2-history-grid'){historyView.grid=e.target.value;renderHistory();$('history-grid').focus()}
   });
   $('modal-body').addEventListener('click',e=>{

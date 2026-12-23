@@ -268,7 +268,7 @@ body.studio-refreshed .profile-hero[data-profile-header=modern] { position:relat
 .studio-pass-panel>.panel-head h2{font-size:11px}
 .studio-pass-actions{display:flex;gap:6px;justify-content:space-between;margin-top:9px}
 .studio-pass-actions .button{font-size:8px!important;min-height:30px!important;padding:5px 7px!important}
-.racing-pass{--pass-accent:#b18aff;position:relative;border:1px solid color-mix(in srgb,var(--pass-accent) 65%,transparent);border-radius:7px;isolation:isolate;background:linear-gradient(125deg,#1c2637,#0b131f);overflow:hidden;box-shadow:0 8px 20px #0003;color:#edf2fa;min-width:0;container-type:inline-size;aspect-ratio:1.58}
+.racing-pass{--pass-accent:var(--rank-tone,#8fa9c4);position:relative;border:1px solid color-mix(in srgb,var(--pass-accent) 65%,transparent);border-radius:7px;isolation:isolate;background:linear-gradient(125deg,#1c2637,#0b131f);overflow:hidden;box-shadow:0 8px 20px #0003;color:#edf2fa;min-width:0;container-type:inline-size;aspect-ratio:1.58}
 .racing-pass:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px color-mix(in srgb,var(--pass-accent) 60%,transparent);background:linear-gradient(110deg,transparent 40%,#e2e9ff0c 50%,transparent 60%);background-size:300% 100%;animation:studio-pass-shine 12s ease-in-out infinite}
 .pass-front,.pass-back{position:absolute;inset:0;padding:5.4%;display:flex;flex-direction:column;overflow:hidden}
 .pass-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:3%;border-bottom:1px solid #ffffff21;font-size:2.45cqw;letter-spacing:.2cqw}
@@ -324,6 +324,14 @@ body.studio-refreshed .studio-pass-panel .panel-head h2 { font-size:13px; }
 .profile-sidebar:has(.studio-pass-panel) { height:auto; }
 .profile-sidebar:has(.studio-pass-panel) .profile-achievements { height:auto; }
 .racing-pass [hidden] { display:none; }
+.pass-flip { position:absolute; inset:0; z-index:1; padding:0; border:0; border-radius:inherit; background:none; cursor:pointer; }
+.pass-flip::after { content:""; position:absolute; right:0; bottom:0; width:17px; height:17px; border-top-left-radius:5px; background:linear-gradient(135deg,var(--pass-accent) 48%,#0c141e 50%); box-shadow:-2px -2px 5px #0007; transition:width .15s,height .15s; }
+.pass-flip:is(:hover,:focus-visible)::after { width:25px; height:25px; }
+.pass-flip:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
+.racing-pass:has(.pass-flip) .pass-bottom { padding-right:16px; }
+.pass-bottom a { position:relative; z-index:2; }
+.racing-pass.is-turning { animation:pass-turn .3s ease-out; }
+@keyframes pass-turn { from { transform:perspective(700px) rotateY(80deg); } }
 .pass-avatar { display:grid; place-items:center; width:17%; aspect-ratio:1; background:#25364d; border:1px solid #819db577; border-radius:8px; font-size:5cqw; }
 .studio-pass-editor-head { margin:14px 0 20px; }
 .studio-pro-chip { display:inline-block; margin-inline-start:4px; padding:2px 5px; border:1px solid #ada9ec6b; border-radius:3px; background:#68678e40; color:#f0eeff; font-size:10px; line-height:1; }
@@ -343,6 +351,7 @@ body.studio-refreshed .studio-pass-panel .panel-head h2 { font-size:13px; }
 .studio-colors { border:0; padding:0; margin:0; min-width:0; display:flex; gap:9px; flex-wrap:wrap; }
 .studio-colors legend { font-size:12px; color:#a1b6cd; margin-bottom:10px; }
 .studio-colors input { appearance:none; width:29px; height:29px; margin:0; border:3px solid #12202c; border-radius:50%; background:var(--swatch); cursor:pointer; }
+.studio-colors .studio-rank-colour { --swatch:#c5d0df; background:linear-gradient(135deg,#ffbe8b,#f2f7ff,#8feaff,#e8c5ff); }
 .studio-colors input:checked,.studio-colors input:focus-visible { outline:1px solid var(--swatch); outline-offset:2px; }
 .studio-colors input:focus-visible { box-shadow:0 0 0 4px #f1e7ff; }
 .studio-public-passes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
@@ -357,4 +366,4 @@ body.studio-refreshed .studio-pass-panel .panel-head h2 { font-size:13px; }
   .studio-card-pair,.studio-card-controls { grid-template-columns:minmax(0,1fr); }
   .studio-card-controls input[type=text],.studio-card-controls select { min-height:44px; font-size:16px; }
   }
-@media(prefers-reduced-motion:reduce){ .racing-pass::after { animation:none; } }
+@media(prefers-reduced-motion:reduce){ .racing-pass::after,.racing-pass.is-turning { animation:none; } }

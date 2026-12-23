@@ -4,7 +4,8 @@ const ACCENT_LABELS=[['Красный','Red'],['Золотой','Gold'],['Бир
 export function passSettings(settings) {
   return {
     pass_style:['carbon','holographic','classic'].includes(settings?.pass_style)?settings.pass_style:'carbon',
-    pass_accent:ACCENTS.includes(settings?.pass_accent)?settings.pass_accent:'#b18aff',
+    // Without the pilot's own choice the card takes the colour of the ELO rank (--rank-tone).
+    pass_accent:ACCENTS.includes(settings?.pass_accent)?settings.pass_accent:null,
     pass_motto:typeof settings?.pass_motto==='string'?settings.pass_motto.replace(/[\u0000-\u001f\u007f]/g,'').slice(0,48):'RACE. LEARN. REPEAT.',
     pass_visible:settings?.pass_visible ?? settings?.pass_style!=='hidden',
   };
@@ -39,11 +40,14 @@ const totals=(profile,text)=>[
   [text('Подиумы','Podiums'),read(profile,'podiums')],[text('Очки','Points'),read(profile,'points')],
 ];
 
-export function passCard({profile,settings,side,text,large=false}) {
+// The whole card is one button. It lies under the profile link, so the link still opens.
+const flipButton=(side,text)=>`<button class="pass-flip" type="button" aria-pressed="${side==='back'}" aria-label="${text('Перевернуть карточку пилота','Turn the driver card over')}"></button>`;
+
+export function passCard({profile,settings,side,text,large=false,flip=false}) {
   const top=title=>`<div class="pass-top"><b>ASG <i>RACING</i></b><span>${title}</span></div>`;
   const avatar=profile.avatar?`<img src="${escape(profile.avatar)}" alt="">`:`<span class="pass-avatar" aria-hidden="true">${escape(initials(profile))}</span>`;
   const raceNumber='#'+(profile.race_number??'—');
-  return `<div class="racing-pass${large?' pass-large':''}" data-card-style="${settings.pass_style}" style="--pass-accent:${settings.pass_accent}">
+  return `<div class="racing-pass${large?' pass-large':''}" data-card-style="${settings.pass_style}"${settings.pass_accent?` style="--pass-accent:${settings.pass_accent}"`:''}>
     <div class="pass-front"${side==='front'?'':' hidden'}>
       ${top('RACING PASS')}<div class="pass-identity">${avatar}<div><strong>${escape(profile.driver)}</strong><small>${escape(profile.teamName)}</small></div><b class="pass-number">${escape(raceNumber)}</b></div>
       <div class="pass-ratings">${ratings(profile).map(([label,value,category,css])=>`<div class="pass-rating ${css}"><span>${label}</span><b>${value}</b><span class="pass-rating-class">${category}</span></div>`).join('')}</div>
@@ -53,7 +57,7 @@ export function passCard({profile,settings,side,text,large=false}) {
       ${top(text('РЕЗУЛЬТАТЫ','RESULTS'))}<strong class="pass-back-name">${escape(profile.driver)} <small>${escape(raceNumber)}</small></strong>
       <dl class="pass-record">${totals(profile,text).map(([label,value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
       <div class="pass-bottom"><a href="${escape(profileUrl(profile))}">${text('Публичный профиль','Public profile')} ↗</a><b>ASGRACING.RU</b></div>
-    </div></div>`;
+    </div>${flip?flipButton(side,text):''}</div>`;
 }
 
 const sideButton=(face,side,text)=>`<button class="button" type="button" data-pass-side="${face}" aria-pressed="${side===face}">${
@@ -74,6 +78,7 @@ export function passMarkup({profile,settings,owner,advanced,mottoReview,text}) {
     <div class="studio-card-controls"><label>${text('Материал','Material')}
     <select id="pass-style">${Object.entries(styles).map(([id,label])=>`<option value="${id}"${id===(advanced||settings.pass_visible?settings.pass_style:'hidden')?' selected':''}>${label}</option>`).join('')}</select></label>
     ${advanced?`<fieldset class="studio-colors"><legend>${text('Цвет акцента','Accent colour')}</legend>
+    <input type="radio" name="pass-accent" aria-label="${text('По рангу ELO','By ELO rank')}" title="${text('По рангу ELO','By ELO rank')}" value="" class="studio-rank-colour"${settings.pass_accent?'':' checked'}>
     ${ACCENTS.map((color,index)=>`<input type="radio" name="pass-accent" aria-label="${text(...ACCENT_LABELS[index])}" value="${color}" style="--swatch:${color}"${color===settings.pass_accent?' checked':''}>`).join('')}</fieldset>
     <label class="studio-motto"><span>${text('Гоночная фраза','Racing motto')} <small data-motto-length>${settings.pass_motto.length} / 48</small></span>
       <input id="pass-motto" type="text" maxLength="48" value="${escape(settings.pass_motto)}" aria-describedby="pass-motto-help">
@@ -106,17 +111,24 @@ export function mountSidebarPass({root,profile,appearance,owner,text}) {
   let side='front';
   const render=()=>{
     panel.innerHTML=`<div class="panel-head"><h2>${text('Карточка пилота','Driver card')}</h2><span>${appearance.tier==='admin'?'ADMIN':'PRO'}</span></div>
-      ${passCard({profile,settings,side,text})}<div class="studio-pass-actions">${sideButton(side==='front'?'back':'front',side,text)}
+      ${passCard({profile,settings,side,text,flip:true})}<div class="studio-pass-actions">${sideButton(side==='front'?'back':'front',side,text)}
       ${owner?`<a class="button" href="?id=${encodeURIComponent(profile.public_id)}&amp;profileTab=paddock&amp;paddock=pass">${text('Настроить','Edit')} ↗</a>`:''}</div>`;
   };
   side=root.dataset.passSide==='back' || new URLSearchParams(location.search).get('passSide')==='back'?'back':'front';
+  // Sides are switched in place: the clicked control keeps the focus and the rank colours stay painted.
   panel.onclick=event=>{
-    const flip=event.target.closest('[data-pass-side]');
-    if(!flip)return;
-    side=flip.dataset.passSide;
+    if(!event.target.closest('.pass-flip,button[data-pass-side]'))return;
+    side=side==='front'?'back':'front';
     root.dataset.passSide=side;
-    render();
-    panel.querySelector('[data-pass-side]').focus({preventScroll:true});
+    const card=panel.querySelector('.racing-pass');
+    card.querySelector('.pass-front').hidden=side!=='front';
+    card.querySelector('.pass-back').hidden=side!=='back';
+    card.querySelector('.pass-flip').setAttribute('aria-pressed',String(side==='back'));
+    card.classList.remove('is-turning');
+    void card.offsetWidth; // restarts the short turn animation
+    card.classList.add('is-turning');
+    panel.querySelector('[data-pass-side]').outerHTML=sideButton(side==='front'?'back':'front',side,text);
+    if(event.target.closest('button[data-pass-side]'))panel.querySelector('[data-pass-side]').focus({preventScroll:true});
   };
   render();
 }
@@ -132,7 +144,9 @@ async function avatarImage(url) {
 export async function exportPass({profile,settings,side,text,download,preview}) {
   const canvas=document.createElement('canvas');
   canvas.width=1200;canvas.height=756;
-  const c=canvas.getContext('2d'),accent=settings.pass_accent;
+  const c=canvas.getContext('2d');
+  const card=preview?.querySelector('.racing-pass');
+  const accent=settings.pass_accent||(card&&getComputedStyle(card).getPropertyValue('--pass-accent').trim())||'#c5d0df';
   const gradient=c.createLinearGradient(0,0,1200,756);
   gradient.addColorStop(0,settings.pass_style==='classic'?'#262222':'#1a2438');
   gradient.addColorStop(.54,settings.pass_style==='holographic'?'#302844':'#142032');

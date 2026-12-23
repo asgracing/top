@@ -360,7 +360,7 @@ function onPassInput(event) {
   const values=passDraft=readPass();
   for(const card of preview.querySelectorAll('.racing-pass')) {
     card.dataset.cardStyle=values.pass_style;
-    card.style.setProperty('--pass-accent',values.pass_accent);
+    card.style.setProperty('--pass-accent',values.pass_accent??''); // empty returns the rank colour
     card.querySelector('.pass-front .pass-bottom span').textContent=values.pass_motto;
   }
   const length=root.querySelector('[data-motto-length]');

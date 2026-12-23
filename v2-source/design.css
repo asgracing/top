@@ -899,6 +899,13 @@ dialog[data-kind="driver-elo"],dialog[data-kind="driver-sr"] { width:min(1050px,
 .rating-history-controls label { font-size:12px; }
 .rating-history-controls select { padding:6px; }
 .rating-period-pager { display:flex; justify-content:center; gap:15px; align-items:center; font-size:12px; }
+.rating-range { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.rating-range input { min-height:32px; padding:4px 7px; border:1px solid #567796; border-radius:3px; background:#101b27; color:#fff; color-scheme:dark; }
+.rating-period-total { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin:12px 0; }
+.rating-period-total>div { padding:9px 11px; border:1px solid #30445a; border-radius:4px; }
+.rating-period-total span { display:block; color:#a9bdd2; font-size:12px; }
+.rating-period-total b { font-size:18px; font-variant-numeric:tabular-nums; }
+.rating-period-empty { padding:34px 10px; text-align:center; color:#b7c6d7; }
 .rating-chart-wrap { border:1px solid #57749355; border-radius:3px; background:#081b294d; margin:12px 0; padding:8px; }
 .elo-chart { width:100%; height:auto; min-height:170px; }
 .elo-chart-grid-line { stroke:#6d8bab55; stroke-width:1; }
