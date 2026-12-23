@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeNotifications, notificationTarget } from "../../src/features/auth/personal-notifications.js";
+import { sanctionAppeal, sanctionTerm } from "../../v2/reports/notification-copy.js";
 
 test("private inbox allowlists event types and strips identity and arbitrary links", () => {
   const payload = normalizeNotifications({ linked: true, unread_count: 2, latest_id: 4, next_before: 2, items: [
@@ -19,4 +20,21 @@ test("navigation uses verified profile and fixed account routes", () => {
   assert.equal(notificationTarget({ type: "ban.issued" }, "drv_abc", "en"), "/en/driver/?id=drv_abc");
   assert.equal(notificationTarget({ type: "invitation.team" }, "drv_abc"), "/account/");
   assert.equal(normalizeNotifications({ unread_count: -5 }).unread, 0);
+});
+test("sanction cards show the term and the way to appeal", () => {
+  const card = (event_type, details = {}) => normalizeNotifications({ items: [{ id: 1, event_type, details }] }).items[0];
+  const id = `rpt_${"a".repeat(24)}`;
+  const one = card("strike.issued", { strike_term: { state: "scheduled", dates: ["2027-02-20T21:15:50Z"] }, appeal_report_id: id });
+  assert.equal(sanctionTerm(one, "ru"), "Сгорит 21.02.2027");
+  assert.deepEqual(card("ban.issued", { reason_codes: ["cheating", 5, "other"] }).details.reasonCodes, ["cheating", "other"]);
+  assert.equal(sanctionAppeal(one, "en").href, `/en/reports/?id=${id}`);
+  const two = card("strike.issued", { strike_term: { state: "scheduled", dates: ["2027-02-20T21:15:50Z", "2027-04-21T21:15:50Z", "bad"] } });
+  assert.equal(sanctionTerm(two, "ru"), "Сгорят по очереди: 21.02.2027 и 22.04.2027");
+  assert.equal(sanctionAppeal(two, "ru").href, "/#rules");
+  assert.match(sanctionTerm(card("strike.issued", { strike_term: { state: "paused", dates: [] } }), "ru"), /Отсчёт остановлен/);
+  assert.match(sanctionTerm(card("ban.issued"), "ru"), /Бессрочно/);
+  assert.equal(sanctionTerm(card("strike.issued"), "ru"), "");
+  assert.equal(sanctionTerm(card("strike.revoked"), "ru"), "");
+  assert.equal(sanctionAppeal(card("strike.revoked"), "ru"), null);
+  assert.equal(sanctionAppeal(card("ban.issued", { appeal_report_id: "javascript:alert(1)" }), "ru").href, "/#rules");
 });

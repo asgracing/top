@@ -1,5 +1,5 @@
 import { createHttpClient } from "../../shared/http-client.js";
-import {install,reportId,reportLink} from '../../../v2/reports/notification-copy.js?v=20261102reports1';
+import {install,reportId,reportLink,sanctionDetails,sanctionTerm,sanctionAppeal} from '../../../v2/reports/notification-copy.js?v=20261223term1';
 
 const TYPES = new Set(["strike.issued", "strike.revoked", "ban.issued", "ban.revoked", "race_number.approved", "race_number.rejected", "race_number.expiring", "race_number.expired", "invitation.club", "invitation.team"]);
 const COPY = {
@@ -45,7 +45,7 @@ export function normalizeNotifications(raw) {
   const items = (Array.isArray(raw?.items) ? raw.items : []).filter(item => Number.isSafeInteger(item?.id) && item.id > 0 && TYPES.has(item.event_type)).map(item => {
     const d = item.details || {};
     return { id: item.id, type: item.event_type, at: clean(item.occurred_at), read: item.read === true, actionable: item.actionable === true,
-      details: { reportId: reportId(d), reason: clean(d.reason), reasonCode: clean(d.reason_code), comment: clean(d.comment), removalComment: clean(d.removal_comment),
+      details: { reportId: reportId(d), ...sanctionDetails(d), reason: clean(d.reason), reasonCode: clean(d.reason_code), comment: clean(d.comment), removalComment: clean(d.removal_comment),
         strikes: Number.isInteger(d.active_strikes) ? d.active_strikes : null, number: Number.isInteger(d.number) && d.number > 0 && d.number <= 999 ? d.number : null,
         name: clean(d.target_display_name), sender: clean(d.sender_display_name), senderId: publicId(d.initiated_by_public_id), expires: clean(d.expires_at) } };
   });
@@ -135,10 +135,12 @@ export function createPersonalNotifications({ documentRef, windowRef, fetchImpl,
       if (d.number !== null) card.append(element("p", "", `${t("number")} #${d.number}`));
       if (item.type === 'race_number.expiring') card.append(element('p', '', t(item.actionable ? 'numberKeep' : 'numberInactive')));
       if (item.type === 'race_number.expired') card.append(element('p', '', t('numberReleased')));
-      if (d.reasonCode) card.append(element("p", "personal-notification-reason", t(d.reasonCode)));
+      if (d.reasonCode) card.append(element("p", "personal-notification-reason", (d.reasonCodes.length ? d.reasonCodes : [d.reasonCode]).map(t).join("; ")));
       const reason = d.removalComment || d.comment || d.reason;
       if (reason) card.append(element("p", "personal-notification-reason", reason));
       if (d.strikes !== null) card.append(element("p", "", `${t("strikes")}: ${d.strikes}`));
+      const term = sanctionTerm(item, language()), appeal = sanctionAppeal(item, language());
+      if (term) card.append(element("p", "", term));
       if (d.senderId) { const sender = element("a", "personal-notification-sender", `${t("sender")}: ${d.sender || d.senderId}`); sender.href = profileLink(d.senderId); card.append(sender); }
       if (d.expires) card.append(element("p", "personal-notification-time", `${t(item.type === 'race_number.expiring' ? 'numberRelease' : 'expires')}: ${date(d.expires)}`));
       if (item.type.startsWith("invitation.") && !item.actionable) card.append(element("p", "personal-notification-inactive", t("inactive")));
@@ -154,6 +156,7 @@ export function createPersonalNotifications({ documentRef, windowRef, fetchImpl,
         link.addEventListener("click", event => { if (!item.read && !event.ctrlKey && !event.metaKey && event.button === 0) { event.preventDefault(); void mark({ ids: [item.id] }).then(ok => { if (ok) windowRef.location.assign(link.href); }); } });
         actions.append(link);
       }
+      if (appeal) { const link = element("a", "personal-notifications-text-button", appeal.text); link.href = appeal.href; actions.append(link); }
       card.append(actions); list.append(card);
     }
     if (status === "error") {

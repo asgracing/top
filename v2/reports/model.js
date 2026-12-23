@@ -6,6 +6,23 @@ export const SANCTION={none:['Без наказания','No sanction'],strike:[
 export const TWO_STRIKES=['Два страйка','Two strikes'];
 export const sanctionPair=f=>f.sanction==='strike'&&f.strikes===2?TWO_STRIKES:SANCTION[f.sanction];
 export const REASON={dangerous_driving:['Опасное вождение','Dangerous driving'],intentional_contact:['Намеренный контакт','Intentional contact'],unsporting_conduct:['Неспортивное поведение','Unsporting conduct'],abusive_behavior:['Оскорбления','Abusive behaviour'],cheating:['Читерство','Cheating'],rule_violation:['Нарушение правил','Rule violation'],other:['Другое','Other']};
+// Одно нарушение хранится в reason_code. Два-три — ещё и списком reason_codes, главное первым.
+export const reasonsOf=item=>item?.reason_codes||[item?.reason_code||'other'];
+export const reasonText=(item,tx)=>reasonsOf(item).map(id=>tx(...(REASON[id]||REASON.other))).join('; ');
+export const reasonFields=codes=>codes.length>1?{reason_code:codes[0],reason_codes:codes}:{reason_code:codes[0]};
+// Больше трёх отметить нельзя. Отмеченное первым остаётся главным: его видит реестр страйков.
+export function reasonChoice(name,chosen,tx,unsure=false){
+ return `<fieldset data-reasons data-order="${esc(chosen.join(' '))}"><legend>${tx('Нарушения, от одного до трёх','Violations, one to three')}</legend>${Object.entries(REASON).map(([id,pair])=>`<label class="report-choice"><input type="checkbox" name="${name}" value="${id}"${chosen.includes(id)?' checked':''}>${esc(unsure&&id==='other'?tx('Не уверен / другое','Not sure / other'):tx(...pair))}</label>`).join('')}</fieldset>`;
+}
+export function bindReasons(root){
+ root.querySelectorAll('[data-reasons]').forEach(set=>{
+  const boxes=[...set.querySelectorAll('input')],order=()=>set.dataset.order.split(' ').filter(Boolean);
+  const refresh=()=>{const full=order().length>=3;boxes.forEach(box=>{box.disabled=full&&!box.checked;});boxes[0].setCustomValidity(order().length?'':set.querySelector('legend').textContent);};
+  set.addEventListener('change',e=>{const id=e.target.value,rest=order().filter(code=>code!==id);set.dataset.order=(e.target.checked?[...rest,id]:rest).join(' ');refresh();});
+  refresh();
+ });
+}
+export const readReasons=(root,name)=>root.querySelector(`[data-reasons] input[name="${name}"]`).closest('[data-reasons]').dataset.order.split(' ').filter(Boolean);
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function reportButton(r,d){
  if(!/^drv_[\w-]+$/.test(d?.public_id||'')||!r?.race_id)return '';
