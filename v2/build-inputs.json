@@ -692,7 +692,7 @@
     },
     {
       "path": "v2-source/design.css",
-      "sha256": "1d43dce51ec8080bcd500fd6804241ecb65f0862ecd3be44cd8a13862949a8d8"
+      "sha256": "080a91d6e0890499462fb0ae6e24d9d1ee26e54c51e11827df5a0398551f2768"
     },
     {
       "path": "v2-source/home.html",
@@ -836,7 +836,7 @@
     },
     {
       "path": "v2/membership/profile-demo.js",
-      "sha256": "324fcb00a436fbb07c0788df7a468a28694f405de18d57bb2a802aec240421e5"
+      "sha256": "48c5ae015df7ee63fce3ace244fdb21b4f6d3c178329711939fe50efbad4bbc7"
     },
     {
       "path": "v2/membership/project-stats.js",
@@ -924,7 +924,7 @@
     },
     {
       "path": "v2/pages/driver-support.js",
-      "sha256": "24bc98ec75835d647d522e7b0132273e78e508037a9cb00a7a51c96afc6f89e2"
+      "sha256": "183d622ebf1568d6bf5da1afe7d4b6969c0b4939032d749793669263095f48f3"
     },
     {
       "path": "v2/pages/editorial-model.js",
@@ -972,7 +972,7 @@
     },
     {
       "path": "v2/pages/profile-racing-pass.js",
-      "sha256": "b42d80d1c214aacf6b601597515405b05d4910a957bf2276d2b18606b1d1fd9a"
+      "sha256": "04a3ce6fd497f50ed83824bc283a7a495e9e30f007661597079da263dd23207b"
     },
     {
       "path": "v2/pages/profile-studio-layout.js",
@@ -996,11 +996,15 @@
     },
     {
       "path": "v2/presentation.js",
-      "sha256": "1bd5b53f14221403eac92ed809d1dee7ba5ab49ef36b43bfb47315c491aaf6e8"
+      "sha256": "ac13b5a95af604efd38db86849dcfcad74055b789260554abdf544e42c8f0c81"
     },
     {
       "path": "v2/profile-races.js",
       "sha256": "5bfde49d5f3a5965660f14b3e5501ead7a4c19c0ad04cb320dbe8967a50ebc21"
+    },
+    {
+      "path": "v2/rating-period.js",
+      "sha256": "4b99654c767c5f187baead661103ac8c447486a45b56a29098a7dbd620599e81"
     },
     {
       "path": "v2/recent-races.js",
