@@ -128,6 +128,9 @@ html[data-v2-page] .center-column>:not(#page-view):not(#home-view):not(.profile-
 .profile-ratings {display:flex;flex-direction:column;gap:9px;border-left:1px solid #819db544;padding-left:24px;z-index:1;}
 .profile-ratings .rating-badge {font-size:15px;padding:7px 11px;}
 .profile-ratings>span:last-child {font-size:10px;color:#90a8bc;}
+.rating-with-day {display:flex;flex-direction:column;gap:5px;}
+.rating-day {font-size:12px;line-height:1.2;color:#a9bccd;white-space:nowrap;padding-left:2px;}
+.rating-day b {font-size:14px;}
 .profile-form {display:flex;align-items:center;gap:5px;margin-top:10px;font-size:10px;color:#a3b6c6;}
 .profile-form>span:first-child {margin-right:4px;}
 .profile-form>b {display:grid;place-items:center;width:23px;height:22px;border:1px solid #7c96a548;background:#1830477a;color:#d6e1eb;border-radius:2px;}

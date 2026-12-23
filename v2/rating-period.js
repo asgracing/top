@@ -53,6 +53,26 @@ export function periodSummary(points) {
 const signed = (value, digits) => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(digits);
 const tone = value => value > 0 ? 'positive' : value < 0 ? 'negative' : '';
 
+// Rating gained in the races of the last 24 hours. null means there were none, and nothing is shown.
+export function dayChange(races, field, now = Date.now()) {
+  const recent = (Array.isArray(races) ? races : []).filter(race => {
+    const age = now - Date.parse(race?.finished_at);
+    return age >= 0 && age < DAY && Number.isFinite(race[field]);
+  });
+  return recent.length ? {change: rounded(recent.reduce((sum, race) => sum + race[field], 0)), races: recent.length} : null;
+}
+
+// The ELO and SR badges of the pilot header, each with its change under it.
+export function ratingsWithDay(profile, badge, text, now) {
+  const cell = (kind, races, field, digits) => {
+    const day = dayChange(races, field, now);
+    if (!day) return badge(profile, kind, null, true);
+    const title = `${text('Изменение за последние 24 часа, гонок', 'Change over the last 24 hours, races')}: ${day.races}`;
+    return `<div class="rating-with-day">${badge(profile, kind, null, true)}<small class="rating-day" title="${title}"><b class="${tone(day.change)}">${signed(day.change, digits)}</b> ${text('за сутки', 'in 24 h')}</small></div>`;
+  };
+  return `<div class="driver-ratings">${cell('elo', profile.elo_history, 'elo_rating_delta', 0)}${cell('sr', profile.safety_history, 'safety_delta', 2)}</div>`;
+}
+
 export function periodControls(view, text, now = Date.now()) {
   const days = periodDays(view, now);
   const label = period => period === 'all' ? text('Всё время', 'All time')

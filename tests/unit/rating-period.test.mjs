@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {moscowDay,periodDays,periodPoints,periodSummary,periodSummaryHtml,periodControls,setHistoryDay} from '../../v2/rating-period.js';
+import {dayChange,ratingsWithDay,moscowDay,periodDays,periodPoints,periodSummary,periodSummaryHtml,periodControls,setHistoryDay} from '../../v2/rating-period.js';
 
 const text = ru => ru;
 const now = Date.parse('2026-12-23T09:00:00+03:00');
@@ -54,4 +54,24 @@ test('a typed date starts from the shown period and waits for the full year', ()
   assert.equal(setHistoryDay(view, 'from', '2026-12-20', now), true);
   assert.deepEqual(view, {kind: 'elo', period: 'range', offset: 0, from: '2026-12-20', to: '2026-12-23'});
   assert.match(periodControls(view, text, now), /data-history-day="from" value="2026-12-20"/);
+});
+
+test('the profile header sums the races of the last 24 hours', () => {
+  const at = (finished_at, elo_rating_delta, safety_delta) => ({finished_at, elo_rating_delta, safety_delta});
+  const races = [
+    at('2026-12-23T09:30:00+03:00', 500, 1), // still in the future
+    at('2026-12-23T00:30:00+03:00', 40, 0.1),
+    at('2026-12-22T20:00:00+03:00', -20, 0.2),
+    at('2026-12-22T09:00:00+03:00', 300, 1), // exactly 24 hours ago
+    at('broken', 7, 7),
+  ];
+  assert.deepEqual(dayChange(races, 'elo_rating_delta', now), {change: 20, races: 2});
+  assert.deepEqual(dayChange(races, 'safety_delta', now), {change: 0.3, races: 2});
+  assert.equal(dayChange(races.slice(3), 'elo_rating_delta', now), null);
+  assert.equal(dayChange(undefined, 'elo_rating_delta', now), null);
+  const badge = (profile, kind) => `<button>${kind}</button>`;
+  const html = ratingsWithDay({elo_history: races, safety_history: []}, badge, text, now);
+  assert.match(html, /elo<\/button><small class="rating-day"[^>]*гонок: 2"><b class="positive">\+20<\/b> за сутки/);
+  assert.match(html, /<\/div><button>sr<\/button><\/div>$/);
+  assert.match(ratingsWithDay({elo_history: [at('2026-12-23T00:30:00+03:00', -5, 0)]}, badge, text, now), /class="negative">−5</);
 });

@@ -24,6 +24,7 @@ import {createDriverAchievementsController} from '/src/pages/driver/achievements
 import {v2Route,v2EntityLinks,currentV2Path,migratedPaths} from '../routes.js?v=20261007v2pages14';
 import {screenPath,scopeSiteHref,siteContext} from '../site-routing.js?v=20261007root1';
 import {eventKind as resolveKind} from '../models.js?v=20261006v2k';
+import {ratingsWithDay} from '../rating-period.js?v=20261223day1';
 import {pageHasSidebarWidgets} from '../page-layout.js?v=20261126pollwidgets1';
 
 export async function startPage(api) {
@@ -157,7 +158,7 @@ export async function startPage(api) {
     eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),
     eloNumber:v=>v==null?'—':String(Math.round(Number(v))),entityLink:(entity,kind,profile)=>v2EntityLinks(native().affiliation(profile || {[kind]:entity},kind),language),
     eventKind,eventKindLabel,eventStart,countdownText,votingPrivacy:privacy,carMarkup:(name,id)=>car({car_name:name,car_model_id:id}),
-    ratingDetail:p=>`<div class="driver-ratings">${rating(p,'elo',null,true)}${rating(p,'sr',null,true)}</div>`,extraPages});
+    ratingDetail:p=>ratingsWithDay(p,rating,text),extraPages});
   const modalApi={...views,fixture,missing:informationViews.missing,tx:text,time:date,eloNumber:v=>v==null?'—':String(Math.round(Number(v))),
     detail:(name,value)=>`<div><span>${esc(name)}</span><b>${esc(value)}</b></div>`,carMarkup:(name,id)=>car({car_name:name,car_model_id:id}),viewer:{}};
   const archiveViews=createArchiveViews({...modalApi,raw,state,route,trackName:views.trackName,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
