@@ -124,7 +124,7 @@
     },
     {
       "path": "src/features/auth/personal-notifications.js",
-      "sha256": "beca99339ec27a6db01723831999ce397e25ebb00526ac7fd2d10026918c907a"
+      "sha256": "6a1ab30955bd9ff04d302934d77036316e0d821aa77541de285fee73efa367bd"
     },
     {
       "path": "src/features/hourly/announcement-model.js",
@@ -1016,7 +1016,7 @@
     },
     {
       "path": "v2/reports/case.js",
-      "sha256": "cbbda548c882d0216beac832792128667ff86c8faeef67e35741dd83f569b278"
+      "sha256": "4180ab25a3f7b57425a16b9b9141c67371cc0af131346ccf67d8c5bdc15d7700"
     },
     {
       "path": "v2/reports/help.js",
@@ -1028,19 +1028,19 @@
     },
     {
       "path": "v2/reports/intake.js",
-      "sha256": "7c5d460ba4b17952dbacde5b297bcde6204192ff1b14cf851d900f089d8d83cd"
+      "sha256": "3188dfc424df3581a0dceeebb2c32311eba750b6f31a652663822c19feb229a8"
     },
     {
       "path": "v2/reports/judicial.js",
-      "sha256": "a832b5a46159f7783769a801fd4b26b1527b2482662bd04e9a295e7521a312a8"
+      "sha256": "35a1fe37d8b0fa4377252ef9c02aa529d45b066d0f6f3d749624d912329ba843"
     },
     {
       "path": "v2/reports/model.js",
-      "sha256": "45fd135aaa9d11282150bca1d74eafe53877ea8044538363a7003bf1e32797fc"
+      "sha256": "59893eb1718f8ef6dae69d535e8b49e4134c33086c4c375e0e66ca7fdaeba59c"
     },
     {
       "path": "v2/reports/notification-copy.js",
-      "sha256": "cdc0f4a8388b8b8fd9a24a3f2e32247d059abf03d4996c1a55858c70cf605ac9"
+      "sha256": "0f253222fe1ee0b0687f4b60e64d70cf84f9600324a4ff8a7b7f614784cd0141"
     },
     {
       "path": "v2/reports/presentation.js",
