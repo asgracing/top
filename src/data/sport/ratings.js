@@ -7,7 +7,7 @@ import {loadMembers, memberOf} from '../clubs.js';
 import {sportJson} from './api.js';
 import {front} from './front.js';
 import {bestLapRow, latestRace, pageOf, pilotInfo, ratingRow, resultRow, stampTime} from './rows.js';
-import {fromOneRevision, listOnce, people, rememberPilot} from './state.js';
+import {fromOneRevision, listOnce, people, readPilots, rememberPilot} from './state.js';
 
 // This pilot is not shown in the tables and records.
 export const hiddenPilot = 'drv_0b8968fdfcff';
@@ -69,6 +69,8 @@ async function searchPage(kind, page, track, {query = '', sort, direction}) {
 async function readyPage(kind, page, track) {
   const answer = await sportJson('page/' + (kind === 'bestlaps' ? 'best/' + track : 'board/all') + '/' + page);
   answer.items.forEach(rememberPilot);
+  // The calibration mark needs the numbers of races of these pilots.
+  await readPilots(answer.items.map(row => row.pilot));
   return {...answer, items: answer.items.map((row, i) =>
     kind === 'bestlaps' ? bestLapRow(row, (answer.page - 1) * 10 + i + 1) : ratingRow(row))};
 }
@@ -80,8 +82,7 @@ async function rankingPage(kind, page, track, options) {
     const {board, drivers} = await front();
     return {items: board.map(ratingRow), page: 1, total_items: drivers, total_pages: Math.ceil(drivers / 10)};
   }
-  // The numbers of races of the pilots on the next pages.
-  await front({whole: true});
+  await front();
   const scope = encodeURIComponent((track || 'nurburgring') + (options.session ? '--' + options.session : ''));
   if (plain) return readyPage(kind, number, scope);
   return fromOneRevision(() => searchPage(kind, page, scope, options), {needsEverybody: true});

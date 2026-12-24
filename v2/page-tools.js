@@ -34,7 +34,7 @@ export const carImage = id => `/assets/v2-light/car-icons/${Number(id)}.webp`;
 export function car(row) {
   const name = row.car_name || row.car_name_raw || row.favorite_car || row.favorite_car_name || '—';
   const id = row.car_model_id ?? row.winner_car_model_id;
-  const picture = id == null ? '' : `<img ${carThumbnailAttributes(id, 66)} alt="" onerror="this.hidden=true">`;
+  const picture = id == null ? '' : `<img ${carThumbnailAttributes(id, 66)} alt="" data-hide-broken>`;
   return `<span class="car-cell">${picture}<span>${esc(name)}</span></span>`;
 }
 

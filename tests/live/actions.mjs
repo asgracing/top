@@ -21,7 +21,7 @@ const actions = {
     const names = () => page.locator('#v2-rating-table tbody tr').evaluateAll(rows => rows.map(row => row.innerText));
     const first = (await names())[0];
     await page.locator('button[data-page="2"]').filter({visible: true}).first().click();
-    await page.waitForFunction(old => { const row = document.querySelector('#v2-rating-table tbody tr'); return row && row.innerText !== old; }, first);
+    await page.waitForFunction(old => { const row = document.querySelector('#v2-rating-table tbody tr'); return row && row.innerText !== old && /Pilot \d{4}/.test(row.innerText); }, first);
     const pilot = (await names()).join().match(/Pilot \d{4}/)[0];
     await page.locator('#v2-search').fill(pilot);
     await page.waitForFunction(name => { const rows = [...document.querySelectorAll('#v2-rating-table tbody tr')]; return rows.length > 0 && rows.every(row => row.innerText.includes(name)); }, pilot);

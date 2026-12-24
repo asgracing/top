@@ -26,6 +26,17 @@ if (/^[a-f0-9]{32}$/.test(appeal || '') && screen !== 'moderation')
 
 // The laboratory page of the authorization service opens in the same language.
 try { localStorage.setItem('asgV2Language', language); } catch {}
+// A picture that is not there must not leave the sign of a broken file. Such events do not rise, so they are caught on the way down.
+document.addEventListener('error', ({target}) => { if (target.matches?.('img[data-hide-broken]')) target.hidden = true; }, true);
+// The content policy is only observed: what it would forbid is written to the log of the server, once for a source.
+const forbidden = new Set();
+document.addEventListener('securitypolicyviolation', ({effectiveDirective: rule, blockedURI}) => {
+  const from = /^(https?|wss?):/.test(blockedURI) ? new URL(blockedURI).origin : blockedURI.split(':')[0], key = rule + ' ' + from;
+  // Extensions of the browser are not the site.
+  if (forbidden.has(key) || forbidden.size > 9 || /extension/.test(from)) return;
+  forbidden.add(key);
+  void fetch('/policy-note?' + new URLSearchParams({rule, from}), {keepalive: true}).catch(() => {});
+});
 // The other language opens with the same card, filter or tab, so the address is taken at the last moment.
 function updateLanguageLinks() {
   for (const link of document.querySelectorAll('.v2-language a')) link.href = languageHref(link.dataset.language);
