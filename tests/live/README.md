@@ -15,7 +15,7 @@ They open the build in Chrome as `https://asgracing.ru`. Pages, scripts and styl
 | `node tests/live/failures.mjs dist` | every source of data is switched off in turn: does the page say so | 1 min |
 | `node tests/live/access.mjs dist mobile` | headings, names of controls, the Tab key | 0.5 min |
 | `node tests/live/policy.mjs dist strict` | outside sources that the content policy would forbid | 0.5 min |
-| `node tests/live/smoke.mjs mobile` | after a release: every page of the live site, errors and missing files | 1 min |
+| `node tests/live/smoke.mjs mobile` | after a release and once a day on GitHub: every page of the live site, errors, missing files, old data | 1 min |
 | `node tests/live/record.mjs dist` | records the answers again; names of pilots are replaced | 1.5 min |
 
 A page that is meant to change will differ. Look at every difference, then release.

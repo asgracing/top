@@ -1,0 +1,25 @@
+# Once a day every page of asgracing.ru is opened in Chrome. The watch on the VPS reads the result of the last run
+# and writes to the owner when it is bad or when there were no runs for two days.
+name: Live site
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: node tests/live/smoke.mjs desktop
+      - run: node tests/live/smoke.mjs mobile
+        if: always()
