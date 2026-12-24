@@ -3,7 +3,7 @@ import {mountSupportMarketing} from '../membership/support.js';
 import {safeAvatarUrl} from '../../src/features/auth/auth-model.js';
 import {createHttpClient} from '../../src/shared/http-client.js';
 import {siteHref} from '../site-routing.js';
-import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from './support-funding.js';
+import {renderSupportFunding,showSupportFunding} from './support-funding.js';
 
 const AUTH = 'https://auth.asgracing.ru';
 const TIERS = [
@@ -17,7 +17,6 @@ const findTier = id => TIERS.find(tier => tier.id === id);
 const validDriver = id => typeof id === 'string' && /^drv_[a-z0-9]{1,64}$/.test(id);
 
 export function startSupportPage({view, text, esc, language}) {
-  ensureProjectSupportStyle();
   const perks = {
     supporter:text('Значок профиля, защита гоночного номера и роль Discord.','Profile badge, race number protection and Discord role.'),
     vip:text('Бонусы Supporter и анимированное оформление профиля. Резерв и красный ник в игровом чате готовятся.',

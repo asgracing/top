@@ -20,6 +20,8 @@ const styles = {
 };
 const contentScreens = new Set(['archive', 'race', 'championships', 'championship', 'catalog', 'club', 'team', 'cars', 'fun',
   'bans', 'seasons', 'news', 'article', 'community', 'about', 'instructions', 'guide', 'documents', 'document', 'notfound']);
+// These lie over all other styles of their page, so they come last.
+const supportStyles = ['/styles/components/project-support.css', '/v2/membership/support.css', '/v2/membership/native-pass.css', '/v2/membership/badges.css'];
 const withJudges = new Set(['moderation', 'reports', 'polls-admin']);
 const formScreens = new Set(['account', 'settings', 'moderation', 'ops']);
 const extraStyles = {
@@ -33,7 +35,7 @@ const inlineRules = {
   home: 'body[data-v2="home"] .faq-promo{background-image:none}',
   moderation: 'body:has(#moderation-workspace:not([hidden])) .control-navigation:has(+.sr-workspace){display:flex!important}'
     + 'body .control-navigation:has(+.sr-workspace) a[href*="/portal-ops/"]{display:none!important}',
-  support: '@media(max-width:540px){#support-content .race-showcase article,#support-content .closing::before'
+  support: '@media(max-width:600px){#support-content .race-showcase article,#support-content .closing::before'
     + '{background-image:url("/v2/membership/mustang-panorama-mobile.webp")!important}}',
 };
 
@@ -113,6 +115,7 @@ export async function createPageHead({read, scripts, files, readyPages}) {
     if (sidebars || screen === 'servers') sheets.push(styles.faq);
     sheets.push('/src/styles/sport.css');
     if (withJudges.has(screen)) sheets.push('/v2/pages/moderation/moderation-live.css');
+    if (screen === 'support') sheets.push(...supportStyles);
 
     return [
       '<meta charset="UTF-8">',

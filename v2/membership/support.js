@@ -1,14 +1,11 @@
 import {localizeTree} from './locale.js';
 import {markup} from './support-template.js';
 import {renderDemoCard} from './demo-card.js';
-import {useStyles} from './styles.js';
 import {subscriptionBadge} from './badges.js';
 import {holdAtSection,telemetrySection,trackWeekSection,votesOfPlan} from '../../src/features/support/sections.js';
 
 export function mountSupportMarketing(view,{language,text}) {
   const demoCard=renderDemoCard(language);
-  useStyles('/v2/membership/support.css');useStyles('/v2/membership/native-pass.css');
-  useStyles('/v2/membership/badges.css');
   const crumb=view.querySelector('.page-breadcrumb');
   const listing=view.querySelector('[data-support-list-status]').closest('section.panel');
   const funding=view.querySelector('[data-support-funding]');
