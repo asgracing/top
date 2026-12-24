@@ -263,7 +263,8 @@
 .faq-page :focus-visible,.faq-promo:focus-visible,.faq-dock :focus-visible,.faq-chat :focus-visible { outline: 2px solid #c8f3dd; outline-offset: 2px; }
 
 @media (max-width: 600px) {
-  .faq-promo { grid-template-columns: auto minmax(0,1fr); }
+  .faq-promo { grid-template-columns: auto minmax(0,1fr); background-image: linear-gradient(100deg,#152f39 10%,#10222cee 60%,#17252a90),url('/assets/v2-light/tracks/monza-960.webp'); }
+  .faq-hero { background-image: linear-gradient(95deg,#101c2af9 5%,#101c2af2 49%,#111d2bcb),url('/assets/v2-light/tracks/monza-960.webp'); }
   .faq-promo-action { grid-column: 1 / -1; justify-self: start; }
   .faq-chat { width: min(380px,calc(100vw - 20px)); inset-inline-end: 10px; }
 }

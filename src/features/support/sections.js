@@ -57,7 +57,7 @@ const voteWord = count => isEnglish() ? (count === 1 ? 'vote' : 'votes') : count
 
 export function trackWeekSection() {
   const cards = voteLevels.map(([name, track, color], index) => `<article style="--accent:${color}">
-    <img loading="lazy" alt="" src="/assets/v2-light/tracks/${track}.webp"><h3>${name}</h3>
+    <img loading="lazy" alt="" src="/assets/v2-light/tracks/${track}-960.webp"><h3>${name}</h3>
     <p class="track-votes-count"><b>${index + 1}</b> ${voteWord(index + 1)}</p>
     <p>${tr(`Каждую неделю, до +${index + 1}% к шансу трассы`, `Every week, up to +${index + 1}% to the chance of a track`)}</p></article>`).join('');
   return section('track-week', tr('Трасса недели · Supporter и выше', 'Track of the week · Supporter and above'),

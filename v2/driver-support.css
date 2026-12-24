@@ -114,17 +114,17 @@
 .profile-pro-workspace .cover-option b { font-size:13px; }
 .profile-pro-workspace .cover-option small { font-size:11px; color:#91a6b9; }
 .profile-pro-workspace .cover-swatch { display:block; height:110px; background-size:cover; background-position:center; }
-.profile-pro-workspace .cover-track { background-image:url('/assets/v2-light/tracks/monza.webp'); }
-.profile-pro-workspace .cover-carbon { background-image:url('/assets/profile-covers/carbon.webp'); }
-.profile-pro-workspace .cover-night { background-image:url('/assets/profile-covers/night.webp'); }
-.profile-pro-workspace .cover-gold { background-image:url('/assets/profile-covers/gold.webp'); background-position:60% 70%; }
+.profile-pro-workspace .cover-track { background-image:url('/assets/v2-light/tracks/monza-960.webp'); }
+.profile-pro-workspace .cover-carbon { background-image:url('/assets/profile-covers/carbon-960.webp'); }
+.profile-pro-workspace .cover-night { background-image:url('/assets/profile-covers/night-960.webp'); }
+.profile-pro-workspace .cover-gold { background-image:url('/assets/profile-covers/gold-960.webp'); background-position:60% 70%; }
 .profile-pro-workspace .cover-option { transition:border-color .18s,transform .18s; cursor:pointer; }
 .profile-pro-workspace .cover-option:hover:not(.selected) { border-color:#7f95ad; transform:translateY(-2px); }
 .profile-pro-workspace .cover-option.selected { box-shadow:0 0 0 1px var(--red); }
-.profile-pro-workspace .appearance-preview { --preview-image:url('/assets/v2-light/tracks/monza.webp'); display:flex; align-items:flex-end; justify-content:space-between; gap:16px; min-height:210px; padding:22px 26px; margin:14px 0 4px; border:1px solid #819db544; border-radius:8px; background:linear-gradient(90deg,#07121ad9,#07121a4d 45%,transparent 65%),linear-gradient(0deg,#07121acc,transparent 60%),var(--preview-image) var(--preview-focus,center)/cover; }
-.profile-pro-workspace[data-cover=carbon] .appearance-preview { --preview-image:url('/assets/profile-covers/carbon.webp'); }
-.profile-pro-workspace[data-cover=night] .appearance-preview { --preview-image:url('/assets/profile-covers/night.webp'); --preview-focus:50% 37%; }
-.profile-pro-workspace[data-cover=gold] .appearance-preview { --preview-image:url('/assets/profile-covers/gold.webp'); --preview-focus:50% 74%; }
+.profile-pro-workspace .appearance-preview { --preview-image:url('/assets/v2-light/tracks/monza-960.webp'); display:flex; align-items:flex-end; justify-content:space-between; gap:16px; min-height:210px; padding:22px 26px; margin:14px 0 4px; border:1px solid #819db544; border-radius:8px; background:linear-gradient(90deg,#07121ad9,#07121a4d 45%,transparent 65%),linear-gradient(0deg,#07121acc,transparent 60%),var(--preview-image) var(--preview-focus,center)/cover; }
+.profile-pro-workspace[data-cover=carbon] .appearance-preview { --preview-image:url('/assets/profile-covers/carbon-960.webp'); }
+.profile-pro-workspace[data-cover=night] .appearance-preview { --preview-image:url('/assets/profile-covers/night-960.webp'); --preview-focus:50% 37%; }
+.profile-pro-workspace[data-cover=gold] .appearance-preview { --preview-image:url('/assets/profile-covers/gold-960.webp'); --preview-focus:50% 74%; }
 .profile-pro-workspace .cover-person { display:flex; align-items:center; gap:16px; min-width:0; }
 .profile-pro-workspace .cover-person img { width:72px; height:72px; object-fit:cover; border-radius:9px; border:1px solid #cfdae766; }
 .profile-pro-workspace .appearance-preview>small { color:#d3deea; text-shadow:0 1px 6px #000; }

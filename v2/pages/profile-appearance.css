@@ -33,11 +33,11 @@
   linear-gradient(105deg,#1f3045,#122030) 0 10px/100% 40px no-repeat,#0a121b; }
 [data-header-art=modern] { background:
   linear-gradient(#93a6bb,#93a6bb) 10px 34px/18px 18px no-repeat,linear-gradient(#fff,#fff) 34px 37px/34% 7px no-repeat,linear-gradient(#a3b4c6,#a3b4c6) 34px 49px/20% 3px no-repeat,linear-gradient(#8d6c26,#8d6c26) 92% 40px/16% 10px no-repeat,
-  linear-gradient(0deg,#07121af2,#07121a26 80%),url("/assets/v2-light/tracks/spa.webp") center/cover; }
-[data-cover-art=track] { background-image:linear-gradient(#0c182540,#0c182540),url("/assets/v2-light/tracks/monza.webp"); }
-[data-cover-art=carbon] { background-image:url("/assets/profile-covers/carbon.webp"); }
-[data-cover-art=night] { background-image:url("/assets/profile-covers/night.webp"); }
-[data-cover-art=gold] { background-image:url("/assets/profile-covers/gold.webp"); background-position:60% 70%; }
+  linear-gradient(0deg,#07121af2,#07121a26 80%),url("/assets/v2-light/tracks/spa-960.webp") center/cover; }
+[data-cover-art=track] { background-image:linear-gradient(#0c182540,#0c182540),url("/assets/v2-light/tracks/monza-960.webp"); }
+[data-cover-art=carbon] { background-image:url("/assets/profile-covers/carbon-960.webp"); }
+[data-cover-art=night] { background-image:url("/assets/profile-covers/night-960.webp"); }
+[data-cover-art=gold] { background-image:url("/assets/profile-covers/gold-960.webp"); background-position:60% 70%; }
 [data-preset-art=original] { background:linear-gradient(to top right,transparent 48.5%,#5c6f85 49%,#5c6f85 51%,transparent 51.5%),#121c28; }
 [data-preset-art=apex] { background:linear-gradient(112deg,transparent 40%,#fc241f 41%,#ff6541 54%,#ffd1b4 55%,transparent 56%,transparent 63%,#e8edf4 64%,#8995a6 69%,transparent 70%,transparent 74%,#af0512 75%,#ff272b),#170a0e; }
 [data-preset-art=night] { background:radial-gradient(circle at 74% 50%,transparent 11px,#24d9ff 12px,#24d9ff 14px,transparent 15px,transparent 18px,#ed37ff 19px,#ed37ff 21px,transparent 22px),repeating-linear-gradient(90deg,#24d9ff26 0 1px,transparent 1px 11px),repeating-linear-gradient(#24d9ff26 0 1px,transparent 1px 11px),#07111f; }
@@ -72,6 +72,12 @@
 body[data-profile-pro-cover="carbon"] { --asg-profile-cover:url("/assets/profile-covers/carbon.webp"); --asg-cover-focus:50% 46%; }
 body[data-profile-pro-cover="night"] { --asg-profile-cover:url("/assets/profile-covers/night.webp"); --asg-cover-focus:50% 37%; }
 body[data-profile-pro-cover="gold"] { --asg-profile-cover:url("/assets/profile-covers/gold.webp"); --asg-cover-focus:50% 74%; }
+/* A phone gets the cover in the size of its screen. */
+@media (max-width:600px) {
+  body[data-profile-pro-cover="carbon"] { --asg-profile-cover:url("/assets/profile-covers/carbon-960.webp"); }
+  body[data-profile-pro-cover="night"] { --asg-profile-cover:url("/assets/profile-covers/night-960.webp"); }
+  body[data-profile-pro-cover="gold"] { --asg-profile-cover:url("/assets/profile-covers/gold-960.webp"); }
+}
 /* The cover replaces the track carousel behind the page and the photo inside either header. */
 body[data-profile-pro-cover]::after { content:""; position:fixed; inset:0; z-index:var(--layer-background); pointer-events:none; background:linear-gradient(#060b12a6,#060b12d9),var(--asg-profile-cover) center/cover; }
 body[data-profile-pro-cover] :is(.track-backdrop,.site-video-bg) { display:none; }

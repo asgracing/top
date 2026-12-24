@@ -9,6 +9,7 @@ They open the build in Chrome as `https://asgracing.ru`. Pages, scripts and styl
 | `npm run check:actions` | 27 main actions of a guest, a pilot and an administrator | 1 min |
 | `npm run check:detection` | breaks the build on purpose; the checks must notice | 1 min |
 | `npm run measure:build -- desktop out.json` | requests, weight, jumps, page-wide observers | 1 min |
+| `node tests/live/speed.mjs dist 3 / /hourly/` | when the main content appears on a slow phone; `FILES=1` lists the files of a visit | 10 s a page |
 | `node tests/live/record.mjs dist` | records the answers again; names of pilots are replaced | 1.5 min |
 
 A page that is meant to change will differ. Look at every difference, then release.
