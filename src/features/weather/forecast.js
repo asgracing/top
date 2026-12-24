@@ -190,8 +190,8 @@ function renderForecast(panel){
   buttons.forEach((button,i)=>button.onclick=()=>select(sessions[i]))
   select(sessions.find(s=>s.code==='R')||sessions[0])
 }
-/** Draws a forecast when its line is opened. */
-export const watchForecasts=()=>document.addEventListener('toggle',event=>{
+// Draws a forecast when its line is opened.
+if(typeof document!=='undefined')document.addEventListener('toggle',event=>{
   const panel=event.target
   if(panel.open&&panel.matches?.('[data-forecast]')&&!panel.querySelector('.wx-tabs')){
     renderForecast(panel)

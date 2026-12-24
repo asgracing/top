@@ -1,5 +1,5 @@
-import {escape, nodes, setAttribute} from './seo/html-source.mjs';
-import {pageHasSidebarWidgets} from '../v2/page-layout.js';
+// Questions and answers: the page /faq/ and the links to it on other pages.
+import {escape} from './seo/html-source.mjs';
 
 const communities = {
   telegram: 'https://t.me/+JUymrENgddcyMTdi',
@@ -45,7 +45,8 @@ export function faqPromo(language) {
   </a>`;
 }
 
-function faqMarkup(language, {groups, questions}) {
+/** content: v2-source/faq.json. */
+export function faqPage(language, {groups, questions}) {
   const copy = labels[language];
   return `<article class="faq-page" data-faq-page>
     <header class="panel faq-hero">
@@ -77,10 +78,14 @@ function faqMarkup(language, {groups, questions}) {
   </article>`;
 }
 
-export function addFaqToShell(html, language, screen, content) {
+export const faqLink = screen => `<a href="/faq/" data-faq-nav${screen === 'faq' ? ' aria-current="page"' : ''}>FAQ</a>`;
+export const faqWelcome = language => `<a class="faq-welcome-link" href="/faq/">${labels[language].title} <span aria-hidden="true">↗</span></a>`;
+export const faqServerHint = language => `<a class="faq-context-link" href="/faq/#connection">${labels[language].serverHint} <span aria-hidden="true">↗</span></a>`;
+
+/** The button of the assistant in the corner of the page. */
+export function faqDock(language) {
   const copy = labels[language];
-  const nav = '<a href="/faq/" data-faq-nav'+(screen === 'faq' ? ' aria-current="page"' : '')+'>FAQ</a>';
-  const dock = `<div class="faq-dock" data-faq-dock hidden>
+  return `<div class="faq-dock" data-faq-dock hidden>
     <button class="faq-dock-open" type="button" data-faq-open title="${copy.ask}" aria-label="${copy.ask}" hidden>
       <svg class="faq-dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 10h8"/></svg>
     </button>
@@ -88,32 +93,4 @@ export function addFaqToShell(html, language, screen, content) {
     <button class="faq-dock-toggle" type="button" data-faq-restore title="${copy.restore}" aria-label="${copy.restore}" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
     <p class="faq-dock-error" data-faq-launch-error role="status" hidden>${copy.launchError}</p>
   </div>`;
-  html = html.replace('<!-- faq-nav -->', nav).replace('<!-- faq-dock -->', pageHasSidebarWidgets(screen) ? dock : '');
-  if (screen === 'home') return html
-    .replace('<!-- faq-about -->', faqPromo(language))
-    .replace('<!-- faq-welcome -->', `<a class="faq-welcome-link" href="/faq/">${copy.title} <span aria-hidden="true">↗</span></a>`);
-  if (['about', 'instructions', 'servers'].includes(screen)) {
-    const context = screen === 'about' ? faqPromo(language) : `<a class="faq-context-link" href="/faq/#connection">${copy.serverHint} <span aria-hidden="true">↗</span></a>`;
-    return html.replace('<!-- faq-context -->', `<div data-faq-context>${context}</div>`);
-  }
-  if (screen !== 'faq') return html;
-  const center = nodes(html).find(node => node.attrs.class === 'center-column');
-  if (!center) throw new Error('Missing FAQ main column');
-  const main = setAttribute(setAttribute(html.slice(center.start, center.openEnd), 'role', 'main'), 'aria-label', copy.title);
-  return html.slice(0, center.start) + main + '<div id="page-view">' + faqMarkup(language, content) + '</div>' +
-    '<div id="home-view" hidden inert>' + html.slice(center.openEnd, center.close) + '</div>' + html.slice(center.close);
-}
-
-export function addClassicFaqNavigation(html, href) {
-  const tree = nodes(html);
-  const label = tree.find(node => node.attrs['data-i18n'] === 'navGroupCommunity');
-  if (!label) return html;
-  const menu = tree.find(node => node.start < label.start && node.end > label.end &&
-    node.attrs.class?.split(/\s+/).includes('top-nav-group'));
-  if (!menu) return html;
-  const target = tree.find(node => node.start > menu.start && node.end < menu.end &&
-    node.attrs.class?.split(/\s+/).includes('top-nav-group-menu'));
-  if (!target) return html;
-  const link = `<a class="top-nav-group-link" href="${href}">FAQ</a>`;
-  return html.slice(0, target.openEnd) + link + html.slice(target.openEnd);
 }

@@ -7,7 +7,7 @@ export const cardPages = [
   '/race/?id=hist_24075d19d30b060d6ecb6a5e46e572226a0f649099b3eae00f6c6cd8e647e7e6',
   '/clubs/?slug=wall-enjoyers', '/teams/detail/?slug=who-is-that', '/teams/?tab=clubs',
   '/news/article/?slug=srv4-update-2026-11-26', '/hourly/championship/?slug=december-2026',
-  '/documents/read/?id=privacy', '/cars/?car=McLaren+720S+GT3+Evo', '/404/?path=%2Frating%2F',
+  '/cars/?car=McLaren+720S+GT3+Evo', '/404/?path=%2Frating%2F',
 ];
 export const allPages = [...registryPages, ...cardPages];
 

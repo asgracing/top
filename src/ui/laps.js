@@ -40,8 +40,8 @@ function toggle(button) {
   button.setAttribute('aria-expanded', 'true');
 }
 
-/** Rows of a table are clickable themselves, so the button takes its clicks and keys before them. */
-export function watchLapButtons() {
+// Rows of a table are clickable themselves, so the button takes its clicks and keys before them.
+if (typeof document !== 'undefined') {
   document.addEventListener('click', event => {
     const button = event.target.closest?.('.stand-lap');
     if (!button) return;

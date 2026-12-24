@@ -1,5 +1,5 @@
 // Telemetry in the window of a race: a button at every lap that the signed-in pilot may open.
-import {escapeHtml, isEnglish, lapTime, tr} from '../../ui/format.js';
+import {lapTime, tr} from '../../ui/format.js';
 
 const AUTH = 'https://auth.asgracing.ru/v1/';
 const compareIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>';

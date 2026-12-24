@@ -6,7 +6,7 @@ They open the build in Chrome as `https://asgracing.ru`. Pages, scripts and styl
 |---|---|---|
 | `npm run compare:build -- <earlier build>` | all pages twice: text, links, colours, places, pixels. Add `mobile` for the phone size | 2 min |
 | `npm run compare:build -- live` | the same against the live site with the data of this minute, without pixels | 4 min |
-| `npm run check:actions` | 21 main actions of a guest, a pilot and an administrator | 1 min |
+| `npm run check:actions` | 27 main actions of a guest, a pilot and an administrator | 1 min |
 | `npm run check:detection` | breaks the build on purpose; the checks must notice | 1 min |
 | `npm run measure:build -- desktop out.json` | requests, weight, jumps, page-wide observers | 1 min |
 | `node tests/live/record.mjs dist` | records the answers again; names of pilots are replaced | 1.5 min |

@@ -4,6 +4,7 @@
 .site-intro h1 {font-size:clamp(25px,2vw,34px);line-height:1.12;margin:4px 0 7px;letter-spacing:-.7px;overflow-wrap:anywhere;}
 .site-intro p {font-size:13px;color:#bacbdd;line-height:1.45;margin:0;}
 .site-intro.has-image {background:linear-gradient(100deg,#101e2bee,#152235bd),var(--site-cover) center/cover;border-color:#7b8eac6b;}
+@media (max-width:700px) {.site-intro.has-image {background-image:linear-gradient(100deg,#101e2bee,#152235bd),var(--site-cover-small,var(--site-cover));}}
 .site-intro-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0;max-width:40%;}
 .site-intro-actions label {display:flex;flex-direction:column;gap:4px;font-size:11px;color:#b3c5d6;}
 .site-intro-actions .button {font-size:12px;padding:8px 10px;}

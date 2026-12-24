@@ -1,4 +1,3 @@
-import {esc} from './model.js';
 import {person} from './presentation.js';
 
 export async function mountStatistics(root,{request,tx,lang,errorText}){

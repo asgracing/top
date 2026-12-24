@@ -1,4 +1,4 @@
-import {trackScenes} from '/src/shared/track-scenes.js';
+import {trackScenes} from '../../../src/shared/track-scenes.js';
 // Approved R20 championship history cards over published seasons.
 export function createHistoryViews(api){
  const {raw,state,tx,label,section,metric,route,pageDriver,time}=api;

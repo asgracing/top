@@ -1,4 +1,4 @@
-import {formatMoscowDateTime,parseAsgTimestamp} from '/src/shared/time.js';
+import {formatMoscowDateTime,parseAsgTimestamp} from '../../src/shared/time.js';
 
 import {siteHref} from '../site-routing.js';
 

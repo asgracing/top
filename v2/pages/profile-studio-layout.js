@@ -1,5 +1,5 @@
 import {trackScenes} from '../../src/shared/track-scenes.js';
-import {selectRandomTrackBackgroundFile} from '/src/features/server-status/track-background.js';
+import {selectRandomTrackBackgroundFile} from '../../src/features/server-status/track-background.js';
 
 const layouts = new WeakMap();
 const headerTracks = new WeakMap();

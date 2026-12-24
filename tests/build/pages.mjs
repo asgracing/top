@@ -12,7 +12,9 @@ import {redirects, redirectFor} from '../../scripts/root-redirects.mjs';
 const ORIGIN = 'https://asgracing.ru';
 // The most that scripts and styles of one page may weigh, in KB after compression, and how many files there may be.
 const LIMITS = {
-  default: {kilobytes: 385, files: 42},
+  default: {kilobytes: 235, files: 22},
+  '/': {kilobytes: 185, files: 21},
+  ...Object.fromEntries(['/about/', '/instructions/', '/join/', '/faq/', '/documents/', '/privacy/', '/cookies/', '/404/'].map(page => [page, {kilobytes: 135, files: 17}])),
 };
 const text = path => readFile(resolve(dist, path), 'utf8');
 const files = new Set((await readdir(dist, {recursive: true, withFileTypes: true}))
@@ -58,8 +60,8 @@ for (const {source, target} of redirects) {
   assert.equal(redirectFor(target), null, `${source} -> ${target} is redirected again`);
 }
 
-/* Every local address exists. Services on the same domain are released separately. */
-const services = /^\/(telemetry|v3-client|driver-reports-api|site|race-archive-shadow|public|metrika|asg-widget)\//;
+/* Every local address exists. Services and pictures of tracks on the same domain are released separately. */
+const services = /^\/(telemetry|v3-client|driver-reports-api|site|race-archive-shadow|public|metrika|asg-widget|assets\/track-scenes)\//;
 const missing = new Set();
 let addresses = 0;
 function known(owner, address) {

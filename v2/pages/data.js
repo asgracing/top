@@ -1,15 +1,15 @@
-import {createHourlyVotesClient} from '/src/shared/hourly-votes-client.js';
-import {loadDriverDirectory} from '/src/shared/driver-directory.js';
-import {normalizeChampionshipStatus} from '/src/pages/hourly/championship-status.js';
-import {loadPublicRatingSnapshot} from '/src/pages/clubs-teams/rating-model.js';
-import {loadEntityDetail} from '/src/pages/clubs-teams/detail-model.js';
-import {resolveCatalogAssetUrl} from '/src/pages/clubs-teams/catalog-model.js';
-import {normalizeNewsPayload} from '/src/shared/data-schema.js';
-import {raceLinkSummary} from '/src/shared/race-result-links.js';
+import {createHourlyVotesClient} from '../../src/shared/hourly-votes-client.js';
+import {loadDriverDirectory} from '../../src/shared/driver-directory.js';
+import {normalizeChampionshipStatus} from '../../src/pages/hourly/championship-status.js';
+import {loadPublicRatingSnapshot} from '../../src/pages/clubs-teams/rating-model.js';
+import {loadEntityDetail} from '../../src/pages/clubs-teams/detail-model.js';
+import {resolveCatalogAssetUrl} from '../../src/pages/clubs-teams/catalog-model.js';
+import {normalizeNewsPayload} from '../../src/shared/data-schema.js';
+import {raceLinkSummary} from '../../src/shared/race-result-links.js';
 import {createCommunityClient} from './community-client.js';
 import {resolveBanProfiles,sortBans} from './bans-model.js';
 import {liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js';
-import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js';
+import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '../../src/features/hourly/announcement-model.js';
 import {catalog as readCatalog,entity as readEntity,linkRounds,seasonText} from '../../src/data/sport/entities.js';
 import {archivePage,race as readRace,recentHourly} from '../../src/data/sport/races.js';
 import {driver} from '../../src/data/sport/driver.js';
@@ -161,7 +161,7 @@ export function createPageData() {
   }
   async function news(){return normalizeNewsPayload(await readJson('/news-content/news.json'));}
   async function community(){
-    await import('/community/posts.js');
+    await import('../../community/posts.js');
     if(!Array.isArray(window.ASG_COMMUNITY_POSTS))throw new Error('Invalid community posts');
     let storage;try{storage=localStorage;}catch{storage=null;}
     const base=document.querySelector('meta[name="community-likes-api"]')?.content||'';

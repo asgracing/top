@@ -1,3 +1,4 @@
+import {clubLink} from '../src/ui/club-link.js';
 import {driverCard} from '../src/data/sport/driver.js';
 import {srBreakdown} from '../src/features/safety/sr-breakdown.js';
 import {weatherLink} from '../src/features/weather/forecast.js';
@@ -6,9 +7,9 @@ import {isTeamRace,teamRaceUrl} from '../src/shared/team-racing-client.js';
 import {teamEntryLabel} from '../src/shared/team-racing-discovery.js';
 import {eloMultiplier,eloText} from './elo-duration.js';
 import {eventKind} from './models.js';
-import {hourlySrRequirement} from '/src/features/hourly/entry-requirements.js';
+import {hourlySrRequirement} from '../src/features/hourly/entry-requirements.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
-import {resolveTrackBackgroundFile} from '/src/features/server-status/track-background.js';
+import {resolveTrackBackgroundFile} from '../src/features/server-status/track-background.js';
 import {serverSessionLabel} from './server-session.js';
 import {renderServerRoster} from '../src/features/server-status/roster.js';
 import {serverPilotCount} from '../src/features/server-status/live-details.js';
@@ -26,7 +27,8 @@ import {lapTime,trackName} from '../src/ui/format.js';
 import {ratingChart,ratingPoints} from '../src/ui/rating-history.js';
 
 // The windows of a pilot, a race, a server and of the activity.
-export function createPresentation({$,getModel,esc,text,label,date,number,rating,car,driverHref,classic,affiliation,privacy,serverAdmission,showDialog}) {
+export function createPresentation({$,getModel,esc,text,label,date,number,rating,car,driverHref,classic,privacy,serverAdmission,showDialog}) {
+  const affiliation=(row,kind)=>clubLink(row.public_id,kind);
   let request=0,profile=null,parent=null,historyView=null,eventEntry=null,driverDaySignature='',activeServerKey=null;
   const onlineActivity=createOnlineActivity({getDays:()=>getModel()?.onlineDays||[],esc,text,number,track:trackName});
   function revealOnlineSelection(){

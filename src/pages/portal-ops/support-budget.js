@@ -1,4 +1,4 @@
-import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from '/v2/pages/support-funding.js';
+import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from '../../../v2/pages/support-funding.js';
 import {mountSupportMembers} from './support-members.js';
 import {canManageSupportGrants,mountSupportGrants} from './support-grants.js';
 

@@ -1,3 +1,5 @@
+import {pageRegistry} from '../../v2/page-registry.js';
+import {pageRoutes} from '../../v2/page-routes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {screenPath, siteHref, languageHref, localHref, entityHref} from '../../v2/site-routing.js';
@@ -28,8 +30,13 @@ test('only links to pages of the site are changed', () => {
   for (const href of ['https://data.asgracing.ru/top-data/v2/manifest.json', 'https://auth.asgracing.ru/v1/auth/steam/start', '/ads/desktop.jpg', '#rules', 'mailto:a@b.c'])
     assert.equal(localHref(href, 'en', here), href);
 });
-test('old links to one news item and one race open that item', () => {
+test('old links to one news item, race or document open that item', () => {
   assert.equal(entityHref(page('/news/?slug=update&utm_source=mail#read'), 'ru'), '/news/article/?utm_source=mail&id=update#read');
   assert.equal(entityHref(page('/en/races/?race_id=r1'), 'en'), '/en/race/?id=r1');
+  assert.equal(entityHref(page('/en/documents/?id=privacy'), 'en'), '/en/privacy/');
   assert.equal(entityHref(page('/news/?page=2'), 'ru'), null);
+  assert.equal(entityHref(page('/documents/?id=//other.site'), 'ru'), null);
+});
+test('the light list of pages for the browser is complete', () => {
+  assert.deepEqual([...pageRoutes].sort(), pageRegistry.map(({route}) => route).sort());
 });

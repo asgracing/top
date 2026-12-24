@@ -1,4 +1,4 @@
-import {createHttpClient} from '/src/shared/http-client.js';
+import {createHttpClient} from '../../src/shared/http-client.js';
 
 import {setProfileLayout} from './profile-studio-layout.js';
 import {mountSidebarPass,passProfile} from './profile-racing-pass.js';

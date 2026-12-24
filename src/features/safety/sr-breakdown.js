@@ -144,8 +144,8 @@ function openBreakdown(button) {
   dialog.showModal();
   dialog.lastElementChild.innerHTML = srBreakdown(info);
 }
-/** Lines of a protocol are clickable, so the button takes its click before them. */
-export const watchSrButtons = () => document.addEventListener('click', event => {
+// Lines of a protocol are clickable, so the button takes its click before them.
+if (typeof document !== 'undefined') document.addEventListener('click', event => {
   const button = event.target.closest?.('button.sr-episode-open');
   if (!button) return;
   event.stopPropagation();

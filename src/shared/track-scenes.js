@@ -1,25 +1,15 @@
 // Track pictures by track, time of day and weather. Chosen here, drawn by the pages.
 import {weatherScene} from '../features/weather/forecast.js';
+import {createSceneFiles, dayTimes, skies} from './scene-files.js';
 import {resolveTrackBackgroundFile} from '../features/server-status/track-background.js';
 
 export function createTrackScenes(resolveFile, forecast, browser) {
-  const times = ['morning', 'afternoon', 'evening', 'night']
-  const skies = ['dry', 'overcast', 'light-rain', 'heavy-rain']
-  const root = '/assets/track-scenes/v1'
-  const limited = () => browser.navigator?.connection?.saveData ||
-    /^(slow-)?2g$/.test(browser.navigator?.connection?.effectiveType)
-  const small = () => limited() || browser.innerWidth <= 700
-
-  function trackCode(value) {
-    const file = resolveFile(String(value || '').replace(/\.(jpg|webp)$/i, ''))
-    if (typeof file !== 'string') return null
-    return file === 'monzaTG.jpg' ? 'monza' : file.replace(/\.jpg$/i, '')
-  }
+  const {limited, small, url, trackCode, background} = createSceneFiles(resolveFile, browser)
 
   // Never substitute wall-clock start or finish time for ACC game time.
   function daylight(row) {
     const preset = row.game_time?.code || row.game_time?.profile_id || row.game_time_code
-    if (times.includes(preset)) return preset
+    if (dayTimes.includes(preset)) return preset
     if (preset === 'day') return 'afternoon'
     const hour = row.game_time?.hour_of_day ?? row.hour_of_day
     if (!Number.isFinite(hour) || hour < 0 || hour >= 24) return 'afternoon'
@@ -43,10 +33,6 @@ export function createTrackScenes(resolveFile, forecast, browser) {
   function key(row, fallback) {
     const track = trackCode(row?.track_code || row?.track || fallback)
     return track ? [track, daylight(row || {}), sky(row || {})].join('-') : null
-  }
-
-  function url(name, size) {
-    return root + '/' + size + '/' + name + '.webp'
   }
 
   function cover(row, fallback, large = false) {
@@ -112,27 +98,13 @@ export function createTrackScenes(resolveFile, forecast, browser) {
     return '<span class="asg-name">' + escapedName + '</span><span class="asg-short" aria-hidden="true">' + code + '</span>'
   }
 
-  // Draw one background on demand. Four URLs per page bound traffic on long visits.
-  const rotation = []
-  function background(file, index, random = Math.random) {
-    const slot = index % 4
-    if (rotation[slot]) return rotation[slot]
-    const track = trackCode(file)
-    if (!track) return null
-    const time = times[Math.floor(random() * times.length)]
-    const weather = skies[Math.floor(random() * skies.length)]
-    const width = small() ? 640 : browser.innerWidth > 1500 ? 1536 : 1080
-    const src = url([track, time, weather].join('-'), width)
-    rotation[slot] = src
-    return src
-  }
   // Profile headers have their own stable choice, separate from the scrolling backdrop.
   const headers = new Map()
   function header(file, width = 1080) {
     const track = trackCode(file)
     if (!track) return ''
     if (!headers.has(track)) {
-      const time = times[Math.floor(Math.random() * times.length)]
+      const time = dayTimes[Math.floor(Math.random() * dayTimes.length)]
       const weather = skies[Math.floor(Math.random() * skies.length)]
       headers.set(track, [track, time, weather].join('-'))
     }
@@ -217,13 +189,6 @@ body[data-v2] .stream-preview {
 `;
 
 if (typeof document !== 'undefined') {
-  const links = document.querySelector('footer .footer-links');
-  if (links && !links.querySelector('a[href="/assets/track-credits.html"]')) {
-    const credit = document.createElement('a');
-    credit.href = '/assets/track-credits.html';
-    credit.textContent = document.documentElement.lang.startsWith('en') ? 'Track photos' : 'Фото трасс';
-    links.append(credit);
-  }
   const sceneStyle = document.createElement('style');
   sceneStyle.textContent = sceneCss;
   document.head.append(sceneStyle);

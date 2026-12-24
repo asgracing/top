@@ -1,85 +1,47 @@
-import {showPreviousNames} from '../../src/features/driver/previous-names.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {trackScenes} from '../../src/shared/track-scenes.js';
-import {mountDriverSafety} from './driver-safety.js';
 import {bindPagination} from './pagination.js';
 import {refreshTeamRaceLinks} from '../../src/shared/team-racing-discovery.js';
 import {createEntityThumbnails} from './entity-thumbnails.js';
-import {createInformationViews} from './views/information.js';
-import information from './information-content.js';
-import {createEditorialViews} from './views/editorial.js';
-import {createHistoryViews} from './views/history.js';
+import {screenParts} from './screens.js';
+import {missingPage, unavailablePage} from './views/problems.js';
 import {clubRatings} from '../../src/data/clubs.js';
 import {steamAvatar} from '../../src/data/drivers.js';
 import {readNews} from '../../src/data/news.js';
-import {loadSportHome} from '../../src/data/sport-home.js';
 import {clubLink} from '../../src/ui/club-link.js';
 import {trackName} from '../../src/ui/format.js';
 import {editorialImage} from './editorial-model.js';
-import {getCommunityPostKey} from '/src/pages/community/feed-model.js';
+import {getCommunityPostKey} from '../../src/pages/community/feed-model.js';
 import {createPageViews} from './views/core.js';
 import {createArchiveViews} from './views/archive.js';
-import {createChampionshipViews} from './views/championships.js';
-import {createEntityViews} from './views/entities.js';
-import {createFunViews} from './views/fun.js';
-import {createBansViews} from './views/bans.js';
 import {formatMoscowDateTime,moscowDateKey} from '../../src/shared/time.js';
-import {createCarsViews} from './views/cars.js';
 import {createCarLapsLoader} from './cars-laps-model.js';
 import {paintRace} from './views/race-modal.js';
 import {createPageData} from './data.js';
-import {createDriverAchievementsController} from '/src/pages/driver/achievements-widget.js';
-import {screenPath,siteHref,languageHref,localHref} from '../site-routing.js';
+import {screenPath,siteHref,localHref} from '../site-routing.js';
 import {eventKind as resolveKind} from '../models.js';
 import {ratingsWithDay} from '../rating-period.js';
-import {pageHasSidebarWidgets} from '../page-layout.js';
+
+// Views and tools that only some screens need, by the names from screens.js.
+const loadPart = {
+  championships: () => import('./views/championships.js'), entities: () => import('./views/entities.js'), cars: () => import('./views/cars.js'),
+  fun: () => import('./views/fun.js'), bans: () => import('./views/bans.js'), editorial: () => import('./views/editorial.js'),
+  history: () => import('./views/history.js'), 'driver-tools': () => import('./views/driver-tools.js'),
+};
 
 export async function startPage(api) {
-  if (document.documentElement.dataset.v2Page === 'faq') return;
+  const part=await loadPart[screenParts[api.screen]]?.()||{};
   const currentMonth=()=>moscowDateKey(new Date().toISOString()).slice(0,7);
-  const {presentation,showDialog,esc,text,date,number,rating,car,language,subscribe}=api;
+  const {presentation,showDialog,esc,text,date,number,rating,car,language,subscribe,screen,center,view}=api;
   let achievementCollection=null;
   let profileStrikeStatus=null;
   const closeCollection=()=>{achievementCollection?.destroy();achievementCollection=null;};
   document.getElementById('v2-modal').addEventListener('close',closeCollection);
   window.addEventListener('pagehide',closeCollection,{once:true});
-  const params=new URLSearchParams(location.search),screen=document.documentElement.dataset.v2Page==='news'&&params.has('slug')?'article':document.documentElement.dataset.v2Page;document.documentElement.dataset.v2Page=screen;
-  const center=document.querySelector('.center-column'),home=document.createElement('div'),view=document.createElement('div');
-  const faqContext = center.querySelector('[data-faq-context]');
-  faqContext?.remove();
+  const params=new URLSearchParams(location.search);
   const entityThumbnails=['club','team'].includes(screen)?createEntityThumbnails({root:center,loadAvatar:steamAvatar}):null;
   window.addEventListener('pagehide',()=>entityThumbnails?.destroy(),{once:true});
-  home.id='home-view';home.hidden=true;home.append(...center.childNodes);view.id='page-view';center.append(home,view);
-
-  if (screen === 'site-admin') {
-    const { mountAppearanceAdmin } = await import('./site-appearance-admin.js');
-    mountAppearanceAdmin({ view, language, subscribe });
-    return;
-  }
-  if (['polls','poll','polls-admin'].includes(screen)) {
-    const {mountPollsPage} = await import('./polls.js');
-    let pollView=view;
-    if(screen!=='polls-admin'){
-      pollView=document.createElement('div');
-      view.append(pollView);
-      const {mountPollStats}=await import('./poll-stats.js');
-      mountPollStats({view,home,language});
-      void loadSportHome();
-    }
-    await mountPollsPage({view:pollView,language,subscribe,admin:screen === 'polls-admin'});
-    return;
-  }
-  if(screen==='reports'){const {mountReportsPage}=await import('../reports/index.js');view.className='panel report-section';await mountReportsPage(view);return;}
-  if(screen==='servers'){
-    const {startServerDirectory}=await import('../server-directory.js');
-    startServerDirectory({...api,view,center});
-    if (faqContext) view.querySelector('.server-directory-head')?.after(faqContext);
-    return;
-  }
-  if(screen==='support'){const {startSupportPage}=await import('./project-support.js');return startSupportPage({...api,view});}
-  if(screen==='account'){const {startAccountPage}=await import('./account.js');return startAccountPage({...api,view,center});}
-  if(['settings','moderation','ops'].includes(screen)){const {startControlPage}=await import('./control.js');return startControlPage({...api,view,center,screen});}
-  const state={screen,raceTab:params.get('tab')==='qualifying'?'qualifying':'race',id:params.get('id')||params.get('slug')||(screen==='document'?(location.pathname.endsWith('/privacy/')?'privacy':location.pathname.endsWith('/cookies/')?'cookies':null):null),month:'',racePage:1,showUncounted:false,query:'',track:'',paceTrack:'',raceSort:'date',recentPage:1,clubType:'teams',archivePage:Math.max(1,Number(params.get('page'))||1),archiveQuery:params.get('q')||'',archiveTrack:params.get('track')||'',archiveKind:params.get('kind')||'',archiveOrder:params.get('order')==='asc'?'asc':'desc',seasonQuery:'',seasonStatus:'',communityType:'clubs',standingPage:1,catalogType:(params.get('tab')||params.get('type'))==='teams'?'teams':'clubs',catalogContext:['hourly','championship'].includes(params.get('context'))?params.get('context'):'general',catalogQuery:params.get('q')||'',rosterQuery:'',entityRacePage:1};
+  const state={screen,raceTab:params.get('tab')==='qualifying'?'qualifying':'race',id:params.get('id')||params.get('slug'),month:'',racePage:1,showUncounted:false,query:'',track:'',paceTrack:'',raceSort:'date',recentPage:1,clubType:'teams',archivePage:Math.max(1,Number(params.get('page'))||1),archiveQuery:params.get('q')||'',archiveTrack:params.get('track')||'',archiveKind:params.get('kind')||'',archiveOrder:params.get('order')==='asc'?'asc':'desc',seasonQuery:'',seasonStatus:'',communityType:'clubs',standingPage:1,catalogType:(params.get('tab')||params.get('type'))==='teams'?'teams':'clubs',catalogContext:['hourly','championship'].includes(params.get('context'))?params.get('context'):'general',catalogQuery:params.get('q')||'',rosterQuery:'',entityRacePage:1};
   const requestedTab=params.get('profileTab');
   state.driverProfileTab=['sr','paddock'].includes(requestedTab)?requestedTab:'races';
   let driverSafety=null;
@@ -152,34 +114,34 @@ export async function startPage(api) {
   let model=null,loadTicket=0,archiveTicket=0,catalogTicket=0,searchTimer,carLapsTicket=0;
   state.carTrack=params.get('track')||'';
   const carLapsLoader=createCarLapsLoader({getRevision:()=>raw.carsRevision});
-  const paths={home:'',account:'account/',article:'news/article/',instructions:'instructions/',guide:'join/',document:'documents/read/',notfound:'404/',archive:'races/',championship:'hourly/championship/',seasons:'hourly/championship/history/',fun:'fun-stats/',catalog:'teams/',club:'clubs/',team:'teams/detail/'};
+  const paths={home:'',account:'account/',article:'news/article/',instructions:'instructions/',guide:'join/',notfound:'404/',archive:'races/',championship:'hourly/championship/',seasons:'hourly/championship/history/',fun:'fun-stats/',catalog:'teams/',club:'clubs/',team:'teams/detail/'};
   const route=(name='home',id=null)=>siteHref(paths[name]??name+'/',language)+(id?'?'+(['championship','club','team','article'].includes(name)?'slug':'id')+'='+encodeURIComponent(id):'');
   const eventStart=e=>Date.parse(e.starts_at || `${e.date}T${e.start_time_local || '20:00'}:00+03:00`);
   const eventKind=e=>{const k=resolveKind(e,e.car_restriction?.mode==='single_model');return k==='mono'?'monoclass':k;};
   const eventKindLabel=k=>({hourly:text('Часовая гонка','Hourly race'),team:text('Командная гонка','Team race'),monoclass:text('Монокласс','Single model'),championship:text('Гонка чемпионата','Championship race'),endurance:text('Эндюранс','Endurance')})[k];
   const countdownText=e=>{const seconds=Math.max(0,Math.ceil((eventStart(e)-Date.now())/1000)),days=Math.floor(seconds/86400);return (days?days+text('д ','d '):'')+[Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');};
-  const privacy=e=>`${e?.participation_mode==='team'?text('Командная заявка и подтверждения требуют входа через Steam. Участвуя, ты соглашаешься с','Team entries and confirmations require Steam sign-in. By entering, you agree to the'):text('Для голосования используется ID браузера. Участвуя, ты соглашаешься с','Voting uses a browser ID. By entering, you agree to the')} <a href="${route('document','privacy')}">${text('условиями обработки данных','data processing terms')}</a>`;
-  const informationViews=createInformationViews({raw,tx:text,label:esc,route,language,section:(title,html)=>`<section class="panel page-panel"><div class="panel-head"><h2>${esc(title)}</h2></div>${html}</section>`});
-  const extraPages={missing:informationViews.missing};
+  const privacy=e=>`${e?.participation_mode==='team'?text('Командная заявка и подтверждения требуют входа через Steam. Участвуя, ты соглашаешься с','Team entries and confirmations require Steam sign-in. By entering, you agree to the'):text('Для голосования используется ID браузера. Участвуя, ты соглашаешься с','Voting uses a browser ID. By entering, you agree to the')} <a href="${route('privacy')}">${text('условиями обработки данных','data processing terms')}</a>`;
+  const problem={text,href:path=>siteHref(path,language)},missing=(thing,id)=>missingPage(problem,thing,id?esc(id):'');
+  const extraPages={missing};
   const views=createPageViews({raw,fixture,state,view,center,lang:language,tracks:new Proxy({}, {get:(_,code)=>trackName(code)}),participation:data.participation,route,ruEn:text,escape:esc,number,time:date,
     eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),
     eloNumber:v=>v==null?'—':String(Math.round(Number(v))),entityLink:(entity,kind,profile)=>clubLink(profile?.public_id,kind),
     eventKind,eventKindLabel,eventStart,countdownText,votingPrivacy:privacy,carMarkup:(name,id)=>car({car_name:name,car_model_id:id}),
     ratingDetail:p=>ratingsWithDay(p,rating,text),extraPages});
-  const modalApi={...views,fixture,missing:informationViews.missing,tx:text,time:date,eloNumber:v=>v==null?'—':String(Math.round(Number(v))),
+  const modalApi={...views,fixture,missing,tx:text,time:date,eloNumber:v=>v==null?'—':String(Math.round(Number(v))),
     detail:(name,value)=>`<div><span>${esc(name)}</span><b>${esc(value)}</b></div>`,carMarkup:(name,id)=>car({car_name:name,car_model_id:id}),viewer:{}};
   const archiveViews=createArchiveViews({...modalApi,raw,state,route,trackName:views.trackName,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
-  const championshipViews=createChampionshipViews({...modalApi,raw,state,route,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
-  const entityViews=createEntityViews({...modalApi,raw,state,route,lang:language,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
-  const carsViews=createCarsViews({...modalApi,raw,state,route,language});
+  const championshipViews=part.createChampionshipViews?.({...modalApi,raw,state,route,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
+  const entityViews=part.createEntityViews?.({...modalApi,raw,state,route,lang:language,eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),viewer:()=>({publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated})});
+  const carsViews=part.createCarsViews?.({...modalApi,raw,state,route,language});
   const statsApi={...modalApi,raw,state,route,time:value=>formatMoscowDateTime(value,language==='ru'?'ru-RU':'en-GB')||'—'};
-  const funViews=createFunViews(statsApi),bansViews=createBansViews(statsApi);
-  const editorialViews=createEditorialViews({...statsApi,language}),historyViews=createHistoryViews(statsApi);
-  function syncEditorialUrl(){const url=new URL(location.href);const values=screen==='seasons'?{q:state.historyQuery,status:state.historyStatus}:screen==='news'?{q:state.newsQuery,kind:state.newsKind,page:state.newsPage>1?state.newsPage:''}:{page:state.communityPage>1?state.communityPage:''};for(const [key,value] of Object.entries(values))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));}
+  const funViews=part.createFunViews?.(statsApi),bansViews=part.createBansViews?.(statsApi);
+  const editorialViews=part.createEditorialViews?.({...statsApi,language}),historyViews=part.createHistoryViews?.(statsApi);
+  function syncEditorialUrl(){const url=new URL(location.href);const values=screen==='seasons'?{q:state.historyQuery,status:state.historyStatus}:screen==='news'?{q:state.newsQuery,kind:state.newsKind,page:state.newsPage>1?state.newsPage:''}:{page:state.communityPage>1?state.communityPage:''};for(const [key,value] of Object.entries(values))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);}
   function refreshEditorial(){const id=screen==='news'?'site-news-content':screen==='seasons'?'site-history-content':'site-community-content';document.getElementById(id).innerHTML=screen==='news'?editorialViews.newsContent():screen==='seasons'?historyViews.historyCards():editorialViews.communityContent();syncEditorialUrl();}
   function refreshReactions(){view.querySelectorAll('[data-reaction]').forEach(node=>{const t=document.createElement('template');t.innerHTML=editorialViews.reaction(node.dataset.reaction);node.replaceWith(t.content.firstElementChild);});}
   async function loadLikes(){const pending=raw.likes.load(raw.community.map(getCommunityPostKey).filter(Boolean));refreshReactions();await pending;refreshReactions();}
-  function syncStatsUrl(){const url=new URL(location.href);const values=screen==='fun'?{period:state.period==='month'?'month':''}:{q:state.bansQuery,page:state.bansPage>1?state.bansPage:''};for(const [key,value] of Object.entries(values))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));}
+  function syncStatsUrl(){const url=new URL(location.href);const values=screen==='fun'?{period:state.period==='month'?'month':''}:{q:state.bansQuery,page:state.bansPage>1?state.bansPage:''};for(const [key,value] of Object.entries(values))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);}
   async function resolveVisibleBans(){
     const visible=bansViews.visibleItems().filter(b=>!b.public_id);
     if(!visible.length)return;
@@ -190,8 +152,8 @@ export async function startPage(api) {
     }catch{}
   }
   function updateBans(resolve=true){document.getElementById('site-bans-content').innerHTML=bansViews.bansContent();syncStatsUrl();if(resolve)void resolveVisibleBans();}
-  if(!carsViews.sortKeys.includes(state.carSort))state.carSort='races';
-  function syncCarsUrl(){const url=new URL(location.href);for(const [key,value] of Object.entries({car:state.selectedCar,q:state.carQuery,brand:state.brand,track:state.carTrack,page:state.carPage>1?state.carPage:'',sort:state.carSort!=='races'?state.carSort:'',direction:state.carDirection==='asc'?'asc':''}))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));}
+  if(carsViews&&!carsViews.sortKeys.includes(state.carSort))state.carSort='races';
+  function syncCarsUrl(){const url=new URL(location.href);for(const [key,value] of Object.entries({car:state.selectedCar,q:state.carQuery,brand:state.brand,track:state.carTrack,page:state.carPage>1?state.carPage:'',sort:state.carSort!=='races'?state.carSort:'',direction:state.carDirection==='asc'?'asc':''}))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);}
   function updateCars(){const content=document.getElementById('r24-car-content');content.innerHTML=carsViews.carRows();content.setAttribute('aria-busy',String(Boolean(raw.carLapsLoading)));syncCarsUrl();}
   async function loadCarLaps(refresh=true){
     const ticket=++carLapsTicket,track=state.carTrack;
@@ -212,7 +174,16 @@ export async function startPage(api) {
     if(ticket===carLapsTicket){raw.carLapsLoading=false;updateCars();}
   }
   function highlightResults(){for(const row of document.querySelectorAll('.results-table tbody tr,#r24-season-standings tbody tr,#site-roster-content tbody tr')){const link=row.querySelector('.result-driver-identity a')||row.querySelector('a[href*="/driver/"]'),id=link?new URL(link.href).searchParams.get('id'):null,active=Boolean(id&&model?.auth?.authenticated&&model.auth.driver?.publicId===id);row.classList.toggle('current-user-row',active);active?row.setAttribute('aria-current','true'):row.removeAttribute('aria-current');}}
-  function paint(){view.innerHTML=screen==='about'?informationViews.aboutView():screen==='instructions'?informationViews.instructionView():screen==='guide'?informationViews.guideView(state.id||'join'):screen==='documents'?informationViews.documentsView():screen==='document'?informationViews.documentView(state.id):screen==='notfound'?informationViews.missing('page',params.get('path')||''):screen==='seasons'?historyViews.seasonsView():screen==='news'?editorialViews.newsView():screen==='article'?editorialViews.articleView(state.id):screen==='community'?editorialViews.communityView():screen==='fun'?funViews.funView():screen==='bans'?bansViews.bansView():screen==='cars'?carsViews.carsView():screen==='hourly'?views.hourlyView():screen==='driver'?views.driverView():screen==='archive'?archiveViews.archiveView():screen==='championships'?championshipViews.championships():screen==='championship'?championshipViews.seasonView(state.id):screen==='catalog'?entityViews.catalogView():['club','team'].includes(screen)?entityViews.entityView(screen,state.id):archiveViews.raceView(fixture.results[state.id]);if(screen==='driver'){profileStrikeStatus?.render();views.layoutDriver();void showPreviousNames(state.id);syncDriverAppearance();syncDriverEditor(model?.auth);driverSafety?.destroy();driverSafety=mountDriverSafety({root:view.querySelector('.profile-analysis'),profile:raw.profiles[state.id],state,esc,text,date,trackName:views.trackName,onTabChange:tab=>{const url=new URL(location.href);tab==='races'?url.searchParams.delete('profileTab'):url.searchParams.set('profileTab',tab);syncPaddock();history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));}});syncPaddock();} wireInformationLinks();highlightResults();entityThumbnails?.scan();view.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.hidden=true,{once:true}));}
+  const drawings = {
+    seasons: () => historyViews.seasonsView(),
+    news: () => editorialViews.newsView(), article: () => editorialViews.articleView(state.id), community: () => editorialViews.communityView(),
+    fun: () => funViews.funView(), bans: () => bansViews.bansView(), cars: () => carsViews.carsView(),
+    hourly: () => views.hourlyView(), driver: () => views.driverView(),
+    archive: () => archiveViews.archiveView(), race: () => archiveViews.raceView(fixture.results[state.id]),
+    championships: () => championshipViews.championships(), championship: () => championshipViews.seasonView(state.id),
+    catalog: () => entityViews.catalogView(), club: () => entityViews.entityView(screen,state.id), team: () => entityViews.entityView(screen,state.id),
+  };
+  function paint(){view.innerHTML=drawings[screen]();if(screen==='driver'){profileStrikeStatus?.render();views.layoutDriver();void part.showPreviousNames(state.id);syncDriverAppearance();syncDriverEditor(model?.auth);driverSafety?.destroy();driverSafety=part.mountDriverSafety({root:view.querySelector('.profile-analysis'),profile:raw.profiles[state.id],state,esc,text,date,trackName:views.trackName,onTabChange:tab=>{const url=new URL(location.href);tab==='races'?url.searchParams.delete('profileTab'):url.searchParams.set('profileTab',tab);syncPaddock();history.replaceState(null,'',url);}});syncPaddock();} localizeLinks();highlightResults();entityThumbnails?.scan();view.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.hidden=true,{once:true}));}
   function installSeason(season){raw.seasons[season.slug]=season;for(const race of season.races)fixture.results[race.event_id]=race;const byId=new Map(raw.schedule.items.map(e=>[e.event_id,e]));for(const e of season.upcoming_races)byId.set(e.event_id,e);raw.schedule.items=[...byId.values()];raw.seasonsUpdated=season.updated_at||raw.seasonsUpdated;}
   async function loadArchive(initial=false) {
     const ticket=++archiveTicket,content=document.getElementById('site-archive-content'),status=document.getElementById('archive-status');
@@ -224,12 +195,12 @@ export async function startPage(api) {
       for(const r of result.items)fixture.results[r.race_id] ||= {...r,_data_namespace:'top'};
       if(initial)paint();else content.innerHTML=archiveViews.archiveContent();
       const url=new URL(location.href);for(const [key,value] of Object.entries({page:result.page>1?result.page:'',q:state.archiveQuery,track:state.archiveTrack,kind:state.archiveKind,order:state.archiveOrder==='asc'?'asc':''}))value?url.searchParams.set(key,value):url.searchParams.delete(key);
-      history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));
+      history.replaceState(null,'',url);
       document.getElementById('archive-status').textContent='';
     }catch(error){if(ticket!==archiveTicket)return;if(initial)throw error;status.innerHTML=`${text('Не удалось загрузить архив.','Could not load the archive.')} <button class="button" data-archive-retry>${text('Повторить','Retry')}</button>`;}
     finally{if(content&&ticket===archiveTicket){content.inert=false;content.removeAttribute('aria-busy');}}
   }
-  function wireInformationLinks(){
+  function localizeLinks(){
     view.querySelectorAll('a[href]').forEach(a=>{
       const url=new URL(a.getAttribute('href'),location.href);
       // The rules are a window of the current page.
@@ -239,7 +210,7 @@ export async function startPage(api) {
     if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target&&view.contains(target))target.scrollIntoView({block:'start'});}
   }
   function currentEntity(){return raw.entity_details[(screen==='club'?'clubs/':'teams/')+state.id];}
-  function syncCatalogUrl(){const url=new URL(location.href);url.searchParams.delete('type');for(const [key,value] of Object.entries({tab:state.catalogType==='teams'?'teams':'',context:state.catalogContext!=='general'?state.catalogContext:'',q:state.catalogQuery}))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));}
+  function syncCatalogUrl(){const url=new URL(location.href);url.searchParams.delete('type');for(const [key,value] of Object.entries({tab:state.catalogType==='teams'?'teams':'',context:state.catalogContext!=='general'?state.catalogContext:'',q:state.catalogQuery}))value?url.searchParams.set(key,value):url.searchParams.delete(key);history.replaceState(null,'',url);}
   async function loadCatalog(initial=false){
     const ticket=++catalogTicket;raw.catalogLoading=true;raw.catalogError=false;
     const content=document.getElementById('site-catalog-content');if(content){content.style.minHeight=content.getBoundingClientRect().height+'px';content.inert=true;content.setAttribute('aria-busy','true');content.innerHTML=entityViews.catalogContent();}
@@ -301,7 +272,7 @@ export async function startPage(api) {
     const url=new URL(location.href);
     state.raceTab==='qualifying'?url.searchParams.set('tab','qualifying'):url.searchParams.delete('tab');
     history.replaceState(null,'',url);
-    document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));
+    
   });
   bindPagination(view,(name,page)=>{
     if(name==='profile'){state.racePage=page;document.getElementById('profile-history-content').innerHTML=views.profileRaceTable(raw.profiles[state.id]);}
@@ -324,11 +295,10 @@ export async function startPage(api) {
       }
       showDialog(text('Полная коллекция достижений','Full achievement collection'),'<div id="driver-achievements-widget" class="driver-achievements-widget"><div id="driver-achievements-content"></div></div>',collection);
       document.getElementById('v2-modal').dataset.kind='achievements';
-      achievementCollection=createDriverAchievementsController();
+      achievementCollection=part.createDriverAchievementsController();
       return;
     }
     if(target.closest('[data-page-retry]')){location.reload();return;}
-    const scroll=target.closest('[data-site-scroll]');if(scroll){const id=new URL(scroll.href).hash.slice(1),node=document.getElementById(id);if(node){event.preventDefault();history.replaceState(null,'','#'+id);document.querySelectorAll('.v2-language a').forEach(a=>a.href=languageHref(a.dataset.language));node.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}return;}
     const contentPage=target.closest('[data-site-step="news"],[data-site-step="community"]');if(contentPage){const key=contentPage.dataset.siteStep+'Page';state[key]+=Number(contentPage.dataset.step);refreshEditorial();return;}
     const image=target.closest('[data-site-image]');if(image){const post=raw.community?.find(p=>getCommunityPostKey(p)===image.dataset.siteImage),images=(post?.images||[]).filter(img=>editorialImage(img.src,'https://asgracing.ru/community/')).slice(0,2),item=images[Number(image.dataset.imageIndex)];if(item)showDialog(post.title?.[language]||text('Изображение','Image'),`<img class="site-zoom-image" src="${esc(editorialImage(item.src,'https://asgracing.ru/community/'))}" alt="${esc(item.alt?.[language]||'')}">`,image);return;}
     const like=target.closest('[data-site-like]');if(like){const pending=raw.likes.like(like.dataset.siteLike);refreshReactions();pending.then(refreshReactions);return;}
@@ -379,15 +349,9 @@ export async function startPage(api) {
   view.addEventListener('input',event=>{if(event.target.id==='site-news-search'){state.newsQuery=event.target.value;state.newsPage=1;refreshEditorial();return;}if(event.target.id==='site-history-search'){state.historyQuery=event.target.value;refreshEditorial();return;}if(event.target.id==='site-bans-search'){state.bansQuery=event.target.value;state.bansPage=1;updateBans();return;}if(event.target.id==='r24-car-search'){state.carQuery=event.target.value;state.carPage=1;updateCars();return;}if(event.target.id==='site-catalog-search'){state.catalogQuery=event.target.value;document.getElementById('site-catalog-content').innerHTML=entityViews.catalogContent();syncCatalogUrl();return;}if(event.target.id==='site-roster-search'){state.rosterQuery=event.target.value;document.getElementById('site-roster-content').innerHTML=entityViews.rosterContent(currentEntity());highlightResults();entityThumbnails?.scan();return;}if(event.target.id==='r24-season-search'){state.seasonQuery=event.target.value;document.getElementById('r24-season-content').innerHTML=championshipViews.seasonCards();return;}if(event.target.id==='site-archive-search'){state.archiveQuery=event.target.value;state.archivePage=1;++archiveTicket;clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadArchive(),300);return;}if(event.target.id!=='profile-race-search')return;state.query=event.target.value;state.racePage=1;const template=document.createElement('template');template.innerHTML=views.profileRaceTable(raw.profiles[state.id]);for(const selector of ['.page-table-scroll','.page-pagination'])document.getElementById('profile-history-content').querySelector(selector).replaceWith(template.content.querySelector(selector));});
   window.addEventListener('pagehide',event=>{if(!event.persisted)driverSafety?.destroy();},{once:true});
   subscribe(next=>{model=next;highlightResults();syncDriverEditor(next.auth);if(screen==='driver'){syncDriverAppearance();syncPaddock();}});
-  const wide=!pageHasSidebarWidgets(screen);document.querySelector('.dashboard').classList.toggle('page-wide',wide);for(const side of document.querySelectorAll('.dashboard>aside'))side.hidden=wide;
-  document.body.dataset.prototypePage=screen;
   new ResizeObserver(()=>views.sizeProfileRail()).observe(center);
-  view.innerHTML=`<section class="panel page-panel"><p role="status">${text('Загрузка…','Loading…')}</p></section>`;
   try {
-    if(['about','instructions','guide','documents','document','notfound'].includes(screen)){raw.information=information;paint();
-      if (faqContext) view.querySelector('.site-intro')?.after(faqContext);
-      const heading=view.querySelector('h1');if(heading)document.title=heading.textContent+' · ASG Racing';
-    }else if(screen==='seasons'){const result=await data.history();raw.historySeasons=result.items;raw.editorialUpdated=result.updated_at;paint();syncEditorialUrl();
+    if(screen==='seasons'){const result=await data.history();raw.historySeasons=result.items;raw.editorialUpdated=result.updated_at;paint();syncEditorialUrl();
     }else if(['news','article'].includes(screen)){
       raw.news=await data.news();raw.editorialUpdated=editorialViews.news()[0]?.published_at;
       if(screen==='article'){const item=editorialViews.news().find(n=>n.id===state.id||n.slug===state.id);if(item){readNews(item);document.title=item.title+' · ASG Racing';document.querySelector('meta[name="description"]').content=item.summary;}}
@@ -437,7 +401,7 @@ export async function startPage(api) {
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
     }else{
-      const strikeModule=import('/src/pages/driver/strike-status.js').catch(()=>null);
+      const strikeModule=import('../../src/pages/driver/strike-status.js').catch(()=>null);
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;
       for(const r of result.profile.race_history||[])if(r.car_model_id!=null)raw.car_models[r.car_model_id]=r.car_name;
       document.title=result.profile.driver+' · ASG Racing';paint();
@@ -455,7 +419,7 @@ export async function startPage(api) {
         profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text,onStatus});
       });
     }
-  } catch(error) {view.innerHTML=error.status===404?informationViews.missing(screen,state.id):informationViews.unavailable();if(error.status===404)document.title=view.querySelector('h1').textContent+' · ASG Racing';}
+  } catch(error) {view.innerHTML=error.status===404?missing(screen,state.id):unavailablePage(problem);if(error.status===404)document.title=view.querySelector('h1').textContent+' · ASG Racing';}
   // Failed or missing records must not become indexable error pages. Reviews
   // retain their unconditional noindex policy, regardless of loaded data.
   if(view.querySelector('.r24-error'))document.querySelector('meta[name="robots"]').content='noindex,follow';

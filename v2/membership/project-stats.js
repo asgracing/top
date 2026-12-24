@@ -1,3 +1,4 @@
+import {icon} from '../../src/ui/icons.js';
 import {localizeTree} from './locale.js';
 // The live preview and the saved HTML use the same component and native data.
 export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
@@ -19,8 +20,7 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
       <div class="project-donations" hidden><small>Последние донаты</small><div class="project-donor-list"></div><button type="button" class="text-link all-donations">Посмотреть все</button></div>
     </section>`;
   localizeTree(side,language);
-  const trophy = document.querySelector("#v2-ranking .head-icon svg");
-  if (trophy) side.querySelector(".project-pilot-mark").append(trophy.cloneNode(true));
+  side.querySelector(".project-pilot-mark").innerHTML = icon("trophy");
   for (const selector of [".support-cta", ".qr-section"]) side.append(funding.querySelector(selector).cloneNode(true));
   const previous = panel.querySelector(".membership-side-body");
   if (previous) previous.replaceWith(side);

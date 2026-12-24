@@ -1,5 +1,5 @@
 import {countReportedPlayers, orderedServers, replaceServerCards, serverCardPilotCount} from './server-cards.js';
-import {resolveTrackBackgroundFile} from '/src/features/server-status/track-background.js';
+import {resolveTrackBackgroundFile} from '../src/features/server-status/track-background.js';
 import {serverSessionLabel} from './server-session.js';
 import {serverCountryFlag, serverTrackCountry} from './server-track-flags.js';
 
@@ -12,9 +12,6 @@ export function coverImage(name, index) {
 }
 
 export function startServerDirectory({view, center, subscribe, esc, text, label, number, date, serverAdmission}) {
-  document.querySelector('.dashboard').classList.add('page-wide');
-  for (const side of document.querySelectorAll('.dashboard>aside')) side.hidden = true;
-  document.body.dataset.prototypePage = 'servers';
   view.innerHTML = `<section class="server-directory" aria-labelledby="server-directory-title">
     <header class="server-directory-head"><div>
       <h1 id="server-directory-title">${text('Серверы ASG Racing', 'ASG Racing servers')}</h1>

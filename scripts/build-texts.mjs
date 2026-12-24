@@ -1,4 +1,4 @@
-// Texts kept as HTML and JSON files in v2-source/, turned into modules for the page scripts.
+// Texts kept as HTML and JSON files in v2-source/: for the pages and as modules for their scripts.
 import {nodes} from './seo/html-source.mjs';
 
 const inner = (html, node) => html.slice(node.openEnd, node.close).trim();
@@ -21,7 +21,8 @@ export function readInformation(html, path) {
   };
 }
 
-export async function createTextModules(read) {
+/** Guides and documents, the pages of information-pages.mjs. */
+export async function readTexts(read) {
   const information = async name => readInformation(await read(`v2-source/information/${name}.html`), name);
   const guides = {}, documents = {};
   for (const id of ['join', 'about']) {
@@ -32,14 +33,20 @@ export async function createTextModules(read) {
     const {intro, ...document} = await information(id);
     documents[id] = {...document, intro_html: intro};
   }
+  return {guides, documents};
+}
+
+/** Modules that have no file of their own: {address: code}. */
+export async function createTextModules(read) {
   const forms = {
     moderation: await read('v2-source/control/moderation.html'),
     ops: await read('v2-source/control/ops.html'),
   };
+  const copy = JSON.parse(await read('v2-source/copy.json'));
   const module = value => `export default ${JSON.stringify(value)};\n`;
   return new Map([
-    ['v2/copy.js', module(JSON.parse(await read('v2-source/copy.json')))],
-    ['v2/pages/information-content.js', module({guides, documents})],
+    ['v2/copy.js', module({ru: copy.ru.labels, en: copy.en.labels})],
+    ['v2/guide-texts.js', module({ru: copy.ru.guide, en: copy.en.guide})],
     ['v2/pages/control-content.js', module(forms)],
   ]);
 }

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 import {
-  applyRandomTrackBackground,
   normalizeTrackBackgroundCode,
   resolveTrackBackgroundFile,
   selectRandomTrackBackgroundFile,
@@ -40,32 +39,4 @@ test("selects deterministic carousel boundaries from an injected random source",
   assert.equal(selectRandomTrackBackgroundFile(() => Number.NaN), "barcelona.jpg");
   assert.equal(selectRandomTrackBackgroundFile(() => 0, "barcelona.jpg"), "brands_hatch.jpg");
   assert.notEqual(selectRandomTrackBackgroundFile(() => 0.5, "nurburgring.jpg"), "nurburgring.jpg");
-});
-
-test("applies a random background and persists it to prevent an immediate repeat", () => {
-  const properties = new Map();
-  const values = new Map([["asgLastTrackBackground", "barcelona.jpg"]]);
-  const documentRef = {
-    body: {
-      dataset: {},
-      style: {
-        setProperty(name, value) {
-          properties.set(name, value);
-        }
-      }
-    }
-  };
-  const storage = {
-    getItem(key) {
-      return values.get(key) ?? null;
-    },
-    setItem(key, value) {
-      values.set(key, value);
-    }
-  };
-
-  assert.equal(applyRandomTrackBackground(documentRef, storage, () => 0), "brands_hatch.jpg");
-  assert.equal(documentRef.body.dataset.pageTrackBackground, "brands_hatch.jpg");
-  assert.match(properties.get("--page-track-background"), /assets\/track-scenes\/v1\/\d+\/brands_hatch-morning-dry\.webp/);
-  assert.equal(values.get("asgLastTrackBackground"), "brands_hatch.jpg");
 });

@@ -2,6 +2,7 @@
 // Styles and scripts get the addresses with a content hash from static-files.mjs and build-scripts.mjs.
 import {transform} from 'esbuild';
 import {pageHasSidebarWidgets} from '../v2/page-layout.js';
+import {ownScreens, screenParts} from '../v2/pages/screens.js';
 import {escape} from './seo/html-source.mjs';
 
 const origin = 'https://asgracing.ru';
@@ -69,7 +70,8 @@ function searchData(page, language) {
 <script type="application/ld+json">${organization}</script>`;
 }
 
-export async function createPageHead({read, scripts, files}) {
+/** readyPages: addresses of the pages with a ready text, they need no script of their own. */
+export async function createPageHead({read, scripts, files, readyPages}) {
   const inline = async path => '<script>' + (await transform(await read(path), {minify: true, charset: 'utf8'})).code.trim() + '</script>';
   const link = async address => `<link rel="stylesheet" href="${await files.style(address)}">`;
   const front = await inline('src/early/front.js');
@@ -87,14 +89,14 @@ export async function createPageHead({read, scripts, files}) {
     `<script data-home-startup>${await files.replaceStyles(await read('v2/home-startup.js'), 'v2/home-startup.js')}</script>`,
   ];
   // The browser starts these files at once and not one after another.
-  const preloads = {
-    home: preload([scripts.home, scripts.homeVersion, scripts.pageData]),
-    driver: preload([scripts.home, scripts.controller]),
-    archive: preload([scripts.home, scripts.controller]),
-    support: preload([scripts.home, scripts.controller, scripts.support]),
-    hourly: preload([scripts.controller]),
-  };
-  const trackWeek = [await link('/src/track-week/track-week.css'), module(scripts['track-week'])];
+  function preloads({screen, route}) {
+    if (screen === 'home') return preload(scripts.start('v2/home.js'));
+    if (screen === 'support') return preload(scripts.start('v2/page.js', 'v2/pages/project-support.js'));
+    if (ownScreens[screen] || readyPages.has(route)) return preload(scripts.start('v2/page.js'));
+    const part = screenParts[screen];
+    return preload(scripts.start('v2/page.js', 'v2/pages/controller.js', ...part ? [`v2/pages/views/${part}.js`] : []));
+  }
+  const trackWeek = [await link('/src/track-week/track-week.css'), module(scripts.address('src/track-week/main.js'))];
 
   return async function pageHead(page, language) {
     const {screen} = page, name = page.page || screen, home = screen === 'home';
@@ -113,7 +115,7 @@ export async function createPageHead({read, scripts, files}) {
     return [
       '<meta charset="UTF-8">',
       ...early[screen] || [],
-      ...preloads[screen] || [],
+      ...preloads(page),
       ...home ? homeStartup : [],
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
       searchData(page, language),
@@ -132,12 +134,12 @@ export async function createPageHead({read, scripts, files}) {
       '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
       ...await Promise.all(sheets.map(link)),
       `<script src="${scripts.legal}" defer></script>`,
-      module(scripts['site-appearance']),
-      module(scripts.home),
-      ...sidebars ? [module(scripts.faq)] : [],
-      ...['moderation', 'reports', 'polls-admin'].includes(screen) ? [module(scripts['moderation-live'])] : [],
+      module(scripts.address('src/features/site-appearance/site-appearance.js')),
+      module(scripts.address(home ? 'v2/home.js' : 'v2/page.js')),
+      ...sidebars ? [module(scripts.address('src/pages/faq/faq.js'))] : [],
+      ...['moderation', 'reports', 'polls-admin'].includes(screen) ? [module(scripts.address('v2/pages/moderation/moderation-live.js'))] : [],
       ...home || screen === 'servers' ? trackWeek : [],
-      ...['moderation', 'reports'].includes(screen) ? [module(scripts.judging)] : [],
+      ...['moderation', 'reports'].includes(screen) ? [module(scripts.address('src/judging/judging.js'))] : [],
       ...inlineRules[name] ? [`<style>${inlineRules[name]}</style>`] : [],
     ].join('\n');
   };

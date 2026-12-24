@@ -1,10 +1,9 @@
 // Addresses of the site: Russian pages live at the root, English ones under /en/.
-import {pageRegistry} from './page-registry.js';
+import {pageRoutes as routes} from './page-routes.js';
 
 const SITE = 'https://asgracing.ru';
-const routes = new Set(pageRegistry.map(page => page.route));
 /** Sections of earlier versions that now live inside another page. */
-export const movedRoutes = {'events/': 'hourly/championship/', 'hourly/privacy/': 'privacy/', 'hourly/cookies/': 'cookies/'};
+export const movedRoutes = {'events/': 'hourly/championship/', 'hourly/privacy/': 'privacy/', 'hourly/cookies/': 'cookies/', 'documents/read/': 'documents/'};
 /** Separate pages with one address for both languages. */
 export const isSeparatePage = path => /^(asg-lab|account\/asg-lab|portal-ops\/asg-lab|hourly\/team)\//.test(path);
 
@@ -38,13 +37,15 @@ export function localHref(href, language, page = location) {
   return siteHref(movedRoutes[path] || path, language) + url.search + url.hash;
 }
 
-/** Old addresses of one news item or one race, /news/?slug=… and /races/?race_id=…; null for all others. */
+// Addresses that earlier named one item in the query: /news/?slug=…, /races/?race_id=…, /documents/?id=privacy.
+const itemKeys = {'news/': ['slug', 'news/article/'], 'races/': ['race_id', 'race/'], 'documents/': ['id']};
+/** The page of that item; null when the address is right. */
 export function entityHref(page = location, language = 'ru') {
-  const url = new URL(page.href);
-  const [route, key] = {'news/': ['news/article/', 'slug'], 'races/': ['race/', 'race_id']}[screenPath(url.pathname)] || [];
+  const url = new URL(page.href), [key, route] = itemKeys[screenPath(url.pathname)] || [];
   const id = key && url.searchParams.get(key);
   if (!id) return null;
-  url.searchParams.set('id', id);
   for (const name of [key, 'lang']) url.searchParams.delete(name);
-  return siteHref(route, language) + url.search + url.hash;
+  if (route) url.searchParams.set('id', id);
+  else if (!routes.has(id + '/')) return null;
+  return siteHref(route || id + '/', language) + url.search + url.hash;
 }

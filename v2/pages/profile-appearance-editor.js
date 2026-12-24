@@ -1,4 +1,4 @@
-import {createHttpClient} from '/src/shared/http-client.js';
+import {createHttpClient} from '../../src/shared/http-client.js';
 import {
   APPEARANCE_URL, COVERS, LAYERS, PRESETS, PREVIEW_EVENT, SAVED_EVENT, normalizeEffect,
 } from './profile-effects.js';

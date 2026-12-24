@@ -4,10 +4,10 @@ import {createHash} from 'node:crypto';
 import {copyFile, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {dirname, extname, resolve} from 'node:path';
 import {externalPages, pageRegistry} from '../v2/page-registry.js';
-import './build-membership-demo.mjs';
 import {buildPages} from './build-pages.mjs';
+import {buildProfileSample} from './build-profile-sample.mjs';
 import {buildScripts} from './build-scripts.mjs';
-import {createTextModules} from './build-texts.mjs';
+import {createTextModules, readTexts} from './build-texts.mjs';
 import {dist, root} from './dist-paths.mjs';
 import {redirects} from './root-redirects.mjs';
 import {createStaticFiles} from './static-files.mjs';
@@ -26,7 +26,9 @@ const broadcastFolder = 'overlay';
 const separatePages = ['account/asg-lab', 'asg-lab', 'hourly/team', 'portal-ops/asg-lab'];
 
 const sha256 = content => createHash('sha256').update(content).digest('hex');
-const read = async path => (await readFile(resolve(root, path), 'utf8')).replace(/\r\n/g, '\n');
+/** Files that the build makes itself: path → text. */
+const made = new Map();
+const read = async path => made.get(path) ?? (await readFile(resolve(root, path), 'utf8')).replace(/\r\n/g, '\n');
 
 async function emit(path, content) {
   const target = resolve(dist, path);
@@ -64,16 +66,11 @@ const movedPage = target => `<!doctype html><html lang="${target.startsWith('/en
 
 // Scripts and styles of a separate page also get addresses with a content hash.
 async function buildSeparatePages({scripts, files}) {
-  const entries = {
-    'account/asg-lab/app.js': scripts['asg-lab'],
-    'hourly/team/app.js': scripts['team-entry'],
-    'src/features/site-appearance/site-appearance.js': scripts['site-appearance'],
-  };
   for (const folder of separatePages) {
     let html = await read(folder + '/index.html');
     for (const [tag, start, address] of html.matchAll(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)[^"]*)"/g)) {
       const path = new URL(address, `${origin}/${folder}/`).pathname.slice(1);
-      const built = path.endsWith('.css') ? await files.style('/' + path) : entries[path];
+      const built = path.endsWith('.css') ? await files.style('/' + path) : scripts.separate.get(path);
       if (!built) throw Error(`Unknown script in ${folder}: ${address}`);
       html = html.replace(tag, `${start}${built}"`);
     }
@@ -112,9 +109,11 @@ async function writeMetadata() {
 
 await rm(dist, {recursive: true, force: true});
 await copyPublicFiles();
+for (const [path, text] of await createTextModules(read)) made.set(path, text);
+for (const [path, text] of Object.entries(await buildProfileSample(read))) made.set(path, text);
 const files = createStaticFiles({read, emit});
-const scripts = await buildScripts({root, read, emit, files, texts: await createTextModules(read)});
-await buildPages({read, emit, scripts, files});
+const scripts = await buildScripts({root, read, emit, files});
+await buildPages({read, emit, scripts, files, information: await readTexts(read)});
 await buildSeparatePages({scripts, files});
 await writeServicePages();
 await writeMetadata();

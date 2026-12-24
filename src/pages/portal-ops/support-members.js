@@ -1,4 +1,4 @@
-import {formatMoscowDateTime} from '/src/shared/time.js';
+import {formatMoscowDateTime} from '../../shared/time.js';
 
 const BASE = '/v1/portal-ops/support-members';
 const LEVELS = {supporter:'Supporter', vip:'VIP', pro:'PRO'};

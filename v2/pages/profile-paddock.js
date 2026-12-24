@@ -1,4 +1,4 @@
-import {createHttpClient} from '/src/shared/http-client.js';
+import {createHttpClient} from '../../src/shared/http-client.js';
 import {APPEARANCE_URL,SAVED_EVENT,normalizeEffect} from './profile-effects.js';
 import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js';
 import {passProfile} from './profile-racing-pass.js';

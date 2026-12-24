@@ -1,4 +1,4 @@
-import {createTopGuideController} from '/src/pages/home/top-guide.js';
+import {createTopGuideController} from '../src/pages/home/top-guide.js';
 export function createGuide({$,copy}){
   const cleanups=[],lifecycle={listen(target,event,handler,options){target.addEventListener(event,handler,options);cleanups.push(()=>target.removeEventListener(event,handler,options))},add(fn){cleanups.push(fn)},timer(id,clear){cleanups.push(()=>clear(id))}};
   let lastTarget=null;

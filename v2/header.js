@@ -1,4 +1,3 @@
-import {driverRank} from '../src/data/sport/driver.js';
 import {isNewsRead,readAllNews,readInvitation,readNews,unreadNews} from '../src/data/news.js';
 import {changeDiscord,retrySignIn,signInUrl,signOut} from '../src/data/session.js';
 import {discordActions} from '../src/ui/discord-actions.js';
@@ -20,7 +19,7 @@ export function createHeader({$,esc,text,number,rating,driverHref,privacy,newsHr
     if(inbox){inbox.update(auth,host);return}
     if(!auth?.authenticated||inboxLoading)return;
     inboxLoading=true;
-    import('/src/features/auth/personal-notifications.js').then(({createPersonalNotifications})=>{
+    import('../src/features/auth/personal-notifications.js').then(({createPersonalNotifications})=>{
       inbox=createPersonalNotifications({documentRef:document,windowRef:window,fetchImpl:globalThis.fetch,authBaseUrl:'https://auth.asgracing.ru',buttonRef:bell,newsProvider:()=>{
         const lang=document.documentElement.lang,title=value=>typeof value==='string'?value:value?.[lang]||value?.ru||value?.en||'';
         return {unread:unreadNews(),markAll:readAllNews,items:(currentModel?.news||[]).map(item=>({title:title(item.title),summary:title(item.summary),at:item.published_at||item.date,href:newsHref(item),read:isNewsRead(item),mark:()=>readNews(item)}))};
@@ -30,7 +29,7 @@ export function createHeader({$,esc,text,number,rating,driverHref,privacy,newsHr
   function place(panel,anchor){const rect=anchor.getBoundingClientRect(),width=Math.min(350,innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(innerWidth-width-12,rect.right-width))+'px';panel.style.top=Math.max(12,Math.min(innerHeight-panel.getBoundingClientRect().height-12,rect.bottom+9))+'px'}
   function close(id){const panel=$(id);if(panel.matches(':popover-open'))panel.hidePopover();$(id.replace('-popover','-trigger'))?.setAttribute('aria-expanded','false')}
   function open(id,anchor){mobileNavigation.close();const panel=$(id),wasOpen=panel.matches(':popover-open');for(const key of ['profile-popover','notification-popover'])close(key);if(wasOpen)return;panel.showPopover();anchor.setAttribute('aria-expanded','true');place(panel,anchor);panel.querySelector('button').focus({preventScroll:true})}
-  trigger.onclick=()=>{open('profile-popover',trigger);if(auth?.authenticated&&auth.driver?.publicId&&$('profile-popover').matches(':popover-open')){const id=auth.driver.publicId,ticket=++rankTicket;rankResult={status:'loading'};authContent();driverRank(id).then(result=>{if(ticket===rankTicket&&auth?.driver?.publicId===id){rankResult=result;authContent();}});}};bell.onclick=()=>open('notification-popover',bell);
+  trigger.onclick=()=>{open('profile-popover',trigger);if(auth?.authenticated&&auth.driver?.publicId&&$('profile-popover').matches(':popover-open')){const id=auth.driver.publicId,ticket=++rankTicket;rankResult={status:'loading'};authContent();import('../src/data/sport/driver.js').then(({driverRank})=>driverRank(id)).catch(()=>({status:'unavailable',rank:null})).then(result=>{if(ticket===rankTicket&&auth?.driver?.publicId===id){rankResult=result;authContent();}});}};bell.onclick=()=>open('notification-popover',bell);
   function authContent(){
     const content=$('profile-popover-content');
     if(!auth?.authenticated){

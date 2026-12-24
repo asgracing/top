@@ -1,5 +1,5 @@
 import markup from './control-content.js';
-import {normalizeAuthPayload,withRatings} from '/src/features/auth/auth-model.js';
+import {normalizeAuthPayload,withRatings} from '../../src/features/auth/auth-model.js';
 import {changeDiscord} from '../../src/data/session.js';
 import {discordActions} from '../../src/ui/discord-actions.js';
 import {siteHref,localHref} from '../site-routing.js';
@@ -7,9 +7,6 @@ import {siteHref,localHref} from '../site-routing.js';
 // Approved control-page composition over the existing authenticated controllers.
 // There are no preview identities, sample queues, or alternative API contracts.
 export async function startControlPage({view,screen,text,esc,language,subscribe,showDialog}) {
-  document.body.dataset.prototypePage=screen;
-  document.querySelector('.dashboard').classList.add('page-wide');
-  document.querySelectorAll('.dashboard>aside').forEach(node=>node.hidden=true);
   const names={account:text('Личный кабинет','My account'),settings:text('Настройки профиля','Profile settings'),moderation:text('Модерация','Moderation'),ops:'Portal Operations'};
   const paths={account:'account/',settings:'account/settings/',moderation:'moderation/',ops:'portal-ops/'};
   const panel=(title,body='')=>`<section class="panel"><div class="panel-head"><h2>${esc(title)}</h2></div><div class="control-panel-body">${body}</div></section>`;
@@ -54,7 +51,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   const desc=screen==='settings'?text('Титул пилота, уникальный гоночный номер и отображение виджета.','Driver title, unique race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок на гоночные номера.','Bans, strikes and race-number requests.'):text('Клубы, команды и будущие часовые события.','Clubs, teams and upcoming hourly events.');
 
   if(screen==='settings'){
-    const {mountAccountWorkspace}=await import('/src/pages/account/account.js');
+    const {mountAccountWorkspace}=await import('../../src/pages/account/account.js');
     document.body.dataset.accountPage='settings';
     root.innerHTML='<div id="account-content" class="v2-account"></div>';
     function decorate(nativeRoot,auth){
@@ -135,7 +132,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         const numbersOpen=button.dataset.modView==='numbers';sanctionCard.hidden=numbersOpen;numberCard.hidden=!numbersOpen;
         tabRow.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
       });
-      const {mountModerationWorkspace}=await import('/src/pages/moderation/moderation-page.js');
+      const {mountModerationWorkspace}=await import('../../src/pages/moderation/moderation-page.js');
       workspace=mountModerationWorkspace({confirmAction});
       const status=root.querySelector('#v2-moderation-status');
       const journal=root.querySelector('#v2-moderation-log');let lastMessage='';
@@ -187,7 +184,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         }).observe(list,{childList:true});
       }
       localizeOps();
-      const {mountPortalOpsWorkspace}=await import('/src/pages/portal-ops/portal-ops-page.js');
+      const {mountPortalOpsWorkspace}=await import('../../src/pages/portal-ops/portal-ops-page.js');
       workspace=mountPortalOpsWorkspace({confirmAction});
       root.querySelector('[data-panel="hourly"]').click();
       const journal=makePanel(text('Журнал операций','Operation log'));journal.hidden=true;

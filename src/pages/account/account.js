@@ -18,7 +18,7 @@ import {
 import { createDeliveryStatus, followCommand } from "./clubs-teams-delivery.js";
 import { MANAGE_COPY, mountManageTab, renderManagePanel } from "./clubs-teams-manage.js";
 import { membershipActionId } from "../../features/auth/clubs-teams-auth-model.js";
-import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js";
+import {inspectLogoFile, LogoUploadError, normalizeAssetResponse} from "./logo-upload-model.js";
 import { mountDriverOverlayManager } from "../../../account/driver-overlay.js";
 import { mountRaceNumberPicker } from "./race-number-picker.js";
 import { renderRaceNumberValidity, ensureRaceNumberValidityStyle } from "../../shared/race-number-validity.js";
@@ -1443,7 +1443,7 @@ async function runAction(button, action, successText, requestedNumber) {
     const intent = button.dataset.numberOperation || crypto.randomUUID();
     button.dataset.numberOperation = intent;
     const result = await action(intent);
-    const { readNumberOutcome } = await import("/src/shared/race-number-authority.js");
+    const { readNumberOutcome } = await import("../../shared/race-number-authority.js");
     const receipt = await readNumberOutcome(result?.number_operation, async id => {
       const response = await fetch(`${AUTH_BASE_URL}/v1/race-number-operations/${encodeURIComponent(id)}`,
         { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(3500) });

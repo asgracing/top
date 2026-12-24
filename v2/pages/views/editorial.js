@@ -1,11 +1,11 @@
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
+import {renderPagination} from '../pagination.js';
 // Approved R20 news/article/community layout with existing public data/actions.
-import {prepareNews,localizedEditorial,editorialImage,editorialHref} from '../editorial-model.js?v=20261007v2pages10';
-import {sortCommunityPosts} from '/src/pages/community/feed-model.js';
-import {renderCommunityTextBlocks} from '/src/pages/community/post-view.js';
-import {getCommunityPostKey} from '/src/pages/community/feed-model.js';
-import {loadNewsReadState} from '/news-read-state.js';
-import {formatMoscowDate} from '/src/shared/time.js';
+import {prepareNews,localizedEditorial,editorialImage,editorialHref} from '../editorial-model.js';
+import {sortCommunityPosts} from '../../../src/pages/community/feed-model.js';
+import {renderCommunityTextBlocks} from '../../../src/pages/community/post-view.js';
+import {getCommunityPostKey} from '../../../src/pages/community/feed-model.js';
+import {loadNewsReadState} from '../../../news-read-state.js';
+import {formatMoscowDate} from '../../../src/shared/time.js';
 export function createEditorialViews(api){
  const {raw,state,tx,label,section,metric,route,pageDriver,time,language}=api;
  const titles={news:()=>tx('Новости','News'),article:()=>tx('Новость','Article'),community:()=>tx('Сообщество','Community'),catalog:()=>tx('Клубы и команды','Clubs & teams'),instructions:()=>tx('Как играть','How to join'),championship:()=>tx('Чемпионат','Championship')};
@@ -27,7 +27,7 @@ export function createEditorialViews(api){
    if(block?.type==='link'){const href=editorialHref(block.href,language,route);return href?`<p><a class="button" href="${label(href)}"${new URL(href,location.origin).hash==='#rules'?' data-modal="rules"':''} rel="noopener noreferrer">${label(block.label)} ↗</a></p>`:`<p>${label(block.label)}</p>`;}
    return '';
  }).join('');}
- function reaction(id){const s=raw.likes?.states[id]||{loading:true};return `<div class="site-post-actions" data-reaction="${label(id)}"><button class="button" type="button" data-site-like="${label(id)}" aria-pressed="${Boolean(s.already_liked)}"${raw.likes?.readonly||s.loading||s.failed||s.already_liked?' disabled':''}>${s.already_liked?'♥':'♡'} ${s.already_liked?tx('Уже нравится','Liked'):tx('Нравится','Like')} · ${s.loading?'…':s.failed?'—':s.likes??'—'}</button><small role="status">${s.failed?`${tx('Лайки недоступны','Likes unavailable')} <button class="text-link" type="button" data-likes-retry>${tx('Повторить','Retry')}</button>`:`${raw.likes?.readonly?tx('Лайки доступны на основном домене.','Likes are available on the main domain.'):tx('Для реакций используется ID браузера.','Reactions use a browser ID.')} <a href="${route('document','privacy')}">${tx('Подробнее','Details')}</a>`}</small></div>`;}
+ function reaction(id){const s=raw.likes?.states[id]||{loading:true};return `<div class="site-post-actions" data-reaction="${label(id)}"><button class="button" type="button" data-site-like="${label(id)}" aria-pressed="${Boolean(s.already_liked)}"${raw.likes?.readonly||s.loading||s.failed||s.already_liked?' disabled':''}>${s.already_liked?'♥':'♡'} ${s.already_liked?tx('Уже нравится','Liked'):tx('Нравится','Like')} · ${s.loading?'…':s.failed?'—':s.likes??'—'}</button><small role="status">${s.failed?`${tx('Лайки недоступны','Likes unavailable')} <button class="text-link" type="button" data-likes-retry>${tx('Повторить','Retry')}</button>`:`${raw.likes?.readonly?tx('Лайки доступны на основном домене.','Likes are available on the main domain.'):tx('Для реакций используется ID браузера.','Reactions use a browser ID.')} <a href="${route('privacy')}">${tx('Подробнее','Details')}</a>`}</small></div>`;}
   function newsContent() {
    const all=news().filter(n=>(!state.newsKind||n.kind===state.newsKind)&&`${n.title} ${n.summary}`.toLowerCase().includes(state.newsQuery.toLowerCase()));state.newsPage=Math.max(1,Math.min(state.newsPage,Math.ceil(all.length/6)||1));
    return (all.length?`<div class="site-news-grid">${all.slice((state.newsPage-1)*6,state.newsPage*6).map(n=>`<article class="site-news-card">${n.thumbnail_url?`<a class="site-news-cover" href="${route('article',n.slug)}"><img src="${label(n.thumbnail_url)}" alt="${label(n.image_alt || '')}" loading="lazy"></a>`:''}<div><div class="site-news-meta"><time>${time(n.published_at)}</time><span>${n.is_pinned?tx('Закреплено','Pinned'):label(n.kind || '')}</span></div><h2><a href="${route('article',n.slug)}">${label(n.title)}</a></h2><p>${label(n.summary)}</p><a class="text-link" href="${route('article',n.slug)}">${isRead(n.id)?tx('Прочитано','Read'):tx('Читать','Read more')} ↗</a></div></article>`).join('')}</div>`:empty())+paginate('news',state.newsPage,all.length,6);

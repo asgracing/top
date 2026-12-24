@@ -1,4 +1,4 @@
-import { passCard } from "/v2/pages/profile-racing-pass.js";
+import { passCard } from "../pages/profile-racing-pass.js";
 
 // Fictional promotional profile. No account, avatar or public driver identifier.
 export const demoDriver = {

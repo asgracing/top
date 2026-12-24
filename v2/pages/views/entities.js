@@ -1,10 +1,9 @@
-import {eloAttributes} from '/src/ui/elo-rank.js';
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {trackScenes} from '/src/shared/track-scenes.js';
-import {carThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {eloAttributes} from '../../../src/ui/elo-rank.js';
+import {renderPagination} from '../pagination.js';
+import {trackScenes} from '../../../src/shared/track-scenes.js';
 // Approved R20 club/team layout with validated public snapshot data.
-import {nameInitials} from '../entity-thumbnails.js?v=20261008thumbs1';
-import {filterCatalogEntries} from '/src/pages/clubs-teams/catalog-model.js';
+import {nameInitials} from '../entity-thumbnails.js';
+import {filterCatalogEntries} from '../../../src/pages/clubs-teams/catalog-model.js';
 export function createEntityViews(api) {
  const {raw,state,tx,label,section,metric,num,decimal,route,pageDriver,raceRating,trackName,safeTrack,time,eloCategory,eloNumber,viewer}=api;
  const data={entities:raw.entities,rankings:raw.club_rankings,entity_details:raw.entity_details};

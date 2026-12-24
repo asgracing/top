@@ -1,5 +1,3 @@
-import { trackScenes } from "../../shared/track-scenes.js";
-
 const TRACK_BACKGROUND_FILES = Object.freeze({
   barcelona: "barcelona.jpg",
   brands_hatch: "brands_hatch.jpg",
@@ -73,8 +71,6 @@ export const TRACK_BACKGROUND_CAROUSEL_FILES = Object.freeze([
   "zolder.jpg"
 ]);
 
-const LAST_TRACK_BACKGROUND_STORAGE_KEY = "asgLastTrackBackground";
-
 export function normalizeTrackBackgroundCode(value) {
   return String(value || "")
     .trim()
@@ -101,29 +97,4 @@ export function selectRandomTrackBackgroundFile(random = Math.random, previousFi
     : 0;
   const index = Math.floor(normalizedValue * candidates.length);
   return candidates[index];
-}
-
-export function applyRandomTrackBackground(documentRef, storage = globalThis.sessionStorage, random = Math.random) {
-  const body = documentRef?.body;
-  if (!body) return null;
-
-  let previousFile = "";
-  try {
-    previousFile = storage?.getItem(LAST_TRACK_BACKGROUND_STORAGE_KEY) || "";
-  } catch (error) {
-    // A random background should still work when session storage is unavailable.
-  }
-
-  const selectedFile = selectRandomTrackBackgroundFile(random, previousFile);
-  const selectedUrl = trackScenes.background(selectedFile, 0, random);
-  body.style.setProperty("--page-track-background", `url("${selectedUrl}")`);
-  body.dataset.pageTrackBackground = selectedFile;
-
-  try {
-    storage?.setItem(LAST_TRACK_BACKGROUND_STORAGE_KEY, selectedFile);
-  } catch (error) {
-    // Keep the selected runtime background even if persistence is unavailable.
-  }
-
-  return selectedFile;
 }

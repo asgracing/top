@@ -1,9 +1,9 @@
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {trackScenes} from '/src/shared/track-scenes.js';
-import {carThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {renderPagination} from '../pagination.js';
+import {trackScenes} from '../../../src/shared/track-scenes.js';
+import {carThumbnailAttributes} from '../../../src/shared/image-thumbnails.js';
 // Approved R24 car presentation. Published data and actions are injected.
-import {processCars, CARS_COLUMNS} from '/src/pages/cars/model.js';
-import {sortTableRows} from '/src/shared/table-model.js';
+import {processCars, CARS_COLUMNS} from '../../../src/pages/cars/model.js';
+import {sortTableRows} from '../../../src/shared/table-model.js';
 export function createCarsViews(api) {
  const {raw,state,tx,label,section,metric,num,decimal,route,pageDriver,trackName,time,language}=api;
  const snapshot={get cars(){return (raw.cars || []).map(c=>({...c,best_lap:null,best_lap_ms:null,best_lap_track:null,best_lap_public_id:null,best_lap_driver:null,...raw.carLaps?.get(c.car_model_id)}));}};

@@ -1,6 +1,6 @@
-import {mountAccountWorkspace,loadApprovedEntityProfile} from '/src/pages/account/account.js';
-import {normalizeAuthPayload,withRatings} from '/src/features/auth/auth-model.js';
-import {createHttpClient} from '/src/shared/http-client.js';
+import {mountAccountWorkspace,loadApprovedEntityProfile} from '../../src/pages/account/account.js';
+import {normalizeAuthPayload,withRatings} from '../../src/features/auth/auth-model.js';
+import {createHttpClient} from '../../src/shared/http-client.js';
 import {changeDiscord,retrySignIn} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
 import {siteHref,localHref} from '../site-routing.js';
@@ -9,9 +9,6 @@ import {mountAccountSupport} from './account-support.js';
 // Presentation only: normalized Steam identity and the existing account commands.
 export function startAccountPage({view,text,esc,rating,language,subscribe,showDialog}) {
   document.body.dataset.accountPage='overview';
-  document.body.dataset.prototypePage='account';
-  document.querySelector('.dashboard').classList.add('page-wide');
-  document.querySelectorAll('.dashboard>aside').forEach(n=>n.hidden=true);
   view.innerHTML=`<div class="page-breadcrumb"><a href="${siteHref('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Личный кабинет','My account')}</b></div><div id="account-content" class="v2-account"><section class="panel page-panel"><p role="status">${text('Загрузка аккаунта…','Loading account…')}</p></section></div>`;
   const root=document.getElementById('account-content'),client=createHttpClient({fetchImpl:globalThis.fetch,defaultTimeoutMs:8000});
   let authKey='',currentAuth=null,confirmation=false,refreshPending=null;
