@@ -54,17 +54,6 @@ async function read(route, params, request = globalThis.fetch, signal) {
   return payload;
 }
 
-export async function liveRanking(kind, page, track, {query = '', sort = '', direction = 1, signal} = {}) {
-  if (!publicStatsEnabled() || !['leaderboard', 'safety', 'bestlaps'].includes(kind)) return null;
-  const params = {page, limit: 10};
-  if (kind === 'bestlaps') params.track = track;
-  else params.kind = kind;
-  const search = query.normalize('NFKC').trim().replace(/\s+/gu, ' ');
-  if ([...search].length > 100 || PRIVATE_QUERY.test(search)) throw invalidQuery();
-  if (typeof window.stand?.ranking !== 'function') throw Error('Sport V3 unavailable');
-  return window.stand.ranking(kind, page, track, {query, sort, direction, signal});
-}
-
 export async function liveBestlapTracks({request = globalThis.fetch, signal, revision} = {}) {
   if (!publicStatsEnabled()) return null;
   const result = await read('tracks', {page: 1, limit: 100, ...(revision?{revision}:{})}, request, signal);

@@ -31,7 +31,8 @@ function resolveReference(owner, rawReference) {
 }
 function check(owner, reference) {
   const path = resolveReference(owner, reference);
-  if (!path) return;
+  // The telemetry section is a site of its own on the same address, released separately.
+  if (!path || path.startsWith('telemetry/')) return;
   const key = `${owner} -> ${path}`;
   if (checked.has(key)) return;
   checked.add(key);

@@ -96,3 +96,6 @@ body[data-v2] .project-summary .bar-track { height:100%; margin:0; }
   .project-summary .membership-chart .chart { min-height:105px; }
   .project-goal { margin-top:2px; }
 }
+.project-summary .project-donations { position:relative; }
+.project-donations>.all-donations { position:absolute; top:0; right:0; padding:0; background:none; border:0; height:16px; z-index:1; }
+.all-donations { display:inline-flex!important; visibility:visible!important; opacity:1!important; align-items:center; margin-left:auto; color:#90e6d1!important; white-space:nowrap; font-size:11px!important; min-width:max-content; cursor:pointer; }

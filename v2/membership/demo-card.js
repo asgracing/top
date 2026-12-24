@@ -3,7 +3,7 @@ import { passCard } from "/v2/pages/profile-racing-pass.js";
 // Fictional promotional profile. No account, avatar or public driver identifier.
 export const demoDriver = {
   driver: "Apex Driver", teamName: "Demo Racing Team", race_number: 27,
-  elo: 1280, elo_category_id: 2, safety_rating: 8.42,
+  elo: 2680, safety_rating: 8.42,
   races: 84, wins: 12, podiums: 31, points: 1840
 };
 export const demoCard = renderDemoCard();

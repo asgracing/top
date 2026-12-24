@@ -3,6 +3,7 @@ import {markup} from './support-template.js';
 import {renderDemoCard} from './demo-card.js';
 import {useStyles} from './styles.js';
 import {subscriptionBadge} from './badges.js';
+import {holdAtSection,telemetrySection,trackWeekSection,votesOfPlan} from '../../src/features/support/sections.js';
 
 export function mountSupportMarketing(view,{language,text}) {
   const demoCard=renderDemoCard(language);
@@ -25,6 +26,13 @@ export function mountSupportMarketing(view,{language,text}) {
     badges.append(row);
   }
   content.querySelector('.support-hero').append(badges);
+  for(const tier of ['supporter','vip','pro']){
+    const votes=document.createElement('li');
+    votes.textContent=votesOfPlan(tier);
+    content.querySelector('.plan.'+tier+' ul').append(votes);
+  }
+  content.querySelector('.paddock-section').before(telemetrySection());
+  content.querySelector('.plans-section').before(trackWeekSection());
   view.replaceChildren(crumb,content);
   const live=document.createElement('div');live.className='native-support-live section';live.append(listing,funding);
   content.querySelector('#questions').before(live);
@@ -64,5 +72,6 @@ export function mountSupportMarketing(view,{language,text}) {
     host.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     const demo=await loadDemo();demo?.open(button.dataset.demo);
   });
+  holdAtSection(content);
   window.addEventListener('pagehide',event=>{if(!event.persisted){observer.disconnect();reveal.disconnect();instance?.destroy();}});
 }

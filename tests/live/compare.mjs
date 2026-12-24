@@ -18,6 +18,9 @@ const browser = await launch();
 let different = 0;
 
 // Clocks run on, and the photo behind a page is drawn by lot.
+// A name that was changed on purpose: SAME="a.tgNav=a|button.old=button.new".
+const renamed = (process.env.SAME || '').split('|').filter(Boolean).map(pair => pair.split('='));
+const rename = row => renamed.reduce((text, [from, to]) => text.replace(from, to), row);
 const steady = row => row.map(cell => cell.replace(/\d+:\d\d(:\d\d)?/g, '#').replace(/track-scenes\/v1\/\d+\/[\w-]+\.webp/g, 'track-scenes/any')).join(' ¦ ');
 const count = list => list.reduce((all, row) => all.set(row, (all.get(row) || 0) + 1), new Map());
 const minus = (a, b) => [...a].filter(([row, times]) => (b.get(row) || 0) < times).map(([row]) => row);
@@ -55,6 +58,7 @@ async function compare(path, again = false) {
   const old = await visit(path, {recording, ...(live ? {} : {release: earlier})});
   if (live) for (const [key, answer] of recording) if (/\.(js|css|webp|jpg|png|svg|woff2)(\?|$)/.test(key)) liveFiles.set(key, answer);
   const now = await visit(path, {recording, release});
+  old.rows = new Map([...old.rows].map(([row, times]) => [rename(row), times]));
   const gone = minus(old.rows, now.rows), added = minus(now.rows, old.rows);
   const errors = now.errors.filter(error => !old.errors.includes(error));
   const missing = now.missing.filter(key => !old.missing.includes(key));

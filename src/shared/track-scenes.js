@@ -1,4 +1,5 @@
 // Track pictures by track, time of day and weather. Chosen here, drawn by the pages.
+import {weatherScene} from '../features/weather/forecast.js';
 import {resolveTrackBackgroundFile} from '../features/server-status/track-background.js';
 
 export function createTrackScenes(resolveFile, forecast, browser) {
@@ -142,7 +143,7 @@ export function createTrackScenes(resolveFile, forecast, browser) {
 
 const browser = typeof window === 'undefined' ? {} : window;
 export const trackScenes = createTrackScenes(resolveTrackBackgroundFile,
-  row => browser.stand?.weatherLink?.scene?.(row), browser);
+  weatherScene, browser);
 
 // The rules must stay after the page styles, so they are added last, as on the live site.
 const sceneCss = `/* Keep the small calendar labels above a decorative, lazy-loaded thumbnail. */

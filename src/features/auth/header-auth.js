@@ -167,6 +167,17 @@ export function safeDiscordAuthorizationUrl(value) {
   }
 }
 
+// The sign-in service knows who the pilot is; the place and the ratings come from the sport data.
+export async function withRatings(payload) {
+  const id = payload?.linked && payload.driver?.public_id;
+  if (!/^drv_[a-f0-9]{12}$/.test(id || "")) return payload;
+  const summary = await fetch(`/v3/api/profile/${id}/summary`, { credentials: "omit", signal: AbortSignal.timeout(3500) })
+    .then(response => response.ok ? response.json() : null).catch(() => null);
+  if (summary?.public_id !== id) return payload;
+  const { rank, elo, sr } = summary;
+  return { ...payload, driver: { ...payload.driver, rank, elo, sr, sr_category: null } };
+}
+
 export function normalizeAuthPayload(payload) {
   if (!payload || payload.authenticated !== true) return { authenticated: false };
   const rawDriver = payload.linked === true && objectValue(payload.driver)
@@ -600,7 +611,7 @@ export function createAuthHeaderController({
         signal: requestController.signal,
         retries: 1
       });
-      const auth = normalizeAuthPayload(payload);
+      const auth = normalizeAuthPayload(await withRatings(payload));
       if (!destroyed) {
         state = { status: "ready", auth, message: "" };
         render();

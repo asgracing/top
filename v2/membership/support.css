@@ -850,3 +850,44 @@
 #support-content .paddock-section>.button{margin-top:18px}
 @media(max-width:1100px){#support-content .paddock-tools{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){#support-content .paddock-tools{grid-template-columns:1fr}}
+
+/* Telemetry: what every level adds */
+#support-content #telemetry { scroll-margin-top:12px; padding-block:34px!important; }
+#telemetry .section-intro>p { max-width:530px!important; }
+#telemetry .telemetry-cards article h3 { margin-bottom:10px!important; }
+.telemetry-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0; }
+.telemetry-cards article { border:1px solid #415261; border-top:3px solid var(--accent); background:linear-gradient(150deg,#18232f,#10161f); border-radius:7px; overflow:hidden; display:flex; flex-direction:column; }
+.telemetry-cards button { position:relative; cursor:zoom-in; border:none; width:100%; display:block; padding:0; background:#0a0e13; }
+.telemetry-cards img { display:block; width:100%; aspect-ratio:1.9; object-fit:contain; }
+.telemetry-cards button span { position:absolute; right:7px; bottom:7px; color:#fff; background:#192432eb; border:1px solid #738596; border-radius:4px; padding:3px 8px; }
+.telemetry-cards article>div { padding:18px; }
+.telemetry-cards article b { color:var(--accent); font-size:13px; letter-spacing:.1em; text-transform:uppercase; }
+.telemetry-cards article h3 { font-size:clamp(19px,1.45vw,26px); line-height:1.12; margin:9px 0; }
+.telemetry-cards article p { line-height:1.45; font-size:15px; color:#c6d3df; margin:0; }
+.telemetry-zoom { width:min(96vw,1380px); padding:10px; border-radius:8px; background:#0d151e; border:1px solid #475b72; color:#fff; }
+.telemetry-zoom::backdrop { background:#000d; }
+.telemetry-zoom button { display:block; margin:0 0 8px auto; background:#243549; color:#fff; border:0; border-radius:4px; cursor:pointer; padding:9px 14px; }
+.telemetry-zoom img { display:block; width:100%; max-height:78dvh; object-fit:contain; }
+@media(max-width:900px) {
+  .telemetry-cards { grid-template-columns:1fr; }
+}
+
+/* Votes for the "Track of the week" */
+#support-content #track-week { scroll-margin-top:12px; }
+#support-content #track-week .track-votes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+#support-content #track-week .track-votes article { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; min-height:270px; padding:24px; border:1px solid #415261; border-top:3px solid var(--accent); border-radius:8px; background:#101922; }
+#support-content #track-week .track-votes img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; }
+#support-content #track-week .track-votes article::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#08111acc 0,#08111a40 34%,#08111aeb 78%),linear-gradient(90deg,#08111a99,#08111a00 70%); }
+#support-content #track-week .track-votes h3 { margin:0 0 auto; font-size:22px; line-height:1.2; color:var(--accent); }
+#support-content #track-week .track-votes p { margin:0; font-size:15px; line-height:1.45; color:#dbe5ee; }
+#support-content #track-week .track-votes .track-votes-count { margin-bottom:6px; font-size:24px; font-weight:700; line-height:1; color:#fff; }
+#support-content #track-week .track-votes b { margin-right:4px; font-size:64px; line-height:1; color:#fff; }
+#support-content #track-week .track-votes-foot { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:22px; }
+#support-content #track-week .track-votes-foot p { max-width:760px; margin:0; font-size:14px; line-height:1.5; color:#a9bac9; }
+#support-content #track-week .track-votes-foot .button { flex:none; }
+@media(max-width:800px) {
+  #support-content #track-week .track-votes { grid-template-columns:1fr; gap:14px; }
+  #support-content #track-week .track-votes article { min-height:210px; padding:20px; }
+  #support-content #track-week .track-votes-foot { flex-direction:column; align-items:stretch; gap:16px; }
+  #support-content #track-week .track-votes-foot .button { text-align:center; justify-content:center; }
+}

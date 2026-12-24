@@ -12,10 +12,8 @@ const entries = {
   'faq': 'src/pages/faq/faq.js',
   'track-week': 'src/track-week/main.js',
   'moderation-live': 'v2/pages/moderation/moderation-live.js',
-  'judging': 'src/v3/judging/judging.js',
+  'judging': 'src/judging/judging.js',
 };
-// sport.js is one classic script made of independent parts; the order is the order of execution.
-const sportParts = ['data', 'sr-appeals', 'telemetry-laps', 'menu-and-support', 'driver-names', 'sr-review', 'track-week-votes', 'race-recordings'];
 const generated = new Set(['v2/runtime/home.js', 'v2/copy.js', 'v2/pages/control-content.js', 'v2/pages/information-content.js']);
 
 export async function buildScripts({root, outputRoot, read, emit, files}) {
@@ -59,11 +57,6 @@ export async function buildScripts({root, outputRoot, read, emit, files}) {
     pageData: containing('v2/pages/data.js'),
   });
 
-  const parts = await Promise.all(sportParts.map(name => read(`src/v3/sport/${name}.js`)));
-  const bridge = '/v2/bridge.js';
-  const sport = parts.join('');
-  if (sport.split(bridge).length !== 2) throw Error('sport.js must import the bridge once');
-  scripts.sport = await files.add('sport.js', sport.replace(bridge, scripts.bridge));
   scripts.legal = await files.script('legal.js');
   for (const [name, address] of Object.entries(scripts)) if (!address) throw Error('No compiled script: ' + name);
   return scripts;

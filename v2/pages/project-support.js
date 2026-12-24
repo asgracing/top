@@ -44,8 +44,8 @@ export function startSupportPage({view, text, esc, language}) {
     </article>`).join('')}</div>
     <section class="panel project-support-panel">
       <h2>${text('Кто поддерживает проект','Project supporters')}</h2>
-      <p class="page-help">${text('Имена и аватары видны с согласия пилотов. Счётчик включает всех активных подписчиков, связанных с ASG.',
-        'Names and avatars appear with the drivers’ consent. The totals include all active subscribers linked to ASG.')}</p>
+      <p class="page-help">${text('Учитываются активные оплаченные подписки. Пробный и ручной доступ в сумму не входят. Имена и аватары видны с согласия пилотов.',
+        'Only active paid subscriptions count. Trials and manual access are excluded. Drivers choose whether to show their name and avatar.')}</p>
       <p data-support-list-status role="status"></p>
       ${TIERS.map(tier=>`<section data-support-group="${tier.id}" hidden>
         <h3>${tier.name}</h3><ul class="project-support-list"></ul>

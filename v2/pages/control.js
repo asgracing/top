@@ -1,5 +1,5 @@
 import markup from './control-content.js';
-import {normalizeAuthPayload} from '/src/features/auth/header-auth.js';
+import {normalizeAuthPayload,withRatings} from '/src/features/auth/header-auth.js';
 import {v2Route} from '../routes.js';
 
 // Approved control-page composition over the existing authenticated controllers.
@@ -108,7 +108,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       if(refreshPending)return refreshPending;
       refreshPending=fetch('https://auth.asgracing.ru/v1/me',{credentials:'include',cache:'no-store',headers:{Accept:'application/json'}}).then(async response=>{
         if(!response.ok)throw new Error('auth_unavailable');
-        const auth=normalizeAuthPayload(await response.json());authKey=JSON.stringify(auth);currentAuth=auth;workspace.update(auth);navigate(auth);return auth;
+        const auth=normalizeAuthPayload(await withRatings(await response.json()));authKey=JSON.stringify(auth);currentAuth=auth;workspace.update(auth);navigate(auth);return auth;
       }).finally(()=>refreshPending=null);return refreshPending;
     }});
   } else {
@@ -228,6 +228,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   });
   new MutationObserver(wireLinks).observe(root,{childList:true,subtree:true});
   navigate(currentAuth);
+  void import('../../src/features/safety/appeals-workspace.js').then(({startAppeals})=>startAppeals());
 }
 
 import {scopeSiteHref,siteContext} from '../site-routing.js';

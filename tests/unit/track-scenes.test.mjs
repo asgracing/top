@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 import { createTrackScenes } from '../../src/shared/track-scenes.js'
-
 // The pictures must show the same weather as the forecast in the race calendar, so the real forecast code is used.
-const data = readFileSync(new URL('../../src/v3/sport/data.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
-const forecast = data.slice(data.indexOf('  function forecastInput13('), data.indexOf('\nreturn weatherLink\n'))
-const ctx = {document:{addEventListener() {}}, t:ru=>ru}
-vm.runInNewContext(forecast, ctx)
+import { forecastBand, forecastInput, raceRisk, simulateWeather, weatherLink, weatherScene } from '../../src/features/weather/forecast.js'
+
+globalThis.location = {pathname: '/'}
 const resolve = k => ['monza','laguna_seca','spa','monzaTG'].includes(k) ? k+'.jpg' : null
 const create = (innerWidth=1440,connection={}) =>
-  createTrackScenes(resolve,ctx.weatherLink.scene,{innerWidth,navigator:{connection}})
+  createTrackScenes(resolve,weatherScene,{innerWidth,navigator:{connection}})
 const scenes = create()
 const race = {
   track_code:'laguna_seca',
@@ -23,7 +19,7 @@ const race = {
 
 test('Laguna Seca 12% setting produces the same 47.2% band everywhere',()=>{
   const key='laguna_seca-evening-light-rain'
-  assert.match(ctx.weatherLink(race),/47,2%/)
+  assert.match(weatherLink(race),/47,2%/)
   assert.equal(scenes.key(race),key)
   for(const markup of [scenes.calendar(race),scenes.thumb(race),scenes.cover(race),scenes.cover(race,null,true)]){
     assert.ok(markup.includes(key))
@@ -36,20 +32,20 @@ test('Summary and detailed runs agree across variable, fixed and absent precipit
   for(const rain_level of [0,.01,.12,.23,.5,1]){
     for(const weather_randomness of [0,1,5]){
       const event={...race,weather:{rain_level,cloud_level:.71,weather_randomness}}
-      const input=ctx.forecastInput13(event)
-      const risk=ctx.simulateWeather13(input).at(-1).risk
-      assert.equal(ctx.raceRisk13(input),risk)
-      assert.equal(ctx.weatherLink.scene(event),ctx.forecastBand13(risk,.71))
+      const input=forecastInput(event)
+      const risk=simulateWeather(input).at(-1).risk
+      assert.equal(raceRisk(input),risk)
+      assert.equal(weatherScene(event),forecastBand(risk,.71))
     }
   }
 })
 
 test('Weather bands and ACC times are independent of local date',()=>{
-  assert.equal(ctx.forecastBand13(.249,.64),'dry')
-  assert.equal(ctx.forecastBand13(.249,.65),'overcast')
-  assert.equal(ctx.forecastBand13(.25,.9),'light-rain')
-  assert.equal(ctx.forecastBand13(.699,.8),'light-rain')
-  assert.equal(ctx.forecastBand13(.7,.9),'heavy-rain')
+  assert.equal(forecastBand(.249,.64),'dry')
+  assert.equal(forecastBand(.249,.65),'overcast')
+  assert.equal(forecastBand(.25,.9),'light-rain')
+  assert.equal(forecastBand(.699,.8),'light-rain')
+  assert.equal(forecastBand(.7,.9),'heavy-rain')
   for(const code of ['morning','day','afternoon','evening','night']){
     const event={...race,game_time:{code,hour_of_day:9}}
     assert.equal(scenes.key(event),'laguna_seca-'+(code==='day'?'afternoon':code)+'-light-rain')

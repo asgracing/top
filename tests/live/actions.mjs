@@ -151,6 +151,51 @@ const actions = {
     await page.waitForTimeout(700);
     assert.ok(writes.some(write => write.path === '/v1/portal-ops/hourly/commands' && /10/.test(write.body)), 'the change is sent');
   },
+  async 'guest: laps and sectors in the window of a race'({open}) {
+    const {page} = await open(race);
+    await page.locator('[data-page-race]').first().click();
+    const lap = page.locator('#v2-modal[open] .stand-lap').first(), laps = page.locator('#v2-modal .stand-splits');
+    await lap.click();
+    assert.match(await text(laps.first()), /\d\d\.\d{3}/);
+    await lap.click();
+    assert.equal(await laps.count(), 0);
+  },
+  async 'guest: best laps have a filter by session'({open}) {
+    const {page} = await open('/');
+    await page.locator('[data-ranking-nav=bestlaps]').first().evaluate(node => node.click());
+    await page.locator('#v2-lap-session').waitFor();
+    assert.equal(await page.locator('#v2-lap-session option').count(), 4);
+  },
+  async 'guest: breakdown of the Safety Rating in a race and in a profile'({open}) {
+    const {page} = await open(race);
+    await page.locator('[data-page-race]').first().click();
+    const protocol = page.locator('#v2-modal[open]');
+    await protocol.waitFor();
+    await protocol.locator('button.sr-episode-open').first().click();
+    assert.match(await text(page.locator('dialog.sr-breakdown[open]')), /SR/);
+    const profile = (await open(driver)).page;
+    await profile.locator('#profile-tab-sr').click();
+    assert.ok((await text(profile.locator('#profile-sr-breakdown'))).length > 60, 'the breakdown has lines');
+  },
+  async 'guest: weather forecast of a race'({open}) {
+    const {page} = await open('/hourly/');
+    await page.locator('[data-page-weather]').filter({visible: true}).first().click();
+    await page.locator('details.weather-forecast summary').filter({visible: true}).first().click();
+    await page.locator('.weather-forecast .wx-tabs button').filter({visible: true}).first().waitFor();
+  },
+  async 'guest: explanations of ELO and SR'({open}) {
+    const {page} = await open('/');
+    for (const [kind, words] of [['elo', /Бронза/], ['safety', /круг/]]) {
+      await page.locator(`#v2-intro-note a[data-modal=${kind}]`).first().evaluate(node => node.click());
+      assert.match(await text(page.locator('dialog[open]').first()), words);
+      await page.keyboard.press('Escape');
+    }
+  },
+  async 'admin: appeals of the Safety Rating'({open}) {
+    const {page} = await open('/moderation/', {admin: true});
+    await page.locator('[data-sr-nav]').filter({visible: true}).first().click();
+    await page.waitForURL('**/moderation/?tab=sr');
+  },
   async 'case: empty calendar'({open}) { await open('/hourly/', {data: 'emptyCalendar'}); await open('/', {data: 'emptyCalendar'}); },
   async 'case: servers do not answer'({open}) {
     const {page} = await open('/servers/', {data: 'serversOff'});

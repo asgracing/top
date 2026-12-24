@@ -1,3 +1,4 @@
+import {eloClass,pilotRank,rankAttributes,unknownRankAttributes} from '../../src/ui/elo-rank.js';
 export const ACCENTS=['#ff6349','#eec979','#4fd8e9','#b18aff','#ff78d3','#b5ef70'];
 const ACCENT_LABELS=[['Красный','Red'],['Золотой','Gold'],['Бирюзовый','Cyan'],['Фиолетовый','Purple'],['Розовый','Pink'],['Салатовый','Lime']];
 
@@ -28,13 +29,18 @@ const initials=profile=>String(profile.driver??'ASG').split(/\s+/).slice(0,2).ma
 
 function ratings(profile) {
   const elo=read(profile,'elo'), sr=read(profile,'safety_rating');
-  const classId=Number(profile.elo_category_id)||([1350,1250,1150,1050,950].findIndex(value=>elo>=value)+1 || 6);
+  const rank=Number.isFinite(elo)?pilotRank(elo,{pilot:profile.public_id}):null;
   const safety=sr>=5?'A':sr>=2.5?'B':'C';
   return [
-    ['ELO',score(elo),Number.isFinite(elo)?'C'+classId:'','elo-'+classId],
-    ['SR',Number.isFinite(sr)?sr.toFixed(2):'—',Number.isFinite(sr)?safety:'','sr-'+safety.toLowerCase()],
+    ['ELO',score(elo),rank?.name||'','pass-elo '+eloClass(elo),rank?rankAttributes(rank):unknownRankAttributes],
+    ['SR',Number.isFinite(sr)?sr.toFixed(2):'—',Number.isFinite(sr)?safety:'','sr-'+safety.toLowerCase(),''],
   ];
 }
+// The card takes the colour of the rank unless the pilot has chosen another one.
+const rankTone=profile=>{
+  const elo=read(profile,'elo');
+  return Number.isFinite(elo)?`--rank-tone:${pilotRank(elo,{pilot:profile.public_id}).tone};`:'';
+};
 const totals=(profile,text)=>[
   [text('Гонки','Races'),read(profile,'races')],[text('Победы','Wins'),read(profile,'wins')],
   [text('Подиумы','Podiums'),read(profile,'podiums')],[text('Очки','Points'),read(profile,'points')],
@@ -47,10 +53,10 @@ export function passCard({profile,settings,side,text,large=false,flip=false}) {
   const top=title=>`<div class="pass-top"><b>ASG <i>RACING</i></b><span>${title}</span></div>`;
   const avatar=profile.avatar?`<img src="${escape(profile.avatar)}" alt="">`:`<span class="pass-avatar" aria-hidden="true">${escape(initials(profile))}</span>`;
   const raceNumber='#'+(profile.race_number??'—');
-  return `<div class="racing-pass${large?' pass-large':''}" data-card-style="${settings.pass_style}"${settings.pass_accent?` style="--pass-accent:${settings.pass_accent}"`:''}>
+  return `<div class="racing-pass${large?' pass-large':''}" data-card-style="${settings.pass_style}" style="${rankTone(profile)}${settings.pass_accent?`--pass-accent:${settings.pass_accent}`:''}">
     <div class="pass-front"${side==='front'?'':' hidden'}>
       ${top('RACING PASS')}<div class="pass-identity">${avatar}<div><strong>${escape(profile.driver)}</strong><small>${escape(profile.teamName)}</small></div><b class="pass-number">${escape(raceNumber)}</b></div>
-      <div class="pass-ratings">${ratings(profile).map(([label,value,category,css])=>`<div class="pass-rating ${css}"><span>${label}</span><b>${value}</b><span class="pass-rating-class">${category}</span></div>`).join('')}</div>
+      <div class="pass-ratings">${ratings(profile).map(([label,value,category,css,colours])=>`<div class="pass-rating ${css}"${colours}><span>${label}</span><b>${value}</b><span class="pass-rating-class">${category}</span></div>`).join('')}</div>
       <div class="pass-bottom"><span>${escape(settings.pass_motto)}</span><b>ASGRACING.RU</b></div>
     </div>
     <div class="pass-back"${side==='back'?'':' hidden'}>
@@ -180,12 +186,14 @@ export async function exportPass({profile,settings,side,text,download,preview}) 
     write(number,940,241,66,'#e5ebf4',850,204);
     ratings(profile).forEach(([title,value,label,css],i)=>{
       const x=55+i*557;
-      const ratingEl=preview?.querySelector('.'+css);
+      const ratingEl=preview?.querySelector('.'+css.split(' ')[0]);
       const color=ratingEl?getComputedStyle(ratingEl).getPropertyValue('--rating-color').trim()||'#c5d0df':'#c5d0df';
       plate(x,406,534,172,color);
       write(title,x+28,451,24,'#bdc9d9',650);
       write(value,x+27,539,65,color,800,340);
-      write(label,x+424,538,32,color,750,78);
+      // The name of a rank is long, so it stands above the number and not beside it.
+      if(i===0)write(label,x+100,451,26,color,750,400);
+      else write(label,x+424,538,32,color,750,78);
     });
     write(settings.pass_motto,55,632,25,'#e5ebf4',600,1050);
   }else{

@@ -1,5 +1,6 @@
 import { currentPageLanguageHref, initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "./src/shared/localized-page.js";
 import {loadDriverDirectory} from './src/shared/driver-directory.js';
+import { home as loadSportHome } from "./src/data/sport/ratings.js";
 import {trimServerNameAffixes} from './src/shared/server-display-name.js';
 import {hourlySrRequirement} from './src/features/hourly/entry-requirements.js';
 import { renderTeamRaceSpotlight, teamEntryLabel } from "./src/shared/team-racing-discovery.js";
@@ -5779,41 +5780,8 @@ async function loadTopDataV2Manifest() {
 
 async function loadTopDataV2Json(path){await loadTopDataV2Manifest();return loadJson(withTopDataV2Version(topDataV2Path(path)))}
 
-async function loadSiteDataV2({ deferTables = false } = {}) {
-  if (window.stand) return window.stand.home();
-  const manifest = await loadTopDataV2Manifest();
-  const homePath = manifest?.home || "home.json";
-  const rawData = await loadJson(withTopDataV2Version(topDataV2Path(homePath)), { initialHome: deferTables });
-  const { normalizeHomePayload } = await dataSchemaModulePromise;
-  const data = normalizeHomePayload(rawData);
-  const normalized = normalizeSnapshotPayload(data);
-  // V2 publishes the visible cards before optional ranking read models finish.
-  if (deferTables) return normalized;
-  const bestlapsMeta = data?.tables?.bestlaps || manifest?.tables?.bestlaps || {};
-  const [tracksPayload, leadersPayload] = await Promise.all([
-    bestlapsMeta.tracks ? loadTopDataV2Json(bestlapsMeta.tracks).catch(() => null) : Promise.resolve(null),
-    bestlapsMeta.track_leaders ? loadTopDataV2Json(bestlapsMeta.track_leaders).catch(() => null) : Promise.resolve(null)
-  ]);
-  normalized.bestlapTracks = Array.isArray(tracksPayload?.items) ? tracksPayload.items : [];
-  normalized.bestlapTrackLeaders = Array.isArray(leadersPayload?.items) ? leadersPayload.items : [];
-  bestlapsTrackFilter = String(bestlapsMeta.default_track || tracksPayload?.default_track || bestlapsTrackFilter || "monza").trim().toLowerCase();
-  if (TOP_API_BASE_URL) {
-    const [leaderboardPageData, bestlapsPageData] = await Promise.all([
-      loadServerPagedTopDataV2Table("leaderboard", 1).catch(() => null),
-      loadServerPagedTopDataV2Table("bestlaps", 1).catch(() => null)
-    ]);
-    if (leaderboardPageData?.items) normalized.leaderboard = leaderboardPageData.items;
-    if (bestlapsPageData?.items) normalized.bestlaps = bestlapsPageData.items;
-  } else if (!normalized.leaderboard.length || !normalized.bestlaps.length) {
-    const [leaderboardPreview, bestlapsPreview] = await Promise.all([
-      normalized.leaderboard.length ? Promise.resolve(null) : loadTopDataV2TablePreview("leaderboard").catch(() => null),
-      normalized.bestlaps.length ? Promise.resolve(null) : loadTopDataV2TablePreview("bestlaps").catch(() => null)
-    ]);
-    if (leaderboardPreview?.length) normalized.leaderboard = leaderboardPreview;
-    if (bestlapsPreview?.length) normalized.bestlaps = bestlapsPreview;
-  }
-  return normalized;
-}
+// Everything on the home page that changes after a race: one answer of the sport data.
+const loadSiteDataV2 = () => loadSportHome();
 
 function getTopDataV2TableMeta(tableName) {
   const homeMeta = topDataV2TableMeta?.[tableName];

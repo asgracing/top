@@ -43,7 +43,7 @@ export function mountMembershipHome({language='ru',styles}={}) {
   return ()=>{
     for(const dialog of templates.querySelectorAll('dialog[open]'))dialog.close();
     stopStats();stopOffer?.();resize.disconnect();dockObserver.disconnect();
-    stats.querySelector('.membership-offer')?.remove();stats.querySelector('[data-membership-details]')?.remove();
+    stats.querySelector('.membership-offer')?.remove();stats.querySelector('[data-membership-details]')?.remove();stats.querySelector('.membership-news')?.remove();
     if(art.every(Boolean)){icons[0].append(art[0]);icons[1].append(art[1]);}
     statsTitle.textContent=titles[0];supportTitle.textContent=titles[1];headNote.hidden=headHidden;
     statsBody.classList.remove('membership-source');supportBody.classList.remove('membership-source');

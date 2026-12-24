@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {liveDriverProfile, liveRanking} from '../../v2/live-stats.js';
+import {liveDriverProfile} from '../../v2/live-stats.js';
 import {readRecentHourlyRaces} from '../../v2/pages/race-archive-api.js';
 
 const id = 'drv_123456789abc';
@@ -11,32 +11,6 @@ function mockSite(t, fetch) {
   globalThis.location = {origin: 'https://asgracing.ru'};
   t.after(() => delete globalThis.location);
 }
-
-// Until stage 4 of the site plan the V3 rankings are answered by src/v3/sport/data.js through window.stand.
-test('rankings are taken from the V3 layer with the search, the order and the page', async t => {
-  mockSite(t, async () => assert.fail('the old address must not be asked'));
-  const calls = [];
-  globalThis.window = {stand: {ranking: async (...args) => {calls.push(args); return {page: 1, items: [{public_id: id}]};}}};
-  t.after(() => delete globalThis.window);
-  const page = await liveRanking('leaderboard', 2, '', {query: 'Алексей', sort: 'team', direction: -1});
-  assert.equal(page.page, 1);
-  assert.deepEqual(calls, [['leaderboard', 2, '', {query: 'Алексей', sort: 'team', direction: -1, signal: undefined}]]);
-});
-
-test('rankings without the V3 layer are an error', async t => {
-  mockSite(t, async () => assert.fail('the old address must not be asked'));
-  globalThis.window = {};
-  t.after(() => delete globalThis.window);
-  await assert.rejects(liveRanking('safety', 1, ''), /Sport V3 unavailable/);
-});
-
-test('rejects a private identifier or oversized search before contacting the API', async t => {
-  mockSite(t, async () => assert.fail('invalid search left the browser'));
-  for (const query of ['11111111111111111', 'Ｓ１１１１１１１１１１１１１１１１１',
-                      'steam://example', 'a'.repeat(101)]) {
-    await assert.rejects(liveRanking('leaderboard', 1, '', {query}), {code: 'invalid_query'});
-  }
-});
 
 test('a profile restarts a revision change and reads multiple history pages', async t => {
   let revision = 5;

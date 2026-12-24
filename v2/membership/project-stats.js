@@ -16,7 +16,7 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
       <strong class="project-goal-title"></strong>
       <div class="project-amount"><b></b> <span></span></div>
       <progress max="100" aria-label="Прогресс сбора"></progress>
-      <div class="project-donations" hidden><small>Последние донаты</small><div class="project-donor-list"></div></div>
+      <div class="project-donations" hidden><small>Последние донаты</small><div class="project-donor-list"></div><button type="button" class="text-link all-donations">Посмотреть все</button></div>
     </section>`;
   localizeTree(side,language);
   const trophy = document.querySelector("#v2-ranking .head-icon svg");
@@ -53,6 +53,7 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
   nativePilot.setAttribute("aria-haspopup", "dialog");
   side.querySelector(".project-pilot-slot").replaceWith(nativePilot);
   const donations = funding.querySelector("#v2-donations");
+  side.querySelector(".all-donations").onclick = () => funding.querySelector("#v2-donations-all").click();
   watch(donations, () => {
     const entries = Array.from(donations.querySelectorAll(".donation-row")).slice(0, 3);
     side.querySelector(".project-donations").hidden = !entries.length;
@@ -73,6 +74,8 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
     const badges = Array.from(ratings.querySelectorAll(".rating-badge"), original => {
       const badge = document.createElement("span");
       badge.className = original.className;
+      badge.style.cssText = original.style.cssText;
+      if (original.dataset.v3Band) badge.dataset.v3Band = original.dataset.v3Band;
       badge.textContent = original.textContent.trim();
       return badge;
     });

@@ -1,0 +1,34 @@
+// Opens the recording of a race for a judge. The service answers only to judges and only for a saved race,
+// so everybody else never sees the button.
+import {tr} from '../../ui/format.js';
+
+const base = 'https://auth.asgracing.ru/v1/asg-replay/';
+const known = new Map();
+function hasRecording(sha) {
+  if (!known.has(sha)) known.set(sha, fetch(base + 'has/' + sha, {credentials: 'include', cache: 'no-store'})
+    .then(response => response.status === 204).catch(() => false));
+  return known.get(sha);
+}
+
+/** at: driver, and the second of the race (t) or the lap. */
+export async function addRecordingButton(place, race, at) {
+  const sha = String(race).replace(/^hist_/, '');
+  if (!/^[a-f0-9]{64}$/.test(sha) || !await hasRecording(sha)) return;
+  const query = new URLSearchParams({race: sha});
+  for (const [name, value] of Object.entries(at)) if (value != null) query.set(name, value);
+  const link = document.createElement('a');
+  Object.assign(link, {href: base + '?' + query, target: '_blank', rel: 'noopener', className: 'button race-replay-open',
+    textContent: tr('Открыть запись гонки', 'Open race recording')});
+  link.style.cssText = 'display:inline-block;width:auto';
+  place.append(link);
+}
+
+/** The recording is opened five seconds before the moment. */
+export const secondsBefore = ms => ms == null ? null : Math.max(0, ms / 1000 - 5).toFixed(1);
+
+/** The lap in the text of a report: only a number that is clearly called a lap, anything else would be a guess. */
+export function lapInText(text = '') {
+  const lap = /(?:круг[а-я]*|lap)\s*(?:№|#|:)?\s*(\d{1,3})(?!\s*[:.]\s*\d)/i.exec(text)
+    || /(?:^|\D)(\d{1,3})\s*(?:-?(?:й|ый|ой|м|ом|th|st|nd|rd))?\s*(?:круг|lap)/i.exec(text);
+  return lap ? Number(lap[1]) : null;
+}

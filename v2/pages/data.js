@@ -1,20 +1,18 @@
 import {createHourlyVotesClient} from '/src/shared/hourly-votes-client.js';
 import {loadDriverDirectory} from '/src/shared/driver-directory.js';
-import {loadLeaderboardRank,profileWithLeaderboardRank} from '/src/shared/leaderboard-rank.js';
-import {filterRaces} from '/src/pages/races/model.js';
 import {normalizeChampionshipStatus} from '/src/pages/hourly/championship-status.js';
 import {loadPublicRatingSnapshot} from '/src/pages/clubs-teams/rating-model.js';
 import {loadEntityDetail} from '/src/pages/clubs-teams/detail-model.js';
 import {resolveCatalogAssetUrl} from '/src/pages/clubs-teams/catalog-model.js';
 import {normalizeNewsPayload} from '/src/shared/data-schema.js';
-import {mergeResultContext} from '/src/shared/race-result-context.js';
 import {raceLinkSummary} from '/src/shared/race-result-links.js';
 import {createCommunityClient} from './community-client.js';
 import {resolveBanProfiles,sortBans} from './bans-model.js';
-import {archiveApiSource,isArchiveRaceId,readArchivePage,readRaceProtocol,readRecentHourlyRaces} from './race-archive-api.js';
-import {liveDriverProfile,liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js';
+import {liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js';
 import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js';
-import {confirmedRaceNumber} from '../../src/shared/race-number-authority.js';
+import {catalog as readCatalog,entity as readEntity,linkRounds,seasonText} from '../../src/data/sport/entities.js';
+import {archivePage,race as readRace,recentHourly} from '../../src/data/sport/races.js';
+import {driver as readDriver} from '../../src/data/sport/driver.js';
 const DATA = 'https://data.asgracing.ru/';
 const reads = new Map();
 export async function readJson(url) {
@@ -51,77 +49,12 @@ export function archiveKind(row) {
   if(restriction?.mode==='single_model'||['mono','monoclass'].includes(type)||['mono','monoclass'].includes(format))return 'monoclass';
   return row.source==='hourly'||format==='hourly'||type==='hourly'?'hourly':'public';
 }
-async function enrichRaceType(row) {
-  // Archive summaries omit historic car restrictions. Hourly's published
-  // result retains its original slot; never infer restrictions from cars driven.
-  if(archiveKind(row)!=='hourly'||row.slot||row.car_restriction||row.rules?.car_model||!/^[a-z0-9_-]+$/i.test(row.race_id||''))return row;
-  try {
-    const detail=await readJson(hourlyUrl(`races/${row.race_id}.json`));
-    return detail.slot?{...row,slot:detail.slot}:row;
-  }catch{return row;}
-}
-async function enrichRaceTypes(rows,isCurrent) {
-  // Bound public reads and stop obsolete filter requests between batches.
-  for(let offset=0;offset<rows.length;offset+=3){if(!isCurrent())return null;const batch=await Promise.all(rows.slice(offset,offset+3).map(enrichRaceType));rows.splice(offset,batch.length,...batch);}
-  return rows;
-}
 function topUrl(path) {
   // Published paths are relative to this public namespace, never arbitrary URLs.
   if(!/^[a-z0-9_/{.}-]+$/i.test(path)||path.split('/').includes('..'))throw new Error('Invalid public data path');
   return publicUrl('top-data/v2/'+path);
 }
-export function createArchiveData({apiSource=null}={}) {
-  let manifest;
-  const metadata=async()=>manifest ||= await readJson(publicUrl('top-data/v2/manifest.json'));
-  async function page(request={},isCurrent=()=>true,onProgress=()=>{}) {
-    if(window.stand)return window.stand.archive(request);
-    if(apiSource) {
-      if(!isCurrent())return null;
-      try {
-        const result=await readArchivePage(request,apiSource);
-        return isCurrent()?result:null;
-      }catch(error){
-        if(!isCurrent())return null;
-        if(!error.legacy)throw error;
-      }
-    }
-    const meta=(await metadata()).races || {},size=10,total=Number(meta.total_items)||0;
-    const storage=Math.max(1,Number(meta.storage_page_size)||Number(meta.page_size)||10);
-    const chunked=Boolean(meta.chunk_path&&meta.storage_page_size),blockSize=chunked?storage:Number(meta.page_size)||10;
-    const block=async index=>readJson(topUrl(chunked?meta.chunk_path.replace('{chunk}',index):String(meta.page_path||'races/page-{page}.json').replace('{page}',index)));
-    const query=String(request.query||'').trim().toLocaleLowerCase(),filtered=Boolean(query||request.track||request.kind);
-    let rows=[],count=total,current=Math.max(1,Math.min(Math.ceil(total/size)||1,Math.floor(Number(request.page))||1));
-    if(filtered) {
-      // Existing publication has no search API. Read summaries only when a
-      // filter is requested; obsolete searches stop before the next block.
-      for(let index=1;index<=Math.ceil(total/blockSize);index++) {
-        if(!isCurrent())return null;
-        const payload=await block(index);rows.push(...(payload.items||[]));onProgress(Math.min(index*blockSize,total),total);
-      }
-      rows=filterRaces(rows.filter(r=>!request.track||(r.track_code||r.track)===request.track),query,{humanizeTrack:request.trackName,formatDateTime:request.time,locale:request.language});
-      if(['hourly','monoclass'].includes(request.kind)){rows=await enrichRaceTypes(rows.filter(r=>['hourly','monoclass'].includes(archiveKind(r))),isCurrent);if(!rows)return null;}
-      rows=rows.filter(r=>!request.kind||archiveKind(r)===request.kind);
-      rows.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at)));
-      if(request.order==='asc')rows.reverse();
-      count=rows.length;current=Math.min(current,Math.ceil(count/size)||1);rows=rows.slice((current-1)*size,current*size);
-    }else if(total) {
-      const start=request.order==='asc'?Math.max(0,total-current*size):(current-1)*size;
-      const end=request.order==='asc'?total-(current-1)*size:Math.min(total,start+size);
-      for(let index=Math.floor(start/blockSize)+1;index<=Math.ceil(end/blockSize);index++) {
-        if(!isCurrent())return null;
-        const payload=await block(index),offset=(index-1)*blockSize;
-        rows.push(...(payload.items||[]).slice(Math.max(0,start-offset),Math.min(blockSize,end-offset)));
-      }
-      if(request.order==='asc')rows.reverse();
-    }
-    rows=await enrichRaceTypes(rows,isCurrent);if(!rows)return null;
-    return {items:rows,page:current,total_items:count,total_pages:Math.ceil(count/size)||1,archive_total:total,generated_at:(await metadata()).generated_at};
-  }
-  return {page};
-}
-export function createPageData(native,{raceArchive=false,raceProtocol=false}={}) {
-  const apiSource=(raceArchive||raceProtocol)?archiveApiSource():null;
-  const archive=createArchiveData({apiSource:raceArchive?apiSource:null});
+export function createPageData(native) {
   async function cars() {
     for(let attempt=0;attempt<2;attempt++){
       try{
@@ -143,11 +76,11 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
   async function catalog(context='general') {
     const snapshot=await loadPublicRatingSnapshot({client,dataBaseUrl:entityBase,context});
     const decorate=e=>({...e,local_asset:resolveCatalogAssetUrl(entityBase,snapshot.pointer.snapshot_id,e.asset)});
-    return window.stand.catalog(context,{...snapshot,clubs:snapshot.clubs.map(decorate),teams:snapshot.teams.map(decorate)});
+    return readCatalog(context,{...snapshot,clubs:snapshot.clubs.map(decorate),teams:snapshot.teams.map(decorate)});
   }
   async function entity(type,slug) {
     if(!/^[a-z0-9][a-z0-9-]{0,127}$/.test(slug||''))throw Object.assign(new Error('Missing entity'),{status:404});
-    const result=await window.stand.entity(type,await loadEntityDetail({client,dataBaseUrl:entityBase,entityType:type,slug}));
+    const result=await readEntity(type,await loadEntityDetail({client,dataBaseUrl:entityBase,entityType:type,slug}));
     const teams=result.detail.teams?.length?(await catalog().catch(()=>null))?.teams:[];
     return {...result,detail:{...result.detail,local_asset:result.assetUrl,teams:result.detail.teams?.map(team=>({...team,local_asset:teams?.find(item=>item.public_id===team.public_id)?.local_asset||null}))??result.detail.teams,recent_races:result.detail.recent_races.map(r=>({...r,race_uid:String(r.race_uid).trim().toLowerCase().replace(/\.json$/i,'').replace(/[^a-z0-9._-]+/g,'_').replace(/^[._-]+|[._-]+$/g,'')}))}};
   }
@@ -182,19 +115,6 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
       await loadVotes([event]);
     } catch(error) {participation[id]={...previous,pending:false,error:true};throw error;}
   }
-  async function recentHourly() {
-    if(window.stand)return window.stand.recent();
-    if (apiSource) {
-      try {
-        const items = await readRecentHourlyRaces(apiSource);
-        return items.map(item => ({...item, _data_namespace:'top', date:new Date(
-          Date.parse(item.finished_at) + 3 * 60 * 60 * 1000).toISOString().slice(0, 10)}));
-      } catch (error) {
-        if (!error.legacy) throw error;
-      }
-    }
-    throw new Error('Race results unavailable');
-  }
   async function hourlySchedule() {
     const [announcement,schedule]=await Promise.all([
       readJson(hourlyUrl('announcement.json')).catch(()=>null),
@@ -217,111 +137,28 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
     return {...schedule,...results};
   }
   async function championships() {
-    const index=await window.stand.seasons(await readJson(hourlyUrl('championships.json')),slug=>readJson(seasonPath(slug)));
+    const index=await readJson(hourlyUrl('championships.json'));
     if(!Array.isArray(index.items))throw new Error('Invalid championship index');
-    return {items:index.items.map(s=>({...s,status:normalizeChampionshipStatus(s.status)})),updated_at:index.updated_at};
+    return {items:index.items.map(s=>({...seasonText(s),status:normalizeChampionshipStatus(s.status)})),updated_at:index.updated_at};
   }
   async function season(slug) {
-    const [s,schedule,index]=await Promise.all([window.stand.extendSeason(slug==='december-2026'?window.stand.december():structuredClone(await readJson(seasonPath(slug)))),readJson(hourlyUrl('schedule.json')).catch(()=>null),null]);
+    const [s,schedule]=await Promise.all([readJson(seasonPath(slug)).then(linkRounds),readJson(hourlyUrl('schedule.json')).catch(()=>null)]);
     if(s.slug!==slug||!Array.isArray(s.standings)||!Array.isArray(s.races))throw new Error('Invalid championship');
     const starts=['finished','archived'].includes(normalizeChampionshipStatus(s.status))?[]:Array.isArray(s.upcoming_races)&&s.upcoming_races.length?s.upcoming_races:schedule?.items||[];
     const upcoming=starts.filter(e=>(e.competition_mode==='championship'||e.event_type==='championship')&&(!e.championship_slug||e.championship_slug===slug)).map(e=>normalizeEvent({...e,...schedule?.items?.find(item=>item.event_id===e.event_id)}));
-    const recent=index?.items||[];
     return {...s,status:normalizeChampionshipStatus(s.status),upcoming_races:upcoming,
       standings:[...s.standings].sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||Number(b.points)-Number(a.points)||String(a.driver||'').localeCompare(String(b.driver||''))),
-      races:s.races.map(r=>({...r,race_id:r.event_id,_data_namespace:'season',_season_slug:slug,competition_mode:'championship',
-        _published_race:recent.find(item=>item.source_file===String(r.results_repo_path||r.source_file||'').split(/[\\/]/).pop()||item.race_id===r.race_id)})),
+      races:s.races.map(r=>({...r,race_id:r.event_id,_data_namespace:'season',_season_slug:slug,competition_mode:'championship'})),
       local_prizes:prizeItems(s.prizes,slug)};
   }
-  async function driver(id) {
-    if(window.stand)return window.stand.driver(id,native());
-    if(!/^drv_[a-z0-9]+$/i.test(id||''))throw Object.assign(new Error('Missing driver'),{status:404});
-    const loadProfile=async()=>{
-      const live=await liveDriverProfile(id);
-      if(live)return live;
-      const [profile,rank]=await Promise.all([native().profile(id),loadLeaderboardRank(id,{legacyOnly:true})]);
-      return profileWithLeaderboardRank(profile,rank);
-    };
-    const [profile,achievement,avatar,title,confirmedNumber]=await Promise.all([
-      loadProfile(),readJson(publicUrl(`achievements/v1/drivers/${encodeURIComponent(id)}.json`)).catch(()=>null),
-      native().steamAvatar(id).catch(()=>null),native().driverTitle(id).catch(()=>undefined),confirmedRaceNumber(id),
-      native().prepareAffiliations().catch(()=>{})
-    ]);
-    const eloByRace=new Map(),eloByFile=new Map();
-    const filename=value=>String(value||'').split(/[\\/]/).pop().toLowerCase();
-    for(const entry of [...(profile.summary?.elo_history||[]),...(profile.elo_history||[])]){
-      if(entry.race_id)eloByRace.set(entry.race_id,entry);
-      if(entry.race_file||entry.source_file)eloByFile.set(filename(entry.race_file||entry.source_file),entry);
-    }
-    const history=(profile.race_history || (Array.isArray(profile.races)?profile.races:[])).map(r=>{
-      const entry=eloByRace.get(r.race_id)||eloByFile.get(filename(r.source_file||r.race_file));
-      const value=r.elo_rating_after??r.elo_after??r.elo??r.elo_internal_rating??entry?.new_rating??entry?.rating??entry?.elo;
-      return {...r,elo:value!=null&&Number.isFinite(Number(value))?Number(value):null,elo_rating_delta:r.elo_rating_delta??entry?.rating_delta};
-    });
-    const favorite=native().favorite({...profile,race_history:history}) || profile.favorite_car;
-    return {profile:{...profile.summary,...profile,...(confirmedNumber === undefined ? {} : { race_number:confirmedNumber }),public_id:id,avatar_url:avatar||profile.avatar_url,achievementTitle:title,
-      races:typeof profile.races==='number'?profile.races:profile.summary?.races,
-      race_history:history,favorite_car:favorite,driver:profile.driver || profile.summary?.driver || id},achievement};
-  }
-  async function race(id,summary) {
-    if(window.stand)return window.stand.race(summary?.protocol||id);
-    if(!/^[a-z0-9_.-]+$/i.test(id||''))throw Object.assign(new Error('Missing race'),{status:404});
-    const path=summary?.details_path;
-    const canonicalPath=path===`races/details/${id}.json`;
-    const namespace=summary?._data_namespace;
-    const publicProtocol=!namespace||namespace==='top'||(namespace==='entity'&&canonicalPath);
-    if(apiSource&&isArchiveRaceId(id)&&publicProtocol&&(!path||canonicalPath)) {
-      try {
-        return formatRace(id,{...summary,...await readRaceProtocol(id,apiSource)});
-      }catch(error){
-        if(!error.legacy)throw error;
-      }
-    }
-    let result,currentSeasonContext=false;
-    if(summary?._data_namespace==='season') {
-      const seasonal=await readJson(seasonPath(summary._season_slug,path||`races/${id}.json`));
-      const published=summary._published_race;
-      let official=null;
-      if(apiSource&&isArchiveRaceId(published?.race_id)){
-        try{official=await readRaceProtocol(published.race_id,apiSource);currentSeasonContext=true;}
-        catch(error){if(error.legacy)official=published?.details_path?await readJson(hourlyUrl(published.details_path)).catch(()=>null):null;else if(!error.missing)throw error;}
-      }else if(published?.details_path)official=await readJson(hourlyUrl(published.details_path)).catch(()=>null);
-      const ratings=new Map((official?.results||[]).map(r=>[r.public_id,r]));
-      const fields=['elo','elo_internal_rating','elo_category_id','elo_rating_delta','safety_rating_after','safety_rating','safety_delta','safety_category','race_number'];
-      result={...seasonal,race_id:id,average_elo:official?.average_elo??seasonal.average_elo,qualifying:official?.qualifying??seasonal.qualifying,race_conditions:official?.race_conditions??seasonal.race_conditions,results:(seasonal.results||[]).map(r=>({...r,...Object.fromEntries(fields.filter(key=>ratings.get(r.public_id)?.[key]!=null).map(key=>[key,ratings.get(r.public_id)[key]]))}))};
-    }else if(summary?._data_namespace==='hourly') {
-      result=await readJson(hourlyUrl(path||`races/${id}.json`));
-    }else if(summary?._data_namespace==='entity') {
-      result=await readJson(topUrl(path));
-    }else {
-      const manifest=await readJson(publicUrl('top-data/v2/manifest.json'));
-      const url=topUrl(path || (manifest.races?.details_path || 'races/details/{race_id}.json').replace('{race_id}',encodeURIComponent(id)));
-      result=await readJson(url);
-    }
-    if(!result||!Array.isArray(result.results))throw new Error('Invalid race result');
-    if(currentSeasonContext)return formatRace(id,result);
-    const published=summary?._data_namespace==='season'?summary._published_race:summary;
-    const contextId=published?.race_id||id;
-    if(/^[a-z0-9_.-]+$/i.test(contextId)) {
-      const contextUrl=summary?._data_namespace==='hourly'||summary?._data_namespace==='season'?hourlyUrl(`races/context/${contextId}.json`):topUrl(`races/context/${contextId}.json`);
-      const context=await readJson(contextUrl).catch(error => { if(error.status===404)return null; throw error; });
-      if(context?.result_context_version===1) result=mergeResultContext(result,context);
-    }
-    return formatRace(id,await enrichRaceType({...summary,...result}));
-  }
-  function formatRace(id,race) {
-    // Match V1's displayed ELO fallback; old published races can have elo:null.
-    return mergeResultContext({...race,race_id:id,results:race.results.map(row=>({...row,elo:row.elo??row.summary?.elo??row.elo_internal_rating??row.summary?.elo_internal_rating}))});
-  }
+  const driver=id=>readDriver(id,native());
+  const race=(id,summary)=>readRace(summary?.protocol||id);
   async function raceFromLink(params) {
-    let summary=raceLinkSummary(params);
-    if(summary._data_namespace==='season'&&!summary._published_race) {
-      // Older/manual links can still recover the published rating/context reference.
-      const index=await season(summary._season_slug);
-      const entry=index.races.find(row=>row.event_id===summary.race_id);
-      if(entry)summary={...entry,...summary};
-    }
-    return race(summary.race_id,summary);
+    const summary=raceLinkSummary(params);
+    if(summary._data_namespace!=='season')return race(summary.race_id,summary);
+    // A link to a round of a championship: only the season knows the protocol of the round.
+    const round=(await season(summary._season_slug)).races.find(row=>row.event_id===summary.race_id);
+    return race(summary.race_id,round||summary);
   }
   async function news(){return normalizeNewsPayload(await readJson('/news-content/news.json'));}
   async function community(){
@@ -371,5 +208,5 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
     }
     return resolveBanProfiles(items,drivers);
   }
-  return {hourly,hourlySchedule,hourlyResults,recentHourly,driver,race,raceFromLink,archive,championships,season,catalog,entity,cars,fun,bans,bannedProfiles,news,community,history,loadVotes,toggle,participation};
+  return {hourly,hourlySchedule,hourlyResults,recentHourly,driver,race,raceFromLink,archivePage,championships,season,catalog,entity,cars,fun,bans,bannedProfiles,news,community,history,loadVotes,toggle,participation};
 }

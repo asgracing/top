@@ -87,13 +87,13 @@ const siteAppearanceAdminJavaScriptBytes = await textBytes('v2/pages/site-appear
 const faqJavaScriptBytes = await treeBytes('src/pages/faq', new Set(['.js']));
 // The driver route loads the strike clock separately from the shared controller.
 const driverStrikeStatusJavaScriptBytes = await textBytes('src/pages/driver/strike-status.js');
-const v3ScriptsBytes = await treeBytes('src/v3', new Set(['.js'])) + await treeBytes('src/track-week', new Set(['.js']));
+const v3ScriptsBytes = await treeBytes('src/data', new Set(['.js'])) + await treeBytes('src/ui', new Set(['.js'])) + await treeBytes('src/judging', new Set(['.js'])) + await treeBytes('src/track-week', new Set(['.js']));
 const metrics = {
   membershipJavaScriptBytes: await treeBytes('v2/membership',new Set(['.js'])) + await treeBytes('v2-source/membership',new Set(['.js'])) + await textBytes('v2/home-version.js') + await textBytes('v2/site-config.js') + await textBytes('v2/support-trial.js'),
   membershipStylesheetBytes: await treeBytes('v2/membership',new Set(['.css'])),
   membershipArtworkBytes: (await Promise.all(['mustang-panorama.webp','mustang-panorama-mobile.webp','mustang-rear.webp'].map(name=>fileBytes('v2/membership/'+name)))).reduce((a,b)=>a+b,0),
   appJavaScriptBytes: await textBytes("app.js"),
-  // Scripts that were added to the site after the V1 modules: sport.js, judging, "Track of the week".
+  // Scripts that were added to the site after the V1 modules: sport data, shared parts, judging, "Track of the week".
   v3ScriptsBytes,
   sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - v3ScriptsBytes - moderationJavaScriptBytes - mottoReviewJavaScriptBytes - sanctionDecisionsJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
   driverStrikeStatusJavaScriptBytes,

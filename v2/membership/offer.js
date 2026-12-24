@@ -34,6 +34,11 @@ export function mountOffer(stats, card, {language="ru"}={}) {
     info.textContent = tr("Раздел Поддержки",language);
     stats.querySelector(".panel-head").append(info);
   }
+  const news = document.createElement("a");
+  news.className = "membership-news";
+  news.href = "/support/#telemetry";
+  news.innerHTML = `<b>NEW!</b>${language === "en" ? "Lap telemetry" : "Раздел телеметрии"} ↗`;
+  stats.querySelector(".panel-head h2").after(news);
   stats.querySelector(".head-note").hidden = true;
   const supportPage = document.createElement("a");
   supportPage.className = "membership-more";
@@ -44,8 +49,6 @@ export function mountOffer(stats, card, {language="ru"}={}) {
   detail.querySelector(".membership-pass-full").innerHTML = card;
 
   detail.querySelector(".membership-detail-plans").append($(".membership-tiers").cloneNode(true));
-  detail.querySelector(".tier-vip p").textContent = tr("Бонусы Supporter и анимированное оформление профиля. В разработке — резерв места на гоночных серверах и красный ник в игровом чате.",language);
-  detail.querySelector(".tier-pro p").textContent = tr("Бонусы VIP, эксклюзивные фоны профиля и Racing Pass. В «Моём паддоке» можно закрепить лучшие заезды и показать свой прогресс.",language);
   detail.querySelector("[data-membership-close]").addEventListener("click", () => detail.close());
   detail.querySelector("[data-membership-flip]").addEventListener("click", event => {
     const front = detail.querySelector(".pass-front");

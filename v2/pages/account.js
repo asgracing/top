@@ -1,5 +1,5 @@
 import {mountAccountWorkspace,loadApprovedEntityProfile} from '/src/pages/account/account.js';
-import {normalizeAuthPayload} from '/src/features/auth/header-auth.js';
+import {normalizeAuthPayload,withRatings} from '/src/features/auth/header-auth.js';
 import {createHttpClient} from '/src/shared/http-client.js';
 import {v2Route} from '../routes.js';
 import {mountAccountSupport} from './account-support.js';
@@ -138,8 +138,8 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   }
   const workspace=mountAccountWorkspace({onRender:decorate,confirmAction,refreshAuth:()=>{
     if(refreshPending)return refreshPending;
-    refreshPending=client.requestJson('https://auth.asgracing.ru/v1/me',{credentials:'include',cache:'no-store',headers:{Accept:'application/json'}}).then(payload=>{
-      const auth=normalizeAuthPayload(payload);authKey=JSON.stringify(auth);workspace.update(auth);return auth;
+    refreshPending=client.requestJson('https://auth.asgracing.ru/v1/me',{credentials:'include',cache:'no-store',headers:{Accept:'application/json'}}).then(async payload=>{
+      const auth=normalizeAuthPayload(await withRatings(payload));authKey=JSON.stringify(auth);workspace.update(auth);return auth;
     }).finally(()=>refreshPending=null);return refreshPending;
   }});
   subscribe(model=>{
@@ -208,5 +208,6 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   });
   // Native async workspaces produce their own links without rebuilding the page.
   new MutationObserver(wireLinks).observe(root,{childList:true,subtree:true});
+  void import('../../src/features/safety/appeals-workspace.js').then(({startAppeals})=>startAppeals());
 }
 import {scopeSiteHref,siteContext} from '../site-routing.js';

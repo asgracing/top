@@ -1,3 +1,4 @@
+import {eloAttributes} from '/src/ui/elo-rank.js';
 import {renderPagination} from '../pagination.js?v=20261015pagination1';
 import {trackScenes} from '/src/shared/track-scenes.js';
 import {carThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
@@ -36,7 +37,7 @@ export function createChampionshipViews(api) {
   }
   function championshipRankings(){
    const kind=state.communityType,rows=data.rankings.championship?.[kind] || [];if(!rows.length)return empty(raw.rankingsError?tx('Рейтинг временно недоступен.','Rankings temporarily unavailable.'):raw.rankingsLoading?tx('Загрузка рейтинга…','Loading rankings…'):tx('Нет опубликованного рейтинга.','No published ranking.'));
-   return table(['#',kind==='clubs'?tx('Клуб','Club'):tx('Команда','Team'),tx('Пилоты','Drivers'),tx('Очки','Points'),tx('Гонки','Races'),'ELO','SR'],rows.map(r=>`<tr><td>${num(r.position)}</td><td><a href="${route(kind==='clubs'?'club':'team',r.slug)}">${label(r.display_name)}</a>${r.club?` <small>· <a href="${route('club',r.club.slug)}">${label(r.club.display_name)}</a></small>`:''}</td><td>${num(r.members_count)}</td><td><b>${num(r.total_points)}</b></td><td>${num(r.race_count)}</td><td><span class="rating-badge elo-${eloCategory({elo:r.average_elo})}">${eloNumber(r.average_elo)}</span></td><td><span class="rating-badge sr sr-${r.average_sr>=5?'a':r.average_sr>=2.5?'b':'c'}">${decimal(r.average_sr)}</span></td></tr>`).join(''));
+   return table(['#',kind==='clubs'?tx('Клуб','Club'):tx('Команда','Team'),tx('Пилоты','Drivers'),tx('Очки','Points'),tx('Гонки','Races'),'ELO','SR'],rows.map(r=>`<tr><td>${num(r.position)}</td><td><a href="${route(kind==='clubs'?'club':'team',r.slug)}">${label(r.display_name)}</a>${r.club?` <small>· <a href="${route('club',r.club.slug)}">${label(r.club.display_name)}</a></small>`:''}</td><td>${num(r.members_count)}</td><td><b>${num(r.total_points)}</b></td><td>${num(r.race_count)}</td><td><span${eloAttributes(r.average_elo)}>${eloNumber(r.average_elo)}</span></td><td><span class="rating-badge sr sr-${r.average_sr>=5?'a':r.average_sr>=2.5?'b':'c'}">${decimal(r.average_sr)}</span></td></tr>`).join(''));
   }
   function supplement(id){
    const s=data.seasons[id] || activeSeason();if(!s)return '';

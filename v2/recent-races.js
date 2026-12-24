@@ -7,7 +7,7 @@ import {paintRace} from './pages/views/race-modal.js';
 
 // Use the same published list and protocol presentation as Hourly.
 export function createRecentRaces({$,native,getModel,presentation,showDialog,pushDialog,esc,text,date,number,car,classic,language}) {
-  const state={recentPage:1,month:''},fixture={recent:[]},raw={event:null,schedule:{items:[]}},data=createPageData(native,{raceProtocol:true});
+  const state={recentPage:1,month:''},fixture={recent:[]},raw={event:null,schedule:{items:[]}},data=createPageData(native);
   let ticket=0,raceBackLabel='';
   const eventKind=e=>{const kind=resolveKind(e,e.car_restriction?.mode==='single_model');return kind==='mono'?'monoclass':kind;};
   const eventKindLabel=kind=>({team:text('Командная гонка','Team race'),hourly:text('Часовая гонка','Hourly race'),monoclass:text('Монокласс','Single model'),championship:text('Гонка чемпионата','Championship race'),endurance:text('Эндюранс','Endurance')})[kind];

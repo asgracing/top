@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mergeResultContext, renderRaceConditions, renderResultTabs} from '../../src/shared/race-result-context.js';
-// Sector times come from the V3 layer (src/v3/sport/data.js) until stage 4 of the site plan.
-globalThis.window={stand:{sectors4:()=>''}};
 const label = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const api = {tx:(ru,en)=>en,label,pageDriver:r=>`<a href="/driver/?id=${label(r.public_id)}">${label(r.driver)}</a>`,raceRating:(r,k)=>`${k}:${r[k==='elo'?'elo':'safety_rating']??'—'}`};
 test('qualifying uses historical race ratings, including zero SR, and retains Q-only participants',()=>{

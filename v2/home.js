@@ -10,7 +10,14 @@ import {createPresentation} from './presentation.js';
 import {createRecentRaces} from './recent-races.js';
 import {createDonationSupport} from './donations.js';
 import {createHeader} from './header.js';
-import {liveRanking,liveBestlapTracks} from './live-stats.js';
+import {catalog} from '../src/data/sport/entities.js';
+import {bestLapTracks,ranking,winnerProfile} from '../src/data/sport/ratings.js';
+import {eloGuide,safetyGuide} from '../src/features/safety/rating-guides.js';
+import {pilotRank,rankAttributes} from '../src/ui/elo-rank.js';
+import {lapButton,watchLapButtons} from '../src/ui/laps.js';
+import {watchSrButtons} from '../src/features/safety/sr-breakdown.js';
+import {watchForecasts} from '../src/features/weather/forecast.js';
+import {appealsPage} from '../src/features/safety/appeal-api.js';
 import {serverSessionLabel} from './server-session.js';
 import {countReportedPlayers,orderedServers,replaceServerCards,serverCardPilotCount,serverDialogTrigger} from './server-cards.js';
 import {mountServerPoll} from './server-poll.js';
@@ -35,8 +42,7 @@ const native=()=>getRuntime();
 const classic=path=>v2Route(path,language);
 const affiliation=(row,kind)=>v2EntityLinks(native().affiliation(row,kind),language);
 const driverHref=id=>classic('driver/')+'?id='+encodeURIComponent(id);
-let model=null,tab='leaderboard',page=1,track='monza',type='teams',context='general',tableRows=[],tableTotal=0,tableRequest=0,tableBusy=!isSubpage,tableError=false,sortKey='',sortDirection=1,rankingRequested=false,rankingStarted=false;
-let tableAbort;
+let model=null,tab='leaderboard',page=1,track='monza',lapSession='',type='teams',context='general',tableRows=[],tableTotal=0,tableRequest=0,tableBusy=!isSubpage,tableError=false,sortKey='',sortDirection=1,rankingRequested=false,rankingStarted=false;
 let bestlapTrackCatalog=null,bestlapTrackRequest=null;
 let winnerExtra=null,winnerRequest='',dayProfile=null,dayRequest='',clubSnapshot=null,lastTrigger=null;
 const seen=new Map();
@@ -101,8 +107,9 @@ function rating(row,kind,delta=null,withLabel=false){
   row={...row?.summary,...row};
   const value=kind==='elo'?(row.elo??row.elo_rating_after??row.elo_after):(row.safety_rating_after??row.safety_rating);
   if(value==null)return '—';
+  const rank=kind==='elo'?pilotRank(value,{pilot:row.public_id}):null;
   const cat=kind==='elo'?(row.elo_category_id??(value>=1350?1:value>=1250?2:value>=1150?3:value>=1050?4:value>=950?5:6)):(row.safety_category??(value>=5?'A':value>=2.5?'B':'C'));
-  return `<button type="button" class="rating-badge ${kind==='elo'?'elo-'+cat:'sr sr-'+String(cat).toLowerCase()}" data-rating="${kind}" data-driver="${esc(row.public_id||'')}"${!row.public_id?' disabled':''}>${withLabel?`<span class="rating-prefix">${kind==='elo'?'ELO':'SR'}</span> `:''}${kind==='elo'?'C'+cat+' '+elo(value):cat+' '+Number(value).toFixed(2)}${delta==null?'':`<small class="race-rating-delta">${delta>0?'+':''}${Number(delta).toFixed(kind==='elo'?0:2)}</small>`}</button>`;
+  return `<button type="button" class="rating-badge ${kind==='elo'?'elo-'+cat:'sr sr-'+String(cat).toLowerCase()}" data-rating="${kind}" data-driver="${esc(row.public_id||'')}"${!row.public_id?' disabled':''}${rank?rankAttributes(rank):''}>${withLabel?`<span class="rating-prefix">${kind==='elo'?'ELO':'SR'}</span> `:''}${kind==='elo'?rank.name+' '+elo(value):cat+' '+Number(value).toFixed(2)}${delta==null?'':`<small class="race-rating-delta">${delta>0?'+':''}${Number(delta).toFixed(kind==='elo'?0:2)}</small>`}</button>`;
 }
 const carImage=id=>`/assets/v2-light/car-icons/${Number(id)}.webp`;
 // The Elo coefficient of the next race, next to its points.
@@ -155,7 +162,7 @@ function renderWinner(){
   $('winner-results').innerHTML=['wins','podiums','races'].map(key=>{const value=profile?.summary?.[key]??profile?.[key];return `<div class="metric"><span>${label(key==='races'?'racesCol':key)}</span><b>${Array.isArray(value)?'—':number(value)}</b></div>`}).join('');
   const points=result.points,eloDelta=result.elo_rating_delta,srDelta=result.safety_delta;
   $('winner-race-results').innerHTML=`<div class="winner-race-heading">${text('За последнюю гонку','Last race results')}</div><div class="winner-race-grid"><div><span>${label('points')}</span><b class="race-points">${points==null?'—':(points>0?'+':'')+number(points)}</b></div><div><span>ELO</span>${rating(d,'elo',eloDelta)}</div><div><span>SR</span>${rating(d,'sr',srDelta)}</div></div>`;
-  if(race.race_id&&winnerRequest!==race.race_id){winnerRequest=race.race_id;winnerExtra=null;window.stand.hydrateWinner(race).then(extra=>{if(winnerRequest===race.race_id){winnerExtra=extra;renderWinner()}}).catch(()=>{})}
+  if(race.race_id&&winnerRequest!==race.race_id){winnerRequest=race.race_id;winnerExtra=null;winnerProfile(race).then(extra=>{if(winnerRequest===race.race_id){winnerExtra=extra;renderWinner()}}).catch(()=>{})}
 }
 function renderEvent(){
   const anchor=document.querySelector('.event-grid');
@@ -228,8 +235,12 @@ const cols={leaderboard:[['rank','#'],['driver','driver'],['elo','ELO'],['safety
 function tableCell(row,key,index){
   if(['average_finish','total_points'].includes(key)&&row[key]!=null)return Number(row[key]).toLocaleString(document.documentElement.lang||'ru',{minimumFractionDigits:2,maximumFractionDigits:2});
   if(key==='rank'){const rank=rankingPosition(row,tab,index);return `<span class="${rank&&rank<=3?`rank-medal rank-${['gold','silver','bronze'][rank-1]}`:''}">${rank??'—'}</span>`;}
-  if(key==='best_lap'&&window.stand)return window.stand.lap(row);
-  if(key==='driver')return row.public_id?`<a href="${driverHref(row.public_id)}">${esc(row.driver||row.name)}</a>`:esc(row.driver||row.name);
+  if(key==='best_lap')return lapButton(row);
+  if(key==='driver'){
+    // The other tables show the ban in their own columns.
+    const ban=tab==='leaderboard'&&row.is_banned?`<span class="banned-badge rank-ban">${text('ЗАБАНЕН','BANNED')}</span>`:'';
+    return row.public_id?`<a href="${driverHref(row.public_id)}">${esc(row.driver||row.name)}</a>${ban}`:esc(row.driver||row.name);
+  }
   if(key==='elo'||key==='safety_rating')return rating(row,key==='elo'?'elo':'sr');
   if(key==='active_strikes')return Number(row.active_strikes)>=3||row.global_banned||row.manually_banned||native().isBanned(row)?`<span class="banned-badge">${text('ЗАБАНЕН','BANNED')}</span>`:`${esc(row.active_strikes??'—')}/3`;
   if(key==='club'||key==='team')return affiliation(row,key);
@@ -254,14 +265,13 @@ function renderTable(){
   $('page-links').innerHTML=paginationPages(page,totalPages).map(value=>value===null?'<span class="page-gap" aria-hidden="true">…</span>':`<button type="button" data-page="${value}" aria-label="${text('Страница','Page')} ${value}"${value===page?' aria-current="page" class="is-current"':''}${tableBusy||!tableTotal?' disabled':''}>${value===page?`<span id="v2-page-number">${value}</span>`:value}</button>`).join('');
   $('prev').disabled=page===1||tableBusy;$('next').disabled=page===totalPages||tableBusy;
   $('page-input').max=totalPages;$('page-input').value=page;$('page-input').disabled=tableBusy||!tableTotal;$('page-total').textContent=`${label('of')} ${number(totalPages)}`;$('page-jump').querySelector('button').disabled=tableBusy||!tableTotal;
-  $('ranking-filters').hidden=!['bestlaps','clubs'].includes(tab);$('track-filter-label').hidden=tab!=='bestlaps';$('club-type-label').hidden=tab!=='clubs';$('club-context-label').hidden=tab!=='clubs';
+  $('ranking-filters').hidden=!['bestlaps','clubs'].includes(tab);$('track-filter-label').hidden=$('lap-session-label').hidden=tab!=='bestlaps';$('club-type-label').hidden=tab!=='clubs';$('club-context-label').hidden=tab!=='clubs';
 }
 function renderBestlapTracks(tracks){
   if(tracks.length)$('ranking-track').innerHTML=tracks.map(t=>`<option value="${esc(t.track_code||t.track)}"${(t.track_code||t.track)===track?' selected':''}>${esc(native().track(t.track_code||t.track))}</option>`).join('');
 }
 function loadBestlapTracks(){
-  return bestlapTrackRequest ||= (window.stand?.tracks||liveBestlapTracks)().then(tracks=>{
-    if(tracks===null)return native().prepareBestlapMetadata();
+  return bestlapTrackRequest ||= bestLapTracks().then(tracks=>{
     bestlapTrackCatalog=tracks;renderBestlapTracks(tracks);
   }).catch(()=>{bestlapTrackRequest=null;return native().prepareBestlapMetadata();});
 }
@@ -271,16 +281,14 @@ async function loadTable(){
   rankingStarted=true;
   if(tab==='bestlaps')void loadBestlapTracks().catch(()=>{});
   const request=++tableRequest;
-  tableAbort?.abort();
-  tableAbort=new AbortController();
   if(tab==='clubs'){
     const selected=context;tableBusy=true;tableError=false;renderTable();
-    try{const data=await window.stand.catalog(selected,await native().loadClubs(selected));if(request!==tableRequest)return;clubSnapshot=data;tableError=false;}catch{if(request===tableRequest)tableError=true;}
+    try{const data=await catalog(selected,await native().loadClubs(selected));if(request!==tableRequest)return;clubSnapshot=data;tableError=false;}catch{if(request===tableRequest)tableError=true;}
     finally{if(request===tableRequest){tableBusy=false;renderTable();}}return;
   }
   tableBusy=true;tableError=false;renderTable();
   try{const query=$('search').value.trim();
-    const live=await (window.stand?.ranking||liveRanking)(tab,page,track,{query,sort:sortKey,direction:sortDirection,signal:tableAbort.signal});
+    const live=await ranking(tab,page,track,{query,sort:sortKey,direction:sortDirection,session:lapSession});
     if(request!==tableRequest)return;
     const result=normalizeTablePage(live??await native().loadTable(tab,page,track,query,sortKey));if(request!==tableRequest)return;let rows=(result?.items||[]).map(row=>tab==='safety'?normalizeSafetyRow(row):row);
     if(result?.full){const q=$('search').value.toLocaleLowerCase();rows=rows.filter(r=>String(r.driver||r.name||'').toLocaleLowerCase().includes(q));if(sortKey)rows.sort((a,b)=>(typeof a[sortKey]==='number'?a[sortKey]-b[sortKey]:String(a[sortKey]??'').localeCompare(String(b[sortKey]??'')))*sortDirection);tableTotal=rows.length;page=Math.min(page,Math.max(1,Math.ceil(tableTotal/10)));rows=rows.slice((page-1)*10,page*10)}else tableTotal=result?.total_items??rows.length;
@@ -324,8 +332,8 @@ function showReference(key,trigger){
       if(request===rulesRequest&&$('modal').open&&$('modal').dataset.kind==='rules')$('modal-body').textContent=text('Не удалось загрузить правила. Закройте окно и попробуйте ещё раз.','Rules could not be loaded. Close this window and try again.');
     });
   }
-  if(key==='elo')showDialog(label('elo'),window.stand.eloGuide,trigger);
-  if(key==='safety')showDialog('Safety Rating · SRv5 1.3',window.stand.srGuide,trigger);
+  if(key==='elo')showDialog(label('elo'),eloGuide(),trigger);
+  if(key==='safety')showDialog('Safety Rating · SRv5 1.3',safetyGuide(),trigger);
   $('modal').dataset.kind=key;
   $('modal-eyebrow').textContent='ASG RACING / '+key.toUpperCase();
 }
@@ -362,8 +370,9 @@ $('rating-table').addEventListener('keydown',event=>{const row=event.target.clos
 $('race-vote').onclick=()=>isTeamRace(model.announcement)?location.assign(teamRaceUrl(model.announcement,language)):native().vote();$('prev').onclick=()=>goToPage(page-1);$('next').onclick=()=>goToPage(page+1);
 $('page-jump').onsubmit=event=>{event.preventDefault();goToPage(Number($('page-input').value))};
 let searchTimer;$('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadTable()},250)};
-$('ranking-track').onchange=event=>{track=event.target.value;page=1;loadTable()};$('ranking-club-type').onchange=event=>{type=event.target.value;page=1;loadTable()};
-$('ranking-club-context').onchange=async event=>{context=event.target.value;const selected=context;tableBusy=true;renderTable();try{const data=await window.stand.catalog(context,await native().loadClubs(context));if(context===selected){clubSnapshot=data;tableError=false;page=1}}catch{if(context===selected)tableError=true}finally{if(context===selected){tableBusy=false;renderTable()}}};
+$('lap-session').innerHTML=[['',text('Все','All')],['FP',text('FP · Практика','FP · Practice')],['Q',text('Q · Квалификация','Q · Qualifying')],['R',text('R · Гонка','R · Race')]].map(([value,name])=>`<option value="${value}">${name}</option>`).join('');$('lap-session').setAttribute('aria-label',text('Сессия лучшего круга','Lap session'));
+$('ranking-track').onchange=event=>{track=event.target.value;page=1;loadTable()};$('lap-session').onchange=event=>{lapSession=event.target.value;page=1;loadTable()};$('ranking-club-type').onchange=event=>{type=event.target.value;page=1;loadTable()};
+$('ranking-club-context').onchange=async event=>{context=event.target.value;const selected=context;tableBusy=true;renderTable();try{const data=await catalog(context,await native().loadClubs(context));if(context===selected){clubSnapshot=data;tableError=false;page=1}}catch{if(context===selected)tableError=true}finally{if(context===selected){tableBusy=false;renderTable()}}};
 $('modal').querySelector('.modal-close').onclick=closeDialog;$('modal').addEventListener('cancel',event=>{event.preventDefault();closeDialog()});$('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeDialog()});
 const onlineButton=document.querySelector('.online');onlineButton.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();presentation.openOnline(onlineButton)}});
 subscribe(next=>{
@@ -417,6 +426,16 @@ function startBackground(){if(backgroundStarted)return;backgroundStarted=true;co
 setInterval(()=>{if(!document.hidden)updateClock()},1000);
 const boot=$('site-shell'),loader=document.querySelector('.home-loader');
 if(isSubpage||!window.asgHomeStartup){document.documentElement.classList.remove('home-booting');loader.hidden=true;boot.inert=false;}
+// Buttons that any page and any window can have.
+watchLapButtons();
+watchSrButtons();
+watchForecasts();
+document.addEventListener('click',event=>{
+  // Addresses in reports and appeals are written by people: such a link must never run a script.
+  if(event.target.closest?.('a[href]')?.protocol==='javascript:')event.preventDefault();
+},true);
+const appeal=new URLSearchParams(location.search).get('srCase');
+if(/^[a-f0-9]{32}$/.test(appeal||'')&&document.documentElement.dataset.v2Page!=='moderation')location.replace(appealsPage('&srCase='+appeal));
 renderTable();$('race-vote').disabled=true;
 if(!isSubpage){
   if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadTable();}},{rootMargin:'240px 0px'});observer.observe($('ranking'));}
