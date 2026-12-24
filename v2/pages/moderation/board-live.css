@@ -1,4 +1,9 @@
 /* The board of tasks lives in its own tree (shadow root); board-live.js puts these rules into it. */
+:host {
+  --board-full: 6000;
+  --board-window: 9000;
+  --board-note: 99999;
+}
 #kb,
 .kd,
 #toast {
@@ -7,16 +12,16 @@
     "Segoe UI",
     Arial,
     sans-serif;
-  color: #eef4fb;
-  --edge:#ffffff24;
-  --low:#adbbcb;
-  --deep:#101a27;
-  --focus:#86cded;
+  color: #f0f6fc;
+  --edge:var(--veil-4);
+  --low:#aeb9ca;
+  --deep:var(--ground-3);
+  --focus:#83cce9;
   color-scheme: dark;
   text-align: left;
 }
 #kb {
-  background: #0d1723e8;
+  background: #0d1822eb;
   border: 1px solid var(--edge);
   border-radius: 4px;
   padding: 15px;
@@ -26,8 +31,8 @@
 #kb.full {
   position: fixed;
   inset: 0;
-  z-index: 6000;
-  background: #0d1723;
+  z-index: var(--board-full);
+  background: var(--ground-2);
   overflow: auto;
 }
 #kb :is(button, input, select),
@@ -38,8 +43,8 @@
   text-transform: none;
   border: 1px solid var(--edge);
   border-radius: 4px;
-  color: #e6eef9;
-  background: #192737;
+  color: var(--ink-3);
+  background: var(--ground-5);
   min-width: 0;
   width: auto;
   height: auto;
@@ -50,7 +55,7 @@
 }
 #kb button:hover,
 .kd button:hover {
-  background: #2e4055;
+  background: #303e54;
   border-color: #7291af;
 }
 #kb button:disabled,
@@ -65,7 +70,7 @@
 }
 #kb input::placeholder,
 .kd input::placeholder {
-  color: #98a9bc;
+  color: #9baabc;
 }
 #kb .red,
 .kd .red {
@@ -114,15 +119,15 @@
 #kb #mode {
   font-size: 12px;
   padding: 6px;
-  background: #172433;
-  color: #c7d7e6;
+  background: var(--ground-5);
+  color: var(--ink-5);
 }
 #kb .filters {
   padding: 12px 0 15px;
 }
 #kb #search {
   width: clamp(230px, 22vw, 370px);
-  background: #0c1621;
+  background: var(--ground-2);
 }
 #kb .filters > * {
   font-size: 13px;
@@ -140,11 +145,11 @@
   overflow: auto;
   align-items: stretch;
   padding-bottom: 5px;
-  scrollbar-color: #405b74 #0c1724;
+  scrollbar-color: #425b75 var(--ground-2);
 }
 #kb .lane {
-  background: #0b141fbd;
-  border: 1px solid #ffffff1a;
+  background: #0a1621bc;
+  border: 1px solid var(--veil-3);
   border-top: 3px solid var(--tone);
   border-radius: 5px;
   min-height: 300px;
@@ -156,22 +161,22 @@
   padding: 9px 11px 9px 13px;
   font-size: 15px;
   font-weight: 700;
-  color: #eff5fe;
+  color: var(--ink-2);
 }
 #kb .kh span,
 #kb #total {
   font: 600 12px/21px Inter, Arial;
-  color: #c5d4e3;
+  color: var(--ink-5);
   padding: 0 7px;
   border-radius: 5px;
-  background: #ffffff12;
+  background: var(--veil-2);
 }
 #kb button.plus {
   padding: 1px 4px;
   font-size: 19px;
   background: transparent;
   border: none;
-  color: #c7d4e3;
+  color: var(--ink-5);
   margin-left: auto;
 }
 #kb .stack {
@@ -182,7 +187,7 @@
   overflow: auto;
   max-height: max(315px, calc(100dvh - 645px));
   scrollbar-width: thin;
-  scrollbar-color: #48647d transparent;
+  scrollbar-color: #466681 transparent;
   flex: 1;
   min-height: 270px;
 }
@@ -190,17 +195,17 @@
   max-height: calc(100dvh - 247px);
 }
 #kb .ticket {
-  background: #1a2838;
-  border: 1px solid #364659;
+  background: var(--ground-5);
+  border: 1px solid #334458;
   border-radius: 5px;
   padding: 12px 13px;
   cursor: grab;
-  box-shadow: 0 2px 4px #0002;
+  box-shadow: 0 2px 4px #080f1726;
   overflow-wrap: anywhere;
   transition: background .12s;
 }
 #kb .ticket:hover {
-  background: #213348;
+  background: #243549;
   border-color: #6d8ba7;
 }
 #kb .ticket.drag {
@@ -222,7 +227,7 @@
   flex-wrap: wrap;
 }
 #kb .meta b {
-  color: #c6d9e9;
+  color: #c7dceb;
   font: 600 12px Consolas, monospace;
   letter-spacing: .3px;
 }
@@ -230,7 +235,7 @@
   font-size: 15px;
   line-height: 1.34;
   letter-spacing: 0;
-  color: #f1f6ff;
+  color: var(--ink-2);
   text-transform: none;
   margin: 9px 0 13px;
   font-weight: 650;
@@ -258,12 +263,12 @@
   min-width: 21px;
   border-radius: 50%;
   font: 700 11px Arial;
-  background: #334c63;
-  color: #d9e8fb;
+  background: #344b61;
+  color: #dcecff;
 }
 #kb .empty {
   padding: 22px 10px;
-  border: 1px dashed #486078;
+  border: 1px dashed #466077;
   border-radius: 4px;
   font-size: 13px;
   color: var(--low);
@@ -280,14 +285,14 @@ dialog.kd {
   inset: 0;
   max-width: 94vw;
   width: 540px;
-  border: 1px solid #485e74;
+  border: 1px solid #466077;
   border-radius: 8px;
   margin: auto;
   padding: 22px;
-  background: #101b28;
+  background: var(--ground-3);
   max-height: 92dvh;
   overflow: auto;
-  z-index: 9000;
+  z-index: var(--board-window);
 }
 dialog.kd:not([open]) {
   display: none;
@@ -325,7 +330,7 @@ dialog.kd:not([open]) {
 }
 .kd #log {
   white-space: pre-line;
-  color: #aebfd3;
+  color: #aebdd0;
   margin-top: 10px;
 }
 .kd p {
@@ -337,14 +342,14 @@ dialog.kd:not([open]) {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 99999;
+  z-index: var(--board-note);
   padding: 12px 20px;
-  background: #223b50;
+  background: #233d53;
   border: 1px solid #74bdd9;
   border-radius: 5px;
   box-shadow: 0 8px 50px #02070e;
 }
-@media (max-width: 1500px) {
+@media (max-width: 1499px) {
   .account-demo {
     width: 190px;
   }
@@ -359,7 +364,7 @@ dialog.kd:not([open]) {
     padding: 10px;
   }
 }
-@media (max-width: 1150px) {
+@media (max-width: 1279px) {
   .account-demo,
   .bell {
     display: none;
@@ -436,9 +441,9 @@ dialog.kd:not([open]) {
   line-height: 1.3;
 }
 #kb .ticket small {
-  color: #a8bbd0;
+  color: var(--ink-8);
 }
-@media (max-width: 1500px) {
+@media (max-width: 1499px) {
   #kb #search {
     width: 208px;
   }
@@ -510,7 +515,7 @@ dialog.kd[open] {
 #desk .sub button[aria-pressed=true],
 #kb .switch [aria-pressed=true],
 #screens .queue button[aria-pressed=true] {
-  background: #274966;
+  background: #294965;
   border-color: #72aacd;
   color: white;
 }
@@ -519,7 +524,7 @@ dialog.kd[open] {
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  background: #0b1521ec;
+  background: #0d1822eb;
   padding: 14px;
 }
 #kb #lanes,
@@ -539,12 +544,12 @@ dialog.kd[open] {
   max-height: none;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  scrollbar-color: #415871 transparent;
+  scrollbar-color: #425b75 transparent;
   padding-right: 5px;
 }
 #kb .ticket .meta em {
   font: 400 11px "Segoe UI", Arial;
-  color: #a5b7cc;
+  color: #a8b7cc;
   margin-left: 5px;
 }
 #kb .ticket {
@@ -562,8 +567,8 @@ dialog.kd[open] {
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: #070f19;
-  border: 1px solid #ffffff1c;
+  background: #071019;
+  border: 1px solid var(--veil-3);
   border-radius: 5px;
   margin-left: 10px;
 }
@@ -572,7 +577,7 @@ dialog.kd[open] {
   padding: 7px 12px;
   background: transparent;
   border: 1px solid transparent;
-  color: #b7c9dc;
+  color: #b4c7da;
 }
 #kb .filters {
   padding: 12px 0;
@@ -587,7 +592,7 @@ dialog.kd[open] {
 #kb .foot {
   font-size: 12px;
   margin-top: 10px;
-  color: #a0b3ca;
+  color: #a1b6cd;
 }
 #kb:has(#lanes[hidden]) #jump {
   display: none !important;
@@ -599,7 +604,7 @@ dialog.kd[open] {
   background: none;
   border: none;
   text-align: left;
-  color: #eef5fb;
+  color: #f0f6fc;
   font-weight: 600;
   padding-left: 0;
 }
@@ -609,18 +614,18 @@ dialog.kd[open] {
   grid-template-columns: minmax(300px, 1fr) 150px 160px 125px 170px;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #344455;
+  border-bottom: 1px solid #344252;
   padding: 8px 14px;
-  background: #14202e;
+  background: #151f2c;
   min-width: 0;
 }
 .listrow:hover {
-  background: #1b2b3e;
+  background: #1a2b3f;
 }
 .listhead {
   position: sticky;
   top: 0;
-  background: #223448;
+  background: #243549;
   font-weight: 600;
 }
 .listrow b {
@@ -638,7 +643,7 @@ dialog.kd[open] {
 #screens h2,
 .kd h2 {
   margin: 0;
-  color: #f4f7fc;
+  color: #f0f6fc;
   font-size: 22px;
   line-height: 1.35;
   text-transform: none;
@@ -648,14 +653,14 @@ dialog.kd[open] {
 #screens small,
 #screens time,
 .kd .hint {
-  color: #aec0d3;
+  color: #aebdd0;
   font-size: 13px;
 }
 #screens label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #c7d7e6;
+  color: var(--ink-5);
   font-size: 13px;
   margin-top: 13px;
 }
@@ -663,18 +668,18 @@ dialog.kd[open] {
   margin-right: 26px;
 }
 #records p {
-  border-bottom: 1px solid #354454;
+  border-bottom: 1px solid #344252;
   padding: 10px 0;
 }
 #desk :focus-visible {
-  outline: 2px solid #92d6f0;
+  outline: 2px solid #91d3ef;
   outline-offset: -2px;
 }
 #desk .full {
   inset: 0;
   position: fixed;
-  z-index: 6000;
-  background: #0b1521;
+  z-index: var(--board-full);
+  background: var(--ground-2);
 }
 #modal {
   margin: 0 0 0 auto;
@@ -694,8 +699,8 @@ dialog.kd[open] {
   position: sticky;
   bottom: -24px;
   padding: 16px 0;
-  background: #101b28;
-  border-top: 1px solid #344456;
+  background: var(--ground-3);
+  border-top: 1px solid #334458;
 }
 #edit input,
 #edit textarea,
@@ -708,7 +713,7 @@ dialog.kd[open] {
 #toast {
   pointer-events: none;
 }
-@media (max-width: 1480px) {
+@media (max-width: 1499px) {
   #admin strong {
     font-size: 14px;
     padding-right: 8px;
@@ -728,7 +733,7 @@ dialog.kd[open] {
     font-size: 14px;
   }
 }
-@media (max-width: 1250px) {
+@media (max-width: 1279px) {
   #admin strong {
     display: none;
   }
@@ -921,7 +926,7 @@ dialog.kd[open] {
 #kb .listrow .flag {
   display: table;
   margin: 8px 0 0;
-  background: #2d3e52;
+  background: #303e54;
   color: #cfdeef;
   font: 600 11px/1.3 "Segoe UI", sans-serif;
   padding: 3px 7px;
@@ -938,7 +943,7 @@ dialog.kd[open] {
 }
 #kb .filters select optgroup,
 .kd select optgroup {
-  background: #172536;
+  background: #172638;
   color: #b6dafa;
 }
 #kb option,
@@ -955,7 +960,7 @@ dialog.kd[open] {
 #kb #area {
   width: 196px;
 }
-@media (max-width: 1450px) {
+@media (max-width: 1499px) {
   #kb .filters > * {
     font-size: 12px;
   }
@@ -1003,7 +1008,7 @@ dialog.kd[open] {
 }
 .families h3 {
   font-size: 15px;
-  color: #a1d9ff;
+  color: #9cd6ff;
   margin: 0 0 5px;
 }
 #confirmBox .families button {
@@ -1015,7 +1020,7 @@ dialog.kd[open] {
 }
 .families small {
   display: block;
-  color: #bacada;
+  color: var(--ink-7);
   margin-top: 3px;
   line-height: 1.35;
 }
@@ -1041,7 +1046,7 @@ dialog.kd[open] {
 }
 #kb.full {
   height: 100dvh;
-  z-index: 99999;
+  z-index: var(--board-note);
 }
 #kb [hidden],
 [hidden] {
@@ -1090,15 +1095,15 @@ dialog.kd[open] {
   width: 30px;
   height: 28px;
   border-radius: 5px;
-  color: #bfccdb;
+  color: var(--ink-7);
 }
 #kb .laneSort:hover,
 #kb .laneSort:has(option:checked:not([value=manual])) {
-  background: #284c69;
-  color: #b5e3ff;
+  background: #294965;
+  color: #bce4ff;
 }
 #kb .laneSort:focus-within {
-  outline: 2px solid #88ccff;
+  outline: 2px solid #82ccff;
 }
 #kb .laneSort select {
   position: absolute;
@@ -1112,17 +1117,17 @@ dialog.kd[open] {
 }
 #log .change {
   margin: 0;
-  border-top: 1px solid #354456;
+  border-top: 1px solid #334458;
   padding: 10px 0;
   overflow-wrap: anywhere;
 }
 #log summary {
-  color: #d9e6f7;
+  color: #d7e7f5;
   line-height: 1.6;
 }
 #log strong {
   display: block;
-  color: #eef5ff;
+  color: var(--ink-2);
   margin: 12px 0 4px;
 }
 #log .change div {
@@ -1130,7 +1135,7 @@ dialog.kd[open] {
   grid-template-columns: 46px minmax(0, 1fr);
   gap: 6px;
   padding: 7px;
-  background: #1b2838;
+  background: var(--ground-5);
   margin: 2px 0;
 }
 #log .change span {
@@ -1138,10 +1143,10 @@ dialog.kd[open] {
 }
 #log .change b {
   font-size: 12px;
-  color: #abbcd0;
+  color: #aebdd0;
 }
 #log .change div:nth-of-type(even) b {
-  color: #85dfbf;
+  color: #8ae4c5;
 }
 #log .change p {
   margin: 8px 0 0;

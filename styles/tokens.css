@@ -1,20 +1,20 @@
 @layer tokens {
   :root {
     --bg: #0b0f14;
-    --bg-soft: #121922;
+    --bg-soft: #0d1820;
     --card: rgba(18, 25, 34, 0.9);
     --card-2: rgba(25, 34, 46, 0.9);
     --line: rgba(255, 255, 255, 0.08);
-    --text: #ecf3ff;
+    --text: #eff5ff;
     --muted: #9fb0c5;
     --accent: #ff5b2e;
     --accent-2: #ffd166;
     --gold: #f5c451;
-    --silver: #b8c4d4;
+    --silver: #b3c0d0;
     --bronze: #d28b5f;
     --green: #39d98a;
     --red: #ef4444;
-    --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    --shadow: 0 20px 60px #00000057;
     --radius: 22px;
     --space-1: 4px;
     --space-2: 8px;

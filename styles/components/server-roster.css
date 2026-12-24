@@ -1,11 +1,11 @@
 .server-roster-scroll { min-width:0; max-width:100%; overflow:auto; overscroll-behavior-x:contain; margin:10px 0; border:1px solid #6583a63d; border-radius:3px; }
-.server-roster-scroll:focus-visible { outline:2px solid #8ed8f8; outline-offset:2px; }
+.server-roster-scroll:focus-visible { outline:2px solid var(--sky); outline-offset:2px; }
 .server-track-map { margin:16px 0; padding:14px; border:1px solid #6583a63d; border-radius:4px; min-width:0; }
 .track-map-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:32px; list-style:none; cursor:pointer; }
 .track-map-summary::-webkit-details-marker { display:none; }
-.track-map-summary:focus-visible { outline:2px solid #8ed8f8; outline-offset:4px; }
+.track-map-summary:focus-visible { outline:2px solid var(--sky); outline-offset:4px; }
 .track-map-title { font-size:16px; font-weight:700; }
-.track-map-toggle { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; padding:5px 9px; border:1px solid #6583a65c; border-radius:4px; color:#acbfd5; font-size:12px; }
+.track-map-toggle { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; padding:5px 9px; border:1px solid #6583a65c; border-radius:4px; color:var(--ink-8); font-size:12px; }
 .server-track-map[open] .track-map-show,.server-track-map:not([open]) .track-map-hide { display:none; }
 .server-track-map:not([open]) .track-map-chevron { transform:rotate(180deg); }
 .track-map-content { display:flex; flex-direction:column; margin-top:8px; }
@@ -13,20 +13,20 @@
 /* Keep the summary and panel padding visible while the SVG yields to wrapped captions. */
 #v2-modal[data-kind=server] .track-map-content { max-height:max(0px,calc(100cqh - 74px)); }
 .server-track-map:not([open]) > .track-map-content { display:none; }
-.server-track-map p { flex:none; margin:6px 0 0; font-size:12px; color:#acbfd5; }
-.server-track-map svg { display:block; width:100%; height:min(75cqw,62dvh,560px); min-height:0; background:#101b29; border-radius:4px; }
+.server-track-map p { flex:none; margin:6px 0 0; font-size:12px; color:var(--ink-8); }
+.server-track-map svg { display:block; width:100%; height:min(75cqw,62dvh,560px); min-height:0; background:var(--ground-3); border-radius:4px; }
 .server-track-map :is(.track-outline,.track-outline-edge) { fill:none; stroke:#7891a9; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-.server-track-map .track-car circle { fill:#3183c9; stroke:#eef5ff; stroke-width:1.6; }
+.server-track-map .track-car circle { fill:#3183c9; stroke:var(--ink-2); stroke-width:1.6; }
 .server-track-map .track-car.is-leader circle { fill:#dc3545; }
 .server-track-map .track-car.is-pit circle { fill:#ffda91; }
-.server-track-map .track-car.is-pit text { fill:#101b29; }
+.server-track-map .track-car.is-pit text { fill:var(--ground-3); }
 .server-track-map .track-car text { fill:#fff; stroke:none; font-size:9.6px; font-weight:750; font-family:system-ui,sans-serif; }
 .server-track-map.has-fixed-map .track-outline { stroke-width:5; }
 .server-track-map.has-fixed-map .track-car text { font-size:13.6px; }
 .server-track-map .track-timing-mark { color:#e33e49; }
 .server-track-map .track-timing-mark.is-finish { color:#fff; }
 .server-track-map .track-timing-mark line { stroke:currentColor; stroke-width:2; vector-effect:non-scaling-stroke; }
-.server-track-map .track-timing-mark text { fill:currentColor; font:700 23px system-ui,sans-serif; stroke:#101b29; stroke-width:5; paint-order:stroke; }
+.server-track-map .track-timing-mark text { fill:currentColor; font:700 23px system-ui,sans-serif; stroke:var(--ground-3); stroke-width:5; paint-order:stroke; }
 .server-track-map .track-map-credit { font-size:10px; }
 .server-track-map .track-map-credit a { color:inherit; }
 .server-track-map svg:has(>image) { background:#e9ede3; }
@@ -41,7 +41,7 @@
   .has-fixed-map[data-track-map=spa-gp] .track-car circle { r:27.2px; }
   .has-fixed-map[data-track-map=spa-gp] .track-car text { font-size:28.8px; }
 }
-.server-roster-scroll .server-roster-table.server-driver-list { display:table; width:100%; min-width:960px; table-layout:fixed; border-collapse:separate; border-spacing:0; margin:0; color:#e8eef7; font-size:13px; }
+.server-roster-scroll .server-roster-table.server-driver-list { display:table; width:100%; min-width:960px; table-layout:fixed; border-collapse:separate; border-spacing:0; margin:0; color:var(--ink-3); font-size:13px; }
 .server-roster-table .roster-col-position { width:52px; }
 .server-roster-table .roster-col-interval { width:76px; }
 .server-roster-table .pilot-interval { font-variant-numeric:tabular-nums; }
@@ -50,17 +50,17 @@
 .server-roster-table .roster-col-last { width:112px; }
 .server-roster-table .roster-col-ratings { width:166px; }
 .server-roster-table .roster-col-car { width:220px; }
-.server-roster-scroll .server-roster-table.server-driver-list th,.server-roster-scroll .server-roster-table.server-driver-list td { position:static; inset:auto; z-index:auto; min-width:0; max-width:none; padding:8px 10px; vertical-align:middle; text-align:left; white-space:nowrap; overflow:hidden; border:0; border-bottom:1px solid #6583a63d; background:#142131; }
-.server-roster-scroll .server-roster-table th { background:#1a2b3f; color:#acbfd5; font-size:11px; font-weight:650; white-space:nowrap; }
+.server-roster-scroll .server-roster-table.server-driver-list th,.server-roster-scroll .server-roster-table.server-driver-list td { position:static; inset:auto; z-index:auto; min-width:0; max-width:none; padding:8px 10px; vertical-align:middle; text-align:left; white-space:nowrap; overflow:hidden; border:0; border-bottom:1px solid #6583a63d; background:#102232; }
+.server-roster-scroll .server-roster-table th { background:#1a2b3f; color:var(--ink-8); font-size:11px; font-weight:650; white-space:nowrap; }
 .server-roster-scroll .server-roster-table.server-driver-list :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)) { padding-inline:6px; font-size:12px; }
 .server-roster-scroll .server-roster-table.server-driver-list th:is(:nth-child(3),:nth-child(4),:nth-child(5)) { font-size:10px; }
 .server-roster-table tbody tr:last-child td { border-bottom:0; }
-.server-roster-scroll .server-roster-table.server-driver-list .pilot-position { text-align:center; color:#acbfd5; }
+.server-roster-scroll .server-roster-table.server-driver-list .pilot-position { text-align:center; color:var(--ink-8); }
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-identity { display:table-cell; min-width:0; }
 .server-roster-table .pilot-line { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; min-width:0; white-space:nowrap; }
 .server-roster-table .pilot-line .pilot-number { color:#fbd572; font-size:11px; white-space:nowrap; }
-.server-roster-scroll .server-roster-table.server-driver-list .pilot-name { display:block; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#e8eef7; font-weight:700; font-size:13px; }
-.server-roster-table .pilot-meta { display:inline; margin:0; font-size:10px; color:#acbfd5; white-space:nowrap; }
+.server-roster-scroll .server-roster-table.server-driver-list .pilot-name { display:block; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink-3); font-weight:700; font-size:13px; }
+.server-roster-table .pilot-meta { display:inline; margin:0; font-size:10px; color:var(--ink-8); white-space:nowrap; }
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-ratings { display:table-cell; padding:8px 6px; }
 .server-roster-table .roster-rating-pair { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6px; text-align:center; }
 .server-roster-table .roster-rating-pair>span { min-width:0; }
@@ -72,8 +72,8 @@
 .server-roster-scroll .server-roster-table .server-lap { font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:650; color:#fff; }
 .server-roster-scroll .server-roster-table .server-lap.is-personal-best { color:var(--green,#40e58e); }
 .server-roster-scroll .server-roster-table .server-lap.is-session-best { color:#c49aff; text-shadow:0 0 10px #a855f72b; }
-.server-roster-scroll .server-roster-table .server-lap.is-missing { color:#acbfd5; }
-.server-roster-table .empty td { text-align:center; padding:22px 12px; color:#acbfd5; }
+.server-roster-scroll .server-roster-table .server-lap.is-missing { color:var(--ink-8); }
+.server-roster-table .empty td { text-align:center; padding:22px 12px; color:var(--ink-8); }
 @media(max-width:600px) {
   .server-roster-scroll .server-roster-table.server-driver-list th:first-child,.server-roster-scroll .server-roster-table.server-driver-list td:first-child { position:sticky; left:0; z-index:1; box-shadow:1px 0 #6583a63d; }
 }

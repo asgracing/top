@@ -13,7 +13,7 @@ import {$, car, date, esc, language, number, pageHref, text} from './page-tools.
 import {presentation} from './windows.js';
 
 // The partner counts visits from phones apart.
-const partner = $('top'), phone = matchMedia('(max-width: 640px)'), partnerHref = partner.href;
+const partner = $('top'), phone = matchMedia('(max-width: 760px)'), partnerHref = partner.href;
 const choosePartnerHref = () => { partner.href = phone.matches ? partner.dataset.mobileHref : partnerHref; };
 choosePartnerHref();
 phone.addEventListener('change', choosePartnerHref);

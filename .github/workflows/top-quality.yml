@@ -21,6 +21,7 @@ jobs:
       - run: npm run ci
       # Pages of the build in Chrome, on recorded data: main actions and proof that a broken build is noticed.
       - run: npm run check:actions
+      - run: npm run check:limits
       - run: npm run check:analytics
       - run: npm run check:detection
       - uses: actions/upload-artifact@v4

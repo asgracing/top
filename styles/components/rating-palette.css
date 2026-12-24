@@ -80,9 +80,9 @@
   .sr-cat-C {
     --sr-bg: linear-gradient(135deg, rgba(255, 118, 104, 0.86), rgba(153, 54, 62, 0.72));
     --sr-border: rgba(255, 150, 139, 0.5);
-    --sr-fg: #fff6f5;
+    --sr-fg: #fff5f5;
     --sr-accent: #ffe3df;
     --sr-color: #b84f57;
-    --sr-text-color: #fff6f5;
+    --sr-text-color: #fff5f5;
   }
 }

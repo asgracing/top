@@ -30,7 +30,6 @@ exclude:
   - "old"
   - "package-lock.json"
   - "package.json"
-  - "performance-budgets.json"
   - "preview"
   - "prototypes"
   - "scripts"

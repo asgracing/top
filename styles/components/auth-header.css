@@ -39,7 +39,7 @@
     background: rgba(25, 32, 43, 0.98);
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .top-nav-actions {
       gap: 4px;
     }

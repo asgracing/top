@@ -29,7 +29,8 @@ await inParallel(pages, 8, async path => {
   for (let step = 0; step < 40; step++) {
     await state.page.keyboard.press('Tab');
     const note = await state.page.evaluate(() => {
-      const node = document.activeElement; if (!node || node === document.body || node.tagName === 'IFRAME') return '';
+      let node = document.activeElement; while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement;
+      if (!node || node === document.body || node.tagName === 'IFRAME') return '';
       const style = getComputedStyle(node), box = node.getBoundingClientRect(), name = node.tagName.toLowerCase() + (node.id ? '#' + node.id : '') + '.' + String(node.className).split(' ').slice(0, 2).join('.');
       if (!box.width || !box.height) return 'focus on a hidden ' + name;
       const line = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;

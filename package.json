@@ -9,6 +9,7 @@
     "ci": "npm test && npm run build && npm run check:build && npm run build:release",
     "build:release": "node scripts/build-release.mjs",
     "check:actions": "node tests/live/actions.mjs dist",
+    "check:limits": "node tests/live/measure.mjs dist mobile && node tests/live/measure.mjs dist desktop",
     "check:analytics": "node tests/live/analytics.mjs",
     "check:detection": "node tests/live/check-detection.mjs dist",
     "compare:build": "node tests/live/compare.mjs dist",

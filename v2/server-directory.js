@@ -8,7 +8,7 @@ import {serverCountryFlag, serverTrackCountry} from './server-track-flags.js';
 export function coverImage(name, index) {
   const path = `/assets/v2-light/tracks/${name}`;
   return `<img src="${path}.webp" srcset="${path}-640.webp 640w, ${path}-960.webp 960w"
-            sizes="(max-width: 700px) 95vw, 490px" alt=""${index < 4 ? '' : ' loading="lazy"'}>`;
+            sizes="(max-width: 760px) 95vw, 490px" alt=""${index < 4 ? '' : ' loading="lazy"'}>`;
 }
 
 /** The track of the week stands above the cards. Drawn together with them it does not push them down. */
