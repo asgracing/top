@@ -2,7 +2,7 @@ import {wireSupportTrials} from '../support-trial.js';
 import {mountSupportMarketing} from '../membership/support.js';
 import {safeAvatarUrl} from '/src/features/auth/auth-model.js';
 import {createHttpClient} from '/src/shared/http-client.js';
-import {v2Route} from '../routes.js';
+import {siteHref} from '../site-routing.js';
 import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from './support-funding.js';
 
 const AUTH = 'https://auth.asgracing.ru';
@@ -25,7 +25,7 @@ export function startSupportPage({view, text, esc, language}) {
     pro:text('Бонусы VIP, эксклюзивные фоны и «Мой паддок» с витриной, прогрессом и карточками.',
       'VIP benefits, exclusive backgrounds and My Paddock with a race showcase, progress and cards.'),
   };
-  view.innerHTML = `<div class="page-breadcrumb"><a href="${v2Route('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Поддержка','Support')}</b></div>
+  view.innerHTML = `<div class="page-breadcrumb"><a href="${siteHref('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Поддержка','Support')}</b></div>
     <section class="panel project-support-panel">
       <h1>${text('Поддержка ASG Racing','Support ASG Racing')}</h1>
       <p>${text('Подписка помогает оплачивать работу сайта, серверов и разработку.','Subscriptions help pay for the site, servers and development.')}</p>
@@ -64,7 +64,7 @@ export function startSupportPage({view, text, esc, language}) {
   const shown = new Set();
   let page = 1;
   let fundingLoading = false;
-  wireSupportTrials(view,{text,returnPath:v2Route('support/',language)});
+  wireSupportTrials(view,{text,returnPath:siteHref('support/',language)});
   async function refreshFunding() {
     if (document.hidden || fundingLoading) return;
     fundingLoading = true;
@@ -110,7 +110,7 @@ export function startSupportPage({view, text, esc, language}) {
       for (const entry of data.entries) {
         const tier = findTier(entry?.tier);
         if (!tier || !validDriver(entry.public_id) || typeof entry.display_name !== 'string' || shown.has(entry.public_id)) continue;
-        const url = v2Route('driver/',language) + '?id=' + encodeURIComponent(entry.public_id);
+        const url = siteHref('driver/',language) + '?id=' + encodeURIComponent(entry.public_id);
         const avatar = safeAvatarUrl(entry.avatar_url);
         const group = groups[tier.id];
         group.querySelector('ul').insertAdjacentHTML('beforeend', `<li><a href="${url}">${avatar ? `<img src="${esc(avatar)}" width="32" height="32" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(entry.display_name)}</span></a></li>`);

@@ -1,4 +1,4 @@
-import {routeHref} from '../site-routing.js';
+import {siteHref} from '../site-routing.js';
 import {createPollsAPI} from './polls-api.js';
 import {normalizePoll, pollStatus, pollPercent, pollRemaining, validatePollDraft, moscowInputToISO} from './polls-model.js';
 
@@ -8,7 +8,7 @@ const icon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke
 export async function mountPollsPage({view, language = 'ru', subscribe, admin = false, api = createPollsAPI()}) {
   const t = (ru, en) => language === 'en' ? en : ru;
   const q = selector => view.querySelector(selector);
-  const href = (route, id) => routeHref(route, language) + (id ? '?id=' + encodeURIComponent(id) : '');
+  const href = (route, id) => siteHref(route, language) + (id ? '?id=' + encodeURIComponent(id) : '');
   const params = new URLSearchParams(location.search); let id = params.get('id');
   const detail = !admin && !!id; let isNew = admin && params.has('new');
   let poll = null, ballot = null, csrf = '', busy = false, dirty = false, dead = false, generation = 0;

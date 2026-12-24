@@ -17,7 +17,7 @@
 .server-summary,.servers-foot,.servers-panel>.panel-head{flex-shrink:0}
 .support-body .support-foot{margin-top:auto}
 .winner-car{top:76px;height:132px;object-fit:contain}
-.support-body [data-copy="every"],.support-body [data-copy="qr"],.support-body [data-copy="supportNote"],.winner-meta{white-space:pre-line}
+.support-body .lines,.winner-meta{white-space:pre-line}
 @media(min-width:1001px) and (max-width:1240px){:root{--side-height:1150px}}
 @media(min-width:601px) and (max-width:1000px){.tall-panel{height:1040px}}
 @media(max-width:600px){.server-list{flex:none;grid-template-rows:none}.tall-panel{height:auto}}

@@ -1,5 +1,4 @@
 import { createHttpClient } from "../../shared/http-client.js";
-import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";
 import { formatMoscowDateTime } from "../../shared/time.js";
 import { loadEntityDetail } from "../clubs-teams/detail-model.js";
@@ -438,7 +437,7 @@ Object.assign(COPY.ru, MANAGE_COPY.ru);
 Object.assign(COPY.en, MANAGE_COPY.en);
 
 function language() {
-  return resolvePageLocale({ documentRef: document, windowRef: window }).language;
+  return document.documentElement.dataset.pageLanguage === "en" ? "en" : "ru";
 }
 
 function t(key, ...values) {

@@ -29,22 +29,21 @@ import {countReportedPlayers,orderedServers,replaceServerCards,serverCardPilotCo
 import {mountServerPoll} from './server-poll.js';
 import {createGuide} from './guide.js';
 import {createHomeMotion} from './motion.js';
-import {v2Route,currentV2Path} from './routes.js';
-import {siteContext,scopeSiteHref,versionHref,canonicalEntityHref} from './site-routing.js';
+import {siteHref,languageHref,entityHref} from './site-routing.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
 import { resolveTrackBackgroundFile, selectRandomTrackBackgroundFile } from '/src/features/server-status/track-background.js';
 const language=document.documentElement.dataset.pageLanguage==='en'?'en':'ru';
 const isSubpage=Boolean(document.documentElement.dataset.v2Page);
 const showSidebarWidgets=document.documentElement.dataset.v2Sidebars!=='hidden';
 const needsServerStatus=showSidebarWidgets||document.documentElement.dataset.v2Page==='servers';
-const ru=language==='ru', words=copy[language].labels, editorial=copy[language].editorial;
-const legacyEntity=canonicalEntityHref(location,language);if(legacyEntity)location.replace(legacyEntity);
+const ru=language==='ru', words=copy[language].labels;
+const legacyEntity=entityHref(location,language);if(legacyEntity)location.replace(legacyEntity);
 const $=id=>document.getElementById('v2-'+id), esc=value=>String(value??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=(a,b)=>ru?a:b, label=key=>words[key]||key;
 const number=value=>value==null?'—':new Intl.NumberFormat(ru?'ru-RU':'en-GB').format(value);
 const elo=value=>value==null||!Number.isFinite(Number(value))?'—':String(Math.round(Number(value)));
 const date=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat(ru?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}).format(d)};
-const classic=path=>v2Route(path,language);
+const classic=path=>siteHref(path,language);
 const affiliation=(row,kind)=>clubLink(row.public_id,kind);
 const driverHref=id=>classic('driver/')+'?id='+encodeURIComponent(id);
 let model=siteState(),tab='leaderboard',page=1,track='monza',lapSession='',type='teams',context='general',tableRows=[],tableTotal=0,tableRequest=0,tableBusy=!isSubpage,tableError=false,sortKey='',sortDirection=1,rankingRequested=false,rankingStarted=false;
@@ -52,62 +51,26 @@ let bestlapTrackCatalog=null,bestlapTrackRequest=null;
 let winnerExtra=null,winnerRequest='',dayProfile=null,dayRequest='',clubSnapshot=null,lastTrigger=null;
 const seen=new Map();
 function changed(key,value,render){const signature=JSON.stringify(value);if(seen.get(key)===signature)return;seen.set(key,signature);render()}
-const icons={heart:'<path d="M20 5c-2-2-5-2-7 0l-1 1-1-1C5 0-2 8 4 14l8 7 8-7c3-3 3-7 0-9Z"/>',flag:'<path d="M4 22V3h15l-2 4 2 4H4M9 3v4h5v4M4 7h5v4M14 3v4h4"/>',chart:'<path d="M4 21V11h4v10M10 21V7h4v14M16 21V3h4v18M2 21h20"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3M7 17h3"/>',trophy:'<path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4M12 14v6m-5 1h10"/>',server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M12 6.5h5m-5 11h5"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5 5-3Z"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',shield:'<path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m9 12 2 2 4-5"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>'};
-document.querySelectorAll('#v2-site-shell [data-icon]').forEach(node=>node.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[node.dataset.icon]||''}</svg>`);
-Object.assign(words,{title:text('ASG Racing — сообщество ACC','ASG Racing — ACC community'),today:'',hourlyNav:text('Часовые гонки','Hourly races'),serversNav:text('Серверы','Servers'),teams:text('Клубы и команды','Clubs & teams'),bestlaps:text('Лучшие круги','Best laps'),fullStats:text('Полная статистика ↗','Full statistics ↗'),announcements:text('Анонсы','Announcements'),announce1:'Monza Track Guide. Ford Mustang - 1:46.225 + setup',announce2:text('Запуск раздела поддержки проекта!','The project support section is live!'),bans:text('Баны','Bans'),noResults:text('Ничего не найдено','No results'),snapshot:'V2',noData:text('Нет данных','No data')});
-$('servers')?.setAttribute('aria-label',text('Список серверов','Server list'));
-document.querySelectorAll('#v2-site-shell [data-copy]').forEach(node=>node.textContent=label(node.dataset.copy));
-$('intro-subtitle').textContent=editorial.subtitle;
-$('intro-note').innerHTML=editorial.introNote;
-$('intro-note').querySelectorAll('a[href="#safety-about"],a[href="#elo-about"]').forEach(a=>{a.dataset.modal=a.hash==='#elo-about'?'elo':'safety';a.href='#'+a.dataset.modal});
 const partnerBanner=$('top');
 if(partnerBanner?.classList.contains('home-partner-banner')){
   const mobileArt=window.matchMedia('(max-width: 640px)'),desktopHref=partnerBanner.href;
   const updatePartnerLink=()=>{partnerBanner.href=mobileArt.matches?partnerBanner.dataset.mobileHref:desktopHref;};
   updatePartnerLink();
   mobileArt.addEventListener('change',updatePartnerLink);
-  partnerBanner.querySelector('img').alt=text('Dudarev Motorsport — магазин симрейсингового оборудования. Промокод ASG.','Dudarev Motorsport — sim racing equipment. Promo code ASG.');
 }
-$('language').outerHTML=`<div id="v2-language" class="v2-language" aria-label="${text('Язык','Language')}"><a href="/v2/ru/" data-language="ru"${ru?' aria-current="page" class="active"':''}>RU</a><a href="/v2/en/" data-language="en"${!ru?' aria-current="page" class="active"':''}>EN</a></div>`;
 try{localStorage.setItem('asgV2Language',language)}catch{}
-const routeNames={championships:text('Чемпионаты','Championships'),cars:text('Машины','Cars'),fun:text('Фан-статистика','Fun statistics'),about:text('О сообществе','About the community'),instructions:text('Как играть','How to join'),documents:text('Документы','Documents')};
-document.querySelectorAll('#v2-site-shell [data-site-label]').forEach(a=>{a.textContent=routeNames[a.dataset.siteLabel];if(['about','instructions','documents'].includes(a.dataset.siteLabel))a.href=classic(a.dataset.siteLabel+'/');});
-document.querySelectorAll('#v2-site-shell a').forEach(a=>{
-  if(siteContext().layout==='root'){
-    if(a.hasAttribute('data-v1-home')){a.href=versionHref('old',location,language);return;}
-    a.href=scopeSiteHref(a.getAttribute('href'),language);return;
-  }
-  if(a.dataset.route)a.href=classic(a.dataset.route);
-  if(a.classList.contains('brand'))a.href=v2Route('',language);
-  if(a.hasAttribute('data-site-home'))a.href=v2Route('',language);
-  const url=new URL(a.href,location.href);
-  if(url.hostname==='asgracing.ru'&&(!url.pathname.startsWith('/v2/'))){a.href=url.pathname+url.search+url.hash;if(ru&&/^\/(cars|fun-stats|about|join|news|races|hourly)(\/|$)/.test(url.pathname))a.href='/ru'+url.pathname+url.search+url.hash;}
-  if(/^\/(?:ru\/)?hourly\/championship\/$/.test(new URL(a.href).pathname))a.href=classic('hourly/championship/')+new URL(a.href).search;
-  if(/^\/(?:ru\/)?(?:cars|fun-stats|bans)\/$/.test(new URL(a.href).pathname))a.href=classic(new URL(a.href).pathname.replace(/^\/(?:ru\/)?/,''))+new URL(a.href).search+new URL(a.href).hash;
-  if(/^\/(?:ru\/)?(?:clubs|teams(?:\/detail)?)\/$/.test(new URL(a.href).pathname)){const u=new URL(a.href);u.searchParams.delete('lang');a.href=classic(u.pathname.replace(/^\/(?:ru\/)?/,''))+u.search+u.hash;}
-  if(/^\/(?:ru\/)?(?:about|join|instructions|documents(?:\/read)?|privacy|cookies)\/$/.test(new URL(a.href).pathname)){const u=new URL(a.href);u.searchParams.delete('lang');a.href=classic(u.pathname.replace(/^\/(?:ru\/)?/,''))+u.search+u.hash;}
-  if(ru&&/^\/(clubs|teams\/detail|privacy|cookies|account|portal-ops|moderation)\//.test(new URL(a.href).pathname)){const u=new URL(a.href);u.searchParams.set('lang','ru');a.href=u.pathname+u.search+u.hash;}
-});
-document.querySelectorAll('.v2-language a').forEach(a=>{a.href=currentV2Path(a.dataset.language)});
-document.querySelector('[data-v1-home]')?.addEventListener('click',event=>{const a=event.currentTarget;if(siteContext().layout==='root'){a.href=versionHref('old',location,language);return;}if(document.documentElement.dataset.v2Page){const screen=document.documentElement.dataset.v2Page;if(['account','settings','moderation','ops'].includes(screen)){a.href='/'+({settings:'account/settings',ops:'portal-ops'}[screen]||screen)+'/'+(ru?'?lang=ru':'?lang=en');return;}if(['document','documents','notfound'].includes(screen)){const id=new URLSearchParams(location.search).get('id')|| (location.pathname.endsWith('/cookies/')?'cookies':'privacy');a.href=screen==='notfound'?(ru?'/ru/':'/'):'/'+(id==='cookies'?'cookies':'privacy')+'/';if(ru&&screen!=='notfound')a.href+='?lang=ru';return;}if(screen==='instructions'||screen==='guide'){a.href=(ru?'/ru/':'/')+(new URLSearchParams(location.search).get('id')==='about'?'about':'join')+'/';return;}if(['catalog','club','team'].includes(screen)){const u=new URL(location.href);u.pathname=screen==='catalog'?'/teams/':screen==='club'?'/clubs/':'/teams/detail/';if(ru)u.searchParams.set('lang','ru');a.href=u.pathname+u.search;return;}const path=['archive','race'].includes(screen)?'races':screen==='championships'?'hourly/championship/history':screen==='championship'?'hourly/championship':screen==='fun'?'fun-stats':screen==='seasons'?'hourly/championship/history':screen==='article'?'news':screen;a.href=(ru?'/ru/':'/')+path+'/'+location.search;return;}const hashes={leaderboard:'championship',bestlaps:'bestlaps',safety:'worst-safety',clubs:'clubs-teams-stats'};a.href=(ru?'/ru/':'/')+location.search+(location.hash||'#'+hashes[tab]);});
-document.querySelectorAll('.thanks-list span').forEach(node=>{node.textContent=node.textContent.trim()});
+// The other language opens with the same card, filter or tab.
+document.querySelectorAll('.v2-language a').forEach(a=>{a.href=languageHref(a.dataset.language)});
 const privacy=e=>`${e?.participation_mode==='team'?text('Командная заявка и подтверждения требуют входа через Steam. Участвуя, ты соглашаешься с','Team entries and confirmations require Steam sign-in. By entering, you agree to the'):text('Для голосования используется ID браузера. Участвуя, ты соглашаешься с','Voting uses a browser ID. By entering, you agree to the')} <a href="${classic('privacy/')}">${text('условиями обработки данных','data processing terms')}</a>`;
 const presentation=createPresentation({$,getModel:()=>model,esc,text,label,date,number,rating,car,driverHref,classic,affiliation,privacy,serverAdmission,showDialog});
 const dialogFrames=[];
 $('modal').addEventListener('close',()=>{if(!$('modal').open){if($('modal').dataset.kind==='track-guide')$('modal-body').replaceChildren();dialogFrames.length=0;$('site-shell').inert=false;lastTrigger=serverDialogTrigger(lastTrigger);lastTrigger?.focus?.({preventScroll:true});}});
 const recentRaces=isSubpage?null:createRecentRaces({$,getModel:()=>model,presentation,showDialog,pushDialog,esc,text,date,number,car,classic,language});
 const donationSupport=$('donations-all')?createDonationSupport({$,esc,text,language,showDialog}):null;
-$('donations').tabIndex=0;$('donations').setAttribute('role','region');$('donations').setAttribute('aria-label',text('Последние донаты','Recent donations'));
-if($('recent-races'))$('recent-races').textContent=text('Последние гонки','Recent races');
-if($('event-calendar'))$('event-calendar').textContent=text('Календарь','Calendar');
 const header=createHeader({$,esc,text,number,rating,driverHref,privacy,newsHref:item=>classic('news/article/')+'?slug='+encodeURIComponent(item.slug||item.id)});
-const guide=createGuide({$,copy:editorial.guide});
+const guide=createGuide({$,copy:copy[language].guide});
 const motion=createHomeMotion();
 $('participation-note').innerHTML=privacy();
-const pager=$('prev').parentElement;pager.setAttribute('role','navigation');pager.setAttribute('aria-label',text('Страницы рейтинга','Ranking pages'));
-$('prev').setAttribute('aria-label',text('Предыдущая страница','Previous page'));$('next').setAttribute('aria-label',text('Следующая страница','Next page'));
-$('page-jump').querySelector('[data-copy="page"]').textContent=text('Страница','Page');$('page-jump').querySelector('button').textContent=text('Перейти','Go');$('page-input').setAttribute('aria-label',text('Номер страницы','Page number'));
-$('search').placeholder=text('Поиск пилота','Search drivers');$('search').setAttribute('aria-label',$('search').placeholder);
 function rating(row,kind,delta=null,withLabel=false){
   row={...row?.summary,...row};
   const value=kind==='elo'?(row.elo??row.elo_rating_after??row.elo_after):(row.safety_rating_after??row.safety_rating);
@@ -349,7 +312,6 @@ function startStream(trigger){
   pop.showPopover();const rect=trigger.getBoundingClientRect(),width=Math.min(480,innerWidth-24);pop.style.width=width+'px';pop.style.left=Math.max(12,Math.min(innerWidth-width-12,rect.left-width+rect.width))+'px';pop.style.top=Math.max(12,rect.top-Math.min(340,innerHeight-24)-12)+'px';pop.style.right='auto';pop.style.bottom='auto';
 }
 document.addEventListener('click',event=>{
-  if(event.target.closest('#v1-runtime-host'))return;
   const recent=event.target.closest('#v2-recent-races');if(recent&&recentRaces){recentRaces.open(recent);return;}
   const calendar=event.target.closest('#v2-event-calendar');if(calendar&&recentRaces){recentRaces.openCalendar(calendar);return;}
   const pageButton=event.target.closest('#v2-page-links [data-page]');if(pageButton){goToPage(Number(pageButton.dataset.page));return}
@@ -359,12 +321,12 @@ document.addEventListener('click',event=>{
   const pilot=event.target.closest('#v2-winner-name');if(pilot?.dataset.driver){presentation.openDriver(rowById(pilot.dataset.driver),pilot);return}
   const row=event.target.closest('#v2-rating-table tbody tr[data-row]');if(row&&!event.target.closest('a,button,input')&&row.dataset.row){presentation.openDriver(rowById(row.dataset.row),row);return}
   const button=event.target.closest('[data-modal]');if(button&&button.closest('#v2-site-shell')){const key=button.dataset.modal;event.preventDefault();if(['rules','elo','safety'].includes(key))showReference(key,button);else if(key==='event')presentation.openEvent(button);else if(key==='online')presentation.openOnline(button);else if(key==='servers')openServers(null,button);else if(key==='announce1')openTrackGuide(button);else if(key.startsWith('announce'))showDialog(button.textContent,`<p>${text('Подробности будут опубликованы в новостях.','Details will be published in the news.')}</p><a href="${classic('news/')}">${label('news')}</a>`,button);return}
-   const nextTab=event.target.closest('[data-tab],[data-ranking-nav]');if(nextTab){const selected=nextTab.dataset.tab||nextTab.dataset.rankingNav;if(isSubpage){const hashes={leaderboard:'championship',bestlaps:'bestlaps',safety:'worst-safety',clubs:'clubs-teams-stats'};location.assign(v2Route('',language)+'#'+hashes[selected]);return;}chooseTab(selected);$('ranking').scrollIntoView({block:'nearest'});return}
+   const nextTab=event.target.closest('[data-tab],[data-ranking-nav]');if(nextTab){const selected=nextTab.dataset.tab||nextTab.dataset.rankingNav;if(isSubpage){const hashes={leaderboard:'championship',bestlaps:'bestlaps',safety:'worst-safety',clubs:'clubs-teams-stats'};location.assign(siteHref('',language)+'#'+hashes[selected]);return;}chooseTab(selected);$('ranking').scrollIntoView({block:'nearest'});return}
   if(event.target.closest('[data-table-retry]'))loadTable();
   const sort=event.target.closest('[data-sort]');if(sort){clearTimeout(searchTimer);sortDirection=sortKey===sort.dataset.sort?-sortDirection:1;sortKey=sort.dataset.sort;page=1;if(tab==='clubs')renderTable();else loadTable()}
   if(event.target.closest('[data-cookie-settings]'))window.ASGLegal?.openSettings();
-   if(event.target.closest('[data-about-nav]')){if(isSubpage){location.assign(v2Route('',language)+'#about-server');return;}document.querySelector('.about-more').open=true;$('about-server').scrollIntoView({block:'start'})}
-   if(event.target.closest('[data-tour-start]')){event.preventDefault();if(isSubpage){location.assign(v2Route('',language)+'#tour');return;}guide.open()}
+   if(event.target.closest('[data-about-nav]')){if(isSubpage){location.assign(siteHref('',language)+'#about-server');return;}document.querySelector('.about-more').open=true;$('about-server').scrollIntoView({block:'start'})}
+   if(event.target.closest('[data-tour-start]')){event.preventDefault();if(isSubpage){location.assign(siteHref('',language)+'#tour');return;}guide.open()}
   const stream=event.target.closest('#v2-stream-widget summary');if(stream){event.preventDefault();startStream(stream)}
   if(event.target.closest('[data-close-popover="stream-popover"]'))$('stream-popover').hidePopover();
 });
@@ -372,7 +334,6 @@ $('rating-table').addEventListener('keydown',event=>{const row=event.target.clos
 $('race-vote').onclick=()=>isTeamRace(model.announcement)?location.assign(teamRaceUrl(model.announcement,language)):void toggleVote();$('prev').onclick=()=>goToPage(page-1);$('next').onclick=()=>goToPage(page+1);
 $('page-jump').onsubmit=event=>{event.preventDefault();goToPage(Number($('page-input').value))};
 let searchTimer;$('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadTable()},250)};
-$('lap-session').innerHTML=[['',text('Все','All')],['FP',text('FP · Практика','FP · Practice')],['Q',text('Q · Квалификация','Q · Qualifying')],['R',text('R · Гонка','R · Race')]].map(([value,name])=>`<option value="${value}">${name}</option>`).join('');$('lap-session').setAttribute('aria-label',text('Сессия лучшего круга','Lap session'));
 $('ranking-track').onchange=event=>{track=event.target.value;page=1;loadTable()};$('lap-session').onchange=event=>{lapSession=event.target.value;page=1;loadTable()};$('ranking-club-type').onchange=event=>{type=event.target.value;page=1;loadTable()};
 $('ranking-club-context').onchange=async event=>{context=event.target.value;const selected=context;tableBusy=true;renderTable();try{const data=await catalog(context,await clubRatings(context));if(context===selected){clubSnapshot=data;tableError=false;page=1}}catch{if(context===selected)tableError=true}finally{if(context===selected){tableBusy=false;renderTable()}}};
 $('modal').querySelector('.modal-close').onclick=closeDialog;$('modal').addEventListener('cancel',event=>{event.preventDefault();closeDialog()});$('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeDialog()});
@@ -396,8 +357,6 @@ subscribe(next=>{
   changed('viewer',next.viewer,renderTable);
   changed('affiliations',next.affiliationsRevision,renderTable);
   if(tab==='clubs'&&!tableBusy)changed('clubs',[next.clubs,next.clubsError],renderTable);
-  $('about-lead').innerHTML=editorial.about[0]||'';
-  if(!$('about-content').innerHTML)$('about-content').innerHTML=editorial.about.slice(1).join('').replace(/(<li[^>]*>[^<]*[\s\S]*?<\/li>)/g,'<ul>$1</ul>');
 });
 function initialiseDocks(){
   if(!showSidebarWidgets)return;

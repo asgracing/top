@@ -1,6 +1,6 @@
 import {formatMoscowDateTime,parseAsgTimestamp} from '/src/shared/time.js';
 
-import {v2Route} from '../routes.js';
+import {siteHref} from '../site-routing.js';
 
 const TIERS = {supporter:'Supporter',vip:'VIP',pro:'PRO'};
 const STATUS_URL = 'https://auth.asgracing.ru/v1/me/support';
@@ -23,7 +23,7 @@ export function mountAccountSupport(card,{client,text,language,linked,csrfToken,
   const information = document.createElement('span');
   const link = document.createElement('a');
   link.className = 'text-link';
-  link.href = v2Route('support/',language);
+  link.href = siteHref('support/',language);
   link.textContent = text('Открыть раздел поддержки','Open support')+' ↗';
   const preference = document.createElement('div');
   card.append(heading,status,information,link,preference);

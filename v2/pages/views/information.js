@@ -1,9 +1,10 @@
+import {trackScenes} from '/src/shared/track-scenes.js';
 // Approved R20 readers/instructions and R24 about/error screens.
 export function createInformationViews(api){
  const {tx,label,route,section,language,raw}=api;
  const titles={about:()=>tx('О сообществе','About the community'),instructions:()=>tx('Инструкции','Instructions'),guide:()=>tx('Как участвовать','How to participate'),documents:()=>tx('Документы','Documents'),document:()=>tx('Документ','Document')};
  const crumb=(name,extra='')=>`<div class="page-breadcrumb"><a href="${route()}">${tx('Главная','Home')}</a><span>/</span><b>${titles[name]()}</b>${extra}</div>`;
- const intro=(title,description,actions='',image=null)=>`<section class="panel site-intro${image?' has-image':''}"${image?` style="--site-cover:url('/assets/${image}.jpg')"`:''}><div><span class="eyebrow">ASG RACING</span><h1>${label(title)}</h1><p>${description}</p></div><div class="site-intro-actions">${actions}</div></section>`;
+ const intro=(title,description,actions='',image=null)=>`<section class="panel site-intro${image?' has-image':''}"${image?` style="--site-cover:url('${trackScenes.cover(null,image,true)}')"`:''}><div><span class="eyebrow">ASG RACING</span><h1>${label(title)}</h1><p>${description}</p></div><div class="site-intro-actions">${actions}</div></section>`;
  const seo=(name,text)=>`<section class="panel page-seo"><h2>${titles[name]()} · ASG Racing ACC</h2><p>${text}</p></section>`;
  const documentTitle=id=>id==='privacy'?tx('Политика персональных данных','Personal data policy'):tx('Cookies и аналитика','Cookies and analytics');
  function missing(type='page',id=''){

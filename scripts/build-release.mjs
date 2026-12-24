@@ -15,7 +15,7 @@ import {pageRegistry} from '../v2/page-registry.js';
 const out = resolve(process.argv[2] || taskScratchPath('site-release'));
 const packed = new Set(['.html', '.js', '.css', '.json', '.svg', '.xml', '.txt']);
 // Service files of the build, addresses that always redirect, and the background videos that no page uses.
-const skipped = /^(CNAME|asset-manifest\.json|build-meta\.json|checksums\.sha256|route-map\.json|media\/|ru\/|v2\/(ru|en)\/|index\.ru\.html)/;
+const skipped = /^(CNAME|build-meta\.json|media\/|ru\/|v2\/(ru|en)\/)/;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function list(folder, prefix = '') {

@@ -6,7 +6,7 @@ import {timingMarksForSegments} from './track-map-timing.mjs';
 const dir=resolve(import.meta.dirname,'../assets/track-maps');
 const raw=await readFile(resolve(dir,'nurburgring_24h-source.json'));
 const hash=createHash('sha256').update(raw).digest('hex');
-const expected='3211a528a629247edbfb8bb9e3c908bad668f7825e44f033994ae01d493f5c9f';
+const expected='f82177b8adb06a88b6063be5869ab29eee7951c3d3543efc4be9ab2361564a7f';
 if(hash!==expected)throw Error('Unreviewed Nürburgring 24h source');
 const source=JSON.parse(raw);
 if(source.features?.length!==1||source.features[0].geometry.type!=='LineString')throw Error('Unexpected circuit');

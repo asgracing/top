@@ -1,6 +1,5 @@
 // Bundles all page scripts into /static/. Shared code goes into common files, screens load when they are opened.
 import {build} from 'esbuild';
-import {readFile} from 'node:fs/promises';
 import {posix, resolve} from 'node:path';
 
 // Every script a page may start with. Everything else is found through imports.
@@ -11,17 +10,17 @@ const entries = {
   'track-week': 'src/track-week/main.js',
   'moderation-live': 'v2/pages/moderation/moderation-live.js',
   'judging': 'src/judging/judging.js',
+  'asg-lab': 'account/asg-lab/app.js',
+  'team-entry': 'hourly/team/app.js',
 };
-const generated = new Set(['v2/copy.js', 'v2/pages/control-content.js', 'v2/pages/information-content.js']);
 
-export async function buildScripts({root, outputRoot, read, emit, files}) {
-  const source = path => generated.has(path) || path.startsWith('v2/pages/views/')
-    ? readFile(resolve(outputRoot, path), 'utf8')
-    : read(path);
+/** texts: modules made by build-texts.mjs, they have no file of their own. */
+export async function buildScripts({root, read, emit, files, texts}) {
+  const source = async path => texts.get(path) ?? read(path);
   const result = await build({
     absWorkingDir: root,
     entryPoints: Object.entries(entries).map(([out, path]) => ({in: path, out})),
-    outdir: resolve(outputRoot, 'static'),
+    outdir: resolve(root, 'dist/static'),
     entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]',
     bundle: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
     write: false, metafile: true, charset: 'utf8', legalComments: 'none',

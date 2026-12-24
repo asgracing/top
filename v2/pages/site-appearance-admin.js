@@ -1,4 +1,4 @@
-import {routeHref} from '../site-routing.js';
+import {siteHref} from '../site-routing.js';
 const origin='https://auth.asgracing.ru',endpoint=origin+'/v1/site-admin/appearance',versions=['current','membership'];
 async function request(options={}){
   const response=await fetch(endpoint,{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(8000),...options});
@@ -24,7 +24,7 @@ export function mountAppearanceAdmin({view,language,subscribe}){
   const login=gate.querySelector('a'),retry=gate.querySelector('button'),seasonSave=q('[data-appearance-save]'),homeSave=q('[data-home-save]');
   const message=q('.asg-appearance-message'),homeMessage=q('[data-home-message]'),select=q('select'),frameHost=q('.asg-appearance-frame'),previewToggle=q('[data-appearance-preview]');
   const radios=[...view.querySelectorAll('[name="home-version"]')];
-  const url=new URL('/v1/auth/steam/start',origin);url.searchParams.set('return_path',routeHref('site-admin/',language));login.href=url.href;
+  const url=new URL('/v1/auth/steam/start',origin);url.searchParams.set('return_path',siteHref('site-admin/',language));login.href=url.href;
   let current,csrf,frame,busy=false,preview=true,pending='current',ticket=0,hadAccess=false;
   function denied(status){
     current=undefined;csrf=undefined;workspace.hidden=true;frame?.remove();frame=undefined;gate.hidden=false;
@@ -43,7 +43,7 @@ export function mountAppearanceAdmin({view,language,subscribe}){
   function showPreview(home=false){
     if(!frame){frame=document.createElement('iframe');frame.title=t('Предпросмотр','Preview');frame.tabIndex=-1;frame.setAttribute('sandbox','allow-same-origin allow-scripts');frameHost.append(frame);}
     frame.setAttribute('data-asg-new-year-preview',preview?'on':'off');frame.setAttribute('data-asg-home-preview',pending);
-    if(home)select.value='';frame.src=routeHref(select.value,language);
+    if(home)select.value='';frame.src=siteHref(select.value,language);
   }
   async function load(){
     const id=++ticket;retry.hidden=true;gate.querySelector('p').textContent=t('Проверяем доступ…','Checking access…');

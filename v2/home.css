@@ -67,7 +67,7 @@ body[data-v2] .page-jump input { width:65px; height:32px; padding:4px 6px; color
 body[data-v2] .page-jump input::-webkit-inner-spin-button,body[data-v2] .page-jump input::-webkit-outer-spin-button { appearance:none; margin:0; }
 body[data-v2] .page-jump button { min-height:32px; padding:4px 9px; border:1px solid #40556b; border-radius:2px; background:#142231; font-size:12px; }
 @media(max-width:1500px){body[data-v2] .table-footer { grid-template-columns:1fr auto; }body[data-v2] .pagination { grid-column:1/-1; grid-row:2; }body[data-v2] .page-jump { justify-self:end; }}
-@media(max-width:600px){body[data-v2] .pagination,body[data-v2] .pagination .pagination-pages { gap:3px; }body[data-v2] .pagination button { min-width:28px; padding:4px 3px; font-size:11px; }body[data-v2] .page-jump label>[data-copy="page"] { display:none; }body[data-v2] .page-jump input { width:48px; }body[data-v2] .page-jump,body[data-v2] .page-jump label { gap:4px; }}
+@media(max-width:600px){body[data-v2] .pagination,body[data-v2] .pagination .pagination-pages { gap:3px; }body[data-v2] .pagination button { min-width:28px; padding:4px 3px; font-size:11px; }body[data-v2] #v2-page-jump label>span:first-child { display:none; }body[data-v2] .page-jump input { width:48px; }body[data-v2] .page-jump,body[data-v2] .page-jump label { gap:4px; }}
 body[data-v2] .header-actions>.auth-header,body[data-v2] .header-actions>.top-nav-news-bell { display:none!important; }
 body[data-v2] .header-actions #news-bell-button,body[data-v2] #news-notifications-panel { display:none!important; }
 body[data-v2] .profile-trigger { min-width:0; }
@@ -134,7 +134,6 @@ body[data-v2] #v2-modal .elo-about-copy { max-width:none; margin-bottom:18px; }
 body[data-v2] #v2-modal .elo-category-card { grid-template-columns:36px minmax(0,1fr) auto; padding:14px 10px; }
 body[data-v2] .rating-history-summary { flex-wrap:wrap; }
 body[data-v2] .rating-history-summary .rating-badge { display:inline-flex; }
-#v1-runtime-host { display:none!important; }
 body[data-v2] .home-loader[hidden] { display:none; }
 body[data-v2] .version-switch { color:#d1dbe7; border:1px solid #405365; padding:7px 9px; border-radius:3px; font-size:11px; white-space:nowrap; }
 .v2-language { display:flex; gap:5px; align-items:center; border:1px solid #35495a; padding:4px; border-radius:3px; }

@@ -1,4 +1,4 @@
-import {renderPagination} from '../pagination.js';
+import {renderPagination} from '../pagination.js?v=20261015pagination1';
 // Approved R20 bans presentation; ten rows and verified public profile links.
 export function createBansViews(api) {
  const {raw,state,tx,label,section,metric,route,pageDriver,time}=api;

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {liveDriverProfile} from '../../v2/live-stats.js';
-import {readRecentHourlyRaces} from '../../v2/pages/race-archive-api.js';
 
 const id = 'drv_123456789abc';
 const json = (body, status = 200) => Response.json(body, {status});
@@ -39,21 +38,3 @@ test('legacy snapshots are selected only on an explicit rollback response', asyn
   assert.equal(await liveDriverProfile(id), null);
 });
 
-test('recent Hourly results use one archive revision across the race formats', async t => {
-  let reads = 0;
-  const kinds = ['hourly', 'monoclass', 'endurance', 'championship'];
-  mockSite(t, async raw => {
-    const kind = new URL(raw).searchParams.get('kind');
-    const number = kinds.indexOf(kind) + 1;
-    assert.ok(number > 0);
-    reads++;
-    return json({schema:1, revision:reads===1?3:4, generated_at:'2026-11-10T20:00:00Z',
-      page:1, total_pages:1, total_items:1, archive_total:14, items:[
-        {race_id:String(number).padStart(16,'0'), kind, source:number===2?'main':'hourly',
-          finished_at:`2026-11-0${number}T20:00:00Z`},
-      ]});
-  });
-  const rows = await readRecentHourlyRaces('site');
-  assert.deepEqual(rows.map(row=>row.kind), ['championship','endurance','hourly']);
-  assert.equal(reads, 8);
-});

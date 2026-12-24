@@ -2,7 +2,6 @@ import { buildAuthReturnPath } from "../../features/auth/auth-model.js";
 import { createRaceNumberReview } from "./race-number-review.js";
 import { createMottoReview } from "./motto-review.js";
 import { createSanctionDecisions } from "./sanction-decisions.js";
-import { resolvePageLocale } from "../../shared/localized-page.js";
 import {
   createIdempotencyKey,
   normalizeModerationSearch,
@@ -78,7 +77,7 @@ let twoStrikes = null;
 let confirmModerationAction = message => globalThis.confirm(message);
 
 function language() {
-  return resolvePageLocale({ documentRef: document, windowRef: window }).language;
+  return document.documentElement.dataset.pageLanguage === "en" ? "en" : "ru";
 }
 function t(key) { return COPY[language()][key] || COPY.en[key] || key; }
 function setMessage(value, kind = "") {

@@ -2,7 +2,7 @@ import markup from './control-content.js';
 import {normalizeAuthPayload,withRatings} from '/src/features/auth/auth-model.js';
 import {changeDiscord} from '../../src/data/session.js';
 import {discordActions} from '../../src/ui/discord-actions.js';
-import {v2Route} from '../routes.js';
+import {siteHref,localHref} from '../site-routing.js';
 
 // Approved control-page composition over the existing authenticated controllers.
 // There are no preview identities, sample queues, or alternative API contracts.
@@ -14,22 +14,16 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   const paths={account:'account/',settings:'account/settings/',moderation:'moderation/',ops:'portal-ops/'};
   const panel=(title,body='')=>`<section class="panel"><div class="panel-head"><h2>${esc(title)}</h2></div><div class="control-panel-body">${body}</div></section>`;
   const help=value=>`<p class="page-help">${esc(value)}</p>`;
-  const heading=description=>`<section class="panel control-heading"><div><span class="eyebrow">ASG RACING</span><h1>${names[screen]}</h1><p>${esc(description)}</p></div><a class="button" href="${v2Route('account/',language)}">← ${names.account}</a></section>`;
-  view.innerHTML=`<div class="page-breadcrumb"><a href="${v2Route('',language)}">${text('Главная','Home')}</a><span>/</span><b>${names[screen]}</b></div><nav class="control-navigation" aria-label="${text('Кабинет и управление','Account & management')}"></nav><div id="v2-control-root" class="v2-control"></div>`;
+  const heading=description=>`<section class="panel control-heading"><div><span class="eyebrow">ASG RACING</span><h1>${names[screen]}</h1><p>${esc(description)}</p></div><a class="button" href="${siteHref('account/',language)}">← ${names.account}</a></section>`;
+  view.innerHTML=`<div class="page-breadcrumb"><a href="${siteHref('',language)}">${text('Главная','Home')}</a><span>/</span><b>${names[screen]}</b></div><nav class="control-navigation" aria-label="${text('Кабинет и управление','Account & management')}"></nav><div id="v2-control-root" class="v2-control"></div>`;
   const root=document.getElementById('v2-control-root'),navigation=view.querySelector('.control-navigation');
   let currentAuth=null,authKey='',workspace,confirming=false,refreshPending=null;
   function navigate(auth){
-    navigation.innerHTML=['account','settings',...(auth?.permissions?.moderationIssue?['moderation']:[]),...(auth?.permissions?.portalManage?['ops']:[])].map(key=>`<a class="button${key===screen?' active':''}" href="${v2Route(paths[key],language)}"${key===screen?' aria-current="page"':''}>${names[key]}</a>`).join('');
-    if (screen === 'moderation') navigation.insertAdjacentHTML('beforeend',`<a class="button" href="${v2Route('reports/',language)}">${text('Репорты','Reports')}</a><a class="button" href="${v2Route('moderation/polls/',language)}">${text('Опросы','Polls')}</a>`);
+    navigation.innerHTML=['account','settings',...(auth?.permissions?.moderationIssue?['moderation']:[]),...(auth?.permissions?.portalManage?['ops']:[])].map(key=>`<a class="button${key===screen?' active':''}" href="${siteHref(paths[key],language)}"${key===screen?' aria-current="page"':''}>${names[key]}</a>`).join('');
+    if (screen === 'moderation') navigation.insertAdjacentHTML('beforeend',`<a class="button" href="${siteHref('reports/',language)}">${text('Репорты','Reports')}</a><a class="button" href="${siteHref('moderation/polls/',language)}">${text('Опросы','Polls')}</a>`);
   }
   function wireLinks(){
-    root.querySelectorAll('a[href]').forEach(a=>{
-      const u=new URL(a.getAttribute('href'),location.href);
-      if(siteContext().layout==='root'){a.setAttribute('href',scopeSiteHref(a.getAttribute('href'),language));return;}
-      if(![location.origin,'https://asgracing.ru'].includes(u.origin)||u.pathname.startsWith('/v2/'))return;
-      const next=v2Route(u.pathname.replace(/^\/(?:ru\/)?/,''),language);
-      if(next.startsWith('/v2/')){u.searchParams.delete('lang');a.setAttribute('href',next+u.search+u.hash);}
-    });
+    root.querySelectorAll('a[href]').forEach(a=>a.setAttribute('href',localHref(a.getAttribute('href'),language)));
   }
   async function confirmAction(message){
     if(confirming)return false;
@@ -80,7 +74,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
           const number=document.createElement('div');number.className='control-number-display';
           number.innerHTML=`<b>#${esc(auth.preferences?.raceNumber??'—')}</b><span>${text('Уникальный номер от 1 до 999. Новый номер требует одобрения.','Unique number from 1 to 999. New assignments require approval.')}</span>`;body.prepend(number);
           section?.querySelector('a[href="/account/"]')?.remove();
-          body.insertAdjacentHTML('beforeend',`<a class="text-link" href="${v2Route('privacy/',language)}">${text('Условия обработки данных','Data processing terms')} ↗</a>`);
+          body.insertAdjacentHTML('beforeend',`<a class="text-link" href="${siteHref('privacy/',language)}">${text('Условия обработки данных','Data processing terms')} ↗</a>`);
         } else {
           const title=section?.querySelector('.account-active-title');
           if(title){const preview=document.createElement('div');preview.className='control-title-preview';preview.append(title);body.prepend(preview);}
@@ -133,7 +127,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       const fields=['moderation-reason','moderation-event','moderation-comment','moderation-evidence'].map(id=>form.querySelector('#'+id).closest('label'));
       const warning=form.querySelector('.moderation-warning');fields.forEach(field=>form.insertBefore(field,warning));form.querySelector('.moderation-grid').remove();
       left.append(sanctionCard,numberCard);
-      right.innerHTML=panel(text('Состояние операции','Operation state'),'<div id="v2-moderation-status" class="control-status-flow"></div>')+panel(text('Проверка доступа','Access check'),help(text('Действия доступны только модераторам. Защищённые аккаунты нельзя выбрать для санкции.','Actions are available to moderators only. Protected accounts cannot be sanctioned.'))+`<a class="button" href="${v2Route('bans/',language)}">${text('Публичный список банов','Public ban list')} ↗</a>`);
+      right.innerHTML=panel(text('Состояние операции','Operation state'),'<div id="v2-moderation-status" class="control-status-flow"></div>')+panel(text('Проверка доступа','Access check'),help(text('Действия доступны только модераторам. Защищённые аккаунты нельзя выбрать для санкции.','Actions are available to moderators only. Protected accounts cannot be sanctioned.'))+`<a class="button" href="${siteHref('bans/',language)}">${text('Публичный список банов','Public ban list')} ↗</a>`);
       const log=makePanel(text('Журнал модерации','Moderation log'));
       log.querySelector('.control-panel-body').innerHTML=help(text('Операции текущего сеанса.','Operations in the current session.'))+'<div class="control-ledger" id="v2-moderation-log"></div>';right.insertBefore(log,right.lastElementChild);
       workspaceNode.replaceChildren(tabRow,columns);
@@ -236,4 +230,3 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   void import('../../src/features/safety/appeals-workspace.js').then(({startAppeals})=>startAppeals());
 }
 
-import {scopeSiteHref,siteContext} from '../site-routing.js';

@@ -1,5 +1,6 @@
-import {renderPagination} from '../pagination.js';
-import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js';
+import {renderPagination} from '../pagination.js?v=20261015pagination1';
+import {trackScenes} from '/src/shared/track-scenes.js';
+import {carThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
 // Approved R24 car presentation. Published data and actions are injected.
 import {processCars, CARS_COLUMNS} from '/src/pages/cars/model.js';
 import {sortTableRows} from '/src/shared/table-model.js';
@@ -12,7 +13,7 @@ export function createCarsViews(api) {
   const table=(heads,rows,css='')=>`<div class="page-table-scroll"><table class="page-table ${css}"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const toolbar=html=>`<div class="site-tools">${html}</div>`;
   const search=(id,value,text)=>`<label class="page-search"><span aria-hidden="true">⌕</span><input type="search" id="${id}" value="${label(value)}" placeholder="${text}" aria-label="${text}"></label>`;
-  const intro=(title,description,actions='',image=null)=>`<section class="panel site-intro${image?' has-image':''}"${image?` style="--site-cover:url('assets/${label(image)}.jpg')"`:''}><div><span class="eyebrow">ASG RACING</span><h1>${label(title)}</h1><p>${description}</p></div><div class="site-intro-actions">${actions}</div></section>`;
+  const intro=(title,description,actions='',image=null)=>`<section class="panel site-intro${image?' has-image':''}"${image?` style="--site-cover:url('${trackScenes.cover(null,image,true)}')"`:''}><div><span class="eyebrow">ASG RACING</span><h1>${label(title)}</h1><p>${description}</p></div><div class="site-intro-actions">${actions}</div></section>`;
   const crumb=screen=>`<div class="page-breadcrumb"><a href="${route()}">${tx('Главная','Home')}</a><span>/</span><b>${titles[screen]()}</b><span class="page-snapshot">${tx('Обновлено','Updated')} · ${time(raw.carsUpdated)}</span></div>`;
   const seo=(title,text)=>`<section class="panel page-seo"><h2>${title} · ASG Racing ACC</h2><p>${text}</p></section>`;
   const carRoute=c=>{const u=new URL(route('cars'),location.origin);u.searchParams.set('car',c.car_name || c.car || c);if(state.carTrack)u.searchParams.set('track',state.carTrack);return u;};

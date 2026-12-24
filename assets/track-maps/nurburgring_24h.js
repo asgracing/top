@@ -12,7 +12,7 @@ export const NURBURGRING_24H_MAP = {
     "url": "https://github.com/R1naldinho/TracksGEOJSON",
     "revision": "3f984b3d67a115eb6fc9a6727ac3c1171449a420",
     "file": "nurburgring24h.geojson",
-    "sha256": "3211a528a629247edbfb8bb9e3c908bad668f7825e44f033994ae01d493f5c9f",
+    "sha256": "f82177b8adb06a88b6063be5869ab29eee7951c3d3543efc4be9ab2361564a7f",
     "license": null,
     "credit": "R1naldinho · TracksGEOJSON",
     "note": "User-supplied source. Upstream has no license file; no MIT license is asserted for this asset.",

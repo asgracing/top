@@ -3,7 +3,7 @@ import {normalizeAuthPayload,withRatings} from '/src/features/auth/auth-model.js
 import {createHttpClient} from '/src/shared/http-client.js';
 import {changeDiscord,retrySignIn} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
-import {v2Route} from '../routes.js';
+import {siteHref,localHref} from '../site-routing.js';
 import {mountAccountSupport} from './account-support.js';
 
 // Presentation only: normalized Steam identity and the existing account commands.
@@ -12,7 +12,7 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   document.body.dataset.prototypePage='account';
   document.querySelector('.dashboard').classList.add('page-wide');
   document.querySelectorAll('.dashboard>aside').forEach(n=>n.hidden=true);
-  view.innerHTML=`<div class="page-breadcrumb"><a href="${v2Route('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Личный кабинет','My account')}</b></div><div id="account-content" class="v2-account"><section class="panel page-panel"><p role="status">${text('Загрузка аккаунта…','Loading account…')}</p></section></div>`;
+  view.innerHTML=`<div class="page-breadcrumb"><a href="${siteHref('',language)}">${text('Главная','Home')}</a><span>/</span><b>${text('Личный кабинет','My account')}</b></div><div id="account-content" class="v2-account"><section class="panel page-panel"><p role="status">${text('Загрузка аккаунта…','Loading account…')}</p></section></div>`;
   const root=document.getElementById('account-content'),client=createHttpClient({fetchImpl:globalThis.fetch,defaultTimeoutMs:8000});
   let authKey='',currentAuth=null,confirmation=false,refreshPending=null;
   let supportView;
@@ -23,17 +23,7 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   const discordStatus=value=>({pending:text('Ожидается синхронизация','Synchronization pending'),synced:text('Связь обновлена','Account synchronized'),error:text('Не удалось обновить связь','Synchronization failed'),unlink_pending:text('Ожидается отключение','Unlink pending')})[value]||text('Для клубов и команд','Required for clubs & teams');
   const action=(label,key)=>`<button class="button" type="button" data-account-native="${key}">${esc(label)}</button>`;
   function wireLinks(){
-    root.querySelectorAll('a[href]').forEach(a=>{
-      if(siteContext().layout==='root'){a.setAttribute('href',scopeSiteHref(a.getAttribute('href'),language));return;}
-      const u=new URL(a.getAttribute('href'),location.href);
-      if(![location.origin,'https://asgracing.ru'].includes(u.origin)||u.pathname.startsWith('/v2/'))return;
-      const path=u.pathname.replace(/^\/(?:ru\/)?/,'');
-      const next=v2Route(path,language);
-      if(next.startsWith('/v2/')){u.searchParams.delete('lang');a.setAttribute('href',next+u.search+u.hash);}
-      else if(['account/settings/','account/asg-lab/','moderation/','portal-ops/'].includes(path)){
-        u.searchParams.set('lang',language);a.setAttribute('href','/'+path+u.search+u.hash);
-      }
-    });
+    root.querySelectorAll('a[href]').forEach(a=>a.setAttribute('href',localHref(a.getAttribute('href'),language)));
   }
   function decorate(nativeRoot,auth){
     supportView?.abort();
@@ -79,7 +69,7 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
       const appearance=document.createElement('a');
       appearance.className='button primary account-appearance-action';
       const params=new URLSearchParams({id:auth.driver.publicId,appearance:'edit'});
-      appearance.href=v2Route('driver/',language)+'?'+params;
+      appearance.href=siteHref('driver/',language)+'?'+params;
       appearance.textContent=text('Настроить оформление','Edit appearance')+' ↗';
       appearanceCard.append(copy,appearance);
     }
@@ -181,4 +171,3 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   new MutationObserver(wireLinks).observe(root,{childList:true,subtree:true});
   void import('../../src/features/safety/appeals-workspace.js').then(({startAppeals})=>startAppeals());
 }
-import {scopeSiteHref,siteContext} from '../site-routing.js';

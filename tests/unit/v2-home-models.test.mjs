@@ -1,16 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {eventKind,normalizeTablePage,normalizeSafetyRow,paginationPages,serverSrRestriction} from '../../v2/models.js';
+import {eventKind,normalizeSafetyRow,paginationPages,rankingPosition,serverSrRestriction} from '../../v2/models.js';
 test('Hourly championship metadata does not turn a standalone race into a championship',()=>{
   const event={event_type:'hourly',race_format:'hourly',competition_mode:'standalone',championship_slug:'october-2026'};
   assert.equal(eventKind(event),'hourly');assert.equal(eventKind(event,true),'mono');
   assert.equal(eventKind({...event,competition_mode:'championship'},true),'championship');
   assert.equal(eventKind({...event,race_format:'endurance'},true),'endurance');
-});
-test('Pagination keeps canonical camel-case totals and accepts API snake-case totals',()=>{
-  assert.equal(normalizeTablePage({items:Array(10).fill({}),totalItems:33314}).total_items,33314);
-  assert.equal(normalizeTablePage({items:[],total_items:0}).total_items,0);
-  assert.equal(normalizeTablePage({items:[{}],total_items:21,totalItems:30}).total_items,21);
 });
 test('Safety counters survive both published row schemas, including actual zeroes',()=>{
   const full=normalizeSafetyRow({public_id:'driver',safety_races:17,safety_total_laps:220,safety_total_invalid_laps:31,safety_total_counted_penalties:4,safety_total_incident_points:12,active_strikes:2});
@@ -38,4 +33,9 @@ test('Server admission compares an authenticated driver with each server thresho
   assert.equal(serverSrRestriction({key:'main',sr:null},auth(1)),null);
   assert.equal(serverSrRestriction({key:'main',sr:2},{authenticated:false,driver:{sr:1}}),null);
   assert.equal(serverSrRestriction({key:'sunset',sr:2},auth(1)),null);
+});
+test('search and sort preserve global places and medal eligibility',()=>{
+ const rows=[{rank:21},{rank:4},{rank:1}];
+ assert.deepEqual(rows.map((r,i)=>rankingPosition(r,'leaderboard',i)),[21,4,1]);
+ assert.equal(rankingPosition({},'leaderboard',0),null);assert.equal(rankingPosition({position:12},'clubs',0),12);assert.equal(rankingPosition({},'bestlaps',10),11);
 });

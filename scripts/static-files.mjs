@@ -14,12 +14,13 @@ export async function inlineStyle(path, read, parents = []) {
   if (parents.includes(path)) throw Error('CSS import cycle: ' + path);
   const folder = site + '/' + path;
   let css = await read(path);
-  for (const [statement, address] of [...css.matchAll(/@import\s+url\(["']([^"']+)["']\)\s*;/g)]) {
+  for (const [statement, address, layer] of [...css.matchAll(/@import\s+url\(["']([^"']+)["']\)\s*(?:layer\(([\w-]+)\)\s*)?;/g)]) {
     const imported = new URL(address, folder);
     if (imported.origin !== site) throw Error('External CSS import: ' + path);
     const content = await inlineStyle(imported.pathname.slice(1), read, [...parents, path]);
-    css = css.replace(statement, () => content);
+    css = css.replace(statement, () => layer ? `@layer ${layer} {\n${content}\n}` : content);
   }
+  if (/@import\b/.test(css)) throw Error('CSS import was not included: ' + path);
   return css.replace(/@charset\s+["'][^"']+["'];/gi, '').replace(/url\((["']?)([^)"']+)\1\)/g, (match, quote, value) => {
     if (/^(?:data:|blob:|#)/i.test(value)) return match;
     const url = new URL(value, folder);

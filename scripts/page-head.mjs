@@ -1,52 +1,144 @@
-// The parts of <head> that differ from page to page: early requests, preloads, the sport styles, "Track of the week", judging.
-// The addresses come from build-scripts.mjs and static-files.mjs.
+// Everything inside <head>: early requests, search data, styles and scripts of the page.
+// Styles and scripts get the addresses with a content hash from static-files.mjs and build-scripts.mjs.
 import {transform} from 'esbuild';
+import {pageHasSidebarWidgets} from '../v2/page-layout.js';
+import {escape} from './seo/html-source.mjs';
 
-const charset = '<meta charset="UTF-8" />';
-const preload = addresses => addresses.map(address => `<link rel="modulepreload" href="${address}">`).join('');
+const origin = 'https://asgracing.ru';
+const preload = addresses => addresses.map(address => `<link rel="modulepreload" href="${address}">`);
 const module = address => `<script type="module" src="${address}"></script>`;
-const moderationMenu = '<style>body:has(#moderation-workspace:not([hidden])) .control-navigation:has(+.sr-workspace){display:flex!important}'
-  + 'body .control-navigation:has(+.sr-workspace) a[href*="/portal-ops/"]{display:none!important}</style>';
-const lightFaqPromo = '<style>body[data-v2="home"] .faq-promo{background-image:none}</style>';
-const phoneSupportPhoto = '<style>@media(max-width:540px){#support-content .race-showcase article,#support-content .closing::before'
-  + '{background-image:url("/v2/membership/mustang-panorama-mobile.webp")!important}}</style>';
+
+// Styles in the order of their priority: every next one may override the previous.
+const common = ['/v2/styles/base.css', '/v2/styles/design.css', '/v2/home.css'];
+const styles = {
+  screen: '/v2/pages/views/pages.css',
+  content: '/v2/pages/views/site-pages.css',
+  compact: '/v2/pages/views/r24-pages.css',
+  forms: ['/v2/pages/views/control-pages.css', '/v2/pages/account.css', '/v2/pages/control.css'],
+  faq: '/src/pages/faq/faq.css',
+};
+const contentScreens = new Set(['archive', 'race', 'championships', 'championship', 'catalog', 'club', 'team', 'cars', 'fun',
+  'bans', 'seasons', 'news', 'article', 'community', 'about', 'instructions', 'guide', 'documents', 'document', 'notfound']);
+const formScreens = new Set(['account', 'settings', 'moderation', 'ops']);
+const extraStyles = {
+  account: ['/styles/components/project-support.css'],
+  driver: ['/styles/components/project-support.css', '/v2/pages/profile-appearance.css', '/v2/pages/profile-badges-podium.css'],
+  'site-admin': ['/v2/pages/site-appearance-admin.css'],
+  polls: ['/v2/pages/polls.css'], poll: ['/v2/pages/polls.css'], 'polls-admin': ['/v2/pages/polls.css'],
+};
+
+const inlineRules = {
+  home: 'body[data-v2="home"] .faq-promo{background-image:none}',
+  moderation: 'body:has(#moderation-workspace:not([hidden])) .control-navigation:has(+.sr-workspace){display:flex!important}'
+    + 'body .control-navigation:has(+.sr-workspace) a[href*="/portal-ops/"]{display:none!important}',
+  support: '@media(max-width:540px){#support-content .race-showcase article,#support-content .closing::before'
+    + '{background-image:url("/v2/membership/mustang-panorama-mobile.webp")!important}}',
+};
+
+const organization = JSON.stringify({'@context': 'https://schema.org', '@graph': [
+  {'@type': 'WebSite', '@id': origin + '/#website', name: 'ASG Racing', url: origin + '/', inLanguage: ['en', 'ru']},
+  {'@type': 'Organization', '@id': origin + '/#organization', name: 'ASG Racing', url: origin + '/'},
+]});
+
+function searchData(page, language) {
+  const address = origin + page.target[language], other = language === 'ru' ? 'en' : 'ru';
+  const title = escape(page.fullTitle?.[language] || page.title[language] + ' · ASG Racing');
+  const description = escape(page.description[language]);
+  const locale = {ru: 'ru_RU', en: 'en_GB'};
+  return `<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="robots" content="${page.indexable ? 'index,follow' : 'noindex,follow'}">
+<link rel="canonical" href="${address}">
+<link rel="alternate" hreflang="ru-RU" href="${origin + page.target.ru}">
+<link rel="alternate" hreflang="en" href="${origin + page.target.en}">
+<link rel="alternate" hreflang="x-default" href="${origin + page.target.ru}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ASG Racing">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${address}">
+<meta property="og:locale" content="${locale[language]}">
+<meta property="og:locale:alternate" content="${locale[other]}">
+<meta property="og:image" content="${origin}/social/og.jpg">
+<meta property="og:image:alt" content="ASG Racing ACC Leaderboard preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${origin}/social/og.jpg">
+<meta name="twitter:image:alt" content="ASG Racing ACC Leaderboard preview">
+<script type="application/ld+json">${organization}</script>`;
+}
 
 export async function createPageHead({read, scripts, files}) {
   const inline = async path => '<script>' + (await transform(await read(path), {minify: true, charset: 'utf8'})).code.trim() + '</script>';
+  const link = async address => `<link rel="stylesheet" href="${await files.style(address)}">`;
   const front = await inline('src/early/front.js');
+  // Requests that a page needs in any case start before its scripts arrive.
   const early = {
-    home: front + await inline('src/early/next-race.js'),
-    archive: front,
-    driver: await inline('src/early/profile.js'),
-    hourly: await inline('src/early/dock-wait.js')
-      + '<style>html[data-dock-wait] :is(.left-column,.right-column){visibility:hidden!important}</style>',
+    home: [front, await inline('src/early/next-race.js')],
+    archive: [front],
+    driver: [await inline('src/early/profile.js')],
+    hourly: [await inline('src/early/dock-wait.js'),
+      '<style>html[data-dock-wait] :is(.left-column,.right-column){visibility:hidden!important}</style>'],
   };
-  const sportStyle = `<link rel="stylesheet" href="${await files.style('/src/styles/sport.css')}">`;
-  const trackWeek = `<link rel="stylesheet" href="${await files.style('/src/track-week/track-week.css')}">` + module(scripts['track-week']);
+  // Hides the first screen of the home page until it is known which layout is switched on.
+  const homeStartup = [
+    `<style data-home-startup>${await read('v2/home-startup.css')}</style>`,
+    `<script data-home-startup>${await files.replaceStyles(await read('v2/home-startup.js'), 'v2/home-startup.js')}</script>`,
+  ];
+  // The browser starts these files at once and not one after another.
+  const preloads = {
+    home: preload([scripts.home, scripts.homeVersion, scripts.pageData]),
+    driver: preload([scripts.home, scripts.controller]),
+    archive: preload([scripts.home, scripts.controller]),
+    support: preload([scripts.home, scripts.controller, scripts.support]),
+    hourly: preload([scripts.controller]),
+  };
+  const trackWeek = [await link('/src/track-week/track-week.css'), module(scripts['track-week'])];
 
-  // Preloads name the files a page asks for in any case, so the browser starts them at once and not one after another.
-  const direct = [scripts.home, scripts.controller];
-  const first = {
-    'home': preload([scripts.home, scripts.homeVersion, scripts.pageData]),
-    'driver': preload(direct),
-    'archive': preload(direct),
-    'support': preload([...direct, scripts.support]),
-    'hourly': preload([scripts.controller]),
-  };
-  const last = {
-    'home': trackWeek + lightFaqPromo,
-    'servers': trackWeek,
-    'track-week': trackWeek + '<meta name="asg-track-week-subpage" content="1">',
-    'moderation': moderationMenu + module(scripts.judging),
-    'reports': module(scripts.judging),
-    'support': phoneSupportPhoto,
-  };
+  return async function pageHead(page, language) {
+    const {screen} = page, name = page.page || screen, home = screen === 'home';
+    const sidebars = pageHasSidebarWidgets(screen);
+    const sheets = [...common];
+    if (!home) {
+      sheets.push(styles.screen);
+      if (contentScreens.has(screen)) sheets.push(styles.content);
+      sheets.push(styles.compact);
+      if (formScreens.has(screen)) sheets.push(...styles.forms);
+      sheets.push(...extraStyles[screen] || []);
+    }
+    if (sidebars || screen === 'servers') sheets.push(styles.faq);
+    sheets.push('/src/styles/sport.css');
 
-  return function addPageHead(html, page) {
-    if (html.split(charset).length !== 2) throw Error('Expected one charset tag: ' + page);
-    // The encoding must be named in the first 1024 bytes, so it goes before everything else.
-    return html.replace(charset, '')
-      .replace('<head>', '<head>' + charset + (early[page] || '') + (first[page] || ''))
-      .replace('</head>', sportStyle + (last[page] || '') + '</head>');
+    return [
+      '<meta charset="UTF-8">',
+      ...early[screen] || [],
+      ...preloads[screen] || [],
+      ...home ? homeStartup : [],
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+      searchData(page, language),
+      '<meta name="author" content="ASG Racing">',
+      '<meta name="theme-color" content="#0b0f14">',
+      '<meta name="yandex-verification" content="c76adf2164af15e6">',
+      '<meta name="yandex-verification" content="ed1a25ba6a5d0c7a">',
+      '<meta name="google-site-verification" content="Q9-gOMKl6WbBLelP-Vl__xxrrF2Qyrm47kdie0mGxz8">',
+      '<meta name="yandex-metrika-id" content="107697834">',
+      `<meta name="legal-base-path" content="${language === 'ru' ? '/' : '/en/'}">`,
+      ...screen === 'community' ? ['<meta name="community-likes-api" content="https://community-likes.asgracing.workers.dev">'] : [],
+      ...name === 'track-week' ? ['<meta name="asg-track-week-subpage" content="1">'] : [],
+      '<link rel="icon" href="/favicon.ico" sizes="any">',
+      '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
+      '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+      ...await Promise.all(sheets.map(link)),
+      `<script src="${scripts.legal}" defer></script>`,
+      module(scripts['site-appearance']),
+      module(scripts.home),
+      ...sidebars ? [module(scripts.faq)] : [],
+      ...['moderation', 'reports', 'polls-admin'].includes(screen) ? [module(scripts['moderation-live'])] : [],
+      ...home || screen === 'servers' ? trackWeek : [],
+      ...['moderation', 'reports'].includes(screen) ? [module(scripts.judging)] : [],
+      ...inlineRules[name] ? [`<style>${inlineRules[name]}</style>`] : [],
+    ].join('\n');
   };
 }

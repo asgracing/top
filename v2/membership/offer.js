@@ -1,6 +1,6 @@
 import {subscriptionBadge} from './badges.js';
 import {wireSupportTrials} from '../support-trial.js';
-import {v2Route} from '../routes.js';
+import {siteHref} from '../site-routing.js';
 import {localizeTree,tr} from './locale.js';
 export function mountOffer(stats, card, {language="ru"}={}) {
   const $ = selector => document.querySelector(selector);
@@ -105,6 +105,6 @@ export function mountOffer(stats, card, {language="ru"}={}) {
       trial.showModal();
     };
   }
-  const stopTrials=wireSupportTrials([stats,detail],{text:(ru,en)=>language==="en"?en:ru,returnPath:v2Route("",language)});
+  const stopTrials=wireSupportTrials([stats,detail],{text:(ru,en)=>language==="en"?en:ru,returnPath:siteHref("",language)});
   return ()=>{stopTrials();if(trial.open)trial.close();trial.remove();};
 }

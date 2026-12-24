@@ -17,11 +17,12 @@ const liveFiles = new Map();
 const browser = await launch();
 let different = 0;
 
-// Clocks run on, and the photo behind a page is drawn by lot.
+// Clocks run on, the photo behind a page is drawn by lot, line breaks inside a text are not visible.
 // A name that was changed on purpose: SAME="a.tgNav=a|button.old=button.new".
 const renamed = (process.env.SAME || '').split('|').filter(Boolean).map(pair => pair.split('='));
 const rename = row => renamed.reduce((text, [from, to]) => text.replace(from, to), row);
-const steady = row => row.map(cell => cell.replace(/\d+:\d\d(:\d\d)?/g, '#').replace(/track-scenes\/v1\/\d+\/[\w-]+\.webp/g, 'track-scenes/any')).join(' ¦ ');
+const steady = row => row.map(cell => cell.replace(/\d+:\d\d(:\d\d)?/g, '#').replace(/track-scenes\/v1\/\d+\/[\w-]+\.webp/g, 'track-scenes/any')
+  .replace(/(bridge-\d|promo-\d)/g, 'any').replace(/\s+/g, ' ')).join(' ¦ ');
 const count = list => list.reduce((all, row) => all.set(row, (all.get(row) || 0) + 1), new Map());
 const minus = (a, b) => [...a].filter(([row, times]) => (b.get(row) || 0) < times).map(([row]) => row);
 
@@ -67,7 +68,7 @@ async function compare(path, again = false) {
   // A picture that came late in one of the visits is not a change of the page: a real change repeats.
   if (bad && !again) return compare(path, true);
   if (bad) different++;
-  const list = (name, rows, length) => rows.length ? `\n   ${name} ${rows.length}: ` + rows.slice(0, 4).map(row => row.slice(0, length)).join('\n        ') : '';
+  const list = (name, rows, length) => rows.length ? `\n   ${name} ${rows.length}: ` + rows.slice(0, Number(process.env.MORE || 4)).map(row => row.slice(0, length)).join('\n        ') : '';
   console.log(`${bad ? 'DIFF' : 'same'} ${path} elements ${old.elements}/${now.elements}, requests ${old.requests.length}/${now.requests.length}, pixels ${(share * 100).toFixed(2)}%${again ? ' (second try)' : ''}`
     + list('errors', errors, 200) + list('missing', missing, 160) + list('gone', gone, 260) + list('added', added, 260));
 }

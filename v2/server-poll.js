@@ -1,6 +1,6 @@
 import {createPollsAPI} from './pages/polls-api.js';
 import {normalizePoll,pollStatus,pollRemaining} from './pages/polls-model.js';
-import {routeHref} from './site-routing.js';
+import {siteHref} from './site-routing.js';
 
 export function mountServerPoll({panel,language='ru',api=createPollsAPI()}={}){
   if(!panel)return null;
@@ -31,7 +31,7 @@ export function mountServerPoll({panel,language='ru',api=createPollsAPI()}={}){
       if(!latest||pollStatus(latest)!=='active'){hide();return;}
       poll=latest;q('h3').textContent=poll.title;
       q('.server-poll-count').textContent=poll.participants+' '+t('участвуют','participants');
-      q('a').href=routeHref('polls/view/',language)+'?id='+encodeURIComponent(poll.id);
+      q('a').href=siteHref('polls/view/',language)+'?id='+encodeURIComponent(poll.id);
       card.hidden=false;panel.classList.add('has-active-poll');clock();motion();
     }catch(error){if(!dead&&!abort.signal.aborted)hide();}
     finally{busy=false;if(!dead)scheduleRefresh();}

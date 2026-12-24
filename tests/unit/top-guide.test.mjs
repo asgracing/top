@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createTopGuideController, resolveTopGuideSteps } from "../../src/pages/home/top-guide.js";
-import { createLifecycle } from "../../src/shared/lifecycle.js";
 
 class FakeElement extends EventTarget {
   constructor(tagName, ownerDocument) {
@@ -78,7 +77,14 @@ function createHarness({
 } = {}) {
   const documentRef = new FakeDocument(targets);
   const windowRef = new FakeWindow(desktop);
-  const lifecycle = createLifecycle();
+  const cleanups = [];
+  // What v2/guide.js gives to the guide.
+  const lifecycle = {
+    listen(target, type, handler, options) { target.addEventListener(type, handler, options); cleanups.push(() => target.removeEventListener(type, handler, options)); },
+    add(cleanup) { cleanups.push(cleanup); },
+    timer(id, clear) { cleanups.push(() => clear(id)); },
+    destroy() { cleanups.splice(0).forEach(cleanup => cleanup()); }
+  };
   const values = new Map([["topGuideSeen", seen]]);
   const storage = {
     get: (key, fallback) => values.has(key) ? values.get(key) : fallback,
