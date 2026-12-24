@@ -10,7 +10,7 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .page-breadcrumb {display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;min-height:28px;flex-wrap:wrap;}
 .page-breadcrumb a {color:#cee2f2;}
 .page-breadcrumb>b {font-weight:500;}
-.page-snapshot,.profile-example-picker {margin-left:auto;font-size:11px;}
+.page-snapshot {margin-left:auto;font-size:11px;}
 .page-panel {overflow:hidden;}
 .page-panel>.panel-head {justify-content:space-between;}
 .page-help {font-size:11px;color:#b3c1d0;line-height:1.5;margin:8px 0 0;}
@@ -82,12 +82,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .calendar-legend {display:flex;gap:10px;flex-wrap:wrap;font-size:10px;}
 .page-recent-list {padding:0 11px;}
 .page-recent-race {border-bottom:1px solid #7391a631;padding:10px 0;}
-.recent-track {display:flex;align-items:center;gap:9px;width:100%;text-align:left;}
-.recent-track>img {width:69px;height:43px;object-fit:cover;filter:brightness(.8);border:1px solid #6f91aa55;border-radius:2px;}
-.recent-track>span:nth-child(2) {display:flex;flex-direction:column;gap:5px;flex:1;}
-.recent-track b {font-size:16px;}
-.recent-track small {font-size:10px;color:#a9bac9;}
-.recent-track:hover b {color:#9fddff;}
 .recent-winner {display:flex;justify-content:space-between;gap:7px;margin-top:6px;align-items:center;font-size:11px;}
 .recent-winner>span {color:#91a5b8;}
 .recent-winner a {flex:1;color:#d5e5f3;}
@@ -105,7 +99,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .page-championship h3 {font-size:17px;margin:6px 0;}
 .page-championship p {font-size:11px;color:#b7c4d5;margin:0;}
 .page-championship .button {border-color:#ae6ee47a;font-size:12px;}
-.profile-example-picker {display:flex;align-items:center;gap:8px;}
 #page-view select {background:#0c1825;border:1px solid #8098ab55;color:#c9dbea;border-radius:3px;max-width:100%;padding:6px 8px;font-size:12px;}
 .profile-hero {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,.65fr) minmax(300px,.9fr);align-items:center;gap:20px;padding:14px 18px;position:relative;overflow:hidden;background:linear-gradient(105deg,#182435ce,#0e1824a6);}
 .profile-identity {display:flex;align-items:center;gap:14px;min-width:0;}
@@ -170,8 +163,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .achievement-summary>b small {font-size:14px;color:#9ab0c1;}
 .achievement-progress {height:3px;background:#95aabe29;margin:0 16px;}
 .achievement-progress span {display:block;height:100%;background:linear-gradient(90deg,#a2833c,#f3d981);}
-.achievement-categories {display:flex;flex-wrap:wrap;gap:5px;padding:12px 16px 0;}
-.achievement-categories span {padding:4px 7px;border:1px solid #849ab346;font-size:10px;color:#bcccdc;background:#24374c45;border-radius:2px;}
 .page-disclosure {padding:8px 16px 13px;font-size:11px;color:#b1c4d4;}
 .page-disclosure summary {cursor:pointer;color:#aed8f3;}
 .page-disclosure p {margin:10px 0 0;line-height:1.6;}
@@ -217,7 +208,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .result-driver {display:flex;flex-direction:column;gap:5px;}
 .result-driver small {display:flex;gap:7px;align-items:center;}
 .race-summary-grid {grid-template-columns:repeat(5,minmax(0,1fr));}
-.navigation .current-page {border-bottom-color:#ff3d58;}
 #page-view button:focus-visible,#page-view a:focus-visible,#page-view select:focus-visible {outline:2px solid #ff5a70;outline-offset:3px;}
 #page-view>.panel,#page-view>.hourly-bottom-grid,#page-view>.profile-overview-grid {animation:section-reveal .45s cubic-bezier(.16,1,.3,1) both;}
 @media(min-width:1001px) and (max-width:1499px) {
@@ -257,8 +247,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
  .profile-lap-grid {grid-template-columns:1fr 1fr;}
  .page-lap-card {padding:11px;}
  .page-lap-card>div:first-child {flex-direction:column;align-items:flex-start;gap:7px;}
- .profile-example-picker {width:100%;margin-left:0;justify-content:space-between;}
- .profile-example-picker select {max-width:70%!important;}
  .page-snapshot {width:100%;margin:0;}
  .page-event-content h2 {font-size:31px;}
  .hero-event .page-points {font-size:14px;}
@@ -308,15 +296,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .hourly-feature-grid .hero-event .page-help {font-size:10px;}
 .page-championship {display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px;min-width:0;border:1px solid #a855f77d;background:linear-gradient(115deg,#171127ef,#14172299),var(--page-track) center/cover;box-shadow:inset 0 0 20px #a855f710;}
 .page-championship>div {flex:initial;min-width:0;}
-.championship-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-.championship-heading h3 {font-size:13px;margin:0;color:#d8c3f8;}
-.championship-next {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;}
-.championship-next .eyebrow,.championship-next h2,.championship-next p {grid-column:1/-1;}
-.championship-next h2 {font-size:30px;line-height:1.1;margin:0;letter-spacing:-1px;}
-.championship-next>span:not(.eyebrow):not(.race-countdown) {font-size:12px;}
-.championship-next .race-countdown {margin:0;justify-self:start;}
-.championship-next .page-details {grid-column:1/-1;margin-top:4px;}
-.championship-links {display:flex;gap:18px;margin-top:auto;padding-top:8px;border-top:1px solid #a18ca445;font-size:12px;}
 .club-switch {display:flex;gap:5px;}
 .club-switch .button {font-size:11px;padding:5px 10px;}
 .club-switch [aria-pressed="true"] {border-color:#ff3956;background:#99182e70;}
@@ -353,8 +332,6 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
 .profile-sidebar .profile-achievements {height:100%;display:flex;flex-direction:column;}
 .profile-sidebar .achievement-summary {flex-wrap:wrap;}
 .profile-sidebar .achievement-summary>b {font-size:25px;}
-.profile-sidebar .achievement-categories {gap:9px;}
-.profile-sidebar .achievement-categories span {font-size:12px;padding:7px 9px;}
 .profile-sidebar .page-disclosure {margin-top:auto;}
 @media(min-width:1001px) {
  .hourly-bottom-grid {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;height:600px;}
@@ -363,8 +340,6 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .page-recent-list {display:flex;flex:1;flex-direction:column;min-height:0;}
  .page-recent-list>.page-recent-race {flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;}
  .page-recent>.page-pagination {margin-top:auto;}
- .page-recent .recent-track {gap:7px;}
- .page-recent .recent-track img {width:54px;}
  .calendar-legend {margin-top:auto;}
  .calendar-day {padding:4px;min-height:0;overflow:auto;scrollbar-width:thin;}
  .calendar-entry {flex-shrink:0;}
@@ -380,13 +355,10 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .profile-main .page-metric-row .page-metric {min-width:110px;}
 }
 @media(min-width:1001px) and (max-width:1499px) {
- .hourly-feature-grid .page-event-content h2,.championship-next h2 {font-size:25px;}
+ .hourly-feature-grid .page-event-content h2 {font-size:25px;}
  .hourly-feature-grid .hero-event .page-points {font-size:15px;}
  .hourly-feature-grid .page-details {min-width:0;}
- .championship-next {grid-template-columns:1fr;}
- .championship-next>* {grid-column:1!important;}
  .calendar-controls {flex-wrap:wrap;}
- .page-recent .recent-track img {display:none;}
  .page-recent .recent-winner {flex-wrap:wrap;gap:5px;}
  .profile-workspace {grid-template-columns:minmax(0,1fr) 295px;}
  .profile-main .profile-hero {grid-template-columns:minmax(220px,1fr) minmax(0,1.2fr);}
@@ -432,7 +404,7 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
 .event-season {font-size:11px;color:#cbb5e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .event-label-clock {display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0;}
 .page-event-card .event-label-clock .race-countdown {align-self:flex-end;margin:0;font-size:11px;padding:4px 6px;}
-.page-event-card .page-event-content,.page-event-card .championship-next {display:block;flex:1;}
+.page-event-card .page-event-content {display:block;flex:1;}
 .page-event-card .page-event-content h2 {font-size:30px;margin:0 0 5px;line-height:1.1;letter-spacing:-1px;}
 .page-event-card.feature-event .page-event-content .page-points {font-size:19px;}
 .page-event-card .page-event-facts {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-direction:row;flex-wrap:nowrap;font-size:11px;margin-top:8px;}

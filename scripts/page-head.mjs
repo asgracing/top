@@ -20,6 +20,7 @@ const styles = {
 };
 const contentScreens = new Set(['archive', 'race', 'championships', 'championship', 'catalog', 'club', 'team', 'cars', 'fun',
   'bans', 'seasons', 'news', 'article', 'community', 'about', 'instructions', 'guide', 'documents', 'document', 'notfound']);
+const withJudges = new Set(['moderation', 'reports', 'polls-admin']);
 const formScreens = new Set(['account', 'settings', 'moderation', 'ops']);
 const extraStyles = {
   account: ['/styles/components/project-support.css'],
@@ -111,6 +112,7 @@ export async function createPageHead({read, scripts, files, readyPages}) {
     }
     if (sidebars || screen === 'servers') sheets.push(styles.faq);
     sheets.push('/src/styles/sport.css');
+    if (withJudges.has(screen)) sheets.push('/v2/pages/moderation/moderation-live.css');
 
     return [
       '<meta charset="UTF-8">',
@@ -137,7 +139,7 @@ export async function createPageHead({read, scripts, files, readyPages}) {
       module(scripts.address('src/features/site-appearance/site-appearance.js')),
       module(scripts.address(home ? 'v2/home.js' : 'v2/page.js')),
       ...sidebars ? [module(scripts.address('src/pages/faq/faq.js'))] : [],
-      ...['moderation', 'reports', 'polls-admin'].includes(screen) ? [module(scripts.address('v2/pages/moderation/moderation-live.js'))] : [],
+      ...withJudges.has(screen) ? [module(scripts.address('v2/pages/moderation/moderation-live.js'))] : [],
       ...home || screen === 'servers' ? trackWeek : [],
       ...['moderation', 'reports'].includes(screen) ? [module(scripts.address('src/judging/judging.js'))] : [],
       ...inlineRules[name] ? [`<style>${inlineRules[name]}</style>`] : [],

@@ -1,6 +1,6 @@
 // Bundles all page scripts into /static/. The bundler alone would cut the shared code into dozens of small files,
 // so code that is always loaded together is first put into one file. Screens load when they are opened.
-import {build} from 'esbuild';
+import {build, transform} from 'esbuild';
 import {posix, resolve} from 'node:path';
 
 // Scripts of the pages made from the common template.
@@ -47,10 +47,12 @@ export async function buildScripts({root, read, emit, files}) {
       builder.onResolve({filter: /.*/}, args => {
         if (isShared(args.path)) return {path: args.path, external: true};
         const path = args.importer && args.path.startsWith('.') ? posix.join(posix.dirname(args.importer), args.path) : posix.normalize(args.path);
-        if (path.startsWith('../') || !path.endsWith('.js')) throw Error(`Unexpected import in ${args.importer}: ${args.path}`);
+        if (path.startsWith('../') || !/\.(js|css)$/.test(path)) throw Error(`Unexpected import in ${args.importer}: ${args.path}`);
         return {path, namespace: 'site'};
       });
       builder.onLoad({filter: /.*/, namespace: 'site'}, async ({path}) => {
+        // Styles of a tree of its own: the script gets them as a text.
+        if (path.endsWith('.css')) return {contents: (await transform(await source(path), {loader: 'css', minify: true, charset: 'utf8'})).code, loader: 'text'};
         const place = !whole && shared.get(path), code = modules[path] ?? await source(path);
         // A shared module that somebody loads by import('…'): its names are only passed on.
         if (place) return {contents: `export {${place.names.map(name => `${place.prefix}${name} as ${name}`).join(',')}} from ${JSON.stringify(place.file)};`, loader: 'js'};

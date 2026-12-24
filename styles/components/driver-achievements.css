@@ -66,11 +66,6 @@
     padding: 16px;
   }
 
-  .driver-achievements-widget > .widget-collapsible-content {
-    display: block;
-    min-height: 0;
-  }
-
   .driver-achievements-widget:not(.is-collapsed) .driver-achievements-header {
     padding-right: 30px;
   }

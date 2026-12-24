@@ -23,9 +23,9 @@
 .v2-account .account-membership-link span,.v2-account .account-membership-link em {font-size:12px;}
 .v2-account .account-membership-logo {width:46px;height:46px;object-fit:contain;}
 .v2-account .account-actions,.v2-account .account-membership-action-buttons,.v2-account .account-form-actions {display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
-.v2-account .account-action,.v2-account .account-entity-action {border:1px solid #40546a;background:#162434;color:#eaf4ff;padding:8px 11px;border-radius:3px;min-height:35px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer;max-width:100%;}
+.v2-account .account-action {border:1px solid #40546a;background:#162434;color:#eaf4ff;padding:8px 11px;border-radius:3px;min-height:35px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer;max-width:100%;}
 .v2-account .account-action--primary {background:#be1530;border-color:#ff3450;}
-.v2-account .account-action--danger,.v2-account .account-entity-action--danger {background:#a5122d75;border-color:#ff3b58;}
+.v2-account .account-action--danger {background:#a5122d75;border-color:#ff3b58;}
 .v2-account button:disabled {opacity:.55;cursor:default;}
 .v2-account .account-membership-actions {margin:0 0 10px;}
 .v2-account .account-membership-action {display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #41596b55;}
@@ -38,7 +38,7 @@
 .v2-account [data-kind="error"],.v2-account .account-snapshot-warning {color:#ff9aab;}
 .v2-account [data-kind="success"] {color:#43f2b1;}
 .v2-account .account-muted {color:var(--muted);font-size:13px;line-height:1.5;}
-.v2-account .account-entity-form,.v2-account .account-logo-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.v2-account .account-entity-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 .v2-account label {display:grid;gap:6px;font-size:13px;min-width:0;}
 .v2-account input,.v2-account textarea,.v2-account select {box-sizing:border-box;min-width:0;width:100%;padding:9px 11px;border:1px solid #466077;background:#081724cf;color:#eff6ff;border-radius:3px;font:inherit;}
 .v2-account textarea {resize:vertical;line-height:1.4;}
@@ -48,9 +48,7 @@
 .v2-account .account-overlay-manager h3 {font-size:15px;}
 .v2-account .account-overlay-manager input[type=checkbox] {width:auto;}
 .v2-account .account-overlay-manager button {max-width:100%;white-space:normal;}
-.v2-account .account-pilot-results,.v2-account .account-roster {max-height:480px;overflow:auto;}
-.v2-account .account-pilot-row,.v2-account .account-roster-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.v2-account .account-pilot-row input[type=checkbox] {width:auto;}
+.v2-account .account-pilot-results {max-height:480px;overflow:auto;}
 @media(max-width:1000px){.v2-account .control-account-hero>.control-actions {justify-content:flex-start;}.v2-account .account-entity-form {grid-template-columns:1fr;}}
 @media(max-width:650px){.v2-account .account-title{font-size:24px;}.v2-account .account-memberships{grid-template-columns:1fr;}.v2-account .account-membership-action{flex-wrap:wrap;}.v2-account .account-membership-action>div:first-child{flex-basis:100%;}.v2-account .account-operation{flex-wrap:wrap;}.v2-account .control-number{font-size:12px;}.v2-account .control-actions .badge {max-width:100%;}}
 .v2-account .account-appearance-card { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; margin:0 0 12px; padding:clamp(13px,2vw,20px); border-left:3px solid #ed455b; background:linear-gradient(105deg,#2c1825,#152535 67%,#152033); }

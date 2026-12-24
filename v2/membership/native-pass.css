@@ -50,8 +50,6 @@
 .pass-record dd { font-size:5.75cqw; }
 .pass-large { max-width:700px; }
 
-
-
 .profile-sidebar:has(.studio-pass-panel) { height:auto; }
 .profile-sidebar:has(.studio-pass-panel) .profile-achievements { height:auto; }
 .racing-pass [hidden] { display:none; }
@@ -60,11 +58,6 @@
 .studio-pro-chip { display:inline-block; margin-inline-start:4px; padding:2px 5px; border:1px solid #ada9ec6b; border-radius:3px; background:#68678e40; color:#f0eeff; font-size:10px; line-height:1; }
 .profile-pro-workspace .studio-pass-editor-head h3 { font-size:clamp(17px,2vw,22px); }
 .profile-pro-workspace .studio-pass-editor-head p { margin-top:7px; color:#b3c0d0; }
-.studio-card-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(215px,.8fr); gap:22px; align-items:start; }
-.studio-card-preview { min-width:0; }
-.studio-face-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:13px 0 0; max-width:700px; }
-.studio-face-controls>.button { min-height:35px; padding:6px 11px; font-size:11px; }
-.studio-face-controls>[aria-pressed=true] { border-color:#bda0de; color:#e6ceff; }
 .studio-card-controls { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .studio-card-controls>label { display:flex; flex-direction:column; gap:7px; font-size:12px; color:#a1b6cd; }
 .studio-card-controls select,.studio-card-controls input[type=text] { min-height:38px; width:100%; background:#101d2a; border:1px solid #96b0cb45; border-radius:3px; color:#e2edf7; padding:7px 9px; font:inherit; }
@@ -77,13 +70,11 @@
 @media (max-width:700px) { .studio-public-passes { grid-template-columns:minmax(0,1fr); } }
 .studio-card-controls .studio-checkbox { flex-direction:row; align-items:center; }
 .studio-checkbox input { accent-color:#b89ae7; width:16px; height:16px; margin:0; }
-.studio-card-controls>.studio-export { background:linear-gradient(110deg,#b291e6,#b8a8e8); color:#171022; border:1px solid #dbc2ff; min-height:42px; font-weight:750; justify-content:center; }
 .studio-save-pass { align-self:flex-start; }
 .studio-pass-panel .studio-pass-actions .button { min-height:36px; font-size:10px; }
 .studio-pass-panel .pass-identity strong { overflow-wrap:anywhere; }
-@media(max-width:1200px){ .studio-card-layout { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:650px){
   .studio-card-controls input[type=text],.studio-card-controls select { min-height:44px; font-size:16px; }
-  .studio-face-controls>.button,.studio-card-controls>.button { min-height:44px; }
+  .studio-card-controls>.button { min-height:44px; }
 }
 @media(prefers-reduced-motion:reduce){ .racing-pass::after { animation:none; } }

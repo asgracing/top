@@ -53,7 +53,8 @@ export function createStaticFiles({read, emit}) {
     for (const [literal, quote, path] of [...code.matchAll(styleLiteral)]) {
       code = code.replaceAll(literal, quote + await style(path) + quote);
     }
-    const addresses = code.match(/["'`][^"'`\s]*\/[\w-]+\.css[^"'`\s]*["'`]/g) || [];
+    // import sheet from './….css' is not an address: the bundler puts the text there.
+    const addresses = code.replace(/^import \w+ from [^\n]+\.css';$/gm, '').match(/["'`][^"'`\s]*\/[\w-]+\.css[^"'`\s]*["'`]/g) || [];
     const missed = addresses.find(address => !address.includes('/static/'));
     if (missed) throw Error(`Style address without a hash in ${owner}: ${missed}`);
     return code;

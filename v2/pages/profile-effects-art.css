@@ -76,7 +76,6 @@
 @media(max-width:650px){.asg-profile-effects[data-vip-theme=pink] .vip-pink-ribbons{right:-10%;width:145%!important;top:3%;height:100%!important;transform:rotate(-18deg)}.asg-profile-effects[data-vip-theme=violet] .vip-eclipse{width:150%!important;right:-22%;top:2%;height:100%!important}.vip-cherry-petals i{width:8px;height:6px}}
 @media(prefers-reduced-motion:reduce){.vip-cherry-petals i{opacity:.5}.vip-violet-meteors i{display:none}}
 
-
 /* Race collection 03. Absolute artwork only; site typography, layout and data stay intact. */
 .asg-profile-effects{--vip:#ff392c;--vip-light:#ffb58b;--vip-alt:#ff7252;--vip-rgb:255,57,44;--vip-energy:1.15;--vip-mx:0px;--vip-my:0px}
 .asg-profile-effects[data-vip-theme=night]{--vip:#24d9ff;--vip-light:#9cf8ff;--vip-alt:#ed37ff;--vip-rgb:36,217,255}
@@ -263,10 +262,10 @@
 .asg-profile-effects[data-vip-theme=victory] .vip-entry-grid{background:radial-gradient(ellipse at 80% 20%,#fff2bb33,transparent 65%)}
 .asg-profile-effects[data-vip-theme=telemetry] .vip-entry-shutter{background:linear-gradient(110deg,#071b0be0,#9cff3930)}
 
-.vip-original .vip-fx,.vip-no-avatar .vip-avatar-fx,.vip-no-banner .vip-hero-fx,.vip-no-cards .vip-card-fx,.vip-no-entry .vip-entry{display:none!important}
-.vip-paused .vip-fx,.vip-paused .vip-fx *,.vip-paused .vip-fx:after,.vip-hidden .vip-fx,.vip-hidden .vip-fx *,.vip-hidden .vip-fx:after,.vip-offscreen .vip-fx,.vip-offscreen .vip-fx *,.vip-offscreen .vip-fx:after{animation-play-state:paused!important}
-.vip-paused .vip-scene,.vip-hidden .vip-scene{transform:none;transition:none}
-.vip-paused .vip-entry,.vip-hidden .vip-entry{visibility:hidden}
+.vip-no-avatar .vip-avatar-fx,.vip-no-banner .vip-hero-fx,.vip-no-cards .vip-card-fx,.vip-no-entry .vip-entry {display:none!important}
+.vip-paused .vip-fx,.vip-paused .vip-fx *,.vip-paused .vip-fx:after {animation-play-state:paused!important}
+.vip-paused .vip-scene {transform:none;transition:none}
+.vip-paused .vip-entry {visibility:hidden}
 
 @keyframes vip-chassis-lap{to{stroke-dashoffset:-3040}}
 @keyframes vip-spin{to{transform:rotate(360deg)}}

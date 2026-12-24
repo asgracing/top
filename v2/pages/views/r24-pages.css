@@ -88,10 +88,6 @@ body[data-v2] .season-status.status-scheduled {color:#fff1b6;background:#756017;
 .r24-error code {font-size:12px;color:#f293a6;overflow-wrap:anywhere;max-width:100%;}
 .r24-error .control-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .r24-error .control-actions .button {width:auto;min-height:35px;}
-.r24-consent-option {display:flex;gap:10px;padding:14px 0;border-bottom:1px solid #7794b033;font-size:14px;}
-.r24-consent-option>span {display:flex;flex-direction:column;gap:5px;}
-.r24-consent-option small {color:#adc3d7;line-height:1.5;}
-#r24-consent-status {font-size:13px;color:#77e7b3;}
 .site-document-reader .legal-header h1 {font-size:21px;margin:0;}
 .site-document-reader .legal-header {margin-bottom:22px;}
 @media(min-width:1600px){.r24-season-grid {grid-template-columns:repeat(3,minmax(0,1fr));}}

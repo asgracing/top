@@ -43,8 +43,6 @@
 .v2-control #race-number-input[aria-invalid=true] {border-color:#ff9aab;}
 .v2-control #driver-overlay-manager {margin-top:10px;}
 .v2-control #driver-overlay-manager input[type=checkbox] {width:16px;}
-.v2-control .account-overlay-row {flex-wrap:wrap;}
-.v2-control .account-overlay-url input {max-width:100%;}
 .v2-control .moderation-gate,.v2-control .portal-ops-gate {padding:30px;min-height:125px;text-align:center;}
 .v2-control .moderation-tabs {display:flex;gap:8px;margin:0 0 15px;}
 .v2-control .moderation-tabs [aria-selected=true] {border-color:#ff4360!important;background:#a2183460!important;}

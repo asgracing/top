@@ -23,7 +23,6 @@
 .personal-notifications-status{padding:18px 8px;color:#bbc7d8;line-height:1.6}
 .personal-notification-inactive{color:#dbb786}
 .personal-notifications-more{width:100%;padding:12px;border:1px solid #41526a;border-radius:8px;background:#223149;color:#e8edf6;cursor:pointer}
-.personal-notification-details[hidden]{display:none}
 @media(max-width:480px){.personal-notifications-heading{padding:16px}.personal-notifications-tools{padding:12px 16px}.personal-notification-row{display:block}.personal-notification-read{display:block;margin-bottom:6px}.personal-notifications-dialog{max-height:calc(100dvh - 24px)}}
 .auth-header{gap:8px}
 .personal-notifications-tabs{display:flex;gap:16px}.personal-notifications-tabs [aria-pressed="true"]{color:#fff;text-decoration:underline;text-underline-offset:5px}

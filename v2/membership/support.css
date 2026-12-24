@@ -93,29 +93,6 @@
   border:1px solid #5d7182;
   padding:0 7px;
 }
-#support-content .support-nav{
-  height:76px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:25px;
-  padding:0 max(30px,calc((100vw - 1172px)/2));
-  background:#0a121bec;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:5;
-  backdrop-filter:blur(15px);
-}
-#support-content .support-nav nav{
-  display:flex;
-  gap:28px;
-  font-size:13px;
-  color:#b6c4d1;
-}
-#support-content .support-nav nav a:hover{
-  color:white;
-}
 #support-content .button{
   display:inline-flex;
   justify-content:center;
@@ -596,16 +573,7 @@
     border-color:#f1ffdd;
   }
 }
-@media(max-width:800px){#support-content .support-nav{
-    padding:0 20px;
-    height:65px;
-  }
-#support-content .support-nav nav{
-    gap:15px;
-  }
-#support-content .support-nav .compact{
-    display:none;
-  }
+@media(max-width:800px){
 #support-content .support-hero{
     min-height:550px;
     padding:60px 24px;
@@ -623,14 +591,8 @@
     max-width:230px;
     font-size:13px;
   }
-#support-content .studio-controls{
-    flex-direction:column;
-  }
 #support-content .profile-identity{
     flex-wrap:wrap;
-  }
-#support-content .profile-scores{
-    margin-left:102px;
   }
 #support-content .feature-grid{
     grid-template-columns:1fr 1fr;
@@ -674,10 +636,7 @@
     left:24px;
     font-size:8px;
   }}
-@media(max-width:540px){#support-content .support-nav nav{
-    font-size:11px;
-    gap:13px;
-  }
+@media(max-width:540px){
 #support-content .brand{
     font-size:22px;
   }
@@ -717,13 +676,6 @@
     max-width:330px;
     margin-top:20px;
   }
-#support-content .profile-cover{
-    min-height:310px;
-    padding:23px 18px;
-  }
-#support-content .profile-cover{
-    background-position:60% center;
-  }
 #support-content .profile-identity{
     gap:15px;
   }
@@ -737,32 +689,6 @@
   }
 #support-content .profile-identity h3>span{
     font-size:16px;
-  }
-#support-content .profile-motto{
-    font-size:10px;
-  }
-#support-content .profile-scores{
-    margin-left:78px;
-    gap:7px;
-  }
-#support-content .profile-scores>span{
-    min-width:78px;
-    padding:7px 10px;
-  }
-#support-content .profile-toolbar{
-    padding:13px;
-    font-size:10px;
-  }
-#support-content .profile-toolbar>small{
-    max-width:110px;
-    font-size:9px;
-    text-align:right;
-  }
-#support-content .profile-tabs{
-    gap:14px;
-  }
-#support-content .studio-controls{
-    padding:19px 16px;
   }
 #support-content .choices button{
     padding:7px 9px;

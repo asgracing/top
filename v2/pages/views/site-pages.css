@@ -20,7 +20,6 @@
 .site-summary .page-metric>b {font-size:24px;overflow-wrap:anywhere;}
 .site-summary .page-metric a {font-size:17px;color:#d5eafd;}
 .site-summary .page-metric>small a {font-size:12px;}
-.site-secondary {display:block;font-size:11px;color:#aac1d2;max-width:230px;overflow:hidden;text-overflow:ellipsis;}
 .site-track-cell {display:flex;align-items:center;gap:7px;}
 .site-track-cell img {width:42px;height:29px;object-fit:cover;flex-shrink:0;border-radius:2px;}
 #site-archive-content .page-table {font-size:13px;}
@@ -41,7 +40,6 @@
 #site-archive-content .site-track-cell>b {flex-shrink:0;}
 #site-archive-content .archive-server {font-size:12px;color:#aabfd0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #site-archive-content .archive-car {display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:#aabfd0;}
-#site-archive-content .archive-car .table-car {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .results-table .personal-lap-value {color:inherit;font-weight:500;text-shadow:none;}
 .kind-public {--kind-color:#b6bec6;color:#cbd0d5;border-color:#9ca5ae80;background:#58616a55;}
 #page-view .best-lap-value {color:#c49aff;text-shadow:0 0 10px #a855f72b;}
@@ -135,7 +133,6 @@
 .site-community-aside p {font-size:13px;color:#b2c9d9;line-height:1.6;margin:2px 0 5px;}
 .site-community-aside .button {font-size:12px;padding:8px 10px;text-align:left;}
 #v2-modal[data-kind=site-image] {width:min(1050px,calc(100vw - 24px));}
-.site-gallery-image {display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto;}
 .site-instruction-steps {display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:14px;}
 .site-instruction-steps>article {display:flex;align-items:flex-start;gap:12px;background:#16354b4d;border:1px solid #5c86a252;padding:13px;border-radius:3px;}
 .site-step-number {font-size:26px;line-height:1.1;color:#78d0fa;flex-shrink:0;}
