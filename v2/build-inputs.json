@@ -44,7 +44,7 @@
     },
     {
       "path": "community/posts.js",
-      "sha256": "cf302da0b4241c8d11c48331b492b12a8fe5326d0a0fbd823da839091c7cf89f"
+      "sha256": "3da539bf24008f80da72ae72138c101684b415cfcb483201818b5db0bc82bc9a"
     },
     {
       "path": "hourly/app.js",
@@ -156,7 +156,7 @@
     },
     {
       "path": "src/features/server-status/freshness.js",
-      "sha256": "81b67f4453d5bd71379d34dcaa43995490f7a39a12ccffa258e800d6b13d3300"
+      "sha256": "242752199b7e9a5ddb0b1c60371a652fc00ad47fd0e0165f03c44e745bdd7cd1"
     },
     {
       "path": "src/features/server-status/live-clock.js",
@@ -880,7 +880,7 @@
     },
     {
       "path": "v2/page-registry.js",
-      "sha256": "9402e14d5cf71dfab175cf1f9ae51c063b9f06b7ed5c268ddc7d24c167b9c6bc"
+      "sha256": "fed13de92e00bc4424316374cde45d514d7ca3589e9f550262198c163ef3f021"
     },
     {
       "path": "v2/pages/account-support.js",
@@ -1076,7 +1076,7 @@
     },
     {
       "path": "v2/server-directory.js",
-      "sha256": "136a549ba6eec3622f6999d3d0d3c8df724d6aa0fd613e99deaa83ab1308bdc4"
+      "sha256": "f4b8ded4eb7201d033e96887243ad2582e4513838776cfc570aaaad4a6e24c86"
     },
     {
       "path": "v2/server-poll.js",
