@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mergeResultContext, renderRaceConditions, renderResultTabs} from '../../src/shared/race-result-context.js';
+// Sector times come from the V3 layer (src/v3/sport/data.js) until stage 4 of the site plan.
+globalThis.window={stand:{sectors4:()=>''}};
 const label = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const api = {tx:(ru,en)=>en,label,pageDriver:r=>`<a href="/driver/?id=${label(r.public_id)}">${label(r.driver)}</a>`,raceRating:(r,k)=>`${k}:${r[k==='elo'?'elo':'safety_rating']??'—'}`};
 test('qualifying uses historical race ratings, including zero SR, and retains Q-only participants',()=>{
@@ -32,4 +34,6 @@ test('conditions keep zero values, game time, temperatures and their origin',()=
   const html=renderRaceConditions({race_conditions:{game_time:{hour_of_day:16,time_multiplier:0},ambient_temp_c:0,track_temp_c:31,rain:0,cloud_level:0,weather_randomness:2,evidence:{rain:{basis:'configured'}}}},api);
   for(const value of ['16:00','Air 0 °C','Track 31 °C','Rain 0%','Cloud cover 0%','Saved launch settings','×0 time'])assert.ok(html.includes(value));
   assert.match(renderRaceConditions({},api),/Conditions unavailable/);
+  assert.match(renderRaceConditions({wet:true,race_conditions:{observed_at_ms:1}},api),/Near finish[\s\S]*Wet session/);
+  assert.match(renderRaceConditions({wet:false},api),/Dry session/);
 });

@@ -1,7 +1,18 @@
+import { trackScenes } from "../../shared/track-scenes.js";
+
 const TRACK_BACKGROUND_FILES = Object.freeze({
   barcelona: "barcelona.jpg",
+  brands_hatch: "brands_hatch.jpg",
+  brandshatch: "brands_hatch.jpg",
+  brandshatchgp: "brands_hatch.jpg",
+  circuitoftheamericas: "cota.jpg",
+  cota: "cota.jpg",
+  donington: "donington.jpg",
+  doningtonpark: "donington.jpg",
   hungaroring: "hungaroring.jpg",
   imola: "imola.jpg",
+  indianapolis: "indianapolis.jpg",
+  indianapolismotorspeedway: "indianapolis.jpg",
   kyalami: "kyalami.jpg",
   laguna_seca: "laguna_seca.jpg",
   lagunaseca: "laguna_seca.jpg",
@@ -11,23 +22,37 @@ const TRACK_BACKGROUND_FILES = Object.freeze({
   mount_panorama: "mount_panorama.jpg",
   mountpanorama: "mount_panorama.jpg",
   nurburgring: "nurburgring.jpg",
-  nurburgring_24h: "nurburgring_24h.jpg",
-  nurburgring24h: "nurburgring_24h.jpg",
   nordschl: "nurburgring_24h.jpg",
   nordschleife: "nurburgring_24h.jpg",
+  nurburgring24h: "nurburgring_24h.jpg",
+  nurburgring_24h: "nurburgring_24h.jpg",
+  oulton_park: "oulton_park.jpg",
+  oultonpark: "oulton_park.jpg",
   paul_ricard: "paul_ricard.jpg",
   paulricard: "paul_ricard.jpg",
+  red_bull_ring: "red_bull_ring.jpg",
+  redbullring: "red_bull_ring.jpg",
   silverstone: "silverstone.jpg",
+  snetterton: "snetterton.jpg",
   spa: "spa.jpg",
   suzuka: "suzuka.jpg",
+  circuitricardotormo: "valencia.jpg",
+  ricardotormo: "valencia.jpg",
+  valencia: "valencia.jpg",
+  watkins_glen: "watkins_glen.jpg",
+  watkinsglen: "watkins_glen.jpg",
   zandvoort: "zandvoort.jpg",
   zolder: "zolder.jpg"
 });
 
 export const TRACK_BACKGROUND_CAROUSEL_FILES = Object.freeze([
   "barcelona.jpg",
+  "brands_hatch.jpg",
+  "cota.jpg",
+  "donington.jpg",
   "hungaroring.jpg",
   "imola.jpg",
+  "indianapolis.jpg",
   "kyalami.jpg",
   "laguna_seca.jpg",
   "misano.jpg",
@@ -35,10 +60,15 @@ export const TRACK_BACKGROUND_CAROUSEL_FILES = Object.freeze([
   "mount_panorama.jpg",
   "nurburgring.jpg",
   "nurburgring_24h.jpg",
+  "oulton_park.jpg",
   "paul_ricard.jpg",
+  "red_bull_ring.jpg",
   "silverstone.jpg",
+  "snetterton.jpg",
   "spa.jpg",
   "suzuka.jpg",
+  "valencia.jpg",
+  "watkins_glen.jpg",
   "zandvoort.jpg",
   "zolder.jpg"
 ]);
@@ -85,7 +115,7 @@ export function applyRandomTrackBackground(documentRef, storage = globalThis.ses
   }
 
   const selectedFile = selectRandomTrackBackgroundFile(random, previousFile);
-  const selectedUrl = new URL(`../../../assets/${selectedFile}`, import.meta.url).href;
+  const selectedUrl = trackScenes.background(selectedFile, 0, random);
   body.style.setProperty("--page-track-background", `url("${selectedUrl}")`);
   body.dataset.pageTrackBackground = selectedFile;
 

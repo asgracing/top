@@ -1,3 +1,4 @@
+import {trackScenes} from '../../src/shared/track-scenes.js';
 import {selectRandomTrackBackgroundFile} from '/src/features/server-status/track-background.js';
 
 const layouts = new WeakMap();
@@ -15,7 +16,7 @@ function headerTrack(document) {
 }
 
 export function profileHeaderImage(document) {
-  return `url("/assets/v2-light/tracks/${headerTrack(document)}")`;
+  return `url("${trackScenes.header(headerTrack(document))}")`;
 }
 
 export function setProfileLayout(root, hero, modern, text) {

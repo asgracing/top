@@ -38,6 +38,11 @@ function source() {
     if (pathname.endsWith("/current.json")) return structuredClone(state.pointer);
     if (pathname.endsWith("/manifest.json")) return state.manifest || manifestFor(state.pointer,
       state.details.map(row => `details/${row.entity_type}s/${row.slug}.json`));
+    // One document with every club and team; snapshots made before 24.12.2026 do not have it.
+    if (pathname.endsWith("/details.json")) {
+      if (!state.allDetails) throw new Error("not_found");
+      return structuredClone(state.allDetails);
+    }
     const row = state.details.find(row => pathname.endsWith(`/${row.slug}.json`));
     assert.ok(row, `Unexpected fixture request: ${pathname}`);
     return structuredClone(row);
@@ -66,10 +71,18 @@ test("preserves both memberships, stable public IDs, role data and original over
 test("shares concurrent profile/home loads and reuses index after checking the current pointer", async () => {
   const state = source();
   const [home, profile] = await Promise.all([state.loader(), state.loader()]);
-  assert.equal(home, profile);assert.equal(state.calls.length, 4);
+  assert.equal(home, profile);assert.equal(state.calls.length, 5);
   assert.equal(home.entities.get(club.public_id).roster[0].role, club.roster[0].role);
   assert.equal(await state.loader(), home);
-  assert.equal(state.calls.length, 5);assert.ok(state.calls.at(-1).endsWith("/current.json"));
+  assert.equal(state.calls.length, 6);assert.ok(state.calls.at(-1).endsWith("/current.json"));
+});
+
+test("one document replaces separate requests for clubs and teams; a missing entry is still read alone", async () => {
+  const state = source();
+  state.allDetails = { [`details/clubs/${club.slug}.json`]: club };
+  const index = await state.loader();
+  assert.equal(index.entities.size, 2);
+  assert.deepEqual(state.calls.map(path => path.split("/").at(-1)), ["current.json", "manifest.json", "details.json", `${team.slug}.json`]);
 });
 
 test("new accepted snapshot refreshes joins/leaves and names without reusing old relationships", async () => {
@@ -83,7 +96,7 @@ test("new accepted snapshot refreshes joins/leaves and names without reusing old
   assert.notEqual(current, old);assert.equal(current.affiliations.has(removed), false);
   assert.equal(current.affiliations.get("driver-joined").club.display_name, "Новое имя");
   assert.equal(current.entities.get(club.public_id).public_id, club.public_id);
-  assert.equal(state.calls.length, 8);
+  assert.equal(state.calls.length, 10);
 });
 
 test("pointer failure after success rejects instead of silently returning stale membership; retry recovers", async () => {
@@ -91,7 +104,7 @@ test("pointer failure after success rejects instead of silently returning stale 
   state.fail = path => path.endsWith("/current.json");
   await assert.rejects(state.loader(), /fixture_unavailable/);
   state.fail = null;
-  assert.equal(await state.loader(), initial);assert.equal(state.calls.length, 6);
+  assert.equal(await state.loader(), initial);assert.equal(state.calls.length, 7);
 });
 
 test("partial or rejected details remain a usable fallback and are retried, never cached permanently", async () => {
@@ -102,8 +115,8 @@ test("partial or rejected details remain a usable fallback and are retried, neve
   const invalid = await state.loader();assert.equal(invalid.entities.has(team.public_id), false);
   state.details[1].status = "approved";
   const complete = await state.loader();assert.equal(complete.entities.has(team.public_id), true);
-  assert.notEqual(complete, partial);assert.equal(state.calls.length, 12);
-  assert.equal(await state.loader(), complete);assert.equal(state.calls.length, 13);
+  assert.notEqual(complete, partial);assert.equal(state.calls.length, 15);
+  assert.equal(await state.loader(), complete);assert.equal(state.calls.length, 16);
 });
 
 test("malformed manifest fallback is retried and paths outside existing detail namespace are ignored", async () => {
@@ -120,7 +133,7 @@ test("oversized manifest rejects before fetching any entity and remains retryabl
   const state = source();
   state.manifest = manifestFor(state.pointer, Array.from({ length: 2049 }, (_, i) => `details/clubs/entity-${i}.json`));
   await assert.rejects(state.loader(), /affiliation_manifest_budget/);
-  assert.equal(state.calls.length, 2);
+  assert.equal(state.calls.length, 3);
   assert.equal(state.calls.some(path => path.includes("/details/")), false);
   state.manifest = null;assert.equal((await state.loader()).entities.size, 2);
 });
@@ -129,7 +142,7 @@ test("explicit invalidation refreshes the same public revision after a known mut
   const state = source();const initial = await state.loader();
   state.loader.invalidate();
   const refreshed = await state.loader();
-  assert.notEqual(refreshed, initial);assert.deepEqual(refreshed, initial);assert.equal(state.calls.length, 8);
+  assert.notEqual(refreshed, initial);assert.deepEqual(refreshed, initial);assert.equal(state.calls.length, 10);
 });
 
 test("malformed and foreign-snapshot manifests never cache a complete-empty result", async () => {
@@ -145,7 +158,7 @@ test("malformed and foreign-snapshot manifests never cache a complete-empty resu
     assert.equal((await state.loader()).entities.size, 0);
     state.manifest = null;
     assert.equal((await state.loader()).entities.size, 2);
-    assert.equal(state.calls.length, 6);
+    assert.equal(state.calls.length, 8);
   }
 });
 
@@ -156,7 +169,7 @@ test("a coherent empty snapshot may cache legitimate non-detail files without in
     "ratings/seasons/june-2026/clubs/page-1.json", `assets/${"a".repeat(64)}.png`
   ]);
   const initial = await state.loader();assert.equal(initial.affiliations.size, 0);
-  assert.equal(await state.loader(), initial);assert.equal(state.calls.length, 3);
+  assert.equal(await state.loader(), initial);assert.equal(state.calls.length, 4);
   const noFiles = source();noFiles.details = [];
   const empty = await noFiles.loader();assert.equal(await noFiles.loader(), empty);
 });

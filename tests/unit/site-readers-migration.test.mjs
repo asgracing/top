@@ -9,41 +9,58 @@ const json=(data,status=200)=>Response.json(data,{status});
 function site(t){globalThis.location={origin:'https://asgracing.ru'};t.after(()=>delete globalThis.location);}
 const page=(items,{revision=5,total=items.length,p=1,limit=100}={})=>({revision,generated_at:'2026-11-11T09:00:00Z',items,page:p,total_items:total,total_pages:Math.max(1,Math.ceil(total/limit))});
 
-test('picker queries the API lazily and pins Show more without reading the old index',async t=>{
- site(t);const urls=[],all=Array.from({length:230},(_,i)=>driver(i));
- const search=createPilotSearch({request:async url=>{const u=new URL(url);urls.push(u);const p=Number(u.searchParams.get('page'));return json(page(all.slice((p-1)*100,p*100),{total:230,p}));}});
- assert.deepEqual(await search.search('p'),{items:[],more:false});assert.equal(urls.length,0);
- const a=await search.search('Pilot',{limit:50,excludedPublicIds:[driver(0).public_id]});
- assert.equal(a.items.length,50);assert.equal(a.items[0].publicId,driver(1).public_id);assert.equal(a.more,true);assert.equal(urls.length,1);
- const b=await search.search('Pilot',{limit:150});assert.equal(b.items.length,150);assert.equal(urls.length,2);
- assert.equal(urls[1].searchParams.get('revision'),'5');assert.equal(urls[1].pathname,'/race-archive-shadow/v1/site/stats/directory');
- const c=await search.search('Pilot',{limit:300});assert.equal(c.items.length,230);assert.equal(c.more,false);
+// The list of pilots is kept for 30 seconds. Every test moves the clock, so it always reads its own list.
+let clock=Date.parse('2026-12-24T12:00:00Z');
+function people(t,rows,banned=[]){
+ site(t);clock+=3600_000;t.mock.timers.enable({apis:['Date'],now:clock});
+ const calls=[];
+ const state={calls,rows,request:async url=>{
+  calls.push(url);
+  if(url==='https://data.asgracing.ru/top-data/bans.json')return json({items:banned.map(public_id=>({public_id}))});
+  assert.equal(url,'/v3/api/people');
+  return json(Object.fromEntries(state.rows.map(({public_id,driver})=>[public_id,{driver}])));
+ }};
+ return state;
+}
+
+test('picker reads the V3 list once, shows more from it and keeps the excluded pilots out',async t=>{
+ const state=people(t,Array.from({length:230},(_,i)=>driver(i))),search=createPilotSearch({request:state.request});
+ assert.deepEqual(await search.search('p'),{items:[],more:false});assert.equal(state.calls.length,0);
+ const excluded=driver(0).public_id,a=await search.search('pilot',{limit:50,excludedPublicIds:[excluded]});
+ assert.equal(a.items.length,50);assert.ok(a.items.every(p=>p.publicId!==excluded));assert.equal(a.more,true);
+ const all=await search.search('pilot',{limit:300});
+ assert.equal(all.items.length,230);assert.equal(new Set(all.items.map(p=>p.publicId)).size,230);assert.equal(all.more,false);
+ assert.equal(state.calls.filter(url=>url==='/v3/api/people').length,1);
 });
 
-test('picker retries a changed revision and never mixes generations',async t=>{
- site(t);let generation=5;const calls=[];
- const search=createPilotSearch({request:async url=>{const u=new URL(url);calls.push(u);if(u.searchParams.get('revision')==='5'){generation=6;return json({error:'revision_changed'},409);}const p=Number(u.searchParams.get('page'));return json(page(Array.from({length:p===1?100:20},(_,i)=>driver(generation*1000+(p-1)*100+i)),{revision:generation,total:120,p}));}});
- await search.search('Pilot',{limit:50});const next=await search.search('Pilot',{limit:110});
- assert.equal(next.items.length,110);assert.ok(next.items.every(p=>Number.parseInt(p.publicId.slice(4),16)>=6000));assert.equal(calls.length,4);
+test('picker starts again when the list was renewed between two pages',async t=>{
+ const state=people(t,Array.from({length:130},(_,i)=>driver(i))),search=createPilotSearch({request:state.request});
+ await search.search('Pilot',{limit:50});
+ state.rows=Array.from({length:130},(_,i)=>driver(1000+i));t.mock.timers.tick(31_000);
+ const next=await search.search('Pilot',{limit:120});
+ assert.equal(next.items.length,120);assert.ok(next.items.every(p=>Number.parseInt(p.publicId.slice(4),16)>=1000));
 });
 
-test('failed current API does not silently replace search with stale JSON',async t=>{
- site(t);const search=createPilotSearch({request:async()=>json({},502),client:{requestJson(){assert.fail('legacy index requested');}}});
- await assert.rejects(search.search('Pilot'),/Statistics HTTP 502/);
+test('an unavailable list is an error and is asked again next time',async t=>{
+ const state=people(t,[driver(1)]);
+ const search=createPilotSearch({request:async()=>json({},502),client:{requestJson(){assert.fail('old index requested');}}});
+ await assert.rejects(search.search('Pilot'),/Public lookup unavailable/);
+ assert.equal((await createPilotSearch({request:state.request}).search('Pilot')).items.length,1);
 });
 
-test('directory rejects private searches and malformed or mixed revision pages',async t=>{
- site(t);await assert.rejects(liveDirectoryPage('76561198000000000',{request:()=>assert.fail()}),{code:'invalid_query'});
- await assert.rejects(liveDirectoryPage('Pilot',{request:async()=>json(page([driver(1)],{revision:6})),revision:5}),/Invalid driver directory/);
- await assert.rejects(liveDirectoryPage('Pilot',{request:async()=>json(page([{...driver(1),is_banned:'false'}]))}),/Invalid driver directory/);
+test('directory rejects private searches and incomplete lists, and marks banned pilots',async t=>{
+ const state=people(t,[driver(1),driver(2)],[driver(2).public_id]);
+ await assert.rejects(liveDirectoryPage('76561198000000000',{request:()=>assert.fail()}),{code:'invalid_query'});
+ await assert.rejects(liveDirectoryPage('Pilot',{request:async url=>json(url.endsWith('bans.json')?{items:[]}:{})}),/Empty V3 index/);
+ await assert.rejects(liveDirectoryPage('Pilot',{request:async url=>json(url.endsWith('bans.json')?{}:{[driver(1).public_id]:{driver:'Pilot'}})}),/Access data incomplete/);
+ t.mock.timers.tick(31_000);
+ const found=await liveDirectoryPage('Pilot',{request:state.request});
+ assert.deepEqual(found.items.map(row=>row.is_banned),[false,true]);
 });
 
-test('a complete public ID resolves through its profile without searching the name-only index',async t=>{
- site(t);const id=driver(1).public_id,urls=[];
- const search=createPilotSearch({request:async url=>{urls.push(url);return json({revision:9,profile:{public_id:id,driver:'Pilot One',is_banned:true}});}});
- assert.deepEqual(await search.search(id),{items:[{publicId:id,displayName:'Pilot One'}],more:false});
- assert.equal(urls.length,1);assert.ok(new URL(urls[0]).pathname.endsWith('/stats/drivers/'+id));
- assert.equal(new URL(urls[0]).search,'');
+test('a complete public ID finds exactly this pilot',async t=>{
+ const state=people(t,[driver(1),driver(2)]),search=createPilotSearch({request:state.request});
+ assert.deepEqual(await search.search(driver(1).public_id),{items:[{publicId:driver(1).public_id,displayName:'Pilot 1'}],more:false});
 });
 
 test('overlay reads top 100 and Monza record at a coherent revision',async()=>{

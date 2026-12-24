@@ -74,6 +74,7 @@ export function createArchiveData({apiSource=null}={}) {
   let manifest;
   const metadata=async()=>manifest ||= await readJson(publicUrl('top-data/v2/manifest.json'));
   async function page(request={},isCurrent=()=>true,onProgress=()=>{}) {
+    if(window.stand)return window.stand.archive(request);
     if(apiSource) {
       if(!isCurrent())return null;
       try {
@@ -142,11 +143,11 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
   async function catalog(context='general') {
     const snapshot=await loadPublicRatingSnapshot({client,dataBaseUrl:entityBase,context});
     const decorate=e=>({...e,local_asset:resolveCatalogAssetUrl(entityBase,snapshot.pointer.snapshot_id,e.asset)});
-    return {...snapshot,clubs:snapshot.clubs.map(decorate),teams:snapshot.teams.map(decorate)};
+    return window.stand.catalog(context,{...snapshot,clubs:snapshot.clubs.map(decorate),teams:snapshot.teams.map(decorate)});
   }
   async function entity(type,slug) {
     if(!/^[a-z0-9][a-z0-9-]{0,127}$/.test(slug||''))throw Object.assign(new Error('Missing entity'),{status:404});
-    const result=await loadEntityDetail({client,dataBaseUrl:entityBase,entityType:type,slug});
+    const result=await window.stand.entity(type,await loadEntityDetail({client,dataBaseUrl:entityBase,entityType:type,slug}));
     const teams=result.detail.teams?.length?(await catalog().catch(()=>null))?.teams:[];
     return {...result,detail:{...result.detail,local_asset:result.assetUrl,teams:result.detail.teams?.map(team=>({...team,local_asset:teams?.find(item=>item.public_id===team.public_id)?.local_asset||null}))??result.detail.teams,recent_races:result.detail.recent_races.map(r=>({...r,race_uid:String(r.race_uid).trim().toLowerCase().replace(/\.json$/i,'').replace(/[^a-z0-9._-]+/g,'_').replace(/^[._-]+|[._-]+$/g,'')}))}};
   }
@@ -182,6 +183,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
     } catch(error) {participation[id]={...previous,pending:false,error:true};throw error;}
   }
   async function recentHourly() {
+    if(window.stand)return window.stand.recent();
     if (apiSource) {
       try {
         const items = await readRecentHourlyRaces(apiSource);
@@ -191,8 +193,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
         if (!error.legacy) throw error;
       }
     }
-    const index = await readJson(hourlyUrl('races/races.json'));
-    return (index.items || index.races || []).map(item => ({...item,_data_namespace:'hourly'}));
+    throw new Error('Race results unavailable');
   }
   async function hourlySchedule() {
     const [announcement,schedule]=await Promise.all([
@@ -216,12 +217,12 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
     return {...schedule,...results};
   }
   async function championships() {
-    const index=await readJson(hourlyUrl('championships.json'));
+    const index=await window.stand.seasons(await readJson(hourlyUrl('championships.json')),slug=>readJson(seasonPath(slug)));
     if(!Array.isArray(index.items))throw new Error('Invalid championship index');
     return {items:index.items.map(s=>({...s,status:normalizeChampionshipStatus(s.status)})),updated_at:index.updated_at};
   }
   async function season(slug) {
-    const [s,schedule,index]=await Promise.all([readJson(seasonPath(slug)),readJson(hourlyUrl('schedule.json')).catch(()=>null),readJson(hourlyUrl('races/races.json')).catch(()=>null)]);
+    const [s,schedule,index]=await Promise.all([window.stand.extendSeason(slug==='december-2026'?window.stand.december():structuredClone(await readJson(seasonPath(slug)))),readJson(hourlyUrl('schedule.json')).catch(()=>null),null]);
     if(s.slug!==slug||!Array.isArray(s.standings)||!Array.isArray(s.races))throw new Error('Invalid championship');
     const starts=['finished','archived'].includes(normalizeChampionshipStatus(s.status))?[]:Array.isArray(s.upcoming_races)&&s.upcoming_races.length?s.upcoming_races:schedule?.items||[];
     const upcoming=starts.filter(e=>(e.competition_mode==='championship'||e.event_type==='championship')&&(!e.championship_slug||e.championship_slug===slug)).map(e=>normalizeEvent({...e,...schedule?.items?.find(item=>item.event_id===e.event_id)}));
@@ -233,6 +234,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
       local_prizes:prizeItems(s.prizes,slug)};
   }
   async function driver(id) {
+    if(window.stand)return window.stand.driver(id,native());
     if(!/^drv_[a-z0-9]+$/i.test(id||''))throw Object.assign(new Error('Missing driver'),{status:404});
     const loadProfile=async()=>{
       const live=await liveDriverProfile(id);
@@ -262,6 +264,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
       race_history:history,favorite_car:favorite,driver:profile.driver || profile.summary?.driver || id},achievement};
   }
   async function race(id,summary) {
+    if(window.stand)return window.stand.race(summary?.protocol||id);
     if(!/^[a-z0-9_.-]+$/i.test(id||''))throw Object.assign(new Error('Missing race'),{status:404});
     const path=summary?.details_path;
     const canonicalPath=path===`races/details/${id}.json`;

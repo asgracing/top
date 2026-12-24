@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {liveDriverProfile, liveRanking, liveBestlapTracks} from '../../v2/live-stats.js';
+import {liveDriverProfile, liveRanking} from '../../v2/live-stats.js';
 import {readRecentHourlyRaces} from '../../v2/pages/race-archive-api.js';
 
 const id = 'drv_123456789abc';
@@ -12,14 +12,22 @@ function mockSite(t, fetch) {
   t.after(() => delete globalThis.location);
 }
 
-test('searches and sorts server-side and accepts a clamped page', async t => {
-  mockSite(t, async url => {
-    const query = new URL(url).searchParams;
-    assert.deepEqual(Object.fromEntries(query), {page: '2', limit: '10', kind: 'leaderboard', q: 'Алексей', sort: 'team', order: 'desc'});
-    return json({revision: 2, page: 1, total_items: 1, items: [{public_id: id}]});
-  });
+// Until stage 4 of the site plan the V3 rankings are answered by src/v3/sport/data.js through window.stand.
+test('rankings are taken from the V3 layer with the search, the order and the page', async t => {
+  mockSite(t, async () => assert.fail('the old address must not be asked'));
+  const calls = [];
+  globalThis.window = {stand: {ranking: async (...args) => {calls.push(args); return {page: 1, items: [{public_id: id}]};}}};
+  t.after(() => delete globalThis.window);
   const page = await liveRanking('leaderboard', 2, '', {query: 'Алексей', sort: 'team', direction: -1});
   assert.equal(page.page, 1);
+  assert.deepEqual(calls, [['leaderboard', 2, '', {query: 'Алексей', sort: 'team', direction: -1, signal: undefined}]]);
+});
+
+test('rankings without the V3 layer are an error', async t => {
+  mockSite(t, async () => assert.fail('the old address must not be asked'));
+  globalThis.window = {};
+  t.after(() => delete globalThis.window);
+  await assert.rejects(liveRanking('safety', 1, ''), /Sport V3 unavailable/);
 });
 
 test('rejects a private identifier or oversized search before contacting the API', async t => {
@@ -28,35 +36,6 @@ test('rejects a private identifier or oversized search before contacting the API
                       'steam://example', 'a'.repeat(101)]) {
     await assert.rejects(liveRanking('leaderboard', 1, '', {query}), {code: 'invalid_query'});
   }
-});
-
-test('retries a gateway timeout once for ranking searches', async t => {
-  let attempts = 0;
-  mockSite(t, async () => ++attempts === 1 ? json({},504) :
-    json({revision:5,page:1,total_items:1,items:[{public_id:id}]}));
-  const result = await liveRanking('leaderboard',1,'',{query:'Alex'});
-  assert.equal(result.items[0].public_id,id);
-  assert.equal(attempts,2);
-});
-
-test('best-lap track catalog requests every track independently of ranking pages', async t => {
-  const tracks = ['monza', 'spa', 'nurburgring_24h'].map(track_code => ({track_code}));
-  mockSite(t, async raw => {
-    const url = new URL(raw);
-    assert.ok(url.pathname.endsWith('/stats/tracks'));
-    assert.deepEqual(Object.fromEntries(url.searchParams), {page: '1', limit: '100'});
-    return json({revision: 110, page: 1, total_items: tracks.length, items: tracks});
-  });
-  assert.deepEqual(await liveBestlapTracks(), tracks);
-});
-
-test('track catalog rejects partial pages and duplicate codes and honors rollback', async t => {
-  let payload = {revision: 110, page: 1, total_items: 14, items: [{track_code: 'monza'}]};
-  mockSite(t, async () => json(payload));
-  await assert.rejects(liveBestlapTracks(), /track catalog/);
-  payload = {revision: 110, page: 1, total_items: 2, items: [{track_code: 'spa'}, {track_code: 'spa'}]};
-  await assert.rejects(liveBestlapTracks(), /track catalog/);
-  assert.equal(await liveBestlapTracks({request: async () => json({error: 'stats_legacy'}, 503)}), null);
 });
 
 test('a profile restarts a revision change and reads multiple history pages', async t => {
@@ -84,9 +63,6 @@ test('legacy snapshots are selected only on an explicit rollback response', asyn
   const request = async () => json({error: 'stats_legacy'}, 503);
   mockSite(t, request);
   assert.equal(await liveDriverProfile(id), null);
-  t.mock.restoreAll();
-  t.mock.method(globalThis, 'fetch', async () => json({error: 'not_ready'}, 503));
-  await assert.rejects(liveRanking('safety', 1, ''), {status: 503});
 });
 
 test('recent Hourly results use one archive revision across the race formats', async t => {

@@ -114,7 +114,7 @@ export function bundleFromProfile(profile, now = new Date().toISOString()) {
   const races = rows.map(row => {
     const sr = safety.get(row.race_id), driven = lapValidity(row.laps);
     return {id:String(row.race_id),source:String(row.source || 'legacy'),date:row.finished_at,
-      track:String(row.track_code || row.track || ''),car:String(row.car_name || '—'),carId:numeric(row.car_model_id),
+      game_time:row.game_time,track:String(row.track_code || row.track || ''),car:String(row.car_name || '—'),carId:numeric(row.car_model_id),
       start:numeric(row.start_position),finish:numeric(row.position),positions:numeric(row.positions_delta),points:numeric(row.points),
       bestLapMs:numeric(row.best_lap_ms),bestLap:row.best_lap,
       eloAfter:numeric(row.elo),eloBefore:numeric(row.elo) !== null && numeric(row.elo_rating_delta) !== null ? Number(row.elo)-Number(row.elo_rating_delta) : null,

@@ -16,6 +16,8 @@ export function mergeResultContext(race, context = {}) {
 
 export function renderRaceConditions(race, {tx, label}) {
   const c = race.race_conditions || {}, tokens = [];
+  if (c.observed_at_ms) tokens.push(tx('У финиша', 'Near finish'));
+  if (race.wet != null) tokens.push(race.wet ? tx('Мокрая сессия', 'Wet session') : tx('Сухая сессия', 'Dry session'));
   const finite = value => value != null && Number.isFinite(Number(value));
   const hour = c.game_time?.hour_of_day;
   if (finite(hour)) {
@@ -59,7 +61,7 @@ export function renderResultTabs(race, raceHTML, api, id = 'race-results') {
       const carHTML = api.carMarkup && (car || row.car_model_id != null) ? api.carMarkup(car, row.car_model_id) : label(car || '—');
       const gap = row.gap_ms != null && Number.isFinite(Number(row.gap_ms)) && Number(row.gap_ms) >= 0
         ? '+' + (Number(row.gap_ms) / 1000).toFixed(3) : row.gap || '—';
-      return `<tr><td><b>${label(row.position ?? '—')}</b></td><td><span class="result-driver-identity">${row.race_number == null ? '' : `<small>#${label(row.race_number)}</small>`}${pageDriver(row)}</span></td><td>${label(row.best_lap || '—')}</td><td>${carHTML}</td><td>${label(gap)}</td><td>${row.elo == null ? '—' : raceRating(badge, 'elo') || '—'}</td><td>${(row.safety_rating_after ?? row.safety_rating) == null ? '—' : raceRating(badge, 'sr') || '—'}</td></tr>`;
+      return `<tr><td><b>${label(row.position ?? '—')}</b></td><td><span class="result-driver-identity">${row.race_number == null ? '' : `<small>#${label(row.race_number)}</small>`}${pageDriver(row)}</span></td><td>${label(row.best_lap || '—')}${window.stand.sectors4(row)}</td><td>${carHTML}</td><td>${label(gap)}</td><td>${row.elo == null ? '—' : raceRating(badge, 'elo') || '—'}</td><td>${(row.safety_rating_after ?? row.safety_rating) == null ? '—' : raceRating(badge, 'sr') || '—'}</td></tr>`;
     }).join('');
     qualifyingHTML = `<div class="page-table-scroll table-wrap"><table class="page-table results-table race-results-grid qualifying-table"><thead><tr>${['№', tx('Пилот', 'Driver'), tx('Круг квалификации', 'Qualifying lap'), tx('Машина', 'Car'), tx('Отставание', 'Gap'), 'ELO', 'SR'].map(value => `<th>${label(value)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="page-help">${label(tx('ELO и SR — сохранённый контекст этой гонки.', 'ELO and SR use this race’s saved rating context.'))}</p>`;
   } else {

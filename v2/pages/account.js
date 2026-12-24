@@ -96,7 +96,13 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
     const widget=document.createElement('div');widget.innerHTML=panel(text('Виджет пилота','Driver widget'),empty(text('Настройте отображение пилота для трансляции.','Configure the driver display for your stream.')));
     const widgetBody=widget.querySelector('.control-panel-body');
     const toggle=body.querySelector('#driver-overlay-toggle'),manager=body.querySelector('#driver-overlay-manager');
-    if(toggle){toggle.classList.add('button');widgetBody.append(toggle,manager);}else widgetBody.insertAdjacentHTML('beforeend',empty(text('Для виджета нужен связанный профиль.','A linked driver profile is required for the widget.')));
+    if(toggle){
+      const studio=document.createElement('a');
+      studio.href='/account/widget/';
+      studio.className='button';
+      studio.textContent=text('Открыть конструктор OBS','Open OBS studio');
+      widgetBody.append(studio);
+    }else widgetBody.insertAdjacentHTML('beforeend',empty(text('Для виджета нужен связанный профиль.','A linked driver profile is required for the widget.')));
     right.append(widget.firstElementChild);
     if(auth.permissions?.moderationIssue||auth.permissions?.portalManage)right.insertAdjacentHTML('beforeend',panel(text('Управление','Management'),`<div class="control-links">${auth.permissions.moderationIssue?'<a href="/moderation/">'+text('Модерация','Moderation')+' ↗</a>':''}${auth.permissions.portalManage?'<a href="/portal-ops/">Portal Operations ↗</a>':''}</div>`));
     const message=document.createElement('p');message.id='account-message';message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.className='account-command-summary';
@@ -142,7 +148,64 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
     if(!auth.authenticated&&confirmation)document.getElementById('v2-modal').close();
     workspace.update(auth);
   });
-  root.addEventListener('click',e=>{const b=e.target.closest('[data-account-native]');if(b)document.querySelector('.auth-header-'+b.dataset.accountNative)?.click();});
+  // Linking Discord starts here because the hidden V1 header has no such button.
+  function safeDiscordAuthorizationUrl(value) {
+    try {
+      const url = new URL(String(value || ""));
+      if (url.protocol !== "https:" || url.hostname !== "discord.com" || url.port || url.username || url.password || url.pathname !== "/oauth2/authorize") return null;
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+  function buildAuthReturnPath(locationRef = globalThis.location) {
+    const pathname = String(locationRef?.pathname || "/");
+    const search = String(locationRef?.search || "");
+    if (!pathname.startsWith("/") || pathname.startsWith("//") || pathname.includes("\\")) return "/";
+    const value = `${pathname}${search}`;
+    return value.length <= 1800 ? value : pathname.slice(0, 1800) || "/";
+  }
+  root.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-account-native]");
+    if (!button || button.disabled) return;
+    if (button.dataset.accountNative !== "discord-link") {
+      document.querySelector(".auth-header-" + button.dataset.accountNative)?.click();
+      return;
+    }
+    const feedback = (message) => {
+      let status = button.parentElement?.querySelector("[data-link-message]");
+      if (!status) {
+        status = document.createElement("p");
+        status.dataset.linkMessage = "";
+        status.setAttribute("role", "status");
+        button.after(status);
+      }
+      status.textContent = message;
+    };
+    const missing = text("Профиль пилота не найден. Выйдите из ASG Racing и снова войдите через Steam. Если профиль не появится, обратитесь в поддержку.", "Driver profile missing. Sign out of ASG Racing and sign back in with Steam. If still missing, contact support.");
+    button.disabled = true;
+    try {
+      const auth = JSON.parse(authKey);
+      if (!auth.linked) return feedback(missing);
+      if (!auth.csrfToken) throw new Error();
+      feedback(text("Открываем Discord…", "Opening Discord…"));
+      const response = await fetch("https://auth.asgracing.ru/v1/auth/discord/start?return_path=" + encodeURIComponent(buildAuthReturnPath(location)), {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json", "X-CSRF-Token": auth.csrfToken }
+      });
+      const data = await response.json();
+      if (response.status === 409 && data.detail === "driver_profile_required") return feedback(missing);
+      const url = safeDiscordAuthorizationUrl(data.authorization_url);
+      if (!response.ok || !url) throw new Error();
+      location.assign(url);
+    } catch {
+      feedback(text("Не удалось открыть Discord. Обновите страницу и повторите попытку.", "Could not open Discord. Reload this page and try again."));
+    } finally {
+      button.disabled = false;
+    }
+  });
   // Native async workspaces produce their own links without rebuilding the page.
   new MutationObserver(wireLinks).observe(root,{childList:true,subtree:true});
 }

@@ -33,6 +33,7 @@ import {
   saveNewsReadState as saveSharedNewsReadState
 } from "./news-read-state.js?v=20260813newsread1";
 import { createAuthHeaderController, safeAvatarUrl } from "./src/features/auth/header-auth.js?v=20261120grantpermission1";
+import { trackScenes } from "./src/shared/track-scenes.js";
 import { applyRandomTrackBackground, normalizeTrackBackgroundCode, resolveTrackBackgroundFile } from "./src/features/server-status/track-background.js?v=20260726staticfallback1";
 import { bindServerStatusFreshness, isServerStatusStale, isInstanceStatusStale } from "./src/features/server-status/freshness.js?v=20261026smooth1";
 import { telemetrySessionLabel, loadPreferredServerStatus } from "./src/features/server-status/telemetry.js?v=20261026smooth1";
@@ -683,8 +684,9 @@ const driverSteamAvatarCache = new Map();
 const driverTitleCache = new Map();
 const raceDetailsCache = new Map();
 function getTrackBackgroundUrl(trackCode) {
-  const fileName = resolveTrackBackgroundFile(trackCode);
-  return fileName ? getSiteAssetUrl(fileName) : "";
+  // Hidden V1 cards must not download pictures.
+  if (!trackCode || document.getElementById("v1-runtime-host")?.hidden) return "";
+  return trackScenes.cover(hourlyAnnouncementData, trackCode);
 }
 const HOURLY_WEATHER_ICON_PATHS = {
   clouds: `${HOURLY_SITE_BASE_URL}/assets/weather/cloudness.png`,
@@ -5778,6 +5780,7 @@ async function loadTopDataV2Manifest() {
 async function loadTopDataV2Json(path){await loadTopDataV2Manifest();return loadJson(withTopDataV2Version(topDataV2Path(path)))}
 
 async function loadSiteDataV2({ deferTables = false } = {}) {
+  if (window.stand) return window.stand.home();
   const manifest = await loadTopDataV2Manifest();
   const homePath = manifest?.home || "home.json";
   const rawData = await loadJson(withTopDataV2Version(topDataV2Path(homePath)), { initialHome: deferTables });
@@ -7846,14 +7849,18 @@ function driverAffiliationSource(requestJson, dataBaseUrl, validateCurrentPointe
     })),
     readSnapshot: async pointer => {
       const snapshotRoot = new URL(`snapshots/${pointer.snapshot_id}/`, base);
-      const manifest = await requestJson(new URL("manifest.json", snapshotRoot), { retries: 1, cache: "no-store" });
+      // details.json holds every club and team of the snapshot; separate files remain for old snapshots.
+      const [manifest, allDetails] = await Promise.all([
+        requestJson(new URL("manifest.json", snapshotRoot), { retries: 1, cache: "no-store" }),
+        requestJson(new URL("details.json", snapshotRoot), { retries: 0 }).catch(() => null)
+      ]);
       if (Array.isArray(manifest?.files) && manifest.files.length > 2048) throw new Error("affiliation_manifest_budget");
       const files = Array.isArray(manifest?.files)
         ? manifest.files.map(file => String(file?.path || "").trim()).filter(path => DRIVER_AFFILIATION_DETAIL_PATH.test(path))
         : [];
       const loaded = await Promise.allSettled(files.map(async path => {
         const match = path.match(DRIVER_AFFILIATION_DETAIL_PATH);
-        return validateEntityDetail(await requestJson(new URL(path, snapshotRoot), { retries: 1 }), {
+        return validateEntityDetail(allDetails?.[path] ?? await requestJson(new URL(path, snapshotRoot), { retries: 1 }), {
           entityType: match[1] === "clubs" ? "club" : "team",
           slug: match[2], ratingRunId: pointer.rating_run_id
         });

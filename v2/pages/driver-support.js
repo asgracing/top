@@ -1,7 +1,7 @@
 import {TRACKS,raceKey,lapTime,finite,selectRaces,progressReport,parseTarget,paceChart,initialShowcase,bundleFromProfile} from '../driver-support-model.js?v=20261121paddock1';
 import {matchesWeather,raceReview} from '../driver-insights-model.js?v=20261222insights1';
 import {insightViews} from './driver-insights.js?v=20261222insights1';
-import {resolveTrackBackgroundFile} from '/src/features/server-status/track-background.js';
+import {trackScenes} from '../../src/shared/track-scenes.js';
 
 import {passMarkup,exportPass,passSettings} from './profile-racing-pass.js?v=20261121publicpaddock';
 
@@ -30,10 +30,6 @@ export function mountDriverSupport({root,profile,language='ru',now,owner=false,a
   const trackName=value=>Object.hasOwn(TRACKS,value)?TRACKS[value]:value;
   const profileUrl=`https://asgracing.ru/driver/?id=${encodeURIComponent(profile.public_id)}`;
   const assetUrl=path=>window.__ASG_PROFILE_ASSETS__?.[path]||path;
-  const trackPhoto=track=>{
-    const file=resolveTrackBackgroundFile(track);
-    return typeof file==='string'?assetUrl('/assets/v2-light/tracks/'+file.replace(/\.jpg$/,'.webp')):null;
-  };
   const covers={
     track:['Трассы ASG','ASG tracks','Фото трасс, меняются при каждом заходе','Track photos, a new one on each visit'],
     carbon:['Carbon Red','Carbon Red','Карбон и след стоп-сигналов','Carbon weave and brake light trails'],
@@ -131,7 +127,7 @@ const periodRaces=()=>selectRaces(bundle,filters).filter(race=>matchesWeather(ra
 function showcaseMarkup() {
   const pins = preferences.pins.map(key => bundle.races.find(race => raceKey(race) === key)).filter(Boolean);
   const cards = pins.map(race => {
-    const photo=trackPhoto(race.track);
+    const photo=assetUrl(trackScenes.cover(race));
     return `<article class="race-highlight"${photo?` style="--race-image:url('${escape(photo)}')"`:''}><div class="highlight-top"><span class="highlight-label">${race.finish===1?text('Победа','Win'):race.finish<=3&&race.finish>0?text('Подиум','Podium'):race.positions>0?text('Прорыв','Positions gained'):text('Выбранный заезд','Featured race')}</span>${owner ? `<button class="icon-button" type="button" data-remove="${escape(raceKey(race))}" aria-label="${escape(text('Убрать из витрины', 'Remove from showcase') + ': ' + trackName(race.track))}">×</button>` : ''}</div><div class="track-heading"><small>${escape(date(race.date))} · MSK</small><h3>${escape(trackName(race.track))}</h3><span>${escape(race.car)}</span></div><div class="highlight-result"><strong>P${race.finish ?? '—'}</strong><div><span>${text('Старт', 'Grid')} P${race.start ?? '—'}</span><b class="${race.positions > 0 ? 'positive' : ''}">${signed(race.positions)} ${text('поз.', 'pos.')}</b></div></div><div class="highlight-facts">${[...raceFacts(race),...(finite(race.points)?[[text('Очки', 'Points'),number(race.points)]]:[])].slice(0,3).map(([label,value])=>`<div><span>${label}</span><b>${value}</b></div>`).join('')}</div>${owner ? `<button class="button secondary" type="button" data-card="${escape(raceKey(race))}">${text('Карточка для соцсетей', 'Card to share')} ↗</button>` : ''}${reviewable.includes(race)?`<button class="button secondary" type="button" data-review="${escape(raceKey(race))}">${text('Разбор гонки','Race review')}</button>`:''}</article>`;
   }).join('');
   if(!owner)return cards?`<div class="showcase-grid">${cards}</div>`:`<p class="page-empty">${text('Пилот пока не добавил заезды в витрину.','The driver has not pinned any races yet.')}</p>`;
@@ -263,7 +259,7 @@ async function drawCard() {
   const ctx = canvas.getContext('2d');
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, '#16202e'); gradient.addColorStop(1, '#100f16'); ctx.fillStyle = gradient; ctx.fillRect(0,0,width,height);
-  const photo=trackPhoto(race.track);
+  const photo=assetUrl(trackScenes.cover(race));
   if(photo){
     try {
       const image=new Image();

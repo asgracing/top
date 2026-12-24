@@ -1,4 +1,3 @@
-import {loadLeaderboardRank} from '/src/shared/leaderboard-rank.js?v=20261111rank1';
 import {routeHref} from './site-routing.js?v=20261007root1';
 import {createMobileNavigation} from './mobile-navigation.js?v=20261008mobile1';
 export function createHeader({$,esc,text,number,rating,driverHref,privacy,native,newsHref}){
@@ -27,7 +26,7 @@ export function createHeader({$,esc,text,number,rating,driverHref,privacy,native
   function place(panel,anchor){const rect=anchor.getBoundingClientRect(),width=Math.min(350,innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(innerWidth-width-12,rect.right-width))+'px';panel.style.top=Math.max(12,Math.min(innerHeight-panel.getBoundingClientRect().height-12,rect.bottom+9))+'px'}
   function close(id){const panel=$(id);if(panel.matches(':popover-open'))panel.hidePopover();$(id.replace('-popover','-trigger'))?.setAttribute('aria-expanded','false')}
   function open(id,anchor){mobileNavigation.close();const panel=$(id),wasOpen=panel.matches(':popover-open');for(const key of ['profile-popover','notification-popover'])close(key);if(wasOpen)return;panel.showPopover();anchor.setAttribute('aria-expanded','true');place(panel,anchor);panel.querySelector('button').focus({preventScroll:true})}
-  trigger.onclick=()=>{open('profile-popover',trigger);if(auth?.authenticated&&auth.driver?.publicId&&$('profile-popover').matches(':popover-open')){const id=auth.driver.publicId,ticket=++rankTicket;rankResult={status:'loading'};authContent();loadLeaderboardRank(id).then(result=>{if(ticket===rankTicket&&auth?.driver?.publicId===id){rankResult=result;authContent();}});}};bell.onclick=()=>open('notification-popover',bell);
+  trigger.onclick=()=>{open('profile-popover',trigger);if(auth?.authenticated&&auth.driver?.publicId&&$('profile-popover').matches(':popover-open')){const id=auth.driver.publicId,ticket=++rankTicket;rankResult={status:'loading'};authContent();window.stand.rank4(id).then(result=>{if(ticket===rankTicket&&auth?.driver?.publicId===id){rankResult=result;authContent();}});}};bell.onclick=()=>open('notification-popover',bell);
   function authContent(){
     const source=nativeAuth(),content=$('profile-popover-content');
     if(!auth?.authenticated){

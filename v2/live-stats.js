@@ -11,7 +11,26 @@ export function publicStatsEnabled() {
   return globalThis.location?.origin === 'https://asgracing.ru';
 }
 
+// Cars, tracks and fun statistics come from one V3 answer; one copy serves all four requests of a page.
+let vehicleSnapshot;
+
 async function read(route, params, request = globalThis.fetch, signal) {
+  if (['../views/cars', '../views/fun', 'tracks', 'cars'].includes(route)) {
+    let data = vehicleSnapshot;
+    if (!params?.revision || params.revision !== data?.revision) {
+      const timeout = AbortSignal.timeout(15000);
+      const result = await request(new URL('/v3/api/vehicle-stats', location.origin).href,
+        {credentials: 'omit', cache: 'no-cache', signal: signal ? AbortSignal.any([signal, timeout]) : timeout});
+      if (!result.ok) throw new Error('Sport V3 unavailable');
+      data = await result.json();
+      if (!Number.isSafeInteger(data.revision) || !data.cars || !data.fun || !data.laps || !data.tracks) throw new Error('Invalid Sport V3 statistics');
+      vehicleSnapshot = data;
+    }
+    const revision = data.revision;
+    if (route.startsWith('../views/')) return {revision, archive_revision: revision, payload: route.endsWith('/cars') ? data.cars : data.fun};
+    const items = route === 'tracks' ? data.tracks : data.laps[params.track] || [];
+    return {revision, page: 1, items, total_items: items.length};
+  }
   const url = new URL(route, ROOT);
   url.search = new URLSearchParams(params);
   const ranking = route === 'rankings' || route === 'bestlaps';
@@ -42,15 +61,8 @@ export async function liveRanking(kind, page, track, {query = '', sort = '', dir
   else params.kind = kind;
   const search = query.normalize('NFKC').trim().replace(/\s+/gu, ' ');
   if ([...search].length > 100 || PRIVATE_QUERY.test(search)) throw invalidQuery();
-  if (search) params.q = search;
-  if (sort) Object.assign(params, {sort, order: direction < 0 ? 'desc' : 'asc'});
-  const result = await read(kind === 'bestlaps' ? kind : 'rankings', params, globalThis.fetch, signal);
-  if (result === null) return null;
-  if (!Array.isArray(result.items) || !Number.isSafeInteger(result.total_items) || result.total_items < 0
-      || result.page !== Math.min(page, Math.max(1, Math.ceil(result.total_items / 10)))
-      || result.items.length !== Math.min(10, result.total_items - (result.page - 1) * 10)
-      || result.items.some(row => !/^drv_[0-9a-f]{12}$/.test(row?.public_id))) throw new Error('Invalid statistics page');
-  return result;
+  if (typeof window.stand?.ranking !== 'function') throw Error('Sport V3 unavailable');
+  return window.stand.ranking(kind, page, track, {query, sort, direction, signal});
 }
 
 export async function liveBestlapTracks({request = globalThis.fetch, signal, revision} = {}) {
@@ -105,30 +117,45 @@ export async function liveDirectoryPage(query,{page=1,limit=100,revision,request
   if(!publicStatsEnabled())return null;
   const q=query.normalize('NFKC').trim().replace(/\s+/gu,' ');
   if(q.length<2||[...q].length>100||PRIVATE_QUERY.test(q))throw invalidQuery();
-  // Directory's index contains names. Resolve a complete public ID directly.
-  if(/^drv_[0-9a-f]{12}$/i.test(q)){
-    let data;
-    try{data=await read('drivers/'+q.toLowerCase(),{},request,signal);}
-    catch(error){if(error.status!==404)throw error;}
-    if(data===null)return null;
-    if(data){
-      const profile=data.profile,name=profile?.driver??profile?.summary?.driver;
-      if(profile?.public_id!==q.toLowerCase()||typeof name!=='string')throw new Error('Invalid driver identity');
-      return {revision:data.revision,generated_at:data.generated_at,page:1,total_pages:1,total_items:1,
-        items:[{public_id:profile.public_id,driver:name,is_banned:profile.is_banned===true||profile.summary?.is_banned===true}]};
-    }
+  return findPublicDrivers(q, page, limit, revision, request, signal);
+}
+
+let driverIndex;
+
+// Search by name over the V3 list of pilots. The list is kept for 30 seconds, bans are read every time.
+async function findPublicDrivers(q, page, limit, revision, request, signal) {
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw invalidQuery();
+  const readJson = async url => {
+    const timeout = AbortSignal.timeout(12000);
+    const resp = await request(url, {credentials: 'omit', cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout});
+    if (!resp.ok) throw Error('Public lookup unavailable');
+    return resp.json();
+  };
+  const bans = readJson('https://data.asgracing.ru/top-data/bans.json');
+  if (!driverIndex || Date.now() - driverIndex.at >= 30000) {
+    const ready = readJson('/v3/api/people').then(data => {
+      const rows = Object.entries(data).map(([public_id, p]) => {
+        if (!/^drv_[0-9a-f]{12}$/.test(public_id) || typeof p?.driver !== 'string') throw Error('Invalid V3 driver');
+        return {public_id, driver: p.driver, key: p.driver.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()};
+      });
+      if (!rows.length) throw Error('Empty V3 index');
+      return {rows, revision: Date.now()};
+    });
+    driverIndex = {at: Date.now(), ready};
+    ready.catch(() => {
+      if (driverIndex?.ready === ready) driverIndex = null;
+    });
   }
-  const params={q,page,limit,sort:'driver',order:'asc',...(revision?{revision}:{})};
-  const result=await read('directory',params,request,signal);
-  if(result===null)return null;
-  if(!Array.isArray(result.items)||!Number.isSafeInteger(result.total_items)||result.total_items<0
-    ||result.page!==Math.min(page,Math.max(1,Math.ceil(result.total_items/limit)))
-    ||result.total_pages!==Math.max(1,Math.ceil(result.total_items/limit))
-    ||result.items.length!==Math.min(limit,result.total_items-(result.page-1)*limit)
-    ||result.items.some(row=>!/^drv_[0-9a-f]{12}$/.test(row?.public_id)||typeof row.driver!=='string'||typeof row.is_banned!=='boolean')
-    ||new Set(result.items.map(row=>row.public_id)).size!==result.items.length
-    ||revision&&result.revision!==revision)throw new Error('Invalid driver directory page');
-  return result;
+  const [index, access] = await Promise.all([driverIndex.ready, bans]);
+  if (revision && index.revision !== revision) throw Object.assign(Error('Directory refreshed'), {status: 409});
+  if (!Array.isArray(access?.items) || access.items.some(x => !x || !/^drv_[0-9a-f]{12}$/.test(x.public_id))) throw Error('Access data incomplete');
+  const banned = new Set(access.items.map(x => x.public_id)), key = q.toLowerCase();
+  const rows = index.rows.filter(x => /^drv_[0-9a-f]{12}$/.test(key) ? x.public_id === key : x.key.includes(key))
+    .sort((a, b) => a.key.localeCompare(b.key, 'ru') || a.public_id.localeCompare(b.public_id));
+  const total_pages = Math.max(1, Math.ceil(rows.length / limit));
+  page = Math.min(page, total_pages);
+  return {page, total_pages, revision: index.revision, total_items: rows.length,
+    items: rows.slice((page - 1) * limit, page * limit).map(({public_id, driver}) => ({public_id, driver, is_banned: banned.has(public_id)}))};
 }
 
 async function loadHistory(root, kind, total, revision, request, signal) {

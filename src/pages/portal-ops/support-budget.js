@@ -55,7 +55,43 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
   const preview = root.querySelector('[data-budget-preview]');
   const audit = root.querySelector('[data-budget-audit]');
   const publish = root.querySelector('[data-publish]');
-  const supportMembers = mountSupportMembers({root:root.querySelector('[data-support-members]'),api,auth,text});
+  let monthlyEstimate = null;
+  function updateFundingPreview() {
+    if (!state || form.hidden) return;
+    const plan = draft();
+    const manual = Boolean(form.elements.confirmed.value.trim());
+    const amount = manual ? plan?.confirmed : month.value === currentMonth() ? monthlyEstimate : null;
+    const sum = (group) => plan?.items.filter((item) => item.group === group).reduce((total, item) => total + item.amount, 0);
+    const operating = sum("operating"), development = sum("development");
+    const rub = new Intl.NumberFormat(document.documentElement.lang, { style: "currency", currency: "RUB", maximumFractionDigits: 2 });
+    const money = (n) => rub.format(n / 100);
+    preview.hidden = false;
+    total.hidden = !plan;
+    if (plan) total.textContent = text("Итого расходов", "Total expenses") + " · " + money(operating + development);
+    if (!plan || !operating || !development || !Number.isSafeInteger(amount)) {
+      showSupportFunding(preview, null, text, text("Проверьте статьи расходов и укажите сумму или дождитесь прогноза текущего месяца.", "Check expenses and enter funding or wait for this month's estimate."));
+      return;
+    }
+    const label = manual ? text("Введённые поступления", "Entered funding") : text("Прогноз Sponsr по тарифам", "Sponsr estimate at list prices");
+    const status = label + " · " + money(amount) + text(" из ", " of ") + money(operating + development) + (manual ? text(". Публичная шкала округляется вниз с шагом 5%.", ". Public progress rounds down in 5% steps.") : text(". Только предпросмотр. Для публикации укажите подтверждённые поступления и сохраните черновик.", ". Preview only. Enter confirmed receipts and save the draft before publishing."));
+    const percent = (n, goal) => Math.min(100, Math.floor(100 * n / goal));
+    const extra = Math.max(0, amount - operating);
+    showSupportFunding(preview, { operating_percent: percent(amount, operating), development_percent: percent(extra, development) }, text, status);
+    for (const [key, value, goal] of [["operating", Math.min(amount, operating), operating], ["development", Math.min(extra, development), development]]) {
+      const stage = preview.querySelector('[data-funding-stage="' + key + '"]');
+      const pct = Math.floor(value * 1e3 / goal) / 10;
+      stage.querySelector("[data-funding-value]").textContent = money(value) + " / " + money(goal) + " · " + pct.toLocaleString(document.documentElement.lang) + "%";
+      const track = stage.querySelector(".project-funding-track");
+      track.firstElementChild.style.setProperty("--funding-filled", pct + "%");
+      track.setAttribute("aria-valuenow", String(pct));
+    }
+  }
+  form.addEventListener('input',updateFundingPreview);
+  form.addEventListener('change',updateFundingPreview);
+  const supportMembers = mountSupportMembers({
+    estimate:value=>{monthlyEstimate=value;updateFundingPreview();},
+    root:root.querySelector('[data-support-members]'),api,auth,text,
+  });
   const grants = root.querySelector('[data-support-grants]');
   const supportGrants = mountSupportGrants({root:grants,api,auth,text,confirmAction,
     onChange:()=>{if (allowed()) supportMembers.refresh();}});
@@ -79,7 +115,7 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
     row.querySelector('[name="item_name"]').value = item.name || '';
     row.querySelector('[name="group"]').value = item.group || 'operating';
     row.querySelector('[name="amount"]').value = moneyInput(item.amount);
-    row.querySelector('button').addEventListener('click',()=>{row.remove();publish.disabled=true;});
+    row.querySelector('button').addEventListener('click',()=>{row.remove();publish.disabled=true;updateFundingPreview();});
     items.append(row);
   }
 
@@ -104,6 +140,7 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
       ? text('Предпросмотр сохранённого черновика','Saved draft preview')
       : text('Укажите подтверждённую сумму и цели для обеих частей','Enter confirmed funding and goals for both stages'));
     publish.disabled = !data.preview;
+    updateFundingPreview();
     audit.hidden = !data.history?.length;
     audit.querySelector('ul').replaceChildren(...(data.history || []).map(entry=>{
       const li=document.createElement('li');
@@ -178,7 +215,7 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
 
   form.addEventListener('submit',event=>{event.preventDefault();void write('draft');});
   form.addEventListener('input',()=>{publish.disabled=true;});
-  root.querySelector('[data-add-item]').onclick=()=>{addItem();publish.disabled=true;};
+  root.querySelector('[data-add-item]').onclick=()=>{addItem();publish.disabled=true;updateFundingPreview();};
   publish.onclick=()=>void write('publish');
   month.onchange=()=>void load();
   return {

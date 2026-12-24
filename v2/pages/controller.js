@@ -1,6 +1,7 @@
+import {trackScenes} from '../../src/shared/track-scenes.js';
 import {mountDriverSafety} from './driver-safety.js?v=20261121paddock1';
 import {bindPagination} from './pagination.js?v=20261015pagination1';
-import {refreshTeamRaceLinks} from '/src/shared/team-racing-discovery.js?v=20261028team10';
+import {refreshTeamRaceLinks} from '../../src/shared/team-racing-discovery.js?v=20261028team10';
 import {createEntityThumbnails} from './entity-thumbnails.js?v=20261008thumbs1';
 import {createInformationViews} from './views/information.js?v=20261007v2pages14';
 import information from './information-content.js?v=20261007v2pages14';
@@ -15,7 +16,7 @@ import {createChampionshipViews} from './views/championships.js?v=20261015pagina
 import {createEntityViews} from './views/entities.js?v=20261015pagination1';
 import {createFunViews} from './views/fun.js?v=20261007v2pages14';
 import {createBansViews} from './views/bans.js?v=20261105moderation1';
-import {formatMoscowDateTime,moscowDateKey} from '/src/shared/time.js';
+import {formatMoscowDateTime,moscowDateKey} from '../../src/shared/time.js';
 import {createCarsViews} from './views/cars.js?v=20261015pagination1';
 import {createCarLapsLoader} from './cars-laps-model.js?v=20261111siteviews1';
 import {paintRace} from './views/race-modal.js?v=20261116teamsreports2';
@@ -289,12 +290,12 @@ export async function startPage(api) {
   async function openRace(id,trigger){
     const ticket=++loadTicket;showDialog(text('Результаты гонки','Race results'),`<p role="status">${text('Загрузка…','Loading…')}</p>`,trigger);
     try{const r=await data.race(id,fixture.results[id] || fixture.recent.find(r=>r.race_id===id));if(ticket!==loadTicket||!document.getElementById('v2-modal').open)return;fixture.results[id]=r;
-      const modal=document.getElementById('v2-modal');modal.dataset.kind='page-race';modal.style.setProperty('--modal-track',`url('/assets/${views.safeTrack(r)}.jpg')`);
+      const modal=document.getElementById('v2-modal');modal.dataset.kind='page-race';modal.style.setProperty('--modal-track',`url('${trackScenes.cover(r,views.safeTrack(r),true)}')`);
       document.getElementById('v2-modal-title').textContent=native().track(r.track_code||r.track)+' · '+text('Результаты гонки','Race results');modalApi.viewer={publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated};paintRace(r,{...modalApi,resultTab:screen==='race'?state.raceTab:'race'});highlightResults();
     }catch{if(ticket===loadTicket)document.getElementById('v2-modal-body').innerHTML=`<p>${text('Результаты временно недоступны.','Results temporarily unavailable.')}</p><button class="button" data-page-race="${esc(id)}">${text('Повторить','Retry')}</button>`;}
   }
   function openEvent(e,trigger){presentation.openEvent(trigger,e,{html:()=>views.joinControls(e,{disclosure:false}),vote:()=>toggle(e)});}
-  function openWeather(e,trigger){const w=e.weather||{};showDialog(text('Погода','Weather')+' · '+(e.track_name||native().track(e.track_code)),`<div class="detail-grid">${modalApi.detail(text('Температура воздуха','Ambient temperature'),w.ambient_temp_c==null?'—':w.ambient_temp_c+' °C')}${modalApi.detail(text('Облачность','Cloud cover'),w.cloud_level==null?'—':Math.round(w.cloud_level*100)+'%')}${modalApi.detail(text('Дождь','Rain'),w.rain_level==null?'—':Math.round(w.rain_level*100)+'%')}${modalApi.detail(text('Изменчивость погоды','Weather randomness'),w.weather_randomness??'—')}</div>`,trigger);}
+  function openWeather(e,trigger){const w=e.weather||{};showDialog(text('Погода','Weather')+' · '+(e.track_name||native().track(e.track_code)),`<div class="detail-grid">${modalApi.detail(text('Температура воздуха','Ambient temperature'),w.ambient_temp_c==null?'—':w.ambient_temp_c+' °C')}${modalApi.detail(text('Облачность','Cloud cover'),w.cloud_level==null?'—':Math.round(w.cloud_level*100)+'%')}${modalApi.detail(text('Дождь','Rain'),w.rain_level==null?'—':Math.round(w.rain_level*100)+'%')}${modalApi.detail(text('Изменчивость погоды','Weather randomness'),w.weather_randomness??'—')}</div>${window.stand.weatherLink(e)}`,trigger);document.getElementById('v2-modal').style.setProperty('--modal-track',`url("${trackScenes.cover(e,null,true)}")`);}
   document.addEventListener('race-result-tab-change',event=>{
     if(screen!=='race'||!event.target.closest('#page-view'))return;
     state.raceTab=event.detail.tab;

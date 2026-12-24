@@ -1,3 +1,4 @@
+import {trackScenes} from '../src/shared/track-scenes.js';
 import {bindPagination} from './pages/pagination.js?v=20261015pagination1';
 import {createPageData,normalizeEvent} from './pages/data.js?v=20261117home1';
 import {eventKind as resolveKind} from './models.js?v=20261006v2k';
@@ -82,7 +83,7 @@ export function createRecentRaces({$,native,getModel,presentation,showDialog,pus
       const race=await data.race(id,{...summary,_data_namespace:summary?._data_namespace||'hourly'});
       if(current!==ticket||!$('modal').open||$('modal').dataset.kind!=='home-race')return;
       $('modal-title').textContent=views.trackName(views.trackCode(race))+' · '+text('Результаты гонки','Race results');
-      $('modal').style.setProperty('--modal-track',`url('/assets/${views.safeTrack(race)}.jpg')`);
+      $('modal').style.setProperty('--modal-track',`url('${trackScenes.cover(race,views.safeTrack(race),true)}')`);
       modalApi.viewer={publicId:getModel()?.auth?.driver?.publicId,authenticated:getModel()?.auth?.authenticated};
       paintRace(race,modalApi);
       $('modal-body').insertAdjacentHTML('afterbegin',`<button type="button" class="text-link home-race-back" data-home-races-back>${raceBackLabel}</button>`);

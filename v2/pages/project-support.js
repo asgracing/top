@@ -71,7 +71,20 @@ export function startSupportPage({view, text, esc, language}) {
     try {
       const response = await client.requestJson(AUTH + '/v1/support/funding', {...SUPPORT_REQUEST, credentials:'omit'});
       if (!response || !Object.hasOwn(response,'progress')) throw new Error('missing_funding_progress');
-      showSupportFunding(funding,response.progress,text);
+      if (response.progress || !response.estimate) {
+        showSupportFunding(funding, response.progress, text);
+      } else {
+        const o = response.estimate.operating_percent, d = response.estimate.development_percent;
+        if (![o, d].every((v) => Number.isFinite(v) && v >= 0 && v <= 100) || o !== 100 && d !== 0) throw new Error("invalid_projection");
+        showSupportFunding(funding, { operating_percent: Math.floor(o), development_percent: Math.floor(d) }, text, text("Прогноз по активным подпискам Sponsr до публикации отчёта. Фактические поступления могут отличаться.", "Estimate from active Sponsr subscriptions until the report is published. Actual receipts may differ."));
+        for (const [key, value] of [["operating", o], ["development", d]]) {
+          const stage = funding.querySelector('[data-funding-stage="' + key + '"]');
+          const track = stage.querySelector(".project-funding-track");
+          stage.querySelector("[data-funding-value]").textContent = value.toLocaleString(document.documentElement.lang) + "%";
+          track.firstElementChild.style.setProperty("--funding-filled", value + "%");
+          track.setAttribute("aria-valuenow", String(value));
+        }
+      }
     } catch {
       showSupportFunding(funding,null,text,text('Шкала временно недоступна','Funding progress is temporarily unavailable'));
     } finally {
@@ -109,6 +122,24 @@ export function startSupportPage({view, text, esc, language}) {
         ' · ' + TIERS.map((tier,index)=>`${tier.name} ${counts[index]}`).join(' · ');
       if (!total) notice.append(' · ',text('Активных подписчиков пока нет.','There are no active subscribers yet.'));
       if (!shown.size && total) notice.append(' · ',text('Имена пока скрыты.','Names are currently hidden.'));
+      if (data.trials) {
+        const cards = document.createElement("span");
+        cards.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px;padding:0;margin:12px 0;list-style:none";
+        const trialTotal = Object.values(data.trials).reduce((a, b) => a + b, 0);
+        for (const [label, sum, values] of [[text("Подписки Sponsr", "Sponsr subscriptions"), total, data.totals], [text("Пробные периоды", "Active trials"), trialTotal, data.trials]]) {
+          const item = document.createElement("span");
+          item.style.cssText = "display:grid;gap:6px;border:1px solid #34495c;border-radius:4px;padding:12px;background:#111d29;color:#b9cad9;font-size:13px";
+          const title = document.createElement("strong");
+          title.style.cssText = "font-size:17px;color:#fff";
+          title.textContent = label + " · " + sum;
+          item.append(title, TIERS.map((t) => t.name + " " + values[t.id]).join(" · "));
+          cards.append(item);
+        }
+        notice.replaceChildren(cards);
+        const rate = data.totals.supporter * 150 + data.totals.vip * 350 + data.totals.pro * 500;
+        notice.append(text("По тарифам ≈ ", "At list prices ≈ ") + rate.toLocaleString("ru-RU") + text(" ₽/мес. Без пробных периодов и разовых донатов.", " RUB/month. Excludes trials and donations."));
+        if (!shown.size && total) notice.append(" ", text("Имена пока скрыты.", "Names are currently hidden."));
+      }
       if (data.next_page === page + 1) {
         page = data.next_page;
         more.hidden = false;
