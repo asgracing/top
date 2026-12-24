@@ -1,6 +1,6 @@
-import{applyPageContext}from"../runtime/page-context.js?v=20261007root1";
+import{applyPageContext}from"../runtime/page-context.js";
 
 export async function bootstrapLegacyPage(page) {
   applyPageContext(document, page);
-  await import("../../app.js?v=20261024monza1");
+  await import("../../app.js");
 }

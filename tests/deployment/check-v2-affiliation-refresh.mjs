@@ -40,21 +40,21 @@ try {
   await page.goto(base+(language==='en'?'/en/':'/')+'#championship',{waitUntil:'networkidle'});
   const selector=`#v2-rating-table tr[data-row="${subject}"] td.col-club a`;
   await page.waitForFunction(({selector,name})=>document.querySelector(selector)?.textContent===name,{selector,name:club.display_name});
-  const initial=await page.evaluate(async()=>{const b=await import('/v2/bridge.js?v=20261006v2k');b.subscribe(model=>{window.__affiliationFixtureModel=model;});return window.__affiliationFixtureModel.affiliationsSize;});
+  const initial=await page.evaluate(async()=>{const b=await import('/v2/bridge.js');b.subscribe(model=>{window.__affiliationFixtureModel=model;});return window.__affiliationFixtureModel.affiliationsSize;});
   if(mode==='refresh'){
    phase='changed';club.roster=club.roster.filter(row=>row.public_id!==subject);destination.roster.push({...member,role:'member'});
    if(club.rating)club.rating.members_count=club.roster.length;if(destination.rating)destination.rating.members_count=1;
-   await page.evaluate(async()=>{const b=await import('/v2/bridge.js?v=20261006v2k');await b.getRuntime().prepareAffiliations();});
+   await page.evaluate(async()=>{const b=await import('/v2/bridge.js');await b.getRuntime().prepareAffiliations();});
    await page.waitForFunction(({selector,name})=>document.querySelector(selector)?.textContent===name,{selector,name:destination.display_name},{timeout:2500});
    assert.equal(await page.evaluate(()=>window.__affiliationFixtureModel.affiliationsSize),initial);
    assert.ok(await page.evaluate(()=>window.__affiliationFixtureModel.affiliationsRevision>0));
   }else{
    phase=mode;const before=requests.length;
-   await page.evaluate(async()=>{const b=await import('/v2/bridge.js?v=20261006v2k');for(let i=0;i<3;i++)await b.getRuntime().prepareAffiliations().catch(()=>{});});
+   await page.evaluate(async()=>{const b=await import('/v2/bridge.js');for(let i=0;i<3;i++)await b.getRuntime().prepareAffiliations().catch(()=>{});});
    await page.waitForTimeout(100);const afterExplicit=requests.length;
    const expected=mode==='partial'?3*(details.length+2):6;
    assert.equal(afterExplicit-before,expected,'Exactly the explicit refresh work, including normal HTTP retry');
-   await page.evaluate(async()=>{const b=await import('/v2/bridge.js?v=20261006v2k');for(let i=0;i<3;i++)b.publish({...window.__affiliationFixtureModel,viewer:'fixture-render-'+i});});
+   await page.evaluate(async()=>{const b=await import('/v2/bridge.js');for(let i=0;i<3;i++)b.publish({...window.__affiliationFixtureModel,viewer:'fixture-render-'+i});});
    await page.waitForTimeout(250);assert.equal(requests.length,afterExplicit,'Three renderer publications must not trigger a loader loop');
   }
   assert.deepEqual(errors,[]);reports.push({language,width,mode,initial_members:initial,requests:requests.length,same_count_refresh:mode==='refresh',renderer_fetch_loop:false});

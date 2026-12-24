@@ -1,6 +1,6 @@
-import {countReportedPlayers, orderedServers, replaceServerCards, serverCardPilotCount} from './server-cards.js?v=20261120servercards';
+import {countReportedPlayers, orderedServers, replaceServerCards, serverCardPilotCount} from './server-cards.js';
 import {resolveTrackBackgroundFile} from '/src/features/server-status/track-background.js';
-import {serverSessionLabel} from './server-session.js?v=20261018telemetry1';
+import {serverSessionLabel} from './server-session.js';
 import {serverCountryFlag, serverTrackCountry} from './server-track-flags.js';
 
 // Cards show 340-580 px. The full 1536 px cover is not listed: dense phones would take it.

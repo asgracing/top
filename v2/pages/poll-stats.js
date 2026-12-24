@@ -32,7 +32,7 @@ export function mountPollStats({view,home,language='ru'}){
     try{
       const [{mountProjectStats},{useStyles}]=await Promise.all([import('../membership/project-stats.js'),import('../membership/styles.js')]);
       if(dead||ticket!==generation||wanted!=='membership')return;
-      style=useStyles('project-stats.css');
+      style=useStyles('/v2/membership/project-stats.css');
       if(!await style.ready)throw Error('stats_styles_unavailable');
       if(dead||ticket!==generation||wanted!=='membership'){style();return;}
       removeStyle=style;style=null;

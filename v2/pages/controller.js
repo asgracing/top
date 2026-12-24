@@ -1,32 +1,32 @@
 import {trackScenes} from '../../src/shared/track-scenes.js';
-import {mountDriverSafety} from './driver-safety.js?v=20261121paddock1';
-import {bindPagination} from './pagination.js?v=20261015pagination1';
-import {refreshTeamRaceLinks} from '../../src/shared/team-racing-discovery.js?v=20261028team10';
-import {createEntityThumbnails} from './entity-thumbnails.js?v=20261008thumbs1';
-import {createInformationViews} from './views/information.js?v=20261007v2pages14';
-import information from './information-content.js?v=20261007v2pages14';
-import {createEditorialViews} from './views/editorial.js?v=20261015pagination1';
-import {createHistoryViews} from './views/history.js?v=20261007v2pages14';
+import {mountDriverSafety} from './driver-safety.js';
+import {bindPagination} from './pagination.js';
+import {refreshTeamRaceLinks} from '../../src/shared/team-racing-discovery.js';
+import {createEntityThumbnails} from './entity-thumbnails.js';
+import {createInformationViews} from './views/information.js';
+import information from './information-content.js';
+import {createEditorialViews} from './views/editorial.js';
+import {createHistoryViews} from './views/history.js';
 import {markNewsRead} from '/news-read-state.js';
-import {editorialImage} from './editorial-model.js?v=20261007v2pages14';
+import {editorialImage} from './editorial-model.js';
 import {getCommunityPostKey} from '/src/pages/community/feed-model.js';
-import {createPageViews} from './views/core.js?v=20261210strikeclock2';
-import {createArchiveViews} from './views/archive.js?v=20261015pagination1';
-import {createChampionshipViews} from './views/championships.js?v=20261015pagination1';
-import {createEntityViews} from './views/entities.js?v=20261015pagination1';
-import {createFunViews} from './views/fun.js?v=20261007v2pages14';
-import {createBansViews} from './views/bans.js?v=20261105moderation1';
+import {createPageViews} from './views/core.js';
+import {createArchiveViews} from './views/archive.js';
+import {createChampionshipViews} from './views/championships.js';
+import {createEntityViews} from './views/entities.js';
+import {createFunViews} from './views/fun.js';
+import {createBansViews} from './views/bans.js';
 import {formatMoscowDateTime,moscowDateKey} from '../../src/shared/time.js';
-import {createCarsViews} from './views/cars.js?v=20261015pagination1';
-import {createCarLapsLoader} from './cars-laps-model.js?v=20261111siteviews1';
-import {paintRace} from './views/race-modal.js?v=20261116teamsreports2';
-import {createPageData} from './data.js?v=20261120hourlydata1';
-import {createDriverAchievementsController} from '/src/pages/driver/achievements-widget.js?v=20261011hourlyru1';
-import {v2Route,v2EntityLinks,currentV2Path,migratedPaths} from '../routes.js?v=20261007v2pages14';
-import {screenPath,scopeSiteHref,siteContext} from '../site-routing.js?v=20261007root1';
-import {eventKind as resolveKind} from '../models.js?v=20261006v2k';
-import {ratingsWithDay} from '../rating-period.js?v=20261223day1';
-import {pageHasSidebarWidgets} from '../page-layout.js?v=20261126pollwidgets1';
+import {createCarsViews} from './views/cars.js';
+import {createCarLapsLoader} from './cars-laps-model.js';
+import {paintRace} from './views/race-modal.js';
+import {createPageData} from './data.js';
+import {createDriverAchievementsController} from '/src/pages/driver/achievements-widget.js';
+import {v2Route,v2EntityLinks,currentV2Path,migratedPaths} from '../routes.js';
+import {screenPath,scopeSiteHref,siteContext} from '../site-routing.js';
+import {eventKind as resolveKind} from '../models.js';
+import {ratingsWithDay} from '../rating-period.js';
+import {pageHasSidebarWidgets} from '../page-layout.js';
 
 export async function startPage(api) {
   if (document.documentElement.dataset.v2Page === 'faq') return;
@@ -46,12 +46,12 @@ export async function startPage(api) {
   home.id='home-view';home.hidden=true;home.append(...center.childNodes);view.id='page-view';center.append(home,view);
 
   if (screen === 'site-admin') {
-    const { mountAppearanceAdmin } = await import('./site-appearance-admin.js?v=20261126home1');
+    const { mountAppearanceAdmin } = await import('./site-appearance-admin.js');
     mountAppearanceAdmin({ view, language, subscribe });
     return;
   }
   if (['polls','poll','polls-admin'].includes(screen)) {
-    const {mountPollsPage} = await import('./polls.js?v=20261126polls2');
+    const {mountPollsPage} = await import('./polls.js');
     let pollView=view;
     if(screen!=='polls-admin'){
       pollView=document.createElement('div');
@@ -63,16 +63,16 @@ export async function startPage(api) {
     await mountPollsPage({view:pollView,language,subscribe,admin:screen === 'polls-admin'});
     return;
   }
-  if(screen==='reports'){const {mountReportsPage}=await import('../reports/index.js?v=20261117reports1');view.className='panel report-section';await mountReportsPage(view);return;}
+  if(screen==='reports'){const {mountReportsPage}=await import('../reports/index.js');view.className='panel report-section';await mountReportsPage(view);return;}
   if(screen==='servers'){
-    const {startServerDirectory}=await import('../server-directory.js?v=20261120servercards');
+    const {startServerDirectory}=await import('../server-directory.js');
     startServerDirectory({...api,view,center});
     if (faqContext) view.querySelector('.server-directory-head')?.after(faqContext);
     return;
   }
-  if(screen==='support'){const {startSupportPage}=await import('./project-support.js?v=20261126home1');return startSupportPage({...api,view});}
-  if(screen==='account'){const {startAccountPage}=await import('./account.js?v=20261121paddock1');return startAccountPage({...api,view,center});}
-  if(['settings','moderation','ops'].includes(screen)){const {startControlPage}=await import('./control.js?v=20261126polls1');return startControlPage({...api,view,center,screen});}
+  if(screen==='support'){const {startSupportPage}=await import('./project-support.js');return startSupportPage({...api,view});}
+  if(screen==='account'){const {startAccountPage}=await import('./account.js');return startAccountPage({...api,view,center});}
+  if(['settings','moderation','ops'].includes(screen)){const {startControlPage}=await import('./control.js');return startControlPage({...api,view,center,screen});}
   const state={screen,raceTab:params.get('tab')==='qualifying'?'qualifying':'race',id:params.get('id')||params.get('slug')||(screen==='document'?(location.pathname.endsWith('/privacy/')?'privacy':location.pathname.endsWith('/cookies/')?'cookies':null):null),month:'',racePage:1,showUncounted:false,query:'',track:'',paceTrack:'',raceSort:'date',recentPage:1,clubType:'teams',archivePage:Math.max(1,Number(params.get('page'))||1),archiveQuery:params.get('q')||'',archiveTrack:params.get('track')||'',archiveKind:params.get('kind')||'',archiveOrder:params.get('order')==='asc'?'asc':'desc',seasonQuery:'',seasonStatus:'',communityType:'clubs',standingPage:1,catalogType:(params.get('tab')||params.get('type'))==='teams'?'teams':'clubs',catalogContext:['hourly','championship'].includes(params.get('context'))?params.get('context'):'general',catalogQuery:params.get('q')||'',rosterQuery:'',entityRacePage:1};
   const requestedTab=params.get('profileTab');
   state.driverProfileTab=['sr','paddock'].includes(requestedTab)?requestedTab:'races';
@@ -94,7 +94,7 @@ export async function startPage(api) {
     paddockSession=new AbortController();
     const signal=paddockSession.signal;
     paddockKey={root,auth:owns?auth.csrfToken:null,appearance:publicAppearance};
-    paddockModule ??= import('./profile-paddock.js?v=20261222mottos1').catch(error=>{
+    paddockModule ??= import('./profile-paddock.js').catch(error=>{
       paddockModule=null;
       throw error;
     });
@@ -116,7 +116,7 @@ export async function startPage(api) {
     if(editorSession || !view.querySelector('.profile-hero')) return;
     const open=new AbortController();
     editorSession=open;
-    import('./profile-appearance-editor.js?v=20261121studiopolish').then(({openAppearanceEditor})=>{
+    import('./profile-appearance-editor.js').then(({openAppearanceEditor})=>{
       if(!open.signal.aborted)openAppearanceEditor({view,auth,text,signal:open.signal,
         onSave:()=>driverAppearance?.refresh(true),
         onClose:()=>{
@@ -131,7 +131,7 @@ export async function startPage(api) {
   }
   function syncDriverAppearance(){
     if(driverAppearance){driverAppearance.update(state.id,raw.profiles[state.id],model?.auth);return;}
-    appearanceLoading ??= import('./profile-effects.js?v=20261121studiopolish').then(({mountPublicAppearance})=>{
+    appearanceLoading ??= import('./profile-effects.js').then(({mountPublicAppearance})=>{
       driverAppearance=mountPublicAppearance({root:view,text,onAppearance:appearance=>{
         publicAppearance=appearance;
         syncPaddock();
@@ -321,7 +321,7 @@ export async function startPage(api) {
     if(collection){
       closeCollection();
       if(!document.getElementById('v2-achievements-style')){
-        const sheet=document.createElement('link');sheet.id='v2-achievements-style';sheet.rel='stylesheet';sheet.href='/styles/components/driver-achievements.css?v=20261008profile1';document.head.append(sheet);
+        const sheet=document.createElement('link');sheet.id='v2-achievements-style';sheet.rel='stylesheet';sheet.href='/styles/components/driver-achievements.css';document.head.append(sheet);
       }
       showDialog(text('Полная коллекция достижений','Full achievement collection'),'<div id="driver-achievements-widget" class="driver-achievements-widget"><div id="driver-achievements-content"></div></div>',collection);
       document.getElementById('v2-modal').dataset.kind='achievements';
@@ -438,7 +438,7 @@ export async function startPage(api) {
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
     }else{
-      const strikeModule=import('/src/pages/driver/strike-status.js?v=20261210strikeclock2').catch(()=>null);
+      const strikeModule=import('/src/pages/driver/strike-status.js').catch(()=>null);
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;
       for(const r of result.profile.race_history||[])if(r.car_model_id!=null)raw.car_models[r.car_model_id]=r.car_name;
       document.title=result.profile.driver+' · ASG Racing';paint();

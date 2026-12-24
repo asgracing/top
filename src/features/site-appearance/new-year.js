@@ -1,4 +1,4 @@
-import { mountGarland } from "./new-year-garland.js?v=20261120winterhover1";
+import { mountGarland } from "./new-year-garland.js";
 
 function decoration(className) {
   const element = document.createElement("div");
@@ -26,7 +26,7 @@ export function mountNewYear(stylesheetUrl) {
         frost = decoration("asg-new-year-frost");
         (footer || document.body).append(frost);
         root.setAttribute("data-asg-new-year", "");
-        import("./new-year-snow.js?v=20261120wintercanvas1").then(({ mountSnow }) => {
+        import("./new-year-snow.js").then(({ mountSnow }) => {
           if (!disposed) removeSnow = mountSnow(stylesheet.href);
         }).catch(() => {});
       }

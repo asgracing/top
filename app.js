@@ -1,49 +1,49 @@
-import { currentPageLanguageHref, initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "./src/shared/localized-page.js?v=20261007root1";
-import {loadDriverDirectory} from './src/shared/driver-directory.js?v=20261022compact1';
-import {trimServerNameAffixes} from './src/shared/server-display-name.js?v=20261111names1';
-import {hourlySrRequirement} from './src/features/hourly/entry-requirements.js?v=20261027sr33';
-import { renderTeamRaceSpotlight, teamEntryLabel } from "./src/shared/team-racing-discovery.js?v=20261028team10";
-import { isTeamRace, teamRaceUrl } from "./src/shared/team-racing-client.js?v=20261004teams1";
-import { renderTeamResults } from "./src/shared/team-racing-results-view.js?v=20261013teams3";
-import {decorateRaceHeading,renderResultTabs,installResultTabs,mergeResultContext} from './src/shared/race-result-context.js?v=20261011racelinks1';
+import { currentPageLanguageHref, initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "./src/shared/localized-page.js";
+import {loadDriverDirectory} from './src/shared/driver-directory.js';
+import {trimServerNameAffixes} from './src/shared/server-display-name.js';
+import {hourlySrRequirement} from './src/features/hourly/entry-requirements.js';
+import { renderTeamRaceSpotlight, teamEntryLabel } from "./src/shared/team-racing-discovery.js";
+import { isTeamRace, teamRaceUrl } from "./src/shared/team-racing-client.js";
+import { renderTeamResults } from "./src/shared/team-racing-results-view.js";
+import {decorateRaceHeading,renderResultTabs,installResultTabs,mergeResultContext} from './src/shared/race-result-context.js';
 initializeLocalizedPage();
-﻿import { readPageContext } from "./src/runtime/page-context.js?v=20261007root1";
+﻿import { readPageContext } from "./src/runtime/page-context.js";
 
 import { runWhenDocumentReady } from "./src/runtime/application-bootstrap.js";
-import { loadPageFeatures } from "./src/runtime/page-feature-loader.js?v=20260910msk1";
+import { loadPageFeatures } from "./src/runtime/page-feature-loader.js";
 import { createPageOrchestrator } from "./src/runtime/page-orchestrator.js";
-import { HOME_STATS_TABS, bestlapsColumns, clubsTeamsColumns, createHomeStatsState, leaderboardColumns } from "./src/pages/home/stats-config.js?v=20260811hometable2";
-import { filterClubsTeamsRows, processBestlaps, processLeaderboard, processSafety } from "./src/pages/home/stats-model.js?v=20260811hometable2";
+import { HOME_STATS_TABS, bestlapsColumns, clubsTeamsColumns, createHomeStatsState, leaderboardColumns } from "./src/pages/home/stats-config.js";
+import { filterClubsTeamsRows, processBestlaps, processLeaderboard, processSafety } from "./src/pages/home/stats-model.js";
 import { createHomeDeferredSectionsController } from "./src/pages/home/deferred-sections.js";
 import { createHomeStatsTabsController } from "./src/pages/home/stats-tabs-controller.js";
 import { createHomePage } from "./src/pages/home/index.js";
-import { formatRatingMetric } from "./src/shared/rating-format.js?v=20260820ratingsdot1";
-import { createCollapsibleWidget } from "./src/shared/collapsible-widget.js?v=20260820widgetcollapse1";
-import { createTopGuideController } from "./src/pages/home/top-guide.js?v=20260726topguideauth2";
+import { formatRatingMetric } from "./src/shared/rating-format.js";
+import { createCollapsibleWidget } from "./src/shared/collapsible-widget.js";
+import { createTopGuideController } from "./src/pages/home/top-guide.js";
 import { HOME_LOADING_TEXT_IDS, applyHomeTableViewState } from "./src/pages/home/view-state-config.js";
 import { createModalControllerFactory } from "./src/shared/modal-controller.js";
 import { parseTableNumber, sortTableRows } from "./src/shared/table-model.js";
-import { countUnreadNews, sortPublishedNews } from "./src/shared/news-feed-model.js?v=20260910msk1";
-import { formatMoscowDate, formatMoscowDateTime, moscowDateKey, moscowHourKey, parseAsgTimestamp } from "./src/shared/time.js?v=20260910msk1";
+import { countUnreadNews, sortPublishedNews } from "./src/shared/news-feed-model.js";
+import { formatMoscowDate, formatMoscowDateTime, moscowDateKey, moscowHourKey, parseAsgTimestamp } from "./src/shared/time.js";
 import {
   NEWS_READ_LEGACY_STORAGE_KEY,
   NEWS_READ_STORAGE_KEY,
   loadNewsReadState as loadSharedNewsReadState,
   markNewsRead,
   saveNewsReadState as saveSharedNewsReadState
-} from "./news-read-state.js?v=20260813newsread1";
-import { createAuthHeaderController, safeAvatarUrl } from "./src/features/auth/header-auth.js?v=20261120grantpermission1";
+} from "./news-read-state.js";
+import { createAuthHeaderController, safeAvatarUrl } from "./src/features/auth/header-auth.js";
 import { trackScenes } from "./src/shared/track-scenes.js";
-import { applyRandomTrackBackground, normalizeTrackBackgroundCode, resolveTrackBackgroundFile } from "./src/features/server-status/track-background.js?v=20260726staticfallback1";
-import { bindServerStatusFreshness, isServerStatusStale, isInstanceStatusStale } from "./src/features/server-status/freshness.js?v=20261026smooth1";
-import { telemetrySessionLabel, loadPreferredServerStatus } from "./src/features/server-status/telemetry.js?v=20261026smooth1";
-import {ServerStatusContinuity} from './src/features/server-status/continuity.js?v=20261026smooth2';
-import { renderServerRoster } from "./src/features/server-status/roster.js?v=20261120circuitatlas";
-import { serverPilotCount } from "./src/features/server-status/live-details.js?v=20261024pitmap1";
-import { selectNextHourlyAnnouncement } from "./src/features/hourly/announcement-model.js?v=20261110hourlynext2";
-import { getSpecialEventPresentation, normalizeSingleModelRestriction } from "./src/features/hourly/special-event.js?v=20260903special1";
+import { applyRandomTrackBackground, normalizeTrackBackgroundCode, resolveTrackBackgroundFile } from "./src/features/server-status/track-background.js";
+import { bindServerStatusFreshness, isServerStatusStale, isInstanceStatusStale } from "./src/features/server-status/freshness.js";
+import { telemetrySessionLabel, loadPreferredServerStatus } from "./src/features/server-status/telemetry.js";
+import {ServerStatusContinuity} from './src/features/server-status/continuity.js';
+import { renderServerRoster } from "./src/features/server-status/roster.js";
+import { serverPilotCount } from "./src/features/server-status/live-details.js";
+import { selectNextHourlyAnnouncement } from "./src/features/hourly/announcement-model.js";
+import { getSpecialEventPresentation, normalizeSingleModelRestriction } from "./src/features/hourly/special-event.js";
 import { safeImageUrl, safeLinkUrl } from "./src/shared/safe-dom.js";
-import { createHourlyVotesClient } from "./src/shared/hourly-votes-client.js?v=20261007runtime1";
+import { createHourlyVotesClient } from "./src/shared/hourly-votes-client.js";
 
 const PAGE_CONTEXT = readPageContext(document);
 const IS_V2_HOME = PAGE_CONTEXT.isHome && document.documentElement.dataset.v2 === "home" && !document.documentElement.dataset.v2Page;
@@ -93,11 +93,11 @@ const lifecycleModulePromise = import("./src/shared/lifecycle.js");
 const tableEngineModulePromise = import("./src/features/stats/table-engine.js");
 const safeDomModulePromise = import("./src/shared/safe-dom.js");
 const driverAffiliationsModulePromise = Promise.all([
-  import("./src/pages/clubs-teams/affiliation-index-cache.js?v=20261114affiliations2"),
+  import("./src/pages/clubs-teams/affiliation-index-cache.js"),
   import("./src/pages/clubs-teams/catalog-model.js"),
   import("./src/pages/clubs-teams/detail-model.js")
 ]);
-const clubsTeamsRatingModelPromise = import("./src/pages/clubs-teams/rating-model.js?v=20260811hometable1");
+const clubsTeamsRatingModelPromise = import("./src/pages/clubs-teams/rating-model.js");
 let appStorage = null;
 let jsonQueryCache = null;
 let tableRequestGuard = null;
@@ -5734,8 +5734,8 @@ async function loadJson(url,{force=false,initialHome=false,...options}={}) {
 
 function hydrateSafetyAboutCopy() {
   safetyAboutCopyPromise ||= Promise.all([
-    loadJson(`${SITE_BASE_PATH}assets/content/safety-rating-v3.json?v=20261120srv4cents`),
-    import("/v2/safety-guide.js?v=20261120srv4signed")
+    loadJson(`${SITE_BASE_PATH}assets/content/safety-rating-v3.json`),
+    import("/v2/safety-guide.js")
   ]).then(([copy, {renderSafetyAbout}]) => {
       for (const lang of ["en", "ru"]) {
         for (const key of ["safetyAboutP1", "safetyAboutP2"]) {

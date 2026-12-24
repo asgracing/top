@@ -1,4 +1,4 @@
-import { activityPage, activityPageForDate, buildActivityHistory, activityHourPeak } from './online-activity-model.js?v=20261102activity3';
+import { activityPage, activityPageForDate, buildActivityHistory, activityHourPeak } from './online-activity-model.js';
 
 export function createOnlineActivity({ getDays, esc, text, number, track }) {
   let scale = 'days', selectedDate = '', page = 0, view = 'overview';

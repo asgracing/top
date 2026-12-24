@@ -1,5 +1,5 @@
-import {trackMapGeometry} from './track-map.js?v=20261120circuitatlas';
-import {driverPitLabel} from './live-details.js?v=20261025direct1';
+import {trackMapGeometry} from './track-map.js';
+import {driverPitLabel} from './live-details.js';
 
 // Update only markers at display refresh rate. The circuit is a stable asset.
 export function animateLiveMap(root,server,cars,lang='ru') {

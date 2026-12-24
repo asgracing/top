@@ -1,4 +1,4 @@
-import { createAuthHeaderController } from "../../src/features/auth/header-auth.js?v=20261003names1";
+import { createAuthHeaderController } from "../../src/features/auth/header-auth.js";
 
 const BASE = "https://auth.asgracing.ru/v1/asg-lab";
 const content = document.getElementById("lab-content");

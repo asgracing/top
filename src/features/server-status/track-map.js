@@ -1,12 +1,12 @@
-import {isInstanceStatusStale,serverObservationAgeMs,serverDetailMaxAgeMs} from './freshness.js?v=20261026smooth1';
-import {driverPitLabel} from './live-details.js?v=20261025direct1';
-import {MONZA_MAP} from '../../../assets/track-maps/monza.js?v=20261104rc1';
-import {RACE_CONTROL_MAPS} from '../../../assets/track-maps/race-control.js?v=20261214rc1';
-import {SPA_MAP} from '../../../assets/track-maps/spa.js?v=20261104rc3';
-import {NURBURGRING_MAP} from '../../../assets/track-maps/nurburgring.js?v=20261104rc3';
-import {BARCELONA_MAP} from '../../../assets/track-maps/barcelona.js?v=20261104rc3';
-import {KYALAMI_MAP} from '../../../assets/track-maps/kyalami.js?v=20261104rc3';
-import {NURBURGRING_24H_MAP} from '../../../assets/track-maps/nurburgring_24h.js?v=20261104rc3';
+import {isInstanceStatusStale,serverObservationAgeMs,serverDetailMaxAgeMs} from './freshness.js';
+import {driverPitLabel} from './live-details.js';
+import {MONZA_MAP} from '../../../assets/track-maps/monza.js';
+import {RACE_CONTROL_MAPS} from '../../../assets/track-maps/race-control.js';
+import {SPA_MAP} from '../../../assets/track-maps/spa.js';
+import {NURBURGRING_MAP} from '../../../assets/track-maps/nurburgring.js';
+import {BARCELONA_MAP} from '../../../assets/track-maps/barcelona.js';
+import {KYALAMI_MAP} from '../../../assets/track-maps/kyalami.js';
+import {NURBURGRING_24H_MAP} from '../../../assets/track-maps/nurburgring_24h.js';
 
 const fixedMaps = new Map([
   ...Object.entries(RACE_CONTROL_MAPS),

@@ -168,7 +168,7 @@ function workspace(columns) {
     }
     loading = true;
     try {
-      const mod = await import("./board-live.js?v=261222d");
+      const mod = await import("./board-live.js");
       if (area.hidden) return;
       instance = mod.mount(board);
       board.addEventListener("boardchange", () => {

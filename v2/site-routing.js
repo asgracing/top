@@ -1,5 +1,5 @@
 // Shared by the release V2 and its preserved V1 interface. No API/data URLs.
-import {pageRegistry} from './page-registry.js?v=20261007release1';
+import {pageRegistry} from './page-registry.js';
 export const migratedRoutes = new Set(pageRegistry.map(page=>page.route));
 export const legacyRoutes = new Set(['','about/','join/','account/','account/settings/','bans/','cars/','clubs/','community/','cookies/','driver/','events/','fun-stats/','hourly/','hourly/championship/','hourly/championship/history/','hourly/privacy/','hourly/cookies/','moderation/','news/','portal-ops/','privacy/','races/','teams/','teams/detail/']);
 export const excludedRoute = path=>/^(?:asg-lab\/|account\/asg-lab\/|portal-ops\/asg-lab\/|hourly\/team\/)/.test(path);

@@ -1,4 +1,4 @@
-import {isInstanceStatusStale,serverObservationAgeMs,serverDetailMaxAgeMs} from './freshness.js?v=20261026smooth1';
+import {isInstanceStatusStale,serverObservationAgeMs,serverDetailMaxAgeMs} from './freshness.js';
 
 export function serverConditions(server,now=Date.now()) {
   const fresh = stamp => {

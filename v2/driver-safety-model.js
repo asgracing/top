@@ -1,4 +1,4 @@
-import {safetyHistoryComponents} from './safety-history.js?v=20261010profile1';
+import {safetyHistoryComponents} from './safety-history.js';
 
 export const srNumber=value=>value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
 const first=(...values)=>values.map(srNumber).find(value=>value!==null)??null;

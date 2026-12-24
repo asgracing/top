@@ -1,4 +1,4 @@
-import {isInstanceStatusStale,serverObservationAgeMs,parseServerStatusUpdatedAt} from './freshness.js?v=20261026smooth1';
+import {isInstanceStatusStale,serverObservationAgeMs,parseServerStatusUpdatedAt} from './freshness.js';
 
 export const STATUS_GRACE_MS=10000;
 // Align newly received hub data with the viewer clock; cached rows retain the

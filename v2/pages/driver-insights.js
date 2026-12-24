@@ -1,6 +1,6 @@
 // Markup of the PRO analytics. Numbers come ready from the model, words explain what they mean.
-import {lapTime,finite} from '../driver-support-model.js?v=20261121paddock1';
-import {sectorInsight,paceInsight,groupResults,startInsight} from '../driver-insights-model.js?v=20261222insights1';
+import {lapTime,finite} from '../driver-support-model.js';
+import {sectorInsight,paceInsight,groupResults,startInsight} from '../driver-insights-model.js';
 
 export function insightViews({owner,driver,text,number,escape,metric,trackName}) {
   const self = owner ? text('Ты','You') : escape(driver);

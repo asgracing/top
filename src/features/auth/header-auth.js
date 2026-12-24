@@ -1,4 +1,4 @@
-import { normalizeClubsTeamsAuthState } from "./clubs-teams-auth-model.js?v=20261103clubs1";
+import { normalizeClubsTeamsAuthState } from "./clubs-teams-auth-model.js";
 import { createHttpClient } from "../../shared/http-client.js";
 
 const DEFAULT_AUTH_BASE_URL = "https://auth.asgracing.ru";
@@ -303,7 +303,7 @@ function ensureStylesheet(documentRef) {
   if (documentRef.querySelector("link[data-asg-auth-header-style]")) return;
   const link = documentRef.createElement("link");
   link.rel = "stylesheet";
-  link.href = new URL("../../../styles/components/auth-header.css?v=20260811invites1", import.meta.url).href;
+  link.href = "/styles/components/auth-header.css";
   link.dataset.asgAuthHeaderStyle = "true";
   documentRef.head.appendChild(link);
 }
@@ -336,7 +336,7 @@ export function createAuthHeaderController({
     if (personalNotifications) personalNotifications.update(auth, root);
     else if (auth?.authenticated && !inboxLoading) {
       inboxLoading = true;
-      void import("./personal-notifications.js?v=20261102reports1").then(({ createPersonalNotifications }) => {
+      void import("./personal-notifications.js").then(({ createPersonalNotifications }) => {
         if (destroyed) return;
         personalNotifications = createPersonalNotifications({ documentRef, windowRef, fetchImpl, authBaseUrl: baseUrl });
         personalNotifications.update(state.status === "ready" ? state.auth : null, root);

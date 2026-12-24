@@ -1,7 +1,7 @@
 import {createHttpClient} from '/src/shared/http-client.js';
 
-import {setProfileLayout} from './profile-studio-layout.js?v=20261121studiopolish';
-import {mountSidebarPass,passProfile} from './profile-racing-pass.js?v=20261121studiopolish';
+import {setProfileLayout} from './profile-studio-layout.js';
+import {mountSidebarPass,passProfile} from './profile-racing-pass.js';
 
 export const APPEARANCE_URL = 'https://auth.asgracing.ru/v1/me/profile-appearance';
 export const PRESETS = Object.freeze({
@@ -19,7 +19,7 @@ const BADGES = {
 };
 const REQUEST = {cache:'no-store',headers:{Accept:'application/json'}};
 const client = createHttpClient({defaultTimeoutMs:6000});
-const stylesheet = '/v2/pages/profile-effects-art.css?v=20261222studio1';
+const stylesheet = '/v2/pages/profile-effects-art.css';
 let styles;
 
 export function normalizeEffect(raw) {
@@ -122,7 +122,7 @@ export function createProfileEffect(root) {
     if (settings.preset === 'original') return;
     try {
       const [{installDecoration}] = await Promise.all([
-        import('./profile-effects-art.js?v=20261120profile1'),loadStyles(),
+        import('./profile-effects-art.js'),loadStyles(),
       ]);
       if (ticket !== epoch || !root.isConnected) return;
       const hero = installDecoration(root,settings.preset);

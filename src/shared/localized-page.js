@@ -1,5 +1,5 @@
 // Presentation only: this module does not read or alter API configuration.
-import {siteContext,scopeSiteHref,languageHref as siteLanguageHref} from '../../v2/site-routing.js?v=20261007root1';
+import {siteContext,scopeSiteHref,languageHref as siteLanguageHref} from '../../v2/site-routing.js';
 export const LOCALE_STORAGE_KEY = "asgLocale";
 export const LEGACY_LANGUAGE_STORAGE_KEY = "asgLang";
 export const LEGACY_NAMESPACED_LANGUAGE_STORAGE_KEY = "asg.top.v1:language";

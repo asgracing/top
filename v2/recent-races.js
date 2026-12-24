@@ -1,9 +1,9 @@
 import {trackScenes} from '../src/shared/track-scenes.js';
-import {bindPagination} from './pages/pagination.js?v=20261015pagination1';
-import {createPageData,normalizeEvent} from './pages/data.js?v=20261117home1';
-import {eventKind as resolveKind} from './models.js?v=20261006v2k';
-import {createPageViews} from './pages/views/core.js?v=20261015pagination1';
-import {paintRace} from './pages/views/race-modal.js?v=20261011racelinks1';
+import {bindPagination} from './pages/pagination.js';
+import {createPageData,normalizeEvent} from './pages/data.js';
+import {eventKind as resolveKind} from './models.js';
+import {createPageViews} from './pages/views/core.js';
+import {paintRace} from './pages/views/race-modal.js';
 
 // Use the same published list and protocol presentation as Hourly.
 export function createRecentRaces({$,native,getModel,presentation,showDialog,pushDialog,esc,text,date,number,car,classic,language}) {

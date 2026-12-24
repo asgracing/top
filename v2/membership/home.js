@@ -6,7 +6,7 @@ import {mountProjectStats} from './project-stats.js';
 import {useStyles} from './styles.js';
 import {subscriptionBadge} from './badges.js';
 
-export function prepareMembershipStyles(){return ['home.css','native-pass.css','badges.css'].map(useStyles);}
+export function prepareMembershipStyles(){return ['/v2/membership/home.css','/v2/membership/native-pass.css','/v2/membership/badges.css'].map(useStyles);}
 
 export function mountMembershipHome({language='ru',styles}={}) {
   const demoCard=renderDemoCard(language);

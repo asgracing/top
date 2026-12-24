@@ -1,19 +1,19 @@
 import {createHourlyVotesClient} from '/src/shared/hourly-votes-client.js';
-import {loadDriverDirectory} from '/src/shared/driver-directory.js?v=20261107compact2';
-import {loadLeaderboardRank,profileWithLeaderboardRank} from '/src/shared/leaderboard-rank.js?v=20261111rank1';
+import {loadDriverDirectory} from '/src/shared/driver-directory.js';
+import {loadLeaderboardRank,profileWithLeaderboardRank} from '/src/shared/leaderboard-rank.js';
 import {filterRaces} from '/src/pages/races/model.js';
 import {normalizeChampionshipStatus} from '/src/pages/hourly/championship-status.js';
 import {loadPublicRatingSnapshot} from '/src/pages/clubs-teams/rating-model.js';
 import {loadEntityDetail} from '/src/pages/clubs-teams/detail-model.js';
 import {resolveCatalogAssetUrl} from '/src/pages/clubs-teams/catalog-model.js';
 import {normalizeNewsPayload} from '/src/shared/data-schema.js';
-import {mergeResultContext} from '/src/shared/race-result-context.js?v=20261011racelinks1';
-import {raceLinkSummary} from '/src/shared/race-result-links.js?v=20261011racelinks1';
-import {createCommunityClient} from './community-client.js?v=20261007v2pages11';
-import {resolveBanProfiles,sortBans} from './bans-model.js?v=20261007v2pages11';
+import {mergeResultContext} from '/src/shared/race-result-context.js';
+import {raceLinkSummary} from '/src/shared/race-result-links.js';
+import {createCommunityClient} from './community-client.js';
+import {resolveBanProfiles,sortBans} from './bans-model.js';
 import {archiveApiSource,isArchiveRaceId,readArchivePage,readRaceProtocol,readRecentHourlyRaces} from './race-archive-api.js';
 import {liveDriverProfile,liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js';
-import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js?v=20261110hourlynext2';
+import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js';
 import {confirmedRaceNumber} from '../../src/shared/race-number-authority.js';
 const DATA = 'https://data.asgracing.ru/';
 const reads = new Map();
@@ -325,7 +325,7 @@ export function createPageData(native,{raceArchive=false,raceProtocol=false}={})
   }
   async function news(){return normalizeNewsPayload(await readJson('/news-content/news.json'));}
   async function community(){
-    await import('/community/posts.js?v=20260628champ1');
+    await import('/community/posts.js');
     if(!Array.isArray(window.ASG_COMMUNITY_POSTS))throw new Error('Invalid community posts');
     let storage;try{storage=localStorage;}catch{storage=null;}
     const base=document.querySelector('meta[name="community-likes-api"]')?.content||'';

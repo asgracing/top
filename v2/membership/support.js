@@ -6,8 +6,8 @@ import {subscriptionBadge} from './badges.js';
 
 export function mountSupportMarketing(view,{language,text}) {
   const demoCard=renderDemoCard(language);
-  useStyles('support.css');useStyles('native-pass.css');
-  useStyles('badges.css');
+  useStyles('/v2/membership/support.css');useStyles('/v2/membership/native-pass.css');
+  useStyles('/v2/membership/badges.css');
   const crumb=view.querySelector('.page-breadcrumb');
   const listing=view.querySelector('[data-support-list-status]').closest('section.panel');
   const funding=view.querySelector('[data-support-funding]');
@@ -47,7 +47,7 @@ export function mountSupportMarketing(view,{language,text}) {
   let loading,instance;
   async function loadDemo(){
     if(instance)return instance;
-    loading??=import('./profile-demo.js?v=20261127palette').then(({mountProfileDemo})=>mountProfileDemo(host,{language})).then(value=>instance=value).catch(()=>{
+    loading??=import('./profile-demo.js').then(({mountProfileDemo})=>mountProfileDemo(host,{language})).then(value=>instance=value).catch(()=>{
       loading=null;host.replaceChildren();const message=document.createElement('p');message.className='native-demo-error';message.textContent=text('Не удалось загрузить пример. Нажми «Повторить».','Could not load the example. Choose Retry.');
       const retry=document.createElement('button');retry.className='button';retry.textContent=text('Повторить','Retry');retry.onclick=()=>{host.replaceChildren();void loadDemo();};host.append(message,retry);
     });return loading;

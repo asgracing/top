@@ -1,5 +1,5 @@
 // One result context for modals, standalone pages and the retained classic UI.
-import {raceResultUrl, resultTab} from './race-result-links.js?v=20261011racelinks1';
+import {raceResultUrl, resultTab} from './race-result-links.js';
 const installed = new WeakSet();
 
 export function mergeResultContext(race, context = {}) {
@@ -79,7 +79,7 @@ export function installResultTabs(root = document) {
   if (!root.getElementById('race-result-context-style')) {
     const sheet = root.createElement('link');
     sheet.id = 'race-result-context-style'; sheet.rel = 'stylesheet';
-    sheet.href = '/styles/components/race-result-context.css?v=20261011racelinks1';
+    sheet.href = '/styles/components/race-result-context.css';
     root.head.append(sheet);
   }
   function select(tab, focus) {

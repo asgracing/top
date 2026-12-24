@@ -1,13 +1,13 @@
-import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js?v=20261011notifications1";
-import { createRaceNumberReview } from "./race-number-review.js?v=20261222outcome1";
-import { createMottoReview } from "./motto-review.js?v=20261222mottos1";
-import { createSanctionDecisions } from "./sanction-decisions.js?v=20261223judges1";
-import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
+import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js";
+import { createRaceNumberReview } from "./race-number-review.js";
+import { createMottoReview } from "./motto-review.js";
+import { createSanctionDecisions } from "./sanction-decisions.js";
+import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import {
   createIdempotencyKey,
   normalizeModerationSearch,
   validateModerationDraft
-} from "./moderation-model.js?v=20261223judges1";
+} from "./moderation-model.js";
 
 const AUTH_BASE_URL = "https://auth.asgracing.ru";
 const COPY = {

@@ -1,7 +1,6 @@
 const authOrigin = "https://auth.asgracing.ru";
 const refreshDelay = 60_000;
 const previewAttribute = "data-asg-new-year-preview";
-const assetVersion = "20261120wintercanvas1";
 let activeTheme;
 let themeRequest;
 let wanted = false;
@@ -13,13 +12,13 @@ function setAppearance(enabled) {
     activeTheme = undefined;
     return;
   }
-  themeRequest ??= import(`./new-year.js?v=${assetVersion}`).catch(error => {
+  themeRequest ??= import("./new-year.js").catch(error => {
     themeRequest = undefined;
     throw error;
   });
   void themeRequest.then(async ({ mountNewYear }) => {
     if (!wanted || activeTheme) return;
-    const theme = mountNewYear(`/src/features/site-appearance/new-year.css?v=${assetVersion}`);
+    const theme = mountNewYear("/src/features/site-appearance/new-year.css");
     activeTheme = theme;
     try {
       await theme.ready;

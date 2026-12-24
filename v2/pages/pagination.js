@@ -1,4 +1,4 @@
-import {paginationPages} from '../models.js?v=20261013delivery1';
+import {paginationPages} from '../models.js';
 
 // Shared page controls for lists, tables and the recent-races dialog.
 export function renderPagination({name,page,total,size=10,tx,previous='',next=''}) {

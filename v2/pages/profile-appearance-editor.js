@@ -1,7 +1,7 @@
 import {createHttpClient} from '/src/shared/http-client.js';
 import {
   APPEARANCE_URL, COVERS, LAYERS, PRESETS, PREVIEW_EVENT, SAVED_EVENT, normalizeEffect,
-} from './profile-effects.js?v=20261121studiopolish';
+} from './profile-effects.js';
 
 // The profile under the panel is the preview: every choice is shown there at once
 // and only the owner sees it until it is saved.

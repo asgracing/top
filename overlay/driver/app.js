@@ -1,4 +1,4 @@
-import { normalizeOverlayPayload, overlayTokenFromHash } from "./model.js?v=20261003palette1";
+import { normalizeOverlayPayload, overlayTokenFromHash } from "./model.js";
 
 const AUTH_BASE_URL = "https://auth.asgracing.ru";
 const POLL_MS = 60_000;

@@ -1,4 +1,4 @@
-import {loadOverlayApi} from './data.js?v=20261111readers1';
+import {loadOverlayApi} from './data.js';
 const pageParams = new URLSearchParams(window.location.search);
 function normalizeBaseUrl(value) {
   return String(value || "").replace(/\/+$/, "");

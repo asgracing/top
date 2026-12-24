@@ -50,7 +50,7 @@ try{
   assert.match(await page.locator('head meta[name="robots"]').getAttribute('content'),/noindex/);
   await page.locator('#driver-overlay-toggle').click();await page.locator('#driver-overlay-manager').waitFor({state:'visible'});
   // Bridge refresh cannot discard an active workspace.
-  await page.evaluate(async()=>{const b=await import('/v2/bridge.js?v=20261006v2k');let m;b.subscribe(v=>m=v)();b.publish({...m,auth:{...m.auth,steam:{...m.auth.steam,personaName:'Updated fixture'}}});});
+  await page.evaluate(async()=>{const b=await import('/v2/bridge.js');let m;b.subscribe(v=>m=v)();b.publish({...m,auth:{...m.auth,steam:{...m.auth.steam,personaName:'Updated fixture'}}});});
   assert.equal(await page.locator('#driver-overlay-manager').isVisible(),true);
   if(language==='ru')await page.screenshot({path:out+`/account-${width}.png`});
   assert.deepEqual(c.errors,[]);reports.push({language,width,errors:c.errors});await page.close();

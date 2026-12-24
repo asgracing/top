@@ -3,7 +3,7 @@ import {
   initializeLocalizedPage,
   resolvePageLocale,
   setPageLocale
-} from "../src/shared/localized-page.js?v=20260920routes1";
+} from "../src/shared/localized-page.js";
 
 initializeLocalizedPage();
 

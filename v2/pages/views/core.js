@@ -1,13 +1,13 @@
 import {resolveTrackBackgroundFile} from "/src/features/server-status/track-background.js";
-import {profileRaces} from '/v2/profile-races.js?v=20261025raceinfo1';
-import {hourlySrRequirement} from '/src/features/hourly/entry-requirements.js?v=20261027sr33';
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {profileRaces} from '/v2/profile-races.js';
+import {hourlySrRequirement} from '/src/features/hourly/entry-requirements.js';
+import {renderPagination} from '../pagination.js';
+import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js';
 // Approved R13-R19 presentation. Data and actions are injected by the live adapter.
-import {renderTeamRaceSpotlight,teamEntryLabel} from '/src/shared/team-racing-discovery.js?v=20261028team10';
-import {eloMultiplier,eloText,eloHint,eloDurationPanel} from '/v2/elo-duration.js?v=20261222elo1';
-import {teamRaceUrl} from '/src/shared/team-racing-client.js?v=20261009teams2';
-import {localizeAchievementDescription} from '/src/pages/driver/achievements-model.js?v=20261011hourlyru1';
+import {renderTeamRaceSpotlight,teamEntryLabel} from '/src/shared/team-racing-discovery.js';
+import {eloMultiplier,eloText,eloHint,eloDurationPanel} from '/v2/elo-duration.js';
+import {teamRaceUrl} from '/src/shared/team-racing-client.js';
+import {localizeAchievementDescription} from '/src/pages/driver/achievements-model.js';
 export function createPageViews(api) {
  const {raw,fixture,state,view,center,lang,tracks,participation,route,ruEn,escape,number,time,
  eloCategory,eloNumber,entityLink,eventKind,eventKindLabel,eventStart,countdownText,

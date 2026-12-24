@@ -1,9 +1,9 @@
-import {wireSupportTrials} from '../support-trial.js?v=20261126trial1';
-import {mountSupportMarketing} from '../membership/support.js?v=20261127offer1';
+import {wireSupportTrials} from '../support-trial.js';
+import {mountSupportMarketing} from '../membership/support.js';
 import {safeAvatarUrl} from '/src/features/auth/header-auth.js';
 import {createHttpClient} from '/src/shared/http-client.js';
 import {v2Route} from '../routes.js';
-import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from './support-funding.js?v=20261122supportlaunch';
+import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from './support-funding.js';
 
 const AUTH = 'https://auth.asgracing.ru';
 const TIERS = [

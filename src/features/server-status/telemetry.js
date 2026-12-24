@@ -1,4 +1,4 @@
-import { isInstanceStatusStale, parseServerStatusUpdatedAt,serverObservationAgeMs } from './freshness.js?v=20261026smooth1';
+import { isInstanceStatusStale, parseServerStatusUpdatedAt,serverObservationAgeMs } from './freshness.js';
 
 export function telemetrySessionLabel(server, { lang = 'ru', compact = true, now = Date.now() } = {}) {
   if (server?.source !== 'acc-local-telemetry') return null;

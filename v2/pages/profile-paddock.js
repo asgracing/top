@@ -1,7 +1,7 @@
 import {createHttpClient} from '/src/shared/http-client.js';
-import {APPEARANCE_URL,SAVED_EVENT,normalizeEffect} from './profile-effects.js?v=20261121studiopolish';
-import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js?v=20261222mottos1';
-import {passProfile} from './profile-racing-pass.js?v=20261121publicpaddock';
+import {APPEARANCE_URL,SAVED_EVENT,normalizeEffect} from './profile-effects.js';
+import {loadDriverSupportStyles,mountDriverSupport} from './driver-support.js';
+import {passProfile} from './profile-racing-pass.js';
 
 const client = createHttpClient({defaultTimeoutMs:8000});
 const allowed = value => ['pro','admin'].includes(value?.tier);

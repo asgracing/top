@@ -109,7 +109,7 @@ try{
  await third.page.locator('#moderation-reason').selectOption('dangerous_driving');await third.page.locator('#moderation-comment').fill('Fixture contact during the race on lap five.');
  await third.page.locator('#moderation-submit').click();await third.page.locator('[data-control-confirm]').click();await third.page.locator('[data-control-cancel]').click();assert.equal(third.writes.length,0,'third strike requires second confirmation');
  await third.page.locator('#moderation-submit').click();
- await third.page.evaluate(async()=>{const bridge=await import('/v2/bridge.js?v=20261006v2k');let model;bridge.subscribe(value=>model=value)();bridge.publish({...model,auth:{authenticated:false,permissions:{}}});});
+ await third.page.evaluate(async()=>{const bridge=await import('/v2/bridge.js');let model;bridge.subscribe(value=>model=value)();bridge.publish({...model,auth:{authenticated:false,permissions:{}}});});
  assert.equal(await third.page.locator('#v2-modal').isVisible(),false);assert.equal(await third.page.locator('#moderation-workspace').isVisible(),false);assert.equal(third.writes.length,0);assert.deepEqual(third.errors,[]);await third.page.close();
  await fs.writeFile(out+'/report.json',JSON.stringify(reports,null,2));console.log(`V2 control checks passed: ${reports.length} RU/EN layouts, access gates, title/number changes, sanctions/number approval, Hourly preview/apply, championship lock, entity approval, stale guard. All writes intercepted.`);
 }finally{await browser.close();}

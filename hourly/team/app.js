@@ -1,5 +1,5 @@
-import { createTeamRacingClient, teamRegistrationOpen } from '../../src/shared/team-racing-client.js?v=20261009teams2';
-import { activeRegistrations, entryDraft, validateEntry, entryChanged } from './model.js?v=20261009teams2';
+import { createTeamRacingClient, teamRegistrationOpen } from '../../src/shared/team-racing-client.js';
+import { activeRegistrations, entryDraft, validateEntry, entryChanged } from './model.js';
 
 const params = new URLSearchParams(location.search), id = params.get('event') || '';
 const english = params.get('lang') === 'en', lang = english ? 'en' : 'ru';

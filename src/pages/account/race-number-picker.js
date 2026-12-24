@@ -15,7 +15,7 @@ export function mountRaceNumberPicker({ host, input, message, authBaseUrl, prefe
   const doc = host.ownerDocument;
   if (!doc.querySelector("link[data-race-number-picker-style]")) {
     const style = doc.createElement("link"); style.rel = "stylesheet";
-    style.href = "/styles/components/race-number-picker.css?v=20261031retention1";
+    style.href = "/styles/components/race-number-picker.css";
     style.dataset.raceNumberPickerStyle = "true"; doc.head.append(style);
   }
   const node = (tag, text, className = "") => { const el = doc.createElement(tag); el.textContent = text; el.className = className; return el; };

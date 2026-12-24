@@ -1,6 +1,6 @@
-import {esc,OUTCOME,reasonText,sanctionPair,actionsFor} from './model.js?v=20261117reports1';
-import {EVENT_LABELS,ACTION_LABELS,nextStep} from './ux.js?v=20261117reports1';
-import {badge,person,raceAnchor,closureSummary} from './presentation.js?v=20261117reports1';
+import {esc,OUTCOME,reasonText,sanctionPair,actionsFor} from './model.js';
+import {EVENT_LABELS,ACTION_LABELS,nextStep} from './ux.js';
+import {badge,person,raceAnchor,closureSummary} from './presentation.js';
 
 export async function mountCase(root,id,{identity,request,style,tx,lang,date,errorText,login,actionForm}){
  style();root.textContent=tx('Загрузка…','Loading…');

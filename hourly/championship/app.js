@@ -1,5 +1,5 @@
-import { initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "../../src/shared/localized-page.js?v=20261007root1";
-import {hourlySrRequirement} from '../../src/features/hourly/entry-requirements.js?v=20261027sr33';
+import { initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "../../src/shared/localized-page.js";
+import {hourlySrRequirement} from '../../src/features/hourly/entry-requirements.js';
 initializeLocalizedPage();
 import {
   NEWS_READ_LEGACY_STORAGE_KEY,
@@ -7,11 +7,11 @@ import {
   loadNewsReadState as loadSharedNewsReadState,
   markNewsRead,
   saveNewsReadState as saveSharedNewsReadState
-} from "../../news-read-state.js?v=20260813newsread1";
-import { formatMoscowDateTime, parseAsgTimestamp } from "../../src/shared/time.js?v=20260910msk1";
-import { createHourlyVotesClient } from "../../src/shared/hourly-votes-client.js?v=20260910security1";
+} from "../../news-read-state.js";
+import { formatMoscowDateTime, parseAsgTimestamp } from "../../src/shared/time.js";
+import { createHourlyVotesClient } from "../../src/shared/hourly-votes-client.js";
 import { safeImageUrl, safeLinkUrl } from "../../src/shared/safe-dom.js";
-import { championshipStatusTone, normalizeChampionshipStatus } from "../../src/pages/hourly/championship-status.js?v=20261002status1";
+import { championshipStatusTone, normalizeChampionshipStatus } from "../../src/pages/hourly/championship-status.js";
 
 const params = new URLSearchParams(window.location.search);
 
@@ -2088,5 +2088,5 @@ document.addEventListener("DOMContentLoaded", () => {
   bindScheduleModal();
   init();
 });
-import { isTeamRace, teamRaceUrl } from "../../src/shared/team-racing-client.js?v=20261004teams1";
-import { renderTeamResults, teamSeasonStandings } from "../../src/shared/team-racing-results-view.js?v=20261013teams3";
+import { isTeamRace, teamRaceUrl } from "../../src/shared/team-racing-client.js";
+import { renderTeamResults, teamSeasonStandings } from "../../src/shared/team-racing-results-view.js";

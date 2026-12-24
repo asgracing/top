@@ -1,3 +1,3 @@
-import { createEntityDetailPage } from "../../src/pages/clubs-teams/detail-page.js?v=20261011racelinks1";
+import { createEntityDetailPage } from "../../src/pages/clubs-teams/detail-page.js";
 
 createEntityDetailPage({ entityType: "team", siteBase: "../../" });

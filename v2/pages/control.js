@@ -1,6 +1,6 @@
-import markup from './control-content.js?v=20261007v2pages14';
-import {normalizeAuthPayload} from '/src/features/auth/header-auth.js?v=20261121support1';
-import {v2Route} from '../routes.js?v=20261007v2pages14';
+import markup from './control-content.js';
+import {normalizeAuthPayload} from '/src/features/auth/header-auth.js';
+import {v2Route} from '../routes.js';
 
 // Approved control-page composition over the existing authenticated controllers.
 // There are no preview identities, sample queues, or alternative API contracts.
@@ -58,7 +58,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   const desc=screen==='settings'?text('Титул пилота, уникальный гоночный номер и отображение виджета.','Driver title, unique race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок на гоночные номера.','Bans, strikes and race-number requests.'):text('Клубы, команды и будущие часовые события.','Clubs, teams and upcoming hourly events.');
 
   if(screen==='settings'){
-    const {mountAccountWorkspace}=await import('/src/pages/account/account.js?v=20261111readers1');
+    const {mountAccountWorkspace}=await import('/src/pages/account/account.js');
     document.body.dataset.accountPage='settings';
     root.innerHTML='<div id="account-content" class="v2-account"></div>';
     function decorate(nativeRoot,auth){
@@ -136,7 +136,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         const numbersOpen=button.dataset.modView==='numbers';sanctionCard.hidden=numbersOpen;numberCard.hidden=!numbersOpen;
         tabRow.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
       });
-      const {mountModerationWorkspace}=await import('/src/pages/moderation/moderation-page.js?v=20261222outcome1');
+      const {mountModerationWorkspace}=await import('/src/pages/moderation/moderation-page.js');
       workspace=mountModerationWorkspace({confirmAction});
       const status=root.querySelector('#v2-moderation-status');
       const journal=root.querySelector('#v2-moderation-log');let lastMessage='';
@@ -188,7 +188,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         }).observe(list,{childList:true});
       }
       localizeOps();
-      const {mountPortalOpsWorkspace}=await import('/src/pages/portal-ops/portal-ops-page.js?v=20261123supportrefresh');
+      const {mountPortalOpsWorkspace}=await import('/src/pages/portal-ops/portal-ops-page.js');
       workspace=mountPortalOpsWorkspace({confirmAction});
       root.querySelector('[data-panel="hourly"]').click();
       const journal=makePanel(text('Журнал операций','Operation log'));journal.hidden=true;
@@ -230,4 +230,4 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   navigate(currentAuth);
 }
 
-import {scopeSiteHref,siteContext} from '../site-routing.js?v=20261007root1';
+import {scopeSiteHref,siteContext} from '../site-routing.js';

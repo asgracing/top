@@ -1,9 +1,9 @@
-import {TRACKS,raceKey,lapTime,finite,selectRaces,progressReport,parseTarget,paceChart,initialShowcase,bundleFromProfile} from '../driver-support-model.js?v=20261121paddock1';
-import {matchesWeather,raceReview} from '../driver-insights-model.js?v=20261222insights1';
-import {insightViews} from './driver-insights.js?v=20261222insights1';
+import {TRACKS,raceKey,lapTime,finite,selectRaces,progressReport,parseTarget,paceChart,initialShowcase,bundleFromProfile} from '../driver-support-model.js';
+import {matchesWeather,raceReview} from '../driver-insights-model.js';
+import {insightViews} from './driver-insights.js';
 import {trackScenes} from '../../src/shared/track-scenes.js';
 
-import {passMarkup,exportPass,passSettings} from './profile-racing-pass.js?v=20261121publicpaddock';
+import {passMarkup,exportPass,passSettings} from './profile-racing-pass.js';
 
 let stylesPromise;
 export function loadDriverSupportStyles(){
@@ -12,7 +12,7 @@ export function loadDriverSupportStyles(){
     const existing=document.getElementById('driver-support-style');
     if(existing?.sheet)return resolve();
     const link=existing||document.createElement('link');
-    link.id='driver-support-style';link.rel='stylesheet';link.href='/v2/driver-support.css?v=20261222studio1';
+    link.id='driver-support-style';link.rel='stylesheet';link.href='/v2/driver-support.css';
     link.addEventListener('load',resolve,{once:true});link.addEventListener('error',()=>{stylesPromise=null;link.remove();reject(Error('Profile styles unavailable'));},{once:true});
     if(!existing)document.head.append(link);
   });return stylesPromise;

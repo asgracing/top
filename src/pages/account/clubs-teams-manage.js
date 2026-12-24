@@ -7,9 +7,9 @@ import {
   buildMembershipRemoveCommand,
   buildTeamClubDetachCommand,
   normalizeCommandResponse
-} from "./clubs-teams-command-model.js?v=20261116paragraphs1";
+} from "./clubs-teams-command-model.js";
 import { createHttpClient } from "../../shared/http-client.js";
-import { createPilotSearch } from "./pilot-search-model.js?v=20261111readers1";
+import { createPilotSearch } from "./pilot-search-model.js";
 
 // Strings of the panel; account.js merges them into its COPY so t() keeps one lookup.
 export const MANAGE_COPY = {

@@ -1,5 +1,5 @@
-import {esc,reasonChoice,bindReasons,readReasons,reasonFields,reasonText,reportHref} from './model.js?v=20261117reports1';
-import {resolveRace,momentValue,raceLink,driverLabel} from './ux.js?v=20261117reports1';
+import {esc,reasonChoice,bindReasons,readReasons,reasonFields,reasonText,reportHref} from './model.js';
+import {resolveRace,momentValue,raceLink,driverLabel} from './ux.js';
 
 export async function openIntake(context,{identity,request,dialog,tx,date,language}){
  const d=dialog(tx('Подать репорт','Submit report')),body=d.querySelector('.report-body');

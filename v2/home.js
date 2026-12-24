@@ -1,23 +1,23 @@
-import {carThumbnailAttributes} from '../src/shared/image-thumbnails.js?v=20261013delivery1';
-import {hourlySrRequirement} from '/src/features/hourly/entry-requirements.js?v=20261027nords1';
-import {renderTeamRaceSpotlight,teamEntryLabel,refreshTeamRaceLinks} from '../src/shared/team-racing-discovery.js?v=20261028team10';
-import {isTeamRace,teamRaceUrl} from '../src/shared/team-racing-client.js?v=20261009teams2';
-import copy from './copy.js?v=20261126srv4half1';
-import { subscribe, getRuntime } from './bridge.js?v=20261006v2k';
-import {eloMultiplier,eloText,eloHint} from './elo-duration.js?v=20261222elo1';
-import {rankingPosition,eventKind,normalizeTablePage,normalizeSafetyRow,paginationPages,serverSrRestriction} from './models.js?v=20261013delivery1';
-import {createPresentation} from './presentation.js?v=20261120circuitatlas';
-import {createRecentRaces} from './recent-races.js?v=20261117home1';
-import {createDonationSupport} from './donations.js?v=20261119donations1';
-import {createHeader} from './header.js?v=20261118newyear1';
+import {carThumbnailAttributes} from '../src/shared/image-thumbnails.js';
+import {hourlySrRequirement} from '/src/features/hourly/entry-requirements.js';
+import {renderTeamRaceSpotlight,teamEntryLabel,refreshTeamRaceLinks} from '../src/shared/team-racing-discovery.js';
+import {isTeamRace,teamRaceUrl} from '../src/shared/team-racing-client.js';
+import copy from './copy.js';
+import { subscribe, getRuntime } from './bridge.js';
+import {eloMultiplier,eloText,eloHint} from './elo-duration.js';
+import {rankingPosition,eventKind,normalizeTablePage,normalizeSafetyRow,paginationPages,serverSrRestriction} from './models.js';
+import {createPresentation} from './presentation.js';
+import {createRecentRaces} from './recent-races.js';
+import {createDonationSupport} from './donations.js';
+import {createHeader} from './header.js';
 import {liveRanking,liveBestlapTracks} from './live-stats.js';
-import {serverSessionLabel} from './server-session.js?v=20261025direct1';
-import {countReportedPlayers,orderedServers,replaceServerCards,serverCardPilotCount,serverDialogTrigger} from './server-cards.js?v=20261120servercards';
+import {serverSessionLabel} from './server-session.js';
+import {countReportedPlayers,orderedServers,replaceServerCards,serverCardPilotCount,serverDialogTrigger} from './server-cards.js';
 import {mountServerPoll} from './server-poll.js';
-import {createGuide} from './guide.js?v=20261006v2k';
-import {createHomeMotion} from './motion.js?v=20261006v2k';
-import {v2Route,currentV2Path,v2EntityLinks} from './routes.js?v=20261008v2pages15';
-import {siteContext,scopeSiteHref,versionHref,canonicalEntityHref} from './site-routing.js?v=20261007root1';
+import {createGuide} from './guide.js';
+import {createHomeMotion} from './motion.js';
+import {v2Route,currentV2Path,v2EntityLinks} from './routes.js';
+import {siteContext,scopeSiteHref,versionHref,canonicalEntityHref} from './site-routing.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
 import { resolveTrackBackgroundFile, selectRandomTrackBackgroundFile } from '/src/features/server-status/track-background.js';
 const language=document.documentElement.dataset.pageLanguage==='en'?'en':'ru';
@@ -318,7 +318,7 @@ function showReference(key,trigger){
   if(key==='rules'){
     const request=++rulesRequest;
     showDialog(label('rules'),`<p role="status">${text('Загружаем правила…','Loading rules…')}</p>`,trigger);
-    import('/src/features/rules/rules-view.js?v=20261210strikedecay').then(({mountRules})=>{
+    import('/src/features/rules/rules-view.js').then(({mountRules})=>{
       if(request===rulesRequest&&$('modal').open&&$('modal').dataset.kind==='rules')mountRules($('modal-body'),language);
     }).catch(()=>{
       if(request===rulesRequest&&$('modal').open&&$('modal').dataset.kind==='rules')$('modal-body').textContent=text('Не удалось загрузить правила. Закройте окно и попробуйте ещё раз.','Rules could not be loaded. Close this window and try again.');
@@ -422,19 +422,19 @@ if(!isSubpage){
   if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadTable();}},{rootMargin:'240px 0px'});observer.observe($('ranking'));}
   else loadTable();
 }
-const homeLayoutReady=isSubpage?Promise.resolve():import('./home-version.js?v=20261127palette')
+const homeLayoutReady=isSubpage?Promise.resolve():import('./home-version.js')
   .then(({mountHomeVersion})=>mountHomeVersion({language}).ready)
   .catch(error=>{
     console.error('Homepage layout unavailable',error);
     document.documentElement.dataset.homeVersion='current';
     window.asgHomeStartup?.finish();
   });
-try{await import('./runtime/home.js?v=20261126pollwidgets1');applyHash();if(isSubpage)startBackground();}catch(error){console.error('V2 runtime unavailable',error);$('event-track').textContent=text('Не удалось загрузить данные','Could not load data');$('day-driver').textContent=text('Данные недоступны','Data unavailable');tableError=true;tableBusy=false;renderTable()}
+try{await import('./runtime/home.js');applyHash();if(isSubpage)startBackground();}catch(error){console.error('V2 runtime unavailable',error);$('event-track').textContent=text('Не удалось загрузить данные','Could not load data');$('day-driver').textContent=text('Данные недоступны','Data unavailable');tableError=true;tableBusy=false;renderTable()}
 if(document.documentElement.dataset.v2Page){
-  const {startPage}=await import('./pages/controller.js?v=20261126pollwidgets1');
+  const {startPage}=await import('./pages/controller.js');
   await startPage({native,presentation,showDialog,esc,text,label,date,number,rating,car,language,subscribe,serverAdmission});
 }
-import {installReports} from './reports/index.js?v=20261117reports1';
+import {installReports} from './reports/index.js';
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installReports,{once:true});else installReports();
 
 await homeLayoutReady;

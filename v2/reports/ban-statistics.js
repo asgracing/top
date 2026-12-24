@@ -1,5 +1,5 @@
-import {esc} from './model.js?v=20261117reports1';
-import {person} from './presentation.js?v=20261117reports1';
+import {esc} from './model.js';
+import {person} from './presentation.js';
 
 export async function mountBanStatistics(root,{request,tx,lang,date}){
  root.innerHTML=`<a href="${lang()==='en'?'/en':''}/reports/">← ${tx('Репорты','Reports')}</a><h2>${tx('Статистика банов','Ban statistics')}</h2><label>${tx('Период','Period')}<select data-ban-days>${[0,7,30,90,365].map(n=>`<option value="${n}">${n?n+' '+tx('дней','days'):tx('За всё время','All time')}</option>`).join('')}</select></label><div data-ban-statistics aria-live="polite"></div>`;

@@ -1,4 +1,4 @@
-import {serverPilotCount} from '../src/features/server-status/live-details.js?v=20261024pitmap1';
+import {serverPilotCount} from '../src/features/server-status/live-details.js';
 
 // Shared presentation helpers; no server registry or rating policy lives here.
 export function serverCardPilotCount(row, {stale, useReportedPlayers = false, pilotLabel}) {

@@ -1,5 +1,5 @@
 // Migrated routes stay in V2; the remaining routes keep their working V1 entry.
-import {migratedRoutes,routeHref,languageHref,screenPath} from './site-routing.js?v=20261007root1';
+import {migratedRoutes,routeHref,languageHref,screenPath} from './site-routing.js';
 export const migratedPaths = migratedRoutes;
 export function v2Route(path = '', language = 'ru') {
   return routeHref(path,language);

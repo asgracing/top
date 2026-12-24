@@ -1,7 +1,7 @@
 import {taskScratchPath,assertArchiveScratchPath} from './workspace-scratch.mjs';
 // Reproducible V2 presentation over the canonical site's existing controllers.
 // Generated HTML/runtime files are not independent copies of business logic.
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import {compileInformation} from './v2-information-content.mjs';
@@ -10,7 +10,9 @@ import {renderLocalizedPages} from './generate-localized-pages.mjs';
 import {readV1Html} from './v1-source.mjs';
 import {pageRegistry} from '../v2/page-registry.js';
 import {readSiteRelease} from './site-release.mjs';
-import {buildV2Boot} from './build-v2-boot.mjs';
+import {buildScripts} from './build-scripts.mjs';
+import {createPageHead} from './page-head.mjs';
+import {createStaticFiles,inlineStyle} from './static-files.mjs';
 import {pageShell,siteAppearanceScript} from './v2-page-shell.mjs';
 import {pageHasSidebarWidgets} from '../v2/page-layout.js';
 import {addFaqToShell} from './faq-page.mjs';
@@ -22,43 +24,15 @@ const legacyEnabled=process.env.ASG_ROOT_FALLBACK==='1'||siteRelease.legacyEnabl
 const outputRoot = resolve(process.env.ASG_V2_OUTPUT_DIR || (siteRelease.layout==='parallel'?root:taskScratchPath('site-v2-compilation')));
 if(outputRoot!==root)assertArchiveScratchPath(outputRoot);
 if (process.env.ASG_V2_PRESENTATION_ONLY === '1') throw Error('Presentation-only builds are retired: rebuild V2 with its canonical runtime.');
-const version = '20261006v2k';
-const runtimeVersion = '20261126pollwidgets1';
-const presentationVersion = '20261118winter3';
-const homeStylesVersion = '20261126pollwidgets1';
-const bootVersion = '20261126pollwidgets1';
-const hourlyBootVersion = '20261126pollwidgets1';
-const archiveBootVersion = '20261126pollwidgets1';
-const statsBootVersion = '20261126pollwidgets1';
-const raceModalBootVersion = '20261126pollwidgets1';
-const accountBootVersion = '20261121paddock1';
-const controlStylesVersion = '20261103clubs1';
-const profileStylesVersion = '20261119srvepisodes';
-const legalVersion = '20261030analytics1';
 const buildInputs = new Map();
-const faqStyles = '<link rel="stylesheet" href="/src/pages/faq/faq.css?v=20261119faq4">';
-const faqScript = '<script type="module" src="/src/pages/faq/faq.js?v=20261119faq2"></script>';
+const faqStyles = '<link rel="stylesheet" href="/src/pages/faq/faq.css">';
+const faqScript = '<script type="module" src="/src/pages/faq/faq.js"></script>';
 const hash = value => createHash('sha256').update(value.replace(/\r\n/g,'\n')).digest('hex');
 const record = (path, value) => { buildInputs.set(path, hash(value)); return value; };
 const read = async path => record(path, (await readFile(resolve(root, path), 'utf8')).replace(/\r\n/g,'\n'));
 const readTemplate = async path => record('v1-source/html/'+path, await readV1Html(path));
 const {outputs:classicPages} = await renderLocalizedPages({readHtml:readTemplate, readSource:read});
 const readClassic = async path => classicPages.get(path) ?? readTemplate(path);
-// A normal, immutable stylesheet is easier for replay tools to fetch than
-// dozens of inline @import rules. Keep the original cascade layers and URLs.
-async function replayCss(path, ancestors = []) {
-  if (ancestors.includes(path)) throw Error('CSS import cycle: '+path);
-  let css = await read(path);
-  for (const match of [...css.matchAll(/@import\s+url\(["']([^"']+)["']\)\s*;/g)]) {
-    const imported = new URL(match[1], 'https://asgracing.ru/'+path);
-    if (imported.origin !== 'https://asgracing.ru') throw Error('External CSS import: '+path);
-    css = css.replace(match[0], await replayCss(imported.pathname.slice(1), [...ancestors,path]));
-  }
-  return css.replace(/@charset\s+["'][^"']+["'];/gi,'').replace(/url\((["']?)([^)"']+)\1\)/g,(match,quote,value)=>{
-    if (/^(?:data:|blob:|#)/i.test(value)) return match;
-    return `url("${new URL(value,'https://asgracing.ru/'+path).href}")`;
-  });
-}
 async function emit(path, value) {
   const target=resolve(outputRoot,path);
   const content=path.endsWith('.html')?value.replace(/[ \t]+(?=\r?$)/gm,''):value;
@@ -152,19 +126,23 @@ for(const name of ['renderLeaderboardTablePage','renderBestLapsTablePage','rende
 for (const call of ['getHomeHourlyVotesClient().load(', 'getHomeHourlyVotesClient().vote(', 'getHomeHourlyVotesClient().unvote(']) {
   if (!runtime.includes(call)) throw Error('Canonical Hourly token transport missing: '+call);
 }
-runtime = `import { publish, installRuntime } from '/v2/bridge.js?v=${version}';\n${runtime}`;
+runtime = `import { publish, installRuntime } from '/v2/bridge.js';\n${runtime}`;
 const facade = await read('scripts/v2-runtime-facade.txt');
-runtime += '\n'+facade.replaceAll('__VERSION__',version);
+runtime += '\n'+facade;
 await emit('v2/runtime/home.js',runtime);
-await emit('v2/runtime-source.json',JSON.stringify({schemaVersion:1,version:runtimeVersion,source:'app.js',sha256:originalHash,outputSha256:hash(runtime),facadeSha256:hash(facade)},null,2)+'\n');
+await emit('v2/runtime-source.json',JSON.stringify({schemaVersion:1,source:'app.js',sha256:originalHash,outputSha256:hash(runtime),facadeSha256:hash(facade)},null,2)+'\n');
 }
+let sharedRuntimeCss;
+const sitePageScreens = new Set(['races','race','championships','hourly/championship','teams','clubs','teams/detail','cars','fun-stats','bans','hourly/championship/history','news','news/article','community','about','instructions','join','documents','documents/read','privacy','cookies','404']);
 for (const language of ['ru','en']) {
   const classic = await readClassic(language==='ru'?'ru/index.html':'index.html');
   let head = classic.match(/<head>([\s\S]*?)<\/head>/i)[1];
   head=absoluteSourceLinks(head);
   const runtimeStyles=[...head.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"?]+)[^"<>]*"[^>]*>/g)];
-  const runtimeCss=(await Promise.all(runtimeStyles.map(async match=>`@layer v1Runtime {\n${await replayCss(match[1].replace(/^\//,''))}\n}`))).join('\n');
-  const runtimeStylePath=`v2/styles/runtime-${hash(runtimeCss).slice(0,16)}.css`;
+  const runtimeCss=(await Promise.all(runtimeStyles.map(async match=>`@layer v1Runtime {\n${await inlineStyle(match[1].replace(/^\//,''),read)}\n}`))).join('\n');
+  if(sharedRuntimeCss&&sharedRuntimeCss!==runtimeCss)throw Error('Languages must share the runtime styles');
+  sharedRuntimeCss=runtimeCss;
+  const runtimeStylePath='v2/styles/runtime.css';
   await emit(runtimeStylePath,runtimeCss);
   for(const match of runtimeStyles)head=head.replace(match[0],'');
   head+=`\n<link rel="stylesheet" href="/${runtimeStylePath}">\n`;
@@ -176,7 +154,8 @@ for (const language of ['ru','en']) {
     .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g,'')
     .replace(/(<meta property="og:url" content=")[^"]+/,`$1https://asgracing.ru/v2/${language}/`)
     ;
-  head += `\n<link rel="stylesheet" href="/v2/styles/design.css?v=${presentationVersion}">\n<link rel="stylesheet" href="/v2/home.css?v=${homeStylesVersion}">\n<script src="/legal.js?v=${legalVersion}" defer></script>\n${siteAppearanceScript}\n<script type="module" src="/v2/boot/home.js?v=${bootVersion}"></script>\n`;
+  // Plain addresses here and below: build-root-layout.mjs replaces them with the hashed files from /static/.
+  head += `\n<link rel="stylesheet" href="/v2/styles/design.css">\n<link rel="stylesheet" href="/v2/home.css">\n<script src="/legal.js" defer></script>\n${siteAppearanceScript}\n<script type="module" src="/v2/home.js"></script>\n`;
   // Preserve required legacy modal/controller nodes, outside the hidden source
   // host so real dialogs remain visible and accessible. No duplicate IDs.
   let oldBody = classic.match(/<body[^>]*>([\s\S]*)<\/body>/i)[1];
@@ -196,47 +175,31 @@ for (const language of ['ru','en']) {
   pageBody=pageBody.replace('<!-- faq-nav -->',`<a href="/polls/">${language==='ru'?'Опросы':'Polls'}</a><!-- faq-nav -->`);
   const text=language==='ru'?'Текущая версия':'Classic version';
   if(legacyEnabled)pageBody=pageBody.replace('<div class="header-actions top-nav-actions">',`<div class="header-actions top-nav-actions"><a class="version-switch" data-v1-home href="${language==='ru'?'/ru/':'/'}">${text}</a>`);
-  const statsHead=value=>value.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=${statsBootVersion}`);
-  const hourlyHead=value=>value.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=${hourlyBootVersion}`);
-  const initialHomeScript = '<script async type="module" data-home-initial src="/v2/home-initial-data-v1.js"></script>';
   const homeStartup = '<style data-home-startup>'+await read('v2/home-startup.css')+'</style><script data-home-startup>'+await read('v2/home-startup.js')+'</script>';
-  const homeHead = hourlyHead(head)
-    .replace(/(\/src\/features\/site-appearance\/site-appearance\.js)\?v=[\w-]+/,'$1?v=20261127palette')
-    .replace(`/v2/styles/design.css?v=${presentationVersion}`,'/v2/styles/design.css?v=20261122supportlaunch')
-    .replace(`/v2/boot/home.js?v=${hourlyBootVersion}`,'/v2/boot/home.js?v=20261126pollwidgets1');
+  const initialHomeScript = '<script async type="module" data-home-initial src="/v2/home-initial-data-v1.js"></script>';
   const homeBody = localizedV2Links(addFaqToShell(pageBody, language, 'home', faqContent), language).replace('Готовимся к старту',language==='ru'?'Загружаем главную страницу…':'Loading homepage…');
-  await emit(`v2/${language}/index.html`,`<!doctype html>\n<html lang="${language}" data-page="home" data-page-language="${language}" data-v2="home"><head>${homeStartup}${initialHomeScript}${homeHead}${faqStyles}${faqScript}</head><body data-v2="home">${homeBody}<div id="v1-runtime-host" hidden inert aria-hidden="true">${oldBody}</div>${modals}</body></html>\n`);
+  await emit(`v2/${language}/index.html`,`<!doctype html>\n<html lang="${language}" data-page="home" data-page-language="${language}" data-v2="home"><head>${homeStartup}${initialHomeScript}${head}${faqStyles}${faqScript}</head><body data-v2="home">${homeBody}<div id="v1-runtime-host" hidden inert aria-hidden="true">${oldBody}</div>${modals}</body></html>\n`);
   for (const config of pageRegistry.filter(page => page.route)) {
     const page=config.route.slice(0,-1), screen=config.screen;
     const title=config.title[language], description=config.description[language];
-    const pageHead=head.replace(/<title>[\s\S]*?<\/title>/,`<title>${title} · ASG Racing</title>`).replace(/(<meta name="description" content=")[^"]+/,`$1${description}`).replace(/(<meta property="og:url" content=")[^"]+/,`$1https://asgracing.ru/v2/${language}/${page}/`) + `\n<link rel="stylesheet" href="/v2/pages/views/pages.css?v=${profileStylesVersion}">`+(['races','race','championships','hourly/championship','teams','clubs','teams/detail','cars','fun-stats','bans','hourly/championship/history','news','news/article','community','about','instructions','join','documents','documents/read','privacy','cookies','404'].includes(page)?`\n<link rel="stylesheet" href="/v2/pages/views/site-pages.css?v=${presentationVersion}">`:'')+`\n<link rel="stylesheet" href="/v2/pages/views/r24-pages.css?v=${presentationVersion}">`;
-    const accountHead=['account','account/settings','moderation','portal-ops'].includes(page)?pageHead+`<link rel="stylesheet" href="/v2/pages/views/control-pages.css?v=${presentationVersion}"><link rel="stylesheet" href="/v2/pages/account.css?v=${controlStylesVersion}"><link rel="stylesheet" href="/v2/pages/control.css?v=${controlStylesVersion}">`:pageHead;
-    let owningHead=page==='community'?pageHead+`<meta name="community-likes-api" content="${(await readClassic('community/index.html')).match(/<meta name="community-likes-api" content="([^"]+)"/)[1]}">`:accountHead;
-    if(['support','ops'].includes(screen))owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,'/v2/boot/home.js?v=20261123supportrefresh');
-    if(screen==='account'){
-      owningHead=owningHead.replace(`/v2/pages/account.css?v=${controlStylesVersion}`,'/v2/pages/account.css?v=20261121paddock1');
-      owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=${accountBootVersion}`);
-      owningHead+='<link rel="stylesheet" href="/styles/components/project-support.css?v=20261127palette">';
-    }
-    if (screen === 'support') owningHead=owningHead.replace('20261123supportrefresh','20261127palette');
-    if (screen === 'driver') {
-      owningHead=owningHead.replace('pages.css?v='+profileStylesVersion,'pages.css?v=20261210strikeclock2');
-      owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=20261210strikeclock2`);
-      owningHead+='<link rel="stylesheet" href="/styles/components/project-support.css?v=20261127palette">';
-    }
-    if (screen === 'driver') owningHead+='<link rel="stylesheet" href="/v2/pages/profile-appearance.css?v=20261127palette"><link rel="stylesheet" href="/v2/pages/profile-badges-podium.css?v=20261127palette">';
-    if (screen === 'site-admin') owningHead += '<link rel="stylesheet" href="/v2/pages/site-appearance-admin.css?v=20261126home1">';
-    if (['polls','poll','polls-admin'].includes(screen)) owningHead += '<link rel="stylesheet" href="/v2/pages/polls.css?v=20261126pollwidgets1">';
-    if (['moderation','polls','poll','polls-admin'].includes(screen)) owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,'/v2/boot/home.js?v=20261126pollwidgets1');
-    if (['moderation','reports','polls-admin'].includes(screen)) owningHead+='<script type="module" src="/v2/pages/moderation/moderation-live.js?v=261221a"></script>';
-    if(screen==='archive'||screen==='race')owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=${archiveBootVersion}`);
-    if(screen==='cars')owningHead=statsHead(owningHead);
-    if(screen==='hourly')owningHead=hourlyHead(owningHead);
-    if(['driver','club','team'].includes(screen))owningHead=owningHead.replace(`/v2/boot/home.js?v=${bootVersion}`,`/v2/boot/home.js?v=${raceModalBootVersion}`);
+    const styles=['/v2/pages/views/pages.css'];
+    if(sitePageScreens.has(page))styles.push('/v2/pages/views/site-pages.css');
+    styles.push('/v2/pages/views/r24-pages.css');
+    if(['account','account/settings','moderation','portal-ops'].includes(page))styles.push('/v2/pages/views/control-pages.css','/v2/pages/account.css','/v2/pages/control.css');
+    if(['account','driver'].includes(screen))styles.push('/styles/components/project-support.css');
+    if(screen==='driver')styles.push('/v2/pages/profile-appearance.css','/v2/pages/profile-badges-podium.css');
+    if(screen==='site-admin')styles.push('/v2/pages/site-appearance-admin.css');
+    if(['polls','poll','polls-admin'].includes(screen))styles.push('/v2/pages/polls.css');
+    let owningHead=head.replace(/<title>[\s\S]*?<\/title>/,`<title>${title} · ASG Racing</title>`)
+      .replace(/(<meta name="description" content=")[^"]+/,`$1${description}`)
+      .replace(/(<meta property="og:url" content=")[^"]+/,`$1https://asgracing.ru/v2/${language}/${page}/`)
+      +'\n'+styles.map(path=>`<link rel="stylesheet" href="${path}">`).join('\n');
+    if(page==='community')owningHead+=`<meta name="community-likes-api" content="${(await readClassic('community/index.html')).match(/<meta name="community-likes-api" content="([^"]+)"/)[1]}">`;
+    if (['moderation','reports','polls-admin'].includes(screen)) owningHead+='<script type="module" src="/v2/pages/moderation/moderation-live.js"></script>';
     if (pageHasSidebarWidgets(screen)) owningHead += faqStyles + faqScript;
     else if (screen === 'servers') owningHead += faqStyles;
     const screenBody = localizedV2Links(addFaqToShell(pageBody, language, screen, faqContent), language);
-    await emit(`v2/${language}/${page}/index.html`,`<!doctype html>\n<html lang="${language}" data-page="home" data-page-language="${language}" data-v2="home" data-v2-page="${screen}" data-v2-sidebars="${pageHasSidebarWidgets(screen)?'visible':'hidden'}"><head>${owningHead}</head><body data-v2="page">${pageShell(screenBody,screen)}<div id="v1-runtime-host" hidden inert aria-hidden="true">${oldBody}</div>${modals}</body></html>\n`);
+    await emit(`v2/${language}/${page}/index.html`,`<!doctype html>\n<html lang="${language}" data-page="home" data-page-language="${language}" data-v2="home" data-v2-page="${screen}"${config.page==='track-week'?' data-asg-track-week-view="1"':''} data-v2-sidebars="${pageHasSidebarWidgets(screen)?'visible':'hidden'}"><head>${owningHead}</head><body data-v2="page">${pageShell(screenBody,screen)}<div id="v1-runtime-host" hidden inert aria-hidden="true">${oldBody}</div>${modals}</body></html>\n`);
   }
 }
 await emit('v2/index.html',`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>ASG Racing V2</title><script>let language='ru';try{if(localStorage.getItem('asgV2Language')==='en')language='en'}catch{}location.replace('/v2/'+language+'/'+location.search+location.hash)</script></head><body><a href="/v2/ru/">ASG Racing — русский</a> · <a href="/v2/en/">English</a></body></html>`);
@@ -247,16 +210,32 @@ for (const [screen,path] of [['moderation','moderation/index.html'],['ops','port
   controlMarkup[screen]=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)[1];
 }
 await emit('v2/pages/control-content.js',`export default ${JSON.stringify(controlMarkup)};\n`);
-const critical = await buildV2Boot({root,outputRoot,read,emit});
-for (const language of ['ru','en']) {
-  for (const page of ['','hourly/']) {
-    const target = `v2/${language}/${page}index.html`;
-    const hrefs = page ? [critical.runtime,critical.controller] : [critical.runtime];
-    const preloads = hrefs.map(href=>`<link rel="modulepreload" href="${href}">`).join('');
-    const html = await readFile(resolve(outputRoot,target),'utf8');
-    await emit(target,html.replace('<head>','<head>'+preloads));
-  }
+// Styles made above are read from the output, all others from the sources.
+const readBuilt = async path => {
+  try { return await readFile(resolve(outputRoot,path),'utf8'); } catch (error) { if (error.code!=='ENOENT') throw error; }
+  return read(path);
+};
+// Files of an earlier build in the same scratch folder must not reach the release.
+if(outputRoot!==root)await rm(resolve(outputRoot,'static'),{recursive:true,force:true});
+const files = createStaticFiles({read:readBuilt,emit});
+const scripts = await buildScripts({root,outputRoot,read,emit,files});
+for (const path of ['scripts/build-v2.mjs','scripts/build-scripts.mjs','scripts/static-files.mjs','scripts/page-head.mjs','scripts/v2-page-shell.mjs','v2/page-layout.js','package.json','package-lock.json','scripts/generate-localized-pages.mjs','scripts/v1-source.mjs','scripts/seo/pages.mjs','scripts/seo/html-source.mjs','scripts/v2-information-content.mjs','v1-source/manifest.json','v2/page-registry.js']) await read(path);
+await emit('v2/build-inputs.json',JSON.stringify({schemaVersion:1,inputs:[...buildInputs].sort(([a],[b])=>a.localeCompare(b)).map(([path,sha256])=>({path,sha256}))},null,2)+'\n');
+// Pages get the hashed addresses last, when every script and style is ready.
+const addPageHead = await createPageHead({read,scripts,files});
+const scriptAddresses = {
+  '/v2/home.js':scripts.home, '/v2/home-initial-data-v1.js':scripts['home-start'], '/legal.js':scripts.legal,
+  '/src/pages/faq/faq.js':scripts.faq, '/v2/pages/moderation/moderation-live.js':scripts['moderation-live'],
+  '/src/features/site-appearance/site-appearance.js':scripts['site-appearance'],
+};
+for (const language of ['ru','en']) for (const config of pageRegistry) {
+  const target=`v2/${language}/${config.route}index.html`;
+  const html=addPageHead(await readFile(resolve(outputRoot,target),'utf8'),config.page||config.screen)
+    .replace(/(<script\b[^>]*\bsrc=")(\/[^"]+)"/g,(match,start,path)=>{
+      if(path.startsWith('/static/'))return match;
+      if(!scriptAddresses[path])throw Error(`Script without a hash in ${target}: ${path}`);
+      return start+scriptAddresses[path]+'"';
+    });
+  await emit(target,await files.replaceStyles(html,target));
 }
-for (const path of ['scripts/build-v2.mjs','scripts/build-v2-boot.mjs','scripts/v2-page-shell.mjs','v2/page-layout.js','package.json','package-lock.json','scripts/generate-localized-pages.mjs','scripts/v1-source.mjs','scripts/seo/pages.mjs','scripts/seo/html-source.mjs','scripts/v2-information-content.mjs','v1-source/manifest.json','v2/page-registry.js']) await read(path);
-await emit('v2/build-inputs.json',JSON.stringify({schemaVersion:1,runtimeVersion,inputs:[...buildInputs].sort(([a],[b])=>a.localeCompare(b)).map(([path,sha256])=>({path,sha256}))},null,2)+'\n');
 console.log('Built complete V2 RU/EN over canonical runtime and maintained V1 inputs; fixture datasets excluded.');

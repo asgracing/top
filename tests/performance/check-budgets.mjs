@@ -87,12 +87,15 @@ const siteAppearanceAdminJavaScriptBytes = await textBytes('v2/pages/site-appear
 const faqJavaScriptBytes = await treeBytes('src/pages/faq', new Set(['.js']));
 // The driver route loads the strike clock separately from the shared controller.
 const driverStrikeStatusJavaScriptBytes = await textBytes('src/pages/driver/strike-status.js');
+const v3ScriptsBytes = await treeBytes('src/v3', new Set(['.js'])) + await treeBytes('src/track-week', new Set(['.js']));
 const metrics = {
   membershipJavaScriptBytes: await treeBytes('v2/membership',new Set(['.js'])) + await treeBytes('v2-source/membership',new Set(['.js'])) + await textBytes('v2/home-version.js') + await textBytes('v2/site-config.js') + await textBytes('v2/support-trial.js'),
   membershipStylesheetBytes: await treeBytes('v2/membership',new Set(['.css'])),
   membershipArtworkBytes: (await Promise.all(['mustang-panorama.webp','mustang-panorama-mobile.webp','mustang-rear.webp'].map(name=>fileBytes('v2/membership/'+name)))).reduce((a,b)=>a+b,0),
   appJavaScriptBytes: await textBytes("app.js"),
-  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - moderationJavaScriptBytes - mottoReviewJavaScriptBytes - sanctionDecisionsJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
+  // Scripts that were added to the site after the V1 modules: sport.js, judging, "Track of the week".
+  v3ScriptsBytes,
+  sourceModulesBytes: await treeBytes("src", new Set([".js", ".mjs"])) - v3ScriptsBytes - moderationJavaScriptBytes - mottoReviewJavaScriptBytes - sanctionDecisionsJavaScriptBytes - portalOpsJavaScriptBytes - portalSupportModules - raceResultContextJavaScriptBytes - personalNotificationsJavaScriptBytes - racingRulesJavaScriptBytes - serverTrackMapJavaScriptBytes - serverLiveTelemetryJavaScriptBytes - raceNumberPickerJavaScriptBytes - accountClubsTeamsJavaScriptBytes - raceNumberValidityJavaScriptBytes - siteAppearanceBootstrapBytes - newYearJavaScriptBytes - faqJavaScriptBytes - driverStrikeStatusJavaScriptBytes,
   driverStrikeStatusJavaScriptBytes,
   faqJavaScriptBytes,
   faqStylesheetBytes: await treeBytes('src/pages/faq', new Set(['.css'])),
@@ -162,8 +165,7 @@ if (/__asgBgVideoPreloader|preloadNextBackgroundVideo/.test(appSource)) {
   failures.push("Background playlist must not eagerly preload the next video");
 }
 for (const page of ["bans", "cars", "community", "driver", "fun-stats", "news", "races"]) {
-  const routePattern = new RegExp(`(?:^|\\n)\\s*(?:"${page}"|${page}): \\[`);
-  if (!routePattern.test(featureLoaderSource)) failures.push(`Missing route split for ${page}`);
+  if (!featureLoaderSource.includes(`import('./page-features/${page}.js')`)) failures.push(`Missing route split for ${page}`);
 }
 
 console.log("Performance budgets:");

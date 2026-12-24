@@ -1,21 +1,21 @@
-import { initializeLocalizedPage, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
+import { initializeLocalizedPage, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import {
   createAuthHeaderController,
   eloCategoryId,
   srCategory
-} from "../../features/auth/header-auth.js?v=20261011notifications1";
+} from "../../features/auth/header-auth.js";
 import { createHttpClient } from "../../shared/http-client.js";
 import { element } from "../../shared/safe-dom.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";
-import { formatMoscowDate } from "../../shared/time.js?v=20260910msk1";
-import { formatRatingMetric } from "../../shared/rating-format.js?v=20260820ratingsdot1";
+import { formatMoscowDate } from "../../shared/time.js";
+import { formatRatingMetric } from "../../shared/rating-format.js";
 import {
   catalogEntityTypeFromTab,
   catalogTabFromEntityType,
   filterCatalogEntries,
   resolveCatalogAssetUrl
 } from "./catalog-model.js";
-import { entityDetailHref } from "./detail-model.js?v=20260921links1";
+import { entityDetailHref } from "./detail-model.js";
 import { loadPublicRatingSnapshot, normalizeRatingContext } from "./rating-model.js";
 
 const COPY = {

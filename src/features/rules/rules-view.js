@@ -1,4 +1,4 @@
-import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,SUBMISSION_FIELDS,RULE_LINKS,RULES_VERSION} from './rules-content.js?v=20261210strikedecay';
+import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,SUBMISSION_FIELDS,RULE_LINKS} from './rules-content.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const mounted = new WeakMap();
@@ -72,7 +72,7 @@ export function mountRules(host, language='ru') {
   const lang = language === 'en' ? 'en' : 'ru', c = COPY[lang];
   if (!document.querySelector('link[data-asg-rules-style]')) {
     const style = document.createElement('link');
-    style.rel='stylesheet'; style.href=`/styles/components/racing-rules.css?v=${RULES_VERSION}`;
+    style.rel='stylesheet'; style.href='/styles/components/racing-rules.css';
     style.dataset.asgRulesStyle='true'; document.head.append(style);
   }
   host.innerHTML = renderRules(lang);

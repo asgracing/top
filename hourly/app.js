@@ -1,6 +1,6 @@
-import {decorateRaceHeading,renderResultTabs,installResultTabs,mergeResultContext} from '../src/shared/race-result-context.js?v=20261011racelinks1';
-import {hourlySrRequirement} from '../src/features/hourly/entry-requirements.js?v=20261027sr33';
-import { initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "../src/shared/localized-page.js?v=20261007root1";
+import {decorateRaceHeading,renderResultTabs,installResultTabs,mergeResultContext} from '../src/shared/race-result-context.js';
+import {hourlySrRequirement} from '../src/features/hourly/entry-requirements.js';
+import { initializeLocalizedPage, localizedPageHref, resolvePageLocale, setPageLocale } from "../src/shared/localized-page.js";
 initializeLocalizedPage();
 import {
   NEWS_READ_LEGACY_STORAGE_KEY,
@@ -8,15 +8,15 @@ import {
   loadNewsReadState as loadSharedNewsReadState,
   markNewsRead,
   saveNewsReadState as saveSharedNewsReadState
-} from "../news-read-state.js?v=20260813newsread1";
-import { getSpecialEventPresentation, isSpecialEvent } from "../src/features/hourly/special-event.js?v=20260903special1";
-import { formatMoscowDateTime, moscowDateKey, parseAsgTimestamp } from "../src/shared/time.js?v=20260910msk1";
-import { createHourlyVotesClient } from "../src/shared/hourly-votes-client.js?v=20260910security1";
-import { renderTeamRaceSpotlight, teamEntryLabel } from "../src/shared/team-racing-discovery.js?v=20261028team10";
-import { isTeamRace, teamRaceUrl } from "../src/shared/team-racing-client.js?v=20261004teams1";
-import { renderTeamResults } from "../src/shared/team-racing-results-view.js?v=20261013teams3";
+} from "../news-read-state.js";
+import { getSpecialEventPresentation, isSpecialEvent } from "../src/features/hourly/special-event.js";
+import { formatMoscowDateTime, moscowDateKey, parseAsgTimestamp } from "../src/shared/time.js";
+import { createHourlyVotesClient } from "../src/shared/hourly-votes-client.js";
+import { renderTeamRaceSpotlight, teamEntryLabel } from "../src/shared/team-racing-discovery.js";
+import { isTeamRace, teamRaceUrl } from "../src/shared/team-racing-client.js";
+import { renderTeamResults } from "../src/shared/team-racing-results-view.js";
 import { safeImageUrl, safeLinkUrl } from "../src/shared/safe-dom.js";
-import { normalizeChampionshipStatus } from "../src/pages/hourly/championship-status.js?v=20261002status1";
+import { normalizeChampionshipStatus } from "../src/pages/hourly/championship-status.js";
 
 const pageParams = new URLSearchParams(window.location.search);
 function normalizeBaseUrl(value) {

@@ -1,6 +1,6 @@
-import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from '/v2/pages/support-funding.js?v=20261120funding1';
-import {mountSupportMembers} from './support-members.js?v=20261123supportrefresh';
-import {canManageSupportGrants,mountSupportGrants} from './support-grants.js?v=20261120grantpermission1';
+import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from '/v2/pages/support-funding.js';
+import {mountSupportMembers} from './support-members.js';
+import {canManageSupportGrants,mountSupportGrants} from './support-grants.js';
 
 const GROUPS = {
   operating:['Функционирование проекта','Project operations'],

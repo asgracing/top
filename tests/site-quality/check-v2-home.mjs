@@ -13,11 +13,10 @@ const hash=value=>createHash('sha256').update(value.replace(/\r\n/g,'\n')).diges
 const runtime=await read('v2/runtime/home.js');
 assert.equal(build.outputSha256,hash(runtime),'Generated runtime integrity');
 assert.equal(build.facadeSha256,hash(await read('scripts/v2-runtime-facade.txt')),'Facade integrity');
-assert.ok((await read('v2/home.js')).includes(`runtime/home.js?v=${build.version}`),'Visible home uses this runtime version');
+assert.ok((await read('v2/home.js')).includes("import('./runtime/home.js')"),'Visible home uses the canonical runtime');
 assert.doesNotMatch(runtime,/const v2Votes|hourlyVotesApiEndpoint/, 'No second Hourly transport in the adapter');
 for(const action of ['load','vote','unvote']) assert.ok(runtime.includes(`getHomeHourlyVotesClient().${action}(`),'Shared Hourly transport: '+action);
 const inputs=JSON.parse(await read('v2/build-inputs.json'));
-assert.equal(inputs.runtimeVersion,build.version);
 assert.equal(new Set(inputs.inputs.map(input=>input.path)).size,inputs.inputs.length,'Unique input inventory');
 for(const input of inputs.inputs){
   assert.equal(input.sha256,hash(await read(input.path)),`Stale V2 input: ${input.path}`);
@@ -37,7 +36,7 @@ for(const language of ['ru','en']){
   else assert.doesNotMatch(html,/data-v1-home/);
   assert.match(html,/v2-seo-intro-title/);
   assert.doesNotMatch(html,/<video\b|public-snapshot|preview-avatar/);
-  assert.equal((html.match(/src="\/legal.js[^\"]*"/g)||[]).length,1);
+  assert.equal((html.match(/src="\/static\/legal-[\w-]+\.js"/g)||[]).length,1);
 }
 assert.match(await read('v2/index.html'),/let language='ru'/);
 assert.doesNotMatch(await read('v2/home.js'),/localStorage\.setItem\([^\n]*(?:vote|participation)/i);

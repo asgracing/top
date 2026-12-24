@@ -29,6 +29,6 @@ export function renderRaceNumberValidity(preferences, language = 'ru', now = Dat
 export function ensureRaceNumberValidityStyle(documentRef) {
   if (documentRef.querySelector('link[data-number-validity-style]')) return;
   const style = documentRef.createElement('link'); style.rel = 'stylesheet';
-  style.href = '/styles/components/race-number-validity.css?v=20261031profile1';
+  style.href = '/styles/components/race-number-validity.css';
   style.dataset.numberValidityStyle = 'true'; documentRef.head.append(style);
 }

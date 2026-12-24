@@ -1,5 +1,5 @@
-import {esc,OUTCOME,SANCTION,TWO_STRIKES,sanctionPair,reasonsOf,reasonChoice,bindReasons,readReasons,reasonFields,reasonText} from './model.js?v=20261117reports1';
-import {ACTION_LABELS as labels,REQUEST_PRESETS,profileId} from './ux.js?v=20261117reports1';
+import {esc,OUTCOME,SANCTION,TWO_STRIKES,sanctionPair,reasonsOf,reasonChoice,bindReasons,readReasons,reasonFields,reasonText} from './model.js';
+import {ACTION_LABELS as labels,REQUEST_PRESETS,profileId} from './ux.js';
 // Что у пилота уже есть. Без свежих данных Main форма честно говорит, что не знает.
 function currentSanctions(c,id,tx){const now=c.current_sanctions?.[id];if(!now)return tx('Текущие санкции сейчас недоступны','Current sanctions are unavailable right now');return tx('Сейчас у пилота','Driver now has')+': '+tx('страйков','strikes')+' '+now.active_strikes+'/3 · '+(now.global_banned?tx('бан действует','banned'):tx('бана нет','no ban'));}
 const count=f=>f?.sanction==='strike'?f.strikes||1:0;

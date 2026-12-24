@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs/promises";
 import { createDriverAffiliationsLoader as createSnapshotLoader } from "../../src/pages/clubs-teams/affiliation-index-cache.js";
-import * as legacyFacade from "../../src/pages/clubs-teams/affiliation-index.js";
-import * as frozenLegacy from "../../v2/boot/chunks/affiliation-index-ARRNG442.js";
 import { validateCurrentPointer } from "../../src/pages/clubs-teams/catalog-model.js";
 import { validateEntityDetail } from "../../src/pages/clubs-teams/detail-model.js";
 
@@ -189,29 +187,11 @@ test("invalidation during an old load cannot populate or clear a newer snapshot 
   assert.equal(await loader(), current);
 });
 
-test("breaking helper interface uses a new query key and synchronized runtime versions", async () => {
-  assert.ok(appSource.includes("affiliation-index-cache.js?v=20261114affiliations2"));
-  const build = await fs.readFile(new URL("../../scripts/build-v2.mjs", import.meta.url), "utf8");
-  const home = await fs.readFile(new URL("../../v2/home.js", import.meta.url), "utf8");
-  const runtimeVersion = build.match(/const runtimeVersion = '([^']+)'/)?.[1];
-  assert.match(runtimeVersion, /^\d{8}\w+$/);
-  const bootVersion = build.match(/const bootVersion = '([^']+)'/)?.[1];
-  assert.equal(bootVersion, runtimeVersion);
-  for (const variant of ['hourly', 'archive', 'stats', 'raceModal']) {
-    assert.equal(build.match(new RegExp(`const ${variant}BootVersion = '([^']+)'`))?.[1], bootVersion);
-  }
-  assert.ok(home.includes(`runtime/home.js?v=${runtimeVersion}`));
-});
-test("old cached helper and late old-URL facade preserve the published requestJson/base API", async () => {
-  assert.equal(legacyFacade.createDriverAffiliationsLoader, frozenLegacy.createDriverAffiliationsLoader);
-  assert.equal(legacyFacade.buildDriverAffiliationIndex, frozenLegacy.buildDriverAffiliationIndex);
-  for (const factory of [frozenLegacy.createDriverAffiliationsLoader, legacyFacade.createDriverAffiliationsLoader]) {
-    const state = source();
-    const load = factory({ requestJson: state.requestJson, dataBaseUrl: "https://fixture.test" });
-    const result = await load();
-    assert.equal(result.entities.size, 2);assert.equal(state.calls.length, 4);
-    for (const detail of state.details) for (const member of detail.roster) {
-      assert.equal(result.affiliations.get(member.public_id)[detail.entity_type].slug, detail.slug);
-    }
+test("the site loads one copy of the affiliation helper", async () => {
+  assert.ok(appSource.includes("affiliation-index-cache.js"));
+  // Addresses with a version made the browser load the same module twice.
+  for (const file of ["app.js", "v2/home.js", "v2/bridge.js", "v2/presentation.js", "v2/pages/controller.js", "v2/pages/data.js"]) {
+    const code = await fs.readFile(new URL("../../" + file, import.meta.url), "utf8");
+    assert.doesNotMatch(code, /\.(?:js|css)\?v=/, file);
   }
 });

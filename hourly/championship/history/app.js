@@ -1,5 +1,5 @@
-import { initializeLocalizedPage, resolvePageLocale, setPageLocale } from "../../../src/shared/localized-page.js?v=20261007root1";
-import { championshipStatusTone, normalizeChampionshipStatus } from "../../../src/pages/hourly/championship-status.js?v=20261002status1";
+import { initializeLocalizedPage, resolvePageLocale, setPageLocale } from "../../../src/shared/localized-page.js";
+import { championshipStatusTone, normalizeChampionshipStatus } from "../../../src/pages/hourly/championship-status.js";
 
 initializeLocalizedPage();
 

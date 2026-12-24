@@ -12,7 +12,7 @@ if(host){
     const button=host.querySelector('[data-rules-open]');
     if(button)button.disabled=true;
     try{
-      ({mountRules}=await import('./rules-view.js?v=20261210strikedecay'));
+      ({mountRules}=await import('./rules-view.js'));
       if(!dialog){
         dialog=document.createElement('dialog');dialog.className='asg-rules-legacy-dialog';
         dialog.setAttribute('aria-label',language()==='ru'?'Правила ASG Racing':'ASG Racing rules');

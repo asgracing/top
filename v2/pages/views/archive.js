@@ -1,12 +1,12 @@
-import {copyRaceButton} from '/v2/reports/ux.js?v=20261117reports1';
-import {reportButton} from '/v2/reports/model.js?v=20261117reports1';
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {trimServerNameAffixes} from '/src/shared/server-display-name.js?v=20261111names1';
-import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {copyRaceButton} from '/v2/reports/ux.js';
+import {reportButton} from '/v2/reports/model.js';
+import {renderPagination} from '../pagination.js';
+import {trimServerNameAffixes} from '/src/shared/server-display-name.js';
+import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js';
 // Approved R20-R22 archive/results presentation with injected public data.
-import {archiveKind as kind} from '../data.js?v=20261011racelinks1';
-import {renderResultTabs,renderRaceConditions,installResultTabs} from '/src/shared/race-result-context.js?v=20261011racelinks1';
-import {renderTeamResults} from '/src/shared/team-racing-results-view.js?v=20261116teamsreports2';
+import {archiveKind as kind} from '../data.js';
+import {renderResultTabs,renderRaceConditions,installResultTabs} from '/src/shared/race-result-context.js';
+import {renderTeamResults} from '/src/shared/team-racing-results-view.js';
 export function createArchiveViews(api) {
   const {raw,state,tx,label,section,metric,num,delta,route,trackName,trackCode,safeTrack,pageDriver,raceRating,raceBestLapId,time,carMarkup,eloCategory,eloNumber,viewer}=api;
   const title=screen=>screen==='archive'?tx('Архив гонок','Race archive'):tx('Результаты гонки','Race results');

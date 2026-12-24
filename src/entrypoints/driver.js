@@ -1,8 +1,8 @@
-import { bootstrapLegacyPage } from "./legacy-bootstrap.js?v=20261023serverdetails1";
-import { applyRandomTrackBackground } from "../features/server-status/track-background.js?v=20260726staticfallback1";
-import { createDriverAchievementsController } from "../pages/driver/achievements-widget.js?v=20261011hourlyru1";
-import { normalizePublicDriverTitle } from "../pages/driver/achievements-model.js?v=20260826titles1";
-import { createCollapsibleWidget } from "../shared/collapsible-widget.js?v=20260820widgetcollapse1";
+import { bootstrapLegacyPage } from "./legacy-bootstrap.js";
+import { applyRandomTrackBackground } from "../features/server-status/track-background.js";
+import { createDriverAchievementsController } from "../pages/driver/achievements-widget.js";
+import { normalizePublicDriverTitle } from "../pages/driver/achievements-model.js";
+import { createCollapsibleWidget } from "../shared/collapsible-widget.js";
 
 applyRandomTrackBackground(document);
 

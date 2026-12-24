@@ -7,7 +7,7 @@ export function ensureProjectSupportStyle() {
   if (document.querySelector('[data-project-support-style]')) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = '/styles/components/project-support.css?v=20261122supportlaunch';
+  link.href = '/styles/components/project-support.css';
   link.dataset.projectSupportStyle = '';
   document.head.append(link);
 }

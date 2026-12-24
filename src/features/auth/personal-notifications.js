@@ -1,5 +1,5 @@
 import { createHttpClient } from "../../shared/http-client.js";
-import {install,reportId,reportLink,sanctionDetails,sanctionTerm,sanctionAppeal} from '../../../v2/reports/notification-copy.js?v=20261223term1';
+import {install,reportId,reportLink,sanctionDetails,sanctionTerm,sanctionAppeal} from '../../../v2/reports/notification-copy.js';
 
 const TYPES = new Set(["strike.issued", "strike.revoked", "ban.issued", "ban.revoked", "race_number.approved", "race_number.rejected", "race_number.expiring", "race_number.expired", "invitation.club", "invitation.team"]);
 const COPY = {
@@ -63,7 +63,7 @@ export function notificationTarget(item, driverId, lang = "ru") {
 export function createPersonalNotifications({ documentRef, windowRef, fetchImpl, authBaseUrl, buttonRef = null, newsProvider = null }) {
   if (!documentRef.querySelector("link[data-personal-notifications-style]")) {
     const style = documentRef.createElement("link"); style.rel = "stylesheet";
-    style.href = "/styles/components/personal-notifications.css?v=20261011notifications1";
+    style.href = "/styles/components/personal-notifications.css";
     style.dataset.personalNotificationsStyle = "true"; documentRef.head.append(style);
   }
   const client = createHttpClient({ fetchImpl, defaultTimeoutMs: 8000 });

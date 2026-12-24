@@ -6,7 +6,7 @@ import {redirects} from '../../scripts/root-redirects.mjs';
 test('nginx migration covers the current redirect registry and preserves independent origin TLS',()=>{
  const b=nginxBundle('site-redirects-20261008-r1');
  for(const r of redirects)assert.ok(b.maps.includes(` "${r.source}" "${r.target}";`));
- assert.equal(b.redirectCount,479);
+ assert.equal(b.redirectCount,485);
  assert.ok(b.maps.includes(' "/v2/ru/polls/" "/polls/";'));
  assert.ok(b.maps.includes(' "/v2/en/moderation/polls/" "/en/moderation/polls/";'));
  assert.ok(b.maps.includes(' "/v2/ru/support/" "/support/";'));

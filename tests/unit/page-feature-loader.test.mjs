@@ -1,32 +1,28 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { getPageFeaturePaths, loadPageFeatures } from "../../src/runtime/page-feature-loader.js";
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadPageFeatures} from '../../src/runtime/page-feature-loader.js';
 
-test("home loads only the shared Driver Preview feature set", async () => {
-  const calls = [];
-  const features = await loadPageFeatures("home", async path => { calls.push(path); return {}; });
-  assert.deepEqual(calls, getPageFeaturePaths("home"));
-  assert.ok(calls.includes("../pages/driver/preview-view.js"));
-  assert.ok(!calls.some(path => /tables-|penalty-|\/index\.js$/.test(path)));
-  assert.deepEqual(features, {});
-});
-
-test("loads and merges only the selected page modules", async () => {
-  const paths = getPageFeaturePaths("driver");
-  const calls = [];
-  const features = await loadPageFeatures("driver", async path => { calls.push(path); return { [path]: true }; });
-  assert.deepEqual(calls, paths);
-  assert.equal(Object.keys(features).length, paths.length);
+test('a page loads only its own group', async () => {
+  const loaded = [];
+  const group = name => async () => { loaded.push(name); return {[name]: true}; };
+  const features = await loadPageFeatures('cars', {home: group('home'), cars: group('cars')});
+  assert.deepEqual(loaded, ['cars']);
+  assert.deepEqual(features, {cars: true});
   assert.ok(Object.isFrozen(features));
 });
 
-test("cache-busts the races table view without changing the route manifest", async () => {
-  const calls = [];
-  await loadPageFeatures("races", async path => { calls.push(path); return {}; });
-  assert.ok(getPageFeaturePaths("races").includes("../pages/races/table-view.js"));
-  assert.ok(calls.includes("../pages/races/table-view.js?v=20260827racesserversearch1"));
+test('pages without a group get nothing', async () => {
+  for (const page of ['documents', 'constructor', undefined]) assert.deepEqual(await loadPageFeatures(page), {});
 });
 
-test("rejects an invalid importer", async () => {
-  await assert.rejects(loadPageFeatures("cars", null), /requires an importer/);
+// "export *" silently drops a name that two modules export, so the real groups are checked against the modules.
+test('every group keeps all names of its modules', async () => {
+  const {readFile} = await import('node:fs/promises');
+  for (const page of ['home', 'driver', 'bans', 'cars', 'community', 'fun-stats', 'news', 'races']) {
+    const url = new URL(`../../src/runtime/page-features/${page}.js`, import.meta.url);
+    const names = [];
+    for (const [, path] of (await readFile(url, 'utf8')).matchAll(/from '([^']+)'/g)) names.push(...Object.keys(await import(new URL(path, url))));
+    assert.equal(new Set(names).size, names.length, page);
+    assert.deepEqual(Object.keys(await loadPageFeatures(page)).sort(), names.sort(), page);
+  }
 });

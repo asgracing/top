@@ -36,7 +36,7 @@ async function webPilot(id){
 async function webSort(rows,key,direction){
   let value=row=>row[key];
   if(key==="club"||key==="team"){
-    const bridge=await import("/v2/bridge.js?v=20261006v2k");
+    const bridge=await import("/v2/bridge.js");
     const runtime=bridge.getRuntime();
     await runtime.prepareAffiliations();
     const names=new Map();

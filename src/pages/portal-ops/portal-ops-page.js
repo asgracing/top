@@ -1,9 +1,9 @@
-import {mountSupportBudget} from "./support-budget.js?v=20261123supportrefresh";
-import {canManageSupportGrants} from "./support-grants.js?v=20261120grantpermission1";
-import { mountClubsManagement } from './portal-clubs-workspace.js?v=20261111readers1';
-import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js?v=20261120grantpermission1";
-import { createIdempotencyKey, hourlyDraftEquals, normalizeHourlyState, snapshotHourlyDraft, validateHourlyDraft } from "./portal-ops-model.js?v=20261004teams1";
-import { applyLocalizedNavigation, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
+import {mountSupportBudget} from "./support-budget.js";
+import {canManageSupportGrants} from "./support-grants.js";
+import { mountClubsManagement } from './portal-clubs-workspace.js';
+import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js";
+import { createIdempotencyKey, hourlyDraftEquals, normalizeHourlyState, snapshotHourlyDraft, validateHourlyDraft } from "./portal-ops-model.js";
+import { applyLocalizedNavigation, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 
 const AUTH = "https://auth.asgracing.ru";
 let confirmPortalAction = message => globalThis.confirm(message);

@@ -46,7 +46,8 @@ await mkdir(dist, { recursive: true });
 let runtimeFiles = [...allowedRootFiles];
 if(process.env.ASG_ROOT_RELEASE==='1'&&process.env.ASG_SITE_LAYOUT!=='root')throw Error('Root release requires the root layout');
 for (const directory of allowedDirectories.filter(path=>process.env.ASG_ROOT_RELEASE!=='1'||path!=='preview')) runtimeFiles.push(...await collectRuntimeFiles(resolve(root, directory), directory));
-runtimeFiles.sort();
+// Bundles committed before /static/ existed are not part of a new build.
+runtimeFiles = runtimeFiles.filter(path => !path.startsWith('v2/boot/') && !path.startsWith('v2/runtime/')).sort();
 
 for (const path of runtimeFiles) {
   const target = resolve(dist, path);
@@ -57,6 +58,7 @@ if(process.env.ASG_V2_OUTPUT_DIR){
  const compilation=resolve(process.env.ASG_V2_OUTPUT_DIR);
  if(compilation===root)throw Error('Isolated V2 compilation cannot be the public root');
  await cp(resolve(compilation,'v2'),resolve(dist,'v2'),{recursive:true});
+ await cp(resolve(compilation,'static'),resolve(dist,'static'),{recursive:true});
 }
 
 if(process.env.ASG_SITE_LAYOUT==='root'){

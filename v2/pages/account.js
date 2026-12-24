@@ -1,8 +1,8 @@
-import {mountAccountWorkspace,loadApprovedEntityProfile} from '/src/pages/account/account.js?v=20261120supportnumber1';
-import {normalizeAuthPayload} from '/src/features/auth/header-auth.js?v=20261120supportnumber1';
+import {mountAccountWorkspace,loadApprovedEntityProfile} from '/src/pages/account/account.js';
+import {normalizeAuthPayload} from '/src/features/auth/header-auth.js';
 import {createHttpClient} from '/src/shared/http-client.js';
-import {v2Route} from '../routes.js?v=20261007v2pages14';
-import {mountAccountSupport} from './account-support.js?v=20261121support1';
+import {v2Route} from '../routes.js';
+import {mountAccountSupport} from './account-support.js';
 
 // Presentation only: normalized Steam identity and the existing account commands.
 export function startAccountPage({view,text,esc,rating,language,subscribe,showDialog}) {
@@ -209,4 +209,4 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
   // Native async workspaces produce their own links without rebuilding the page.
   new MutationObserver(wireLinks).observe(root,{childList:true,subtree:true});
 }
-import {scopeSiteHref,siteContext} from '../site-routing.js?v=20261007root1';
+import {scopeSiteHref,siteContext} from '../site-routing.js';

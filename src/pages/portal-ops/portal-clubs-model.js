@@ -1,5 +1,5 @@
-import { normalizeRevisionFields } from '../account/clubs-teams-command-model.js?v=20260910msk1';
-import { validateClubsCommand } from './portal-ops-model.js?v=20261004teams1';
+import { normalizeRevisionFields } from '../account/clubs-teams-command-model.js';
+import { validateClubsCommand } from './portal-ops-model.js';
 
 export function managementCommand({ entity, action, entityType, fields, leaderId, clubId, memberId, reason }) {
   const why = String(reason || '').trim();

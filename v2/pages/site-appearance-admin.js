@@ -1,4 +1,4 @@
-import {routeHref} from '../site-routing.js?v=20261007root1';
+import {routeHref} from '../site-routing.js';
 const origin='https://auth.asgracing.ru',endpoint=origin+'/v1/site-admin/appearance',versions=['current','membership'];
 async function request(options={}){
   const response=await fetch(endpoint,{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(8000),...options});

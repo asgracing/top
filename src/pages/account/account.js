@@ -1,8 +1,8 @@
-import { createAuthHeaderController } from "../../features/auth/header-auth.js?v=20261120supportnumber1";
+import { createAuthHeaderController } from "../../features/auth/header-auth.js";
 import { createHttpClient } from "../../shared/http-client.js";
-import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
+import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";
-import { formatMoscowDateTime } from "../../shared/time.js?v=20260910msk1";
+import { formatMoscowDateTime } from "../../shared/time.js";
 import { loadEntityDetail } from "../clubs-teams/detail-model.js";
 import {
   ClubsTeamsCommandError,
@@ -16,14 +16,14 @@ import {
   buildTeamClubResolveCommand,
   buildReviseEntityCommand,
   normalizeCommandResponse
-} from "./clubs-teams-command-model.js?v=20261116paragraphs1";
-import { createDeliveryStatus, followCommand } from "./clubs-teams-delivery.js?v=20261222clubs1";
-import { MANAGE_COPY, mountManageTab, renderManagePanel } from "./clubs-teams-manage.js?v=20261222clubs1";
-import { membershipActionId } from "../../features/auth/clubs-teams-auth-model.js?v=20261103clubs1";
-import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js?v=20261222logo3";
-import { mountDriverOverlayManager } from "../../../account/driver-overlay.js?v=20260927overlay1";
-import { mountRaceNumberPicker } from "./race-number-picker.js?v=20261031retention1";
-import { renderRaceNumberValidity, ensureRaceNumberValidityStyle } from "../../shared/race-number-validity.js?v=20261120supportnumber1";
+} from "./clubs-teams-command-model.js";
+import { createDeliveryStatus, followCommand } from "./clubs-teams-delivery.js";
+import { MANAGE_COPY, mountManageTab, renderManagePanel } from "./clubs-teams-manage.js";
+import { membershipActionId } from "../../features/auth/clubs-teams-auth-model.js";
+import { canUploadEntityLogo, inspectLogoFile, LogoUploadError, normalizeAssetResponse } from "./logo-upload-model.js";
+import { mountDriverOverlayManager } from "../../../account/driver-overlay.js";
+import { mountRaceNumberPicker } from "./race-number-picker.js";
+import { renderRaceNumberValidity, ensureRaceNumberValidityStyle } from "../../shared/race-number-validity.js";
 
 const AUTH_BASE_URL = "https://auth.asgracing.ru";
 const COPY = {

@@ -52,7 +52,7 @@ try {
     await row.locator('.moderation-number-actions > button').first().click();
     // A session refresh while the dialog is open replaces the object, not the session.
     await page.evaluate(async () => {
-      const bridge = await import('/v2/bridge.js?v=20261006v2k');
+      const bridge = await import('/v2/bridge.js');
       let model;
       bridge.subscribe(value => { model = value; })();
       bridge.publish({...model,auth:{...model.auth}});

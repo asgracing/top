@@ -1,4 +1,4 @@
-import {isTeamRace, teamRaceUrl, teamRegistrationOpen} from './team-racing-client.js?v=20261009teams2';
+import {isTeamRace, teamRaceUrl, teamRegistrationOpen} from './team-racing-client.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const raceStart = event => {

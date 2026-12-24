@@ -1,4 +1,4 @@
-import {liveDriverProfile} from '../../v2/live-stats.js?v=20261111rank1';
+import {liveDriverProfile} from '../../v2/live-stats.js';
 
 export async function loadLeaderboardRank(publicId, {fetchImpl=globalThis.fetch,base='https://data.asgracing.ru/top-data/v2/',legacyOnly=false}={}) {
   if(!/^drv_[0-9a-f]{2,64}$/.test(publicId || ''))return {status:'legacy'};

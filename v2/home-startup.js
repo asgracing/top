@@ -8,11 +8,11 @@
     settled = true;
     clearTimeout(requestTimer);
     if (value?.home_version === 'membership') {
-      for (const name of ['home.css','native-pass.css','badges.css']) {
+      for (const address of ['/v2/membership/home.css','/v2/membership/native-pass.css','/v2/membership/badges.css']) {
         const preload = document.createElement('link');
         preload.rel = 'preload';
         preload.as = 'style';
-        preload.href = '/v2/membership/' + name + '?v=20261127palette';
+        preload.href = address;
         document.head.append(preload);
       }
     }

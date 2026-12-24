@@ -3,19 +3,19 @@ import {
   eloCategoryId,
   safeAvatarUrl,
   srCategory
-} from "../../features/auth/header-auth.js?v=20261011notifications1";
+} from "../../features/auth/header-auth.js";
 import { createHttpClient } from "../../shared/http-client.js";
 import { element } from "../../shared/safe-dom.js";
-import { applyLocalizedNavigation, currentPageLanguageHref, localizedPageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js?v=20261007root1";
+import { applyLocalizedNavigation, currentPageLanguageHref, localizedPageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";
-import { formatRatingMetric } from "../../shared/rating-format.js?v=20260820ratingsdot1";
-import { formatMoscowDateTime } from "../../shared/time.js?v=20260910msk1";
-import {renderRaceCopyButton, installResultTabs} from '../../shared/race-result-context.js?v=20261011racelinks1';
+import { formatRatingMetric } from "../../shared/rating-format.js";
+import { formatMoscowDateTime } from "../../shared/time.js";
+import {renderRaceCopyButton, installResultTabs} from '../../shared/race-result-context.js';
 import {
   entityDetailHref,
   entitySlugFromLocation,
   loadEntityDetail
-} from "./detail-model.js?v=20260921links1";
+} from "./detail-model.js";
 
 const AUTH_BASE_URL = "https://auth.asgracing.ru";
 const RACE_DETAILS_BASE_URL = "https://data.asgracing.ru/top-data/v2/races/details";

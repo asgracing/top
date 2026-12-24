@@ -1,5 +1,5 @@
 import {subscriptionBadge} from './badges.js';
-import {wireSupportTrials} from '../support-trial.js?v=20261126trial1';
+import {wireSupportTrials} from '../support-trial.js';
 import {v2Route} from '../routes.js';
 import {localizeTree,tr} from './locale.js';
 export function mountOffer(stats, card, {language="ru"}={}) {

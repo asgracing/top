@@ -55,7 +55,7 @@ async function checkServerSrAccess(page,options){
     await page.locator('#v2-site-shell [data-modal="servers"]').click();assert.equal(await page.locator('.server-summary-item.is-sr-blocked').count(),blocked.length);await page.locator('#v2-modal .modal-close').click();
   }
   // SR changes and logout must refresh admission without a server-status update.
-  await page.evaluate(async()=>{const {subscribe,publish}=await import('/v2/bridge.js?v=20261006v2k');let state;subscribe(s=>state=s)();window.__srAccessState=state;window.__srAccessPublish=publish;publish({...state,auth:{...state.auth,driver:{...state.auth.driver,sr:5}}})});
+  await page.evaluate(async()=>{const {subscribe,publish}=await import('/v2/bridge.js');let state;subscribe(s=>state=s)();window.__srAccessState=state;window.__srAccessPublish=publish;publish({...state,auth:{...state.auth,driver:{...state.auth.driver,sr:5}}})});
   assert.equal(await page.locator('#v2-servers .is-sr-blocked').count(),0);
   await page.evaluate(()=>window.__srAccessPublish({...window.__srAccessState,auth:{authenticated:false}}));
   assert.equal(await page.locator('#v2-servers .is-sr-blocked').count(),0);
@@ -235,7 +235,7 @@ try{
     else if(options.motion){
       await page.locator('.asg-legal-banner-btn-secondary').click();await page.waitForTimeout(4100);
       assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0,'Idle homepage has no decorative frame loop');
-      await page.evaluate(async()=>{const {subscribe,publish}=await import('/v2/bridge.js?v=20261006v2k');let model;subscribe(m=>model=m)();window.__motionModel=structuredClone(model);window.__motionModel.announcement.event_id+=':motion-test';window.__motionModel.donations.goal.raised_amount+=1;window.__motionPublish=publish;publish(window.__motionModel)});
+      await page.evaluate(async()=>{const {subscribe,publish}=await import('/v2/bridge.js');let model;subscribe(m=>model=m)();window.__motionModel=structuredClone(model);window.__motionModel.announcement.event_id+=':motion-test';window.__motionModel.donations.goal.raised_amount+=1;window.__motionPublish=publish;publish(window.__motionModel)});
       await page.waitForTimeout(120);
       assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running'&&['v2-multiplier','v2-fund-progress'].includes(a.effect.target.id||a.effect.target.parentElement?.id)).length),2);
       assert.ok(await page.evaluate(()=>document.getAnimations().filter(a=>a.effect.target.id==='v2-multiplier').every(a=>a.effect.getTiming().iterations===2&&a.effect.getKeyframes().every(k=>!('color' in k)&&!('textShadow' in k)))));

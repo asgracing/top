@@ -1,5 +1,5 @@
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {renderPagination} from '../pagination.js';
+import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js';
 // Approved R24 car presentation. Published data and actions are injected.
 import {processCars, CARS_COLUMNS} from '/src/pages/cars/model.js';
 import {sortTableRows} from '/src/shared/table-model.js';

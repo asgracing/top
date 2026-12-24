@@ -1,5 +1,5 @@
 // Preserve the current entity when switching between the release interfaces.
-import {versionHref} from '../../v2/site-routing.js?v=20261007root1';
+import {versionHref} from '../../v2/site-routing.js';
 export function ensureHomeVersionSwitch(){
 const nav=document.querySelector('.top-nav-menu')||document.querySelector('.top-nav-center');
 if(nav&&!nav.querySelector('[data-v2-home]')){

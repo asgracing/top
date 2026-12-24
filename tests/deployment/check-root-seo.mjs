@@ -23,7 +23,7 @@ for(const p of pageRegistry)for(const lang of ['ru','en']){
  assert.deepEqual(parsed.filter(n=>n.attrs.name==='yandex-verification').map(n=>n.attrs.content),yandex);
  assert.ok(google,'Search Console verification must exist');
  assert.equal(sitemap.includes(`<loc>${origin+p.target[lang]}</loc>`),p.indexable&&p.sitemap!==false);
- assert.ok(parsed.some(n=>n.name==='script'&&n.attrs.src?.startsWith('/legal.js')),'existing consent/analytics runtime');
+ assert.ok(parsed.some(n=>n.name==='script'&&n.attrs.src?.startsWith('/static/legal-')),'existing consent/analytics runtime');
  assert.ok(!/\b(?:href|src)="\/preview\//.test(html));
 }
 assert.equal((sitemap.match(/<loc>/g)||[]).length,(pageRegistry.filter(p=>p.indexable&&p.sitemap!==false).length+externalPages.length)*2);

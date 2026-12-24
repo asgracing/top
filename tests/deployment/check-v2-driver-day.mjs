@@ -17,7 +17,7 @@ async function create(language='ru',width=1920){
 }
 async function publishDay(page,value){
  await page.evaluate(async day=>{
-  const bridge=await import('/v2/bridge.js?v=20261006v2k');let model;bridge.subscribe(m=>model=m)();
+  const bridge=await import('/v2/bridge.js');let model;bridge.subscribe(m=>model=m)();
   bridge.publish({...model,day,loading:{...model.loading,home:false}});
  },value);
 }

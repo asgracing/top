@@ -1,7 +1,7 @@
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
-import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js?v=20261013delivery1';
+import {renderPagination} from '../pagination.js';
+import {carThumbnailAttributes,trackThumbnailAttributes} from '/src/shared/image-thumbnails.js';
 // Approved R20 club/team layout with validated public snapshot data.
-import {nameInitials} from '../entity-thumbnails.js?v=20261008thumbs1';
+import {nameInitials} from '../entity-thumbnails.js';
 import {filterCatalogEntries} from '/src/pages/clubs-teams/catalog-model.js';
 export function createEntityViews(api) {
  const {raw,state,tx,label,section,metric,num,decimal,route,pageDriver,raceRating,trackName,safeTrack,time,eloCategory,eloNumber,viewer}=api;

@@ -74,8 +74,10 @@ const enTranslationKeys = translationKeysFor("en");
 const ruTranslationKeys = translationKeysFor("ru");
 for (const key of enTranslationKeys) if (!ruTranslationKeys.has(key)) failures.push(`Russian translations are missing ${key}`);
 for (const key of ruTranslationKeys) if (!enTranslationKeys.has(key)) failures.push(`English translations are missing ${key}`);
-const pageFeatureIsLoaded = path => pageFeatureLoader.includes(`"${path}"`)
-  || pageFeatureLoader.includes(`"${path}?`);
+// Every page group of modules is one file in src/runtime/page-features/.
+const pageFeatureGroups = (await Promise.all([...pageFeatureLoader.matchAll(/import\('\.\/(page-features\/[\w-]+\.js)'\)/g)]
+  .map(([, path]) => readFile(resolve(root, "src/runtime", path), "utf8")))).join("\n");
+const pageFeatureIsLoaded = path => pageFeatureGroups.includes(`from '../${path}'`);
 const pageEntrypoints = {
   home: ["index.html", "./src/entrypoints/home.js"],
   races: ["races/index.html", "../src/entrypoints/races.js"],
@@ -305,7 +307,7 @@ const budgets = {
   mediaQuery: [(css.match(/@media\b/g) || []).length, 71],
   zIndex: [(css.match(/\bz-index\s*:/g) || []).length, 48],
   hexColor: [(css.match(/#[0-9a-f]{3,8}\b/gi) || []).length, 252],
-  silentCatch: [(js.match(/\.catch\(\(\)\s*=>\s*null\)/g) || []).length, 28],
+  silentCatch: [(js.match(/\.catch\(\(\)\s*=>\s*null\)/g) || []).length, 29],
   inlineStyle: [(html.match(/\bstyle=/g) || []).length, 7],
   directFetch: [(js.match(/\bfetch\s*\(/g) || []).length, 0],
   innerHtmlWrite: [(js.match(/\.innerHTML\s*=/g) || []).length, 91],

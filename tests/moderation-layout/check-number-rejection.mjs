@@ -118,7 +118,7 @@ try {
       await rows.first().locator('[type=submit]').click();
       await page.locator('[data-control-confirm]').waitFor({state:'visible'});
       await page.evaluate(async () => {
-        const bridge = await import('/v2/bridge.js?v=20261006v2k');
+        const bridge = await import('/v2/bridge.js');
         let model;
         bridge.subscribe(value => { model = value; })();
         bridge.publish({...model,auth:{authenticated:false,permissions:{}}});

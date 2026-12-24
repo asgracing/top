@@ -1,4 +1,4 @@
-import { getRaceServerName, splitRaceServerLabel } from "./model.js?v=20260827racesserversearch1";
+import { getRaceServerName, splitRaceServerLabel } from "./model.js";
 
 export function getRaceTypeCode(race) {
   const competitionMode = String(race?.competition_mode || "").trim().toLowerCase();

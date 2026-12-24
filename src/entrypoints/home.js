@@ -1,4 +1,4 @@
-import{bootstrapLegacyPage}from"./legacy-bootstrap.js?v=20261024monza1";
-import "../features/home-version-switch.js?v=20261006v2nav1";
+import{bootstrapLegacyPage}from"./legacy-bootstrap.js";
+import "../features/home-version-switch.js";
 
 await bootstrapLegacyPage("home");

@@ -1,7 +1,7 @@
-import {driverSafetyRaces,safetyPeriodRaces,safetyListRaces,driverSafetyBreakdown,srNumber} from '../driver-safety-model.js?v=20261120srv4cent';
-import {renderPagination} from './pagination.js?v=20261015pagination1';
-import copy from '../copy.js?v=20261119srvepisodes';
-import {renderProfileSafetyGuide} from '../safety-guide.js?v=20261119srv4';
+import {driverSafetyRaces,safetyPeriodRaces,safetyListRaces,driverSafetyBreakdown,srNumber} from '../driver-safety-model.js';
+import {renderPagination} from './pagination.js';
+import copy from '../copy.js';
+import {renderProfileSafetyGuide} from '../safety-guide.js';
 
 export function mountDriverSafety({root,profile,state,native,esc,text,date,trackName,cache=new Map(),onTabChange=()=>{},referenceTime,getChartRange,onRender}) {
   const records=driverSafetyRaces(profile),content=root.querySelector('#profile-sr-content');

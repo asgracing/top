@@ -48,7 +48,7 @@ for (const owner of files) {
   } else if (extension === ".css") {
     for (const match of source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) check(owner, match[1]);
   } else {
-    for (const match of source.matchAll(/(?:from\s+|import\s*\()\s*["']([^"']+)["']/g)) check(owner, match[1]);
+    for (const match of source.matchAll(/(?:\bfrom\s+|\bimport\s*\()\s*["']([\w./@-]+(?:\?[^"']*)?)["']/g)) check(owner, match[1]);
   }
 }
 

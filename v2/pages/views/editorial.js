@@ -1,6 +1,6 @@
-import {renderPagination} from '../pagination.js?v=20261015pagination1';
+import {renderPagination} from '../pagination.js';
 // Approved R20 news/article/community layout with existing public data/actions.
-import {prepareNews,localizedEditorial,editorialImage,editorialHref} from '../editorial-model.js?v=20261007v2pages10';
+import {prepareNews,localizedEditorial,editorialImage,editorialHref} from '../editorial-model.js';
 import {sortCommunityPosts} from '/src/pages/community/feed-model.js';
 import {renderCommunityTextBlocks} from '/src/pages/community/post-view.js';
 import {getCommunityPostKey} from '/src/pages/community/feed-model.js';

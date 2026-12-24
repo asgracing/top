@@ -1,7 +1,7 @@
 import {taskScratchPath,assertArchiveScratchPath} from '../../scripts/workspace-scratch.mjs';
 // Prove a source-only build works even when the public HTML is absent/overwritten.
 import assert from 'node:assert/strict';
-import {cp,mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,readdir,realpath,rm,symlink,writeFile} from 'node:fs/promises';
 import {resolve,dirname,join,sep} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -35,9 +35,11 @@ try{
   const workspace=join(work,'source'),first=join(work,'first'),second=join(work,'second');
   await mkdir(workspace,{recursive:true});
   // Copy maintained inputs only. No public index/ru/legal/controller HTML.
-  for(const path of ['package.json','package-lock.json','node_modules','scripts','v1-source','v2-source','styles','styles.css','legal.css','app.js','news-read-state.js','community/posts.js','account/driver-overlay.js','overlay/driver','hourly/app.js','hourly/championship/app.js','hourly/championship/history/app.js','src','assets/track-maps','assets/content/safety-rating-v3.json','v2']){
+  for(const path of ['package.json','package-lock.json','scripts','v1-source','v2-source','styles','styles.css','legal.css','app.js','news-read-state.js','legal.js','community/posts.js','account/driver-overlay.js','overlay/driver','hourly/app.js','hourly/championship/app.js','hourly/championship/history/app.js','src','assets/track-maps','assets/content/safety-rating-v3.json','v2']){
     const destination=join(workspace,path);await mkdir(dirname(destination),{recursive:true});await cp(join(root,path),destination,{recursive:true,filter:source=>path!=='v2'||!/[\\/]v2[\\/](?:ru|en|runtime|boot|assets|styles|pages[\\/]views)(?:[\\/]|$)/.test(source)});
   }
+  // A junction needs no administrator rights on Windows; elsewhere it is an ordinary link.
+  await symlink(await realpath(join(root,'node_modules')),join(workspace,'node_modules'),'junction');
   const run=out=>exec(process.execPath,['scripts/build-v2.mjs'],{cwd:workspace,env:{...process.env,ASG_V2_OUTPUT_DIR:out,ASG_V2_PRESENTATION_ONLY:'0'},maxBuffer:1024*1024});
   await run(first);
   const manifest=JSON.parse(await readFile(join(workspace,'v1-source/manifest.json'),'utf8'));
@@ -48,7 +50,7 @@ try{
     const html=await readFile(join(second,`v2/${language}/${page.route}index.html`),'utf8');
     assert.ok(html.includes(`lang="${language}"`));assert.ok(!html.includes('POISONED_PUBLIC_OUTPUT'));
     const elements=nodes(html),hasClass=(node,name)=>(node.attrs.class||'').split(/\s+/).includes(name);
-    assert.equal(elements.filter(node=>node.name==='script'&&node.attrs.src?.startsWith('/src/features/site-appearance/site-appearance.js?')).length,1,'Shared seasonal loader for '+page.route);
+    assert.equal(elements.filter(node=>node.name==='script'&&node.attrs.src?.startsWith('/static/site-appearance-')).length,1,'Shared seasonal loader for '+page.route);
     const dashboard=elements.find(node=>hasClass(node,'dashboard'));
     const sidebars=elements.filter(node=>node.name==='aside'&&(hasClass(node,'left-column')||hasClass(node,'right-column')));
     assert.equal(sidebars.length,2,'Keep controller nodes for '+page.route);
