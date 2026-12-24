@@ -1,0 +1,186 @@
+// The main actions of a guest and of a signed-in administrator on a built release.
+// All data is recorded or invented; whatever would change something is only counted.
+// Usage: node tests/live/actions.mjs <release folder> [part of a name]
+import assert from 'node:assert/strict';
+import {launch, openPage, settle} from './site-browser.mjs';
+import {loadRecording, visitor, signedIn, cases} from './answers.mjs';
+import {inParallel} from './pages.mjs';
+
+const [release = 'dist', only = ''] = process.argv.slice(2);
+const {time, recording} = loadRecording();
+const race = '/race/?id=hist_24075d19d30b060d6ecb6a5e46e572226a0f649099b3eae00f6c6cd8e647e7e6';
+const driver = '/driver/?id=drv_f46727fa9e5b';
+const text = locator => locator.evaluate(node => node.innerText);
+
+const confirm = page => page.locator('dialog[open] button, [role=dialog] button').filter({visible: true, hasText: /^Подтвердить/}).first().click();
+
+const actions = {
+  async 'guest: rating, search and next page'({open}) {
+    const {page} = await open('/');
+    await page.locator('[data-ranking-nav=leaderboard]').first().evaluate(node => node.click());
+    const names = () => page.locator('#v2-rating-table tbody tr').evaluateAll(rows => rows.map(row => row.innerText));
+    const first = (await names())[0];
+    await page.locator('button[data-page="2"]').filter({visible: true}).first().click();
+    await page.waitForFunction(old => { const row = document.querySelector('#v2-rating-table tbody tr'); return row && row.innerText !== old; }, first);
+    const pilot = (await names()).join().match(/Pilot \d{4}/)[0];
+    await page.locator('#v2-search').fill(pilot);
+    await page.waitForFunction(name => { const rows = [...document.querySelectorAll('#v2-rating-table tbody tr')]; return rows.length > 0 && rows.every(row => row.innerText.includes(name)); }, pilot);
+  },
+  async 'guest: race archive search'({open}) {
+    const {page} = await open('/races/');
+    await page.locator('#site-archive-track').selectOption('monza');
+    await page.waitForFunction(() => { const rows = [...document.querySelectorAll('tr[data-page-race]')]; return rows.length > 3 && rows.every(row => /Monza/.test(row.innerText)); });
+  },
+  async 'guest: race result, tabs'({open}) {
+    const {page} = await open(race);
+    assert.ok(await page.locator('table tbody tr').filter({visible: true}).count() > 3, 'the protocol has rows');
+    const tabs = page.locator('main [role=tab]').filter({visible: true});
+    for (let i = 0; i < await tabs.count(); i++) await tabs.nth(i).click();
+  },
+  async 'guest: driver profile, tabs and track'({open}) {
+    const {page} = await open(driver);
+    await page.locator('#profile-tab-sr').click();
+    assert.equal(await page.locator('#profile-tab-sr').getAttribute('aria-selected'), 'true');
+    await page.locator('#profile-tab-races').click();
+    await page.locator('select[data-profile-track]').first().selectOption({index: 1});
+    assert.ok(await page.locator('svg').filter({visible: true}).count() > 0, 'the charts are drawn');
+  },
+  async 'guest: club roster search'({open}) {
+    const {page} = await open('/clubs/?slug=wall-enjoyers');
+    const rating = page.locator('main [data-rating-driver]').filter({visible: true}), before = await rating.count();
+    await page.locator('#site-roster-search').fill(' no such pilot ');
+    await page.waitForFunction(count => [...document.querySelectorAll('main [data-rating-driver]')].filter(node => node.getClientRects().length).length < count, before);
+  },
+  async 'guest: server window'({open}) {
+    const {page} = await open('/servers/');
+    await page.locator('.server-directory-card.is-online').first().click();
+    const dialog = page.locator('dialog[open], [role=dialog]').filter({visible: true}).first();
+    await dialog.waitFor();
+    assert.ok((await text(dialog)).length > 60, 'the window has text');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state: 'hidden'});
+  },
+  async 'guest: other language keeps the page'({open}) {
+    const {page} = await open('/servers/track-week/');
+    await page.locator('header a[data-language=en]').click();
+    await page.waitForURL('**/en/servers/track-week/');
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  },
+  async 'guest: phone menu'({open}) {
+    const {page} = await open('/', {mobile: true});
+    const button = page.locator('header button[aria-expanded]').filter({visible: true}).first();
+    await button.click();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.ok(await page.locator('header a, nav a').filter({visible: true}).count() > 5, 'the menu shows links');
+  },
+  async 'guest: outside links are not blocked'({open}) {
+    const {page} = await open('/clubs/?slug=wall-enjoyers');
+    const blocked = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')].filter(link => new URL(link.href).origin !== location.origin).filter(link => {
+      let stopped = false;
+      addEventListener('click', event => { stopped = event.defaultPrevented; event.preventDefault(); }, {once: true});
+      link.click();
+      return stopped;
+    }).map(link => link.href));
+    assert.deepEqual(blocked, []);
+  },
+  async 'guest: vote for the time of a race'({open}) {
+    const {page, writes} = await open('/hourly/');
+    await page.locator('[data-page-join]').filter({visible: true}).first().click();
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => /\/vote$/.test(write.path)), 'the vote is sent');
+  },
+  async 'guest: news and article'({open}) {
+    const {page} = await open('/news/');
+    await page.locator('#site-news-kind').selectOption({index: 1});
+    await page.locator('main a[href*="/news/article/"]').filter({visible: true}).first().click();
+    await page.waitForURL('**/news/article/**');
+  },
+  async 'account: number request'({open}) {
+    const {page, writes} = await open('/account/settings/', {admin: true});
+    await page.locator('#race-number-input').fill('432');
+    await page.locator('#race-number-submit').click();
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => write.path === '/v1/me/race-number' && /432/.test(write.body)), 'the request is sent');
+  },
+  async 'account: report form'({open}) {
+    const {page} = await open('/reports/', {admin: true});
+    await page.locator('[data-new-report]').first().click();
+    await page.locator('dialog[open], [role=dialog]').filter({visible: true}).first().waitFor();
+  },
+  async 'account: vote for a track'({open}) {
+    const {page, writes} = await open('/servers/track-week/', {admin: true});
+    await page.locator('.tw-go-vote').first().click();
+    await page.locator('main [aria-label*="голос" i], main button[class*=plus], main button[class*=add]').filter({visible: true}).first().click();
+    await page.locator('button.tw-vote-save').click();
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => write.path === '/v1/track-week/votes'), 'the vote is sent');
+  },
+  async 'account: notifications and sign out'({open}) {
+    const {page, writes} = await open('/', {admin: true});
+    await page.locator('#v2-notification-trigger').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#v2-profile-trigger').click();
+    await page.locator('button, a').filter({visible: true, hasText: /^Выйти/}).first().click();
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => write.path === '/v1/auth/logout'), 'the visitor is signed out');
+  },
+  async 'admin: strike'({open}) {
+    const {page, writes} = await open('/moderation/', {admin: true});
+    await page.locator('[data-action]').filter({visible: true, hasText: 'Страйки'}).click();
+    await page.locator('#moderation-search').fill('Pilot');
+    await page.locator('.moderation-result').first().click();
+    await page.locator('#moderation-reason').selectOption({index: 1});
+    await page.locator('#moderation-comment').fill('Проверка сборки сайта на подставных данных');
+    await page.locator('#moderation-submit').click();
+    await confirm(page);
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => write.path === '/v1/moderation/commands'), 'the decision is sent');
+  },
+  async 'admin: number request'({open}) {
+    const {page, writes} = await open('/moderation/', {admin: true});
+    await page.locator('[data-mod-view]').filter({hasText: 'номера'}).click();
+    await page.locator('.moderation-submit').filter({visible: true, hasText: 'Подтвердить'}).click();
+    await confirm(page);
+    await page.waitForTimeout(500);
+    assert.ok(writes.some(write => /race-number-requests\/.+\/approve/.test(write.path)), 'the approval is sent');
+  },
+  async 'admin: change of an hourly race'({open}) {
+    const {page, writes} = await open('/portal-ops/', {admin: true});
+    await page.locator('#hourly-points-multiplier').fill('10');
+    await page.locator('#portal-hourly-form button[type=submit]').filter({visible: true}).first().click();
+    await page.waitForTimeout(700);
+    assert.ok(writes.some(write => write.path === '/v1/portal-ops/hourly/commands' && /10/.test(write.body)), 'the change is sent');
+  },
+  async 'case: empty calendar'({open}) { await open('/hourly/', {data: 'emptyCalendar'}); await open('/', {data: 'emptyCalendar'}); },
+  async 'case: servers do not answer'({open}) {
+    const {page} = await open('/servers/', {data: 'serversOff'});
+    assert.ok((await text(page.locator('main'))).length > 100, 'the page is not empty');
+  },
+  async 'case: sport data does not answer'({open}) { for (const path of ['/', race, driver]) await open(path, {data: 'sportOff'}); },
+};
+
+const browser = await launch();
+let failed = 0;
+await inParallel(Object.entries(actions).filter(([name]) => name.includes(only)), 6, async ([name, action]) => {
+  const opened = [];
+  const open = async (path, {admin = false, mobile = false, data} = {}) => {
+    const writes = [];
+    const state = await openPage(browser, path, {release, time, mobile, recording: data ? cases[data](recording) : recording, fake: (admin ? signedIn : visitor)(time, writes, recording)});
+    state.page.setDefaultTimeout(6000);
+    opened.push(state);
+    return {page: state.page, writes, state, settle: () => settle(state)};
+  };
+  try {
+    await action({open});
+    const errors = opened.flatMap(state => state.errors.filter(error => !error.startsWith('console:')));
+    assert.deepEqual(errors, [], 'errors of scripts');
+    console.log('ok  ', name);
+  } catch (error) {
+    failed++;
+    console.log('FAIL', name, '—', error.message.replace(/\u001b\[\d+m/g, '').split('\n').slice(0, 5).join(' ').slice(0, 330));
+  }
+  await Promise.all(opened.map(state => state.context.close()));
+});
+await browser.close();
+console.log(`Actions ${Object.keys(actions).length}, failed ${failed}`);
+process.exitCode = failed ? 1 : 0;

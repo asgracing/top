@@ -3,7 +3,7 @@ name: Top quality and deployment artifact
 on:
   pull_request:
   push:
-    branches: [master, main]
+    branches: [master, main, 'refactor/**']
 
 permissions:
   contents: read
@@ -19,22 +19,12 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run ci
-      - name: Prepare root publication and URL-compatible fallback
-        if: hashFiles('site-release.json') != ''
-        run: |
-          if node --input-type=module -e "import fs from 'node:fs'; process.exit(JSON.parse(fs.readFileSync('site-release.json')).layout === 'parallel' ? 0 : 1)"; then
-            npm run prepare:site-release
-            cp -R ../tmp/site-releases release-preparation
-          fi
+      # Pages of the build in Chrome, on recorded data: main actions and proof that a broken build is noticed.
+      - run: npm run check:actions
+      - run: npm run check:detection
       - uses: actions/upload-artifact@v4
         with:
           name: top-dist-${{ github.sha }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: top-root-release-preparation-${{ github.sha }}
-          path: release-preparation/
-          if-no-files-found: ignore
-          retention-days: 30

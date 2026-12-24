@@ -20,18 +20,22 @@ export function releaseFile(folder, pathname) {
   return {body: readFileSync(file), contentType: mime[extname(file)] || 'application/octet-stream'};
 }
 
-// The time in "?t=" and similar parameters differs in every visit.
-export const requestKey = request => request.method() + ' ' + request.url().replace(/([?&](?:t|ts|_|cb)=)\d{10,}/g, '$1*');
+// The time in "?t=" and the number of a guest differ in every visit, the photo of a track is drawn by lot,
+// and the posts are asked for in the order in which they are seen.
+export const steadyAddress = address => address.replace(/([?&](?:t|ts|_|cb)=)\d{10,}/g, '$1*').replace(/([?&](?:post_ids|voter_id)=)[^&]*/g, '$1*')
+  .replace(/(\/assets\/track-scenes\/v1\/)\d+\/[\w-]+(\.\w+)/, '$1any$2');
+export const requestKey = request => request.method() + ' ' + steadyAddress(request.url());
 
 /**
  * release   folder of a built site; without it the files of the live site are used
- * recording Map of answers; new answers are added when "live" is true, otherwise a missing answer is an error of the test
+ * recording Map of answers; new answers are added when "live" is true, otherwise a missing answer is listed in "missing"
+ * fake      function (request) -> answer or null, asked before the recording
  */
-export async function openPage(browser, path, {release, recording = new Map(), live = false, mobile = false, time, storage, before} = {}) {
+export async function openPage(browser, path, {release, recording = new Map(), live = false, mobile = false, time, fake, before, scroll = true} = {}) {
   const context = await browser.newContext({
     viewport: mobile ? {width: 390, height: 844} : {width: 1400, height: 1000},
     isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'Europe/Moscow', reducedMotion: 'reduce',
-    serviceWorkers: 'block', ...(storage ? {storageState: storage} : {}),
+    serviceWorkers: 'block',
   });
   const page = await context.newPage();
   const state = {page, context, errors: [], missing: [], requests: [], pending: 0};
@@ -45,13 +49,15 @@ export async function openPage(browser, path, {release, recording = new Map(), l
     state.requests.push(requestKey(request));
     state.pending++;
     try {
+      const invented = fake?.(request);
+      if (invented) return await route.fulfill(invented);
       const local = release && url.origin === site && request.method() === 'GET' && releaseFile(release, url.pathname);
       if (local) return await route.fulfill(local);
       const key = requestKey(request), known = recording.get(key);
       if (known) return await route.fulfill(known);
       if (!live || !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
         state.missing.push(key);
-        return await route.fulfill({status: 404, contentType: 'application/json', body: '{}', headers: {'access-control-allow-origin': '*'}});
+        return await route.fulfill({status: 404, contentType: 'application/json', body: '{}', headers: {'access-control-allow-origin': site, 'access-control-allow-credentials': 'true'}});
       }
       const response = await route.fetch({timeout: 20000});
       const headers = {...response.headers()};
@@ -72,7 +78,32 @@ export async function openPage(browser, path, {release, recording = new Map(), l
   if (before) await before(page, context);
   await page.goto(site + path, {waitUntil: 'load', timeout: 40000});
   await settle(state);
+  // Some blocks are loaded only when they come near the screen.
+  if (scroll) {
+    await scrollThrough(page, mobile ? 700 : 600);
+    await settle(state);
+    await page.evaluate(() => window.__scrolled.forEach(area => area.scrollTo({top: 0, behavior: 'instant'})));
+  }
+  if (scroll) await settle(state);
   return state;
+}
+
+// On a computer the page scrolls inside its own area, on a phone the whole document does.
+async function scrollThrough(page, step) {
+  for (let count = 0, moved = true; count < 60 && moved; count++) {
+    // Blocks appear while scrolling, so the areas and their ends are looked for again at every step.
+    moved = await page.evaluate(by => {
+      const areas = [...document.querySelectorAll('body *')].filter(node => node.scrollHeight > node.clientHeight + 100 && node.clientHeight > innerHeight / 2 && /auto|scroll/.test(getComputedStyle(node).overflowY));
+      window.__scrolled = [document.scrollingElement, ...areas];
+      return window.__scrolled.map(area => {
+        const before = area.scrollTop;
+        area.scrollTo({top: before + by, behavior: 'instant'});
+        return area.scrollTop > before;
+      }).some(Boolean);
+    }, step);
+    // Long enough for a picture or a list that starts loading when it is seen.
+    await new Promise(done => setTimeout(done, 160));
+  }
 }
 
 // Ready: nothing is being loaded and the text has not changed for a second.
@@ -85,6 +116,12 @@ export async function settle(state, limit = 15000) {
     same = now === last && state.pending === 0 && !/Загрузка…|Loading…|Загружаем/.test(now) ? same + 1 : 0;
     last = now;
   }
+}
+
+// Stops the clock one minute after the recorded moment, so that countdowns show the same value in every visit.
+export async function freeze(state, time) {
+  await state.page.clock.pauseAt(new Date(time.getTime() + 60000)).catch(() => {});
+  await new Promise(done => setTimeout(done, 300));
 }
 
 // What a visitor sees: text, addresses of links, colours and places of every visible element.
