@@ -16,7 +16,7 @@ export function mountSupportMarketing(view,{language,text}) {
   const content=document.createElement('div');content.id='support-content';content.innerHTML=markup;localizeTree(content,language);
   const badges=document.createElement('aside');
   badges.className='hero-badges';
-  const badgeTitle=document.createElement('h3');
+  const badgeTitle=document.createElement('h2');
   badgeTitle.textContent=text('Твой знак на трассе','Your mark on the grid');
   badges.append(badgeTitle);
   for(const tier of ['supporter','vip','pro']){

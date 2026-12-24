@@ -1,4 +1,5 @@
 // The last race: its winner, car, points and ratings.
+import {notLoaded} from '../../src/shared/not-loaded.js';
 import {winnerProfile} from '../../src/data/sport/ratings.js';
 import {siteState, subscribe} from '../../src/data/site-state.js';
 import {trackName} from '../../src/ui/format.js';
@@ -42,7 +43,7 @@ function draw() {
       if (asked !== race.race_id) return;
       extra = answer;
       draw();
-    }).catch(() => {});
+    }).catch(notLoaded('profile of the winner'));
   }
 }
 

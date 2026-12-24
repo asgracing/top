@@ -1,4 +1,5 @@
 // Enhance the authenticated workspace without replacing its sanction or review handlers.
+import {notLoaded} from '../../../src/shared/not-loaded.js';
 const en = document.documentElement.lang === "en";
 const t = (ru, english) => (en ? english : ru);
 const base = en ? "/en" : "";
@@ -67,7 +68,7 @@ function start() {
         .then((me) => {
           if (me.permissions?.moderation_issue) compact(node);
         })
-        .catch(() => {});
+        .catch(notLoaded('rights of the judge'));
     } else compact(node);
   } else workspace(node);
 }

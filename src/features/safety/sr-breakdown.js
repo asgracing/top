@@ -1,4 +1,5 @@
 // How the SR of a pilot changed in one race: laps, distance, contacts, penalties, appeals.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {escapeHtml, hundredths, lapTime, tr} from '../../ui/format.js';
 import {pilotName} from '../../data/sport/state.js';
 import {isDriverId, isRaceId} from '../../data/sport/api.js';
@@ -110,9 +111,9 @@ export function srBreakdown({raceId, race, before = race.old_sr ?? race.safety_r
       const button = event.target.closest('[data-dispute]');
       if (button) openAppealForm(button, {race: sha, pilot, item: button.dataset.dispute, kind: button.dataset.kind});
     };
-    nameOthers(box, sha).catch(() => {});
+    nameOthers(box, sha).catch(notLoaded('names in the incidents'));
     addRecordings(box, sha, pilot, charges, answer.incidents);
-    showOutcomes(box, sha, pilot).catch(() => {});
+    showOutcomes(box, sha, pilot).catch(notLoaded('decisions of the judges'));
   }).catch(() => {
     const box = document.getElementById(id);
     if (box) box.textContent = tr('Подробности расчёта недоступны', 'Breakdown unavailable');

@@ -1,4 +1,5 @@
 // The profile of a pilot: the full page and the short card in a window.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {banStatus} from '../bans.js';
 import {loadMembers} from '../clubs.js';
 import {pilotTitle, steamAvatar} from '../drivers.js';
@@ -11,7 +12,7 @@ import {hiddenPilot} from './ratings.js';
 import {lapMs, lapNumber, lapValid, ratingRow, resultRow, trackRecords} from './rows.js';
 import {addStarts, everybodyIsRead, fromOneRevision, rememberPilot} from './state.js';
 
-const quiet = promise => Promise.resolve(promise).catch(() => null);
+const quiet = promise => Promise.resolve(promise).catch(notLoaded('a part of the profile'));
 const part = (id, name) => quiet(sportJson(`profile/${id}/${name}`));
 const access = async id => {
   const [ban, strikes] = await Promise.all([banStatus(id), strikeStatus(id)]);
@@ -90,7 +91,7 @@ export const driver = id => fromOneRevision(async revision => {
     (async () => await fresh?.history ?? sportJson('driver/' + id))(),
     readBrief(),
     (async () => await fresh?.awards ?? sportJson('career/' + id))(),
-    quiet(steamAvatar(id)), quiet(pilotTitle(id)), quiet(loadMembers()),
+    quiet(steamAvatar(id)), pilotTitle(id).catch(() => undefined), quiet(loadMembers()),
     everybodyIsRead(revision) ? null : (async () => await fresh?.experience ?? readStarts(id))(),
   ]);
   if (starts) addStarts(starts);

@@ -1,5 +1,6 @@
 // SR appeals: the cases of a pilot and the queue of a judge. Lives on the moderation page (?tab=sr);
 // on the account page it only adds the link to itself.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {isEnglish, tr} from '../../ui/format.js';
 import {addRecordingButton, secondsBefore} from '../race-tools/recordings.js';
 import {appealRequest, appealsPage, AUTH, readMe} from './appeal-api.js';
@@ -158,7 +159,7 @@ async function card(parent, c, now) {
   box.open = focus === c.ticket;
   const title = element(box, 'summary');
   const node = element(box, 'article');
-  const roster = await loadRace(c.race).catch(() => new Map());
+  const roster = await loadRace(c.race).catch(notLoaded('drivers of the race', new Map()));
   const show = id => roster.get(id) || id;
   element(title, 'b', '№' + c.ticket.slice(0, 8) + ' · ' + show(c.pilot));
   const group = box.dataset.kind;
@@ -746,7 +747,7 @@ async function start() {
       }
       return;
     }
-    alerts = (await post({ action: 'inbox' }).catch(() => ({ items: [] }))).items || [];
+    alerts = (await post({ action: 'inbox' }).catch(notLoaded('answers to appeals', { items: [] }))).items || [];
     dialog.textContent = tr('Загрузка…', 'Loading…');
     navigation();
     // The menu of this page is drawn again when a tab is changed.
@@ -767,7 +768,7 @@ async function start() {
       mode = judge && querySR.get('view') !== 'mine' ? 'list' : 'mine';
       await render();
       if (alerts.length && dialog.isConnected)
-        await post({ action: 'seen', through: alerts[0].id }).catch(() => {});
+        await post({ action: 'seen', through: alerts[0].id }).catch(notLoaded('mark of a read answer'));
     } catch (e) {
       dialog.textContent = e.message;
       button(dialog, tr('Повторить', 'Retry'), () => location.reload());
@@ -777,4 +778,4 @@ async function start() {
   }
 }
 
-export const startAppeals = () => start().catch(() => {});
+export const startAppeals = () => start().catch(notLoaded('appeals'));

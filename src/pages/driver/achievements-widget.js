@@ -135,10 +135,6 @@ function currentLanguage(documentRef, windowRef) {
   const htmlLanguage = String(documentRef.documentElement?.lang || "").toLowerCase();
   if (htmlLanguage.startsWith("ru")) return "ru";
   if (htmlLanguage.startsWith("en")) return "en";
-  try {
-    const stored = windowRef.localStorage?.getItem("asgLocale") || windowRef.localStorage?.getItem("asgLang");
-    if (stored === "ru" || stored === "en") return stored;
-  } catch {}
   return "en";
 }
 

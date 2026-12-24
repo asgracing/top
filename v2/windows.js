@@ -1,4 +1,5 @@
 // Windows of a pilot, a rating, a server and a race. Their code is large and comes when one of them is needed.
+import {notLoaded} from '../src/shared/not-loaded.js';
 import {siteState} from '../src/data/site-state.js';
 import {showDialog} from './dialog.js';
 import {$, car, date, driverHref, esc, label, number, pageHref, privacy, rating, text} from './page-tools.js';
@@ -38,6 +39,6 @@ const openers = '[data-server],[data-rating],[data-rating-kind],[data-modal=even
 function prepare(event) {
   if (!event.target.closest?.(openers)) return;
   for (const name of ['pointerover', 'focusin']) document.removeEventListener(name, prepare);
-  void load().catch(() => {});
+  void load().catch(notLoaded('windows'));
 }
 for (const name of ['pointerover', 'focusin']) document.addEventListener(name, prepare, {passive: true});

@@ -1,5 +1,6 @@
 // Every name the pilot raced under, as a list next to the name in the profile.
 // The list is a popover: the header of the profile clips its content for the effects, and only the top layer is free of that.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {escapeHtml, isEnglish, tr} from '../../ui/format.js';
 
 const date = day => day.split('-').reverse().join('.');
@@ -45,7 +46,7 @@ const reads = new Map();
 /** Called after every drawing of the profile; the names are read once. */
 export async function showPreviousNames(id) {
   if (!reads.has(id)) reads.set(id, fetch('/v3/api/names/' + id, {credentials: 'omit', signal: AbortSignal.timeout(5000)})
-    .then(response => response.ok ? response.json() : null).then(answer => answer?.names || []).catch(() => []));
+    .then(response => response.ok ? response.json() : null).then(answer => answer?.names || []).catch(notLoaded('previous names', [])));
   const names = await reads.get(id), heading = document.querySelector('.profile-heading h1');
   if (names.length > 1 && heading && !heading.querySelector('.asg-names')) addList(heading, names);
 }

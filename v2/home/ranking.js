@@ -1,4 +1,5 @@
 // Tables of the home page: rating of pilots, best laps, Safety Rating, clubs and teams.
+import {notLoaded} from '../../src/shared/not-loaded.js';
 import {clubRatings, loadMembers} from '../../src/data/clubs.js';
 import {siteState, subscribe} from '../../src/data/site-state.js';
 import {catalog} from '../../src/data/sport/entities.js';
@@ -159,7 +160,7 @@ async function load() {
       answer.total = result.total_items;
       chosen.page = result.page;
     }
-    if (chosen.table === 'leaderboard') void loadMembers().catch(() => {});
+    if (chosen.table === 'leaderboard') void loadMembers().catch(notLoaded('clubs'));
   } catch (error) {
     if (current !== request) return;
     Object.assign(answer, {rows: [], total: 0, error: error?.code === 'invalid_query' ? 'query' : true});

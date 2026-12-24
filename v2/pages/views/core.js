@@ -48,6 +48,7 @@ export function createPageViews(api) {
     const next=(raw.upcoming||raw.schedule.items).filter(item=>item.competition_mode==='championship'&&eventStart(item)>=eventStart(e)).sort((a,b)=>eventStart(a)-eventStart(b))[0];
     const championship=e.championship || (next?.championship_slug ? {slug:next.championship_slug,title:next.championship_title} : null);
     if(!championship)return '';
+    if(!next&&raw.scheduleUnavailable)return section(tx('Чемпионат','Championship'),`<p class="page-help">${tx('Расписание временно недоступно.','The schedule is temporarily unavailable.')}</p><button type="button" class="button" data-reload>${tx('Повторить','Retry')}</button>`,'','page-championship');
     if(!next)return section(tx('Чемпионат','Championship'),`<p class="page-help">${tx('Следующий этап ещё не опубликован.','The next round has not been published yet.')}</p>`,'','page-championship');
     return card(next,true,{championship});
   }
@@ -120,7 +121,8 @@ export function createPageViews(api) {
   }
   function hourlyClubRows() {
     const kind=state.clubType==='clubs'?'club':'team', rows=raw.club_rankings?.hourly?.[state.clubType] || [];
-    return rows.slice(0,5).map((c,i)=>`<div><b>${c.position ?? i+1}</b><a href="${route(kind==='club'?'club':'team',c.slug)}">${label(c.display_name)}</a><span>${num(c.total_points ?? c.points)} ${tx('очков','points')}</span></div>`).join('') || `<p class="page-help">${tx('Данные пока не опубликованы.','No published data yet.')}</p>`;
+    return rows.slice(0,5).map((c,i)=>`<div><b>${c.position ?? i+1}</b><a href="${route(kind==='club'?'club':'team',c.slug)}">${label(c.display_name)}</a><span>${num(c.total_points ?? c.points)} ${tx('очков','points')}</span></div>`).join('') || (raw.hourlyClubs==='failed'?`<p class="page-help">${tx('Рейтинг временно недоступен.','Rankings temporarily unavailable.')}</p><button type="button" class="button" data-hourly-clubs-retry>${tx('Повторить','Retry')}</button>`
+      :`<p class="page-help">${raw.hourlyClubs==='loading'?tx('Загрузка рейтинга…','Loading rankings…'):tx('Данные пока не опубликованы.','No published data yet.')}</p>`);
   }
   function hourlyClubs() {
     return section(tx('Клубы и команды · Часовые гонки','Clubs & teams · Hourly'),`<div class="page-rank-clubs">${hourlyClubRows()}</div>`,`<div class="club-switch" role="group" aria-label="${tx('Клубы или команды','Clubs or teams')}">${['clubs','teams'].map(kind=>`<button class="button" type="button" data-club-type="${kind}" aria-pressed="${state.clubType===kind}">${kind==='clubs'?tx('Клубы','Clubs'):tx('Команды','Teams')}</button>`).join('')}</div>`,'hourly-clubs');
@@ -166,7 +168,7 @@ export function createPageViews(api) {
   function strikeMetric(p) {
     const count = p.strikes?.active ?? p.strikes;
     const hidden = Number.isInteger(count) && count > 0 ? '' : ' hidden';
-    return `<div class="page-metric"><span>${tx('Страйки','Strikes')}</span><div class="profile-strike-value"><b data-profile-strike-count>${num(p.strikes)}</b><button class="profile-strike-timing" type="button" aria-haspopup="dialog" data-profile-strike-status${hidden}>${tx('Когда сгорит?','When does it expire?')}</button></div></div>`;
+    return `<div class="page-metric"><span>${tx('Страйки','Strikes')}</span><div class="profile-strike-value"><b data-profile-strike-count>${count==null?'—':`${num(count)} / 3`}</b><button class="profile-strike-timing" type="button" aria-haspopup="dialog" data-profile-strike-status${hidden}>${tx('Когда сгорит?','When does it expire?')}</button></div></div>`;
   }
 
   function moderationDetails(p) {

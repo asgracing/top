@@ -1,3 +1,4 @@
+import {notLoaded} from '../src/shared/not-loaded.js';
 import {isNewsRead,readAllNews,readInvitation,readNews,unreadNews} from '../src/data/news.js';
 import {changeDiscord,retrySignIn,signInUrl,signOut} from '../src/data/session.js';
 import {discordActions} from '../src/ui/discord-actions.js';
@@ -22,7 +23,7 @@ export function createHeader({$,esc,text,number,rating,driverHref,privacy,newsHr
         const lang=document.documentElement.lang,title=value=>typeof value==='string'?value:value?.[lang]||value?.ru||value?.en||'';
         return {unread:unreadNews(),markAll:readAllNews,items:(currentModel?.news||[]).map(item=>({title:title(item.title),summary:title(item.summary),at:item.published_at||item.date,href:newsHref(item),read:isNewsRead(item),mark:()=>readNews(item)}))};
       }});inbox.update(auth,host);
-    }).catch(()=>{}).finally(()=>{inboxLoading=false});
+    }).catch(notLoaded('notifications')).finally(()=>{inboxLoading=false});
   }
   function place(panel,anchor){const rect=anchor.getBoundingClientRect(),width=Math.min(350,innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(innerWidth-width-12,rect.right-width))+'px';panel.style.top=Math.max(12,Math.min(innerHeight-panel.getBoundingClientRect().height-12,rect.bottom+9))+'px'}
   function close(id){const panel=$(id);if(panel.matches(':popover-open'))panel.hidePopover();$(id.replace('-popover','-trigger'))?.setAttribute('aria-expanded','false')}

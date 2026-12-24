@@ -1,4 +1,5 @@
 // Clubs, teams and championships: the published lists get their sports numbers from V3.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {tr} from '../../ui/format.js';
 import {sportJson} from './api.js';
 import {front} from './front.js';
@@ -45,7 +46,10 @@ export const seasonText = season =>
 
 /** Finds the V3 protocols of the rounds that were published without a link. */
 export async function linkRounds(season) {
-  const result = seasonText(season), {hourly} = await front();
+  const result = seasonText(season);
+  if (result.races.every(round => round.protocol)) return result;
+  // Without the last races a round stays without a link, the table of the season is still shown.
+  const {hourly} = await front().catch(notLoaded('links to the protocols', {hourly: []}));
   for (const round of result.races) {
     if (round.protocol) continue;
     const race = hourly.find(row => stampDate(row.stamp) === round.finished_at?.slice(0, 10) && row.track === round.track_code);

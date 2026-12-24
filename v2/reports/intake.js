@@ -17,7 +17,14 @@ export async function openIntake(context,{identity,request,dialog,tx,date,langua
    saveChain=saveChain.catch(()=>{}).then(async()=>{if(conflicted)throw Error('draft_conflict');try{const result=await request('/v1/reports/draft',{payload:{...payload,_draft_revision:draftRevision}});draftRevision=result.revision??draftRevision;acknowledged=at;if(notice())notice().textContent=tx('Черновик сохранён','Draft saved');}catch(err){if(err.message==='draft_conflict')conflicted=true;throw err;}});
    return saveChain;
   }
-  d.addEventListener('close',()=>{clearTimeout(timer);if(revision>acknowledged)queueSave().catch(()=>{});},{once:true});
+  d.addEventListener('close',()=>{clearTimeout(timer);if(revision>acknowledged)queueSave().catch(showUnsaved);},{once:true});
+  // The form is already closed, so the text that was not saved is given back.
+  function showUnsaved(){
+   if(!data.moment&&!data.description&&!data.evidence?.length)return;
+   const text=[data.moment,data.description,...data.evidence||[]].filter(Boolean).join('\n\n');
+   dialog(tx('Черновик не сохранён','Draft not saved')).querySelector('.report-body').innerHTML=
+    `<p role="alert">${tx('Не удалось сохранить последние изменения. Скопируйте текст и откройте форму ещё раз.','Could not save the latest changes. Copy the text and open the form again.')}</p><textarea readonly rows="10" aria-label="${tx('Текст черновика','Draft text')}">${esc(text)}</textarea>`;
+  }
   const error=err=>{const target=body.querySelector('[data-error]');if(target){target.textContent=err.message==='draft_conflict'?tx('Черновик изменён в другом окне или Discord. Скопируйте ваши изменения и заново откройте форму. Другой черновик не перезаписан.','The draft changed in another window or Discord. Copy your edits and reopen this form. The other draft was not overwritten.'):err.message==='invalid_evidence_url'?tx('Добавьте от 1 до 10 HTTPS-ссылок, каждую с новой строки.','Add 1–10 HTTPS links, one per line.'):err.message==='invalid_participants'?tx('Выберите, на кого подаёте репорт.','Choose the driver you are reporting.'):err.message==='ambiguous_race'?tx('Этот ID есть в двух архивах. Выберите архив ниже.','This ID exists in both archives. Choose an archive below.'):tx('Не удалось продолжить. Проверьте ссылку, поля и подключение. Введённые данные сохранены в форме.','Could not continue. Check the link, fields and connection. Your answers remain in the form.');if(err.message==='ambiguous_race')body.querySelector('[data-archive]')?.removeAttribute('hidden');}};
   const input=(title,name,value='',hint='',extra='')=>`<label>${esc(title)}<input name="${name}" value="${esc(value)}" ${extra}><small>${esc(hint)}</small></label>`;
   const area=(title,name,value='',hint='',extra='')=>`<label>${esc(title)}<textarea name="${name}" ${extra}>${esc(value)}</textarea><small>${esc(hint)}</small></label>`;

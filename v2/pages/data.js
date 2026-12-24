@@ -1,4 +1,5 @@
-import {createHourlyVotesClient} from '../../src/shared/hourly-votes-client.js';
+import {notLoaded} from '../../src/shared/not-loaded.js';
+import {client as votes} from '../../src/data/votes.js';
 import {loadDriverDirectory} from '../../src/shared/driver-directory.js';
 import {normalizeChampionshipStatus} from '../../src/pages/hourly/championship-status.js';
 import {loadPublicRatingSnapshot} from '../../src/pages/clubs-teams/rating-model.js';
@@ -66,7 +67,7 @@ export function createPageData() {
           updated_at:live.payload.generated_at,revision:live.revision};
       }catch(error){if(error.status!==409||attempt===1)throw error;}
     }
-    const [rows,manifest,liveTracks]=await Promise.all([readJson(topUrl('cars/cars.json')),readJson(topUrl('manifest.json')).catch(()=>null),liveBestlapTracks()]);
+    const [rows,manifest,liveTracks]=await Promise.all([readJson(topUrl('cars/cars.json')),readJson(topUrl('manifest.json')).catch(notLoaded('date of the car list')),liveBestlapTracks()]);
     if(!Array.isArray(rows)||rows.some(c=>!c||typeof c.car_name!=='string'||!c.car_name.trim()||!Number.isInteger(c.car_model_id)||c.car_model_id<0))throw new Error('Invalid car catalog');
     const tracks=liveTracks===null?await readJson(topUrl(manifest?.tables?.bestlaps?.tracks||'tracks/bestlaps.json')):{items:liveTracks};
     if(!Array.isArray(tracks?.items))throw new Error('Invalid track catalog');
@@ -81,18 +82,9 @@ export function createPageData() {
   async function entity(type,slug) {
     if(!/^[a-z0-9][a-z0-9-]{0,127}$/.test(slug||''))throw Object.assign(new Error('Missing entity'),{status:404});
     const result=await readEntity(type,await loadEntityDetail({client,dataBaseUrl:entityBase,entityType:type,slug}));
-    const teams=result.detail.teams?.length?(await catalog().catch(()=>null))?.teams:[];
+    const teams=result.detail.teams?.length?(await catalog().catch(notLoaded('pictures of the teams')))?.teams:[];
     return {...result,detail:{...result.detail,local_asset:result.assetUrl,teams:result.detail.teams?.map(team=>({...team,local_asset:teams?.find(item=>item.public_id===team.public_id)?.local_asset||null}))??result.detail.teams,recent_races:result.detail.recent_races.map(r=>({...r,race_uid:String(r.race_uid).trim().toLowerCase().replace(/\.json$/i,'').replace(/[^a-z0-9._-]+/g,'_').replace(/^[._-]+|[._-]+$/g,'')}))}};
   }
-  const requestEntry = (url, options) => {
-    // A stalled status/token read must eventually unblock the controls.
-    const path = new URL(url).pathname;
-    return fetch(url, /(?:votes|voter-token)$/.test(path)
-      ? {...options,signal:AbortSignal.timeout(12000)}
-      : options);
-  };
-  const votes = createHourlyVotesClient({apiBase:publicUrl('hourly-votes-api'), request:requestEntry,
-    getLegacyVoterId:()=>{try {const value=JSON.parse(localStorage.getItem('hourlyVoteVoterId')||'null');return value?.value || '';}catch{return '';}}});
   const participation = Object.create(null);
   async function loadVotes(events) {
     const ids=events.map(e=>e?.event_id).filter(Boolean);
@@ -117,8 +109,8 @@ export function createPageData() {
   }
   async function hourlySchedule() {
     const [announcement,schedule]=await Promise.all([
-      readJson(hourlyUrl('announcement.json')).catch(()=>null),
-      readJson(hourlyUrl('schedule.json')).catch(()=>null)
+      readJson(hourlyUrl('announcement.json')).catch(notLoaded('next hourly race')),
+      readJson(hourlyUrl('schedule.json')).catch(notLoaded('hourly schedule'))
     ]);
     const now=Date.now();
     const event=selectNextHourlyAnnouncement(announcement,schedule,now);
@@ -142,7 +134,7 @@ export function createPageData() {
     return {items:index.items.map(s=>({...seasonText(s),status:normalizeChampionshipStatus(s.status)})),updated_at:index.updated_at};
   }
   async function season(slug) {
-    const [s,schedule]=await Promise.all([readJson(seasonPath(slug)).then(linkRounds),readJson(hourlyUrl('schedule.json')).catch(()=>null)]);
+    const [s,schedule]=await Promise.all([readJson(seasonPath(slug)).then(linkRounds),readJson(hourlyUrl('schedule.json')).catch(notLoaded('hourly schedule'))]);
     if(s.slug!==slug||!Array.isArray(s.standings)||!Array.isArray(s.races))throw new Error('Invalid championship');
     const starts=['finished','archived'].includes(normalizeChampionshipStatus(s.status))?[]:Array.isArray(s.upcoming_races)&&s.upcoming_races.length?s.upcoming_races:schedule?.items||[];
     const upcoming=starts.filter(e=>(e.competition_mode==='championship'||e.event_type==='championship')&&(!e.championship_slug||e.championship_slug===slug)).map(e=>normalizeEvent({...e,...schedule?.items?.find(item=>item.event_id===e.event_id)}));
@@ -168,7 +160,7 @@ export function createPageData() {
     return {posts:window.ASG_COMMUNITY_POSTS,likes:createCommunityClient({base,storage,readonly:Boolean(window.ASG_V2_READ_ONLY_PREVIEW)})};
   }
   async function history(){
-    const [index,event]=await Promise.all([championships(),readJson(hourlyUrl('announcement.json')).catch(()=>null)]);
+    const [index,event]=await Promise.all([championships(),readJson(hourlyUrl('announcement.json')).catch(notLoaded('next hourly race'))]);
     const activeSlug=event?.championship_slug||event?.championship?.slug;
     const items=index.items.filter(s=>activeSlug?s.slug!==activeSlug:s.status!=='active').sort((a,b)=>String(b.period||b.title).localeCompare(String(a.period||a.title)));
     const result=[];
@@ -198,7 +190,7 @@ export function createPageData() {
     const drivers=[];
     // Only resolve unambiguous, complete API matches. Never download the entire directory.
     for(let offset=0;offset<missing.length;offset+=3){
-      const pages=await Promise.all(missing.slice(offset,offset+3).map(name=>banProfilePage(name).catch(()=>undefined)));
+      const pages=await Promise.all(missing.slice(offset,offset+3).map(name=>banProfilePage(name).catch(notLoaded('profile of a banned pilot',undefined))));
       if(pages.some(page=>page===null)){
         const index=await loadDriverDirectory(path=>readJson(topUrl(path)));
         return resolveBanProfiles(items,index);

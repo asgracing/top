@@ -21,7 +21,7 @@ function oldVoterId() {
 const request = (url, options) => fetch(url,
   /(?:votes|voter-token)$/.test(new URL(url).pathname) ? {...options, signal: AbortSignal.timeout(12000)} : options);
 
-const client = createHourlyVotesClient({apiBase: DATA + 'hourly-votes-api', request, getLegacyVoterId: oldVoterId});
+export const client = createHourlyVotesClient({apiBase: DATA + 'hourly-votes-api', request, getLegacyVoterId: oldVoterId});
 
 async function answerOf(reply) {
   const response = await reply;

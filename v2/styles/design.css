@@ -102,6 +102,7 @@ body::before { display:none; }
 .tabs button,.tabs a { font-size:12px; padding:8px 10px; border-radius:3px; }
 .tabs button.active { background:#fb304333; color:#ffb1b8; border:1px solid #ff354260; }
 .search { width:165px; max-width:none; min-height:34px; border-radius:3px; }
+.search:focus-within { border-color:#ff526a; }
 .search input { font-size:12px; }
 .search svg { width:16px; height:16px; }
 .table-scroll { margin:0 13px; max-height:none; }

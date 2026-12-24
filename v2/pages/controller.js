@@ -1,3 +1,4 @@
+import {notLoaded} from '../../src/shared/not-loaded.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {trackScenes} from '../../src/shared/track-scenes.js';
 import {bindPagination} from './pagination.js';
@@ -234,6 +235,12 @@ export async function startPage(api) {
       target.focus({preventScroll:true});
     }
   }
+  function loadHourlyClubs() {
+    raw.hourlyClubs='loading';
+    const show=()=>views.updateSection('.hourly-clubs',views.hourlyClubs(),['.page-rank-clubs']);
+    return clubRatings('hourly').then(result=>{raw.club_rankings.hourly=result;raw.hourlyClubs='ready';show();},
+      error=>{raw.hourlyClubs='failed';show();notLoaded('hourly table of clubs')(error);});
+  }
   function applyHourlyResults(result) {
     raw.recentLoading=false;
     raw.recentUnavailable=result.recentUnavailable;
@@ -328,6 +335,8 @@ export async function startPage(api) {
     if(target.closest('[data-archive-retry]')){loadArchive();return;}
     const month=target.closest('[data-month-step],[data-month-reset]');if(month){const d=new Date(state.month+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+Number(month.dataset.monthStep||0));state.month=month.hasAttribute('data-month-reset')?currentMonth():d.toISOString().slice(0,7);views.updateSection('.page-calendar',views.calendar(),['.calendar-controls','.calendar-grid']);return;}
     if(target.closest('[data-hourly-recent-retry]')){retryHourlyResults();return;}
+    if(target.closest('[data-hourly-clubs-retry]')){target.closest('button').disabled=true;void loadHourlyClubs();return;}
+    if(target.closest('[data-reload]')){location.reload();return;}
     const recent=target.closest('[data-recent-page]');if(recent){state.recentPage+=Number(recent.dataset.recentPage);views.updateSection('.page-recent',views.recent(),['.page-recent-list','.page-pagination']);return;}
     const page=target.closest('[data-profile-page]');if(page){state.racePage+=Number(page.dataset.profilePage);document.getElementById('profile-history-content').innerHTML=views.profileRaceTable(raw.profiles[state.id]);return;}
     const club=target.closest('[data-club-type]');if(club){state.clubType=club.dataset.clubType;views.updateSection('.hourly-clubs',views.hourlyClubs(),['.club-switch','.page-rank-clubs']);}
@@ -375,20 +384,19 @@ export async function startPage(api) {
       void results.then(applyHourlyResults);
       const finishVotes=()=>{raw.hourlyVotesLoading=false;applyVotes();};
       void data.loadVotes([raw.event,...raw.upcoming]).then(finishVotes,finishVotes);
-      void clubRatings('hourly').then(result=>{
-        raw.club_rankings.hourly=result;
-        views.updateSection('.hourly-clubs',views.hourlyClubs(),['.page-rank-clubs']);
-      },()=>{});
+      void loadHourlyClubs();
     }else if(['championships','championship'].includes(screen)) {
       const index=await data.championships();raw.seasonsUpdated=index.updated_at;for(const s of index.items)raw.seasons[s.slug]=s;
       if(screen==='championships') {
-        for(let offset=0;offset<index.items.length;offset+=3){const seasons=await Promise.all(index.items.slice(offset,offset+3).map(s=>data.season(s.slug)));seasons.forEach(installSeason);}paint();
+        for(let offset=0;offset<index.items.length;offset+=3){const seasons=await Promise.all(index.items.slice(offset,offset+3).map(s=>data.season(s.slug).catch(error=>{console.warn('Not loaded: season '+s.slug+'.',error.message);raw.seasons[s.slug]={...s,unavailable:true};return null;})));seasons.filter(Boolean).forEach(installSeason);}
+        if(index.items.length&&index.items.every(s=>raw.seasons[s.slug].unavailable))throw Error('Seasons unavailable');
+        paint();
       }else {
         state.id ||= index.items.find(s=>s.status==='active')?.slug || index.items[0]?.slug;
         const s=await data.season(state.id);installSeason(s);raw.rankingsLoading=true;document.title=s.title+' · ASG Racing';paint();
         try{raw.club_rankings.championship=await clubRatings('championship');}catch{raw.rankingsError=true;}finally{raw.rankingsLoading=false;document.getElementById('r24-championship-rankings').innerHTML=championshipViews.championshipRankings();}
       }
-      await data.loadVotes(raw.schedule.items).catch(()=>null);applyVotes();
+      await data.loadVotes(raw.schedule.items).catch(notLoaded('entries for races'));applyVotes();
     }else if(screen==='catalog'){
       await loadCatalog(true);
     }else if(['club','team'].includes(screen)){
@@ -401,7 +409,7 @@ export async function startPage(api) {
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
     }else{
-      const strikeModule=import('../../src/pages/driver/strike-status.js').catch(()=>null);
+      const strikeModule=import('../../src/pages/driver/strike-status.js').catch(notLoaded('strikes'));
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;
       for(const r of result.profile.race_history||[])if(r.car_model_id!=null)raw.car_models[r.car_model_id]=r.car_name;
       document.title=result.profile.driver+' · ASG Racing';paint();

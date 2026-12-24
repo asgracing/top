@@ -1,4 +1,5 @@
 // The next hourly race for the home page and the vote for it.
+import {notLoaded} from '../shared/not-loaded.js';
 import {hourlyEventId, selectNextHourlyAnnouncement} from '../features/hourly/announcement-model.js';
 import {createHttpClient} from '../shared/http-client.js';
 import {isTeamRace, teamRaceUrl} from '../shared/team-racing-client.js';
@@ -13,7 +14,7 @@ async function read(name) {
   try {
     return await window.asgFirstRace?.[name]
       || await createHttpClient({defaultTimeoutMs: 12000}).requestJson(HOURLY + name + '.json', {cache: 'no-store', retries: 1});
-  } catch { return null; }
+  } catch (error) { return notLoaded(name)(error); }
 }
 
 const showVotes = part => change({votes: {...siteState().votes, ...part}});

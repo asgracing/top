@@ -1,3 +1,4 @@
+import {notLoaded} from '../../shared/not-loaded.js';
 const authOrigin = "https://auth.asgracing.ru";
 const refreshDelay = 60_000;
 const previewAttribute = "data-asg-new-year-preview";
@@ -25,7 +26,7 @@ function setAppearance(enabled) {
     } catch {
       if (activeTheme === theme) activeTheme = undefined;
     }
-  }).catch(() => {});
+  }).catch(notLoaded('seasonal decoration'));
 }
 
 const preview = window.frameElement;

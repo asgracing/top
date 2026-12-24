@@ -24,6 +24,7 @@ const appeal = new URLSearchParams(location.search).get('srCase');
 if (/^[a-f0-9]{32}$/.test(appeal || '') && screen !== 'moderation')
   void import('../src/features/safety/appeal-api.js').then(({appealsPage}) => location.replace(appealsPage('&srCase=' + appeal)));
 
+// The laboratory page of the authorization service opens in the same language.
 try { localStorage.setItem('asgV2Language', language); } catch {}
 // The other language opens with the same card, filter or tab, so the address is taken at the last moment.
 function updateLanguageLinks() {

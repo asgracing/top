@@ -1,12 +1,13 @@
 // Opens the recording of a race for a judge. The service answers only to judges and only for a saved race,
 // so everybody else never sees the button.
+import {notLoaded} from '../../shared/not-loaded.js';
 import {tr} from '../../ui/format.js';
 
 const base = 'https://auth.asgracing.ru/v1/asg-replay/';
 const known = new Map();
 function hasRecording(sha) {
   if (!known.has(sha)) known.set(sha, fetch(base + 'has/' + sha, {credentials: 'include', cache: 'no-store'})
-    .then(response => response.status === 204).catch(() => false));
+    .then(response => response.status === 204).catch(error => { known.delete(sha); return notLoaded('recording of the race', false)(error); }));
   return known.get(sha);
 }
 
