@@ -45,3 +45,10 @@ export function selectNextHourlyAnnouncement(announcement, schedule, now = Date.
   if (!item) return null;
   return isSameEvent(item, announcement) ? { ...announcement, ...item } : item;
 }
+
+/** The number of a race for the vote: hourly_2026-12-24_2000, or an empty string. */
+export function hourlyEventId(event) {
+  const id = event?.event_id || (event?.date && event.start_time_local ? `hourly_${event.date}_${event.start_time_local}` : "");
+  return String(id).trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "_")
+    .replace(/^(hourly_\d{4}-\d{2}-\d{2}_\d{2})_?(\d{2})(?:_.+)?$/, "$1$2");
+}

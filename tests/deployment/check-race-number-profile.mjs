@@ -12,7 +12,7 @@ const payload={authenticated:true,linked:true,driver:{public_id:profile.public_i
  titles:{enabled:true,available:[],active:null},clubs_teams:{enabled:false}};
 async function publish(page,auth){
  await page.evaluate(async raw=>{
-  const {normalizeAuthPayload}=await import('/src/features/auth/header-auth.js');
+  const {normalizeAuthPayload}=await import('/src/features/auth/auth-model.js');
   const bridge=await import('/v2/bridge.js');let model;bridge.subscribe(next=>model=next)();
   bridge.publish({...model,auth:normalizeAuthPayload(raw)});
  },auth);

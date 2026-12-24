@@ -14,7 +14,7 @@ test('retired page addresses resolve directly to the final language, retaining s
  assert.equal(redirectFor('/old/en/hourly/cookies'),'/en/cookies/');
 });
 test('redirects leave current pages, unknown old paths, assets and APIs alone',()=>{
- for(const path of ['/','/en/','/old/unknown/','/v2/home.js','/v2/assets/asg-racing-wordmark.svg','/hourly/team/','/asg-lab/','/src/features/auth/header-auth.js','/hourly-votes-api/votes'])assert.equal(redirectFor(path),null);
+ for(const path of ['/','/en/','/old/unknown/','/v2/home.js','/v2/assets/asg-racing-wordmark.svg','/hourly/team/','/asg-lab/','/src/features/auth/auth-model.js','/hourly-votes-api/votes'])assert.equal(redirectFor(path),null);
  assert.equal(new Set(redirects.map(r=>r.source)).size,redirects.length);
  for(const r of redirects){assert.notEqual(r.source,r.target);assert.equal(redirectFor(r.target),null,'redirect chain '+r.source);assert.equal(r.preserveQuery,true);}
  for(const line of cloudflareCsv().trim().split('\n'))assert.deepEqual(line.split(',').slice(2),['301','true','false','false','false']);

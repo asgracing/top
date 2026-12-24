@@ -6,10 +6,6 @@ export function eventKind(event, singleModel = false) {
   if(singleModel||kind.includes('mono'))return 'mono';
   return 'hourly';
 }
-export function normalizeTablePage(result) {
-  if(!result)return {items:[],total_items:0};
-  return {...result,total_items:result.total_items??result.totalItems??result.items?.length??0};
-}
 // Home previews and full rating rows publish the same SR counters under two schemas.
 export function normalizeSafetyRow(row) {
   return {...row,

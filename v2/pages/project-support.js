@@ -1,6 +1,6 @@
 import {wireSupportTrials} from '../support-trial.js';
 import {mountSupportMarketing} from '../membership/support.js';
-import {safeAvatarUrl} from '/src/features/auth/header-auth.js';
+import {safeAvatarUrl} from '/src/features/auth/auth-model.js';
 import {createHttpClient} from '/src/shared/http-client.js';
 import {v2Route} from '../routes.js';
 import {ensureProjectSupportStyle,renderSupportFunding,showSupportFunding} from './support-funding.js';

@@ -23,44 +23,6 @@
     webvisor: !privatePage,
     params: { asg: { schema: 1, section: analyticsSection, language: document.documentElement.lang.startsWith("en") ? "en" : "ru" } }
   };
-  const LEGAL_PAGE_TEXTS = {
-    cookies: {
-      ru: {
-        title: "Cookies и аналитика | ASG Racing",
-        description: "Информация о cookies, localStorage и аналитике на сайтах ASG Racing.",
-        backLink: "← На сайт ASG Racing",
-        heroTitle: "Уведомление об использовании cookies, localStorage и аналитики",
-        updatedAt: "Дата обновления: 30.04.2026",
-        languageNotice: ""
-      },
-      en: {
-        title: "Cookies and Analytics | ASG Racing",
-        description: "Information about cookies, localStorage, and analytics on ASG Racing websites.",
-        backLink: "← Back to ASG Racing",
-        heroTitle: "Cookies, localStorage, and analytics notice",
-        updatedAt: "Last updated: April 30, 2026",
-        languageNotice: "The full legal text of this notice is currently maintained in Russian. The English interface is applied automatically, but the Russian text prevails until a full approved translation is published."
-      }
-    },
-    privacy: {
-      ru: {
-        title: "Политика обработки персональных данных | ASG Racing",
-        description: "Политика в отношении обработки персональных данных проекта ASG Racing.",
-        backLink: "← На сайт ASG Racing",
-        heroTitle: "Политика в отношении обработки персональных данных",
-        updatedAt: "Дата обновления: 30.04.2026",
-        languageNotice: ""
-      },
-      en: {
-        title: "Privacy Policy | ASG Racing",
-        description: "Privacy policy for personal data processing on the ASG Racing project.",
-        backLink: "← Back to ASG Racing",
-        heroTitle: "Privacy policy for personal data processing",
-        updatedAt: "Last updated: April 30, 2026",
-        languageNotice: "The full legal text of this policy is currently maintained in Russian. The English interface is applied automatically, but the Russian text prevails until a full approved translation is published."
-      }
-    }
-  };
   const METRIKA_COOKIE_NAMES = [
     "_ym_d",
     "_ym_debug",
@@ -90,10 +52,6 @@
       necessary: "Только необходимые",
       privacy: "Политика ПДн",
       cookies: "Cookies",
-      settings: "Настройки cookies",
-      footerNote: "",
-      miniFooterTitle: "",
-      miniFooterNote: ""
     },
     en: {
       bannerTitle: "Cookie and analytics settings",
@@ -103,10 +61,6 @@
       necessary: "Required only",
       privacy: "Privacy Policy",
       cookies: "Cookies",
-      settings: "Cookie settings",
-      footerNote: "",
-      miniFooterTitle: "",
-      miniFooterNote: ""
     }
   };
 
@@ -143,119 +97,6 @@
   function t(key) {
     const lang = getLanguage();
     return texts[lang]?.[key] || texts.en[key] || "";
-  }
-
-  function getLegalPageKey() {
-    const pathname = window.location.pathname.toLowerCase();
-    if (pathname.includes("/cookies/")) return "cookies";
-    if (pathname.includes("/privacy/")) return "privacy";
-    return "";
-  }
-
-  function getLegalPageCopy() {
-    const pageKey = getLegalPageKey();
-    if (!pageKey) return null;
-    const lang = getLanguage();
-    return LEGAL_PAGE_TEXTS[pageKey]?.[lang] || LEGAL_PAGE_TEXTS[pageKey]?.ru || null;
-  }
-
-  function setStoredLanguage(lang) {
-    if (lang !== "ru" && lang !== "en") return;
-    try {
-      const existingLocale = JSON.parse(localStorage.getItem("asgLocale") || "null");
-      const browserRegion = String(navigator.language || "").replace("_", "-").split("-")[1]?.toUpperCase() || "GLOBAL";
-      localStorage.setItem("asgLocale", JSON.stringify({
-        version: 1,
-        language: lang,
-        region: existingLocale?.region || browserRegion,
-        source: "user",
-        updatedAt: new Date().toISOString()
-      }));
-      localStorage.setItem("asg.top.v1:language", JSON.stringify({ version: 1, value: lang, updatedAt: Date.now() }));
-      localStorage.setItem("asgLang", lang);
-    } catch (error) {
-      // Ignore storage write failures; the page can still switch language for the current session.
-    }
-    document.documentElement.lang = lang;
-  }
-
-  function ensureLegalPageToolbar() {
-    const layout = document.querySelector(".legal-layout");
-    const backLink = document.querySelector(".legal-back-link");
-    if (!layout || !backLink) return;
-
-    let toolbar = layout.querySelector(".legal-page-toolbar");
-    if (!toolbar) {
-      toolbar = document.createElement("div");
-      toolbar.className = "legal-page-toolbar";
-      layout.insertBefore(toolbar, backLink);
-      toolbar.append(backLink);
-    }
-
-    let switcher = toolbar.querySelector(".legal-lang-switch");
-    if (!switcher) {
-      switcher = document.createElement("div");
-      switcher.className = "legal-lang-switch";
-      switcher.setAttribute("aria-label", "Language switcher");
-      ["ru", "en"].forEach(lang => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "legal-lang-btn";
-        button.dataset.lang = lang;
-        button.textContent = lang.toUpperCase();
-        button.addEventListener("click", () => {
-          if (getLanguage() === lang) return;
-          setStoredLanguage(lang);
-        });
-        switcher.append(button);
-      });
-      toolbar.append(switcher);
-    }
-  }
-
-  function renderLegalLanguageWarning(copy) {
-    const hero = document.querySelector(".legal-hero");
-    if (!hero) return;
-
-    let warning = document.querySelector(".legal-language-warning");
-    if (!warning) {
-      warning = document.createElement("section");
-      warning.className = "legal-warning legal-language-warning";
-      hero.insertAdjacentElement("afterend", warning);
-    }
-
-    warning.textContent = copy?.languageNotice || "";
-    warning.hidden = !copy?.languageNotice;
-  }
-
-  function renderLegalPageChrome() {
-    if (!document.body.classList.contains("legal-page")) return;
-    const copy = getLegalPageCopy();
-    if (!copy) return;
-
-    ensureLegalPageToolbar();
-
-    const descriptionMeta = document.querySelector('meta[name="description"]');
-    const backLink = document.querySelector(".legal-back-link");
-    const heroTitle = document.querySelector(".legal-hero h1");
-    const updatedLabel = document.querySelector(".legal-updated");
-
-    if (document.documentElement.lang !== getLanguage()) {
-      document.documentElement.lang = getLanguage();
-    }
-    document.title = copy.title;
-    if (descriptionMeta) descriptionMeta.setAttribute("content", copy.description);
-    if (backLink) backLink.textContent = copy.backLink;
-    if (heroTitle) heroTitle.textContent = copy.heroTitle;
-    if (updatedLabel) updatedLabel.textContent = copy.updatedAt;
-
-    document.querySelectorAll(".legal-lang-btn").forEach(button => {
-      const active = button.dataset.lang === getLanguage();
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-
-    renderLegalLanguageWarning(copy);
   }
 
   function getCookieDomain() {
@@ -345,22 +186,6 @@
     anchor.href = href;
     anchor.textContent = label;
     return anchor;
-  }
-
-  function appendLinkRow(container) {
-    const links = document.createElement("div");
-    links.className = "asg-legal-link-row";
-    links.append(
-      createAnchor(t("privacy"), PRIVACY_URL),
-      createAnchor(t("cookies"), COOKIES_URL)
-    );
-    return links;
-  }
-
-  function appendSettingsButton(container) {
-    const button = createButton(t("settings"), "asg-legal-link asg-legal-link-button");
-    button.addEventListener("click", () => showBanner(true));
-    container.append(button);
   }
 
   function cookieNameMatches(name) {
@@ -597,90 +422,11 @@
     }
   }
 
-  function renderFooterLinks() {
-    const footerLeft = document.querySelector(".footer-left");
-
-    if (footerLeft) {
-      let wrapper = footerLeft.querySelector(".asg-legal-footer-links");
-      if (!wrapper) {
-        wrapper = document.createElement("div");
-        wrapper.className = "asg-legal-footer-links";
-        footerLeft.appendChild(wrapper);
-      }
-
-      wrapper.innerHTML = "";
-
-      const row = document.createElement("div");
-      row.className = "asg-legal-link-row";
-      row.append(
-        createAnchor(t("privacy"), PRIVACY_URL),
-        createAnchor(t("cookies"), COOKIES_URL)
-      );
-      appendSettingsButton(row);
-
-      const footerNote = t("footerNote");
-      if (footerNote) {
-        const note = document.createElement("div");
-        note.className = "asg-legal-footer-note";
-        note.textContent = footerNote;
-        wrapper.append(note);
-      }
-
-      wrapper.append(row);
-      return;
-    }
-
-    let miniFooter = document.querySelector(".asg-legal-mini-footer");
-    if (!miniFooter) {
-      miniFooter = document.createElement("footer");
-      miniFooter.className = "asg-legal-mini-footer";
-      miniFooter.innerHTML = `
-        <div class="asg-legal-mini-footer-inner">
-          <div class="asg-legal-mini-footer-copy">
-            <div class="asg-legal-mini-footer-title"></div>
-            <div class="asg-legal-mini-footer-note"></div>
-          </div>
-          <div class="asg-legal-mini-footer-links"></div>
-        </div>
-      `;
-
-      const mountPoint = document.querySelector("main") || document.querySelector(".container");
-      if (mountPoint?.parentElement) {
-        mountPoint.parentElement.insertBefore(miniFooter, mountPoint.nextSibling);
-      } else {
-        document.body.appendChild(miniFooter);
-      }
-    }
-
-    const titleText = t("miniFooterTitle");
-    const noteText = t("miniFooterNote");
-    const copy = miniFooter.querySelector(".asg-legal-mini-footer-copy");
-    const title = miniFooter.querySelector(".asg-legal-mini-footer-title");
-    const note = miniFooter.querySelector(".asg-legal-mini-footer-note");
-
-    title.textContent = titleText;
-    note.textContent = noteText;
-    copy.hidden = !titleText && !noteText;
-
-    const links = miniFooter.querySelector(".asg-legal-mini-footer-links");
-    links.innerHTML = "";
-    links.append(
-      createAnchor(t("privacy"), PRIVACY_URL),
-      createAnchor(t("cookies"), COOKIES_URL)
-    );
-    appendSettingsButton(links);
-  }
-
   function rerenderUi() {
-    renderLegalPageChrome();
-    renderFooterLinks();
     showBanner(Boolean(document.querySelector(".asg-legal-banner.is-visible")));
   }
 
   function init() {
-    renderLegalPageChrome();
-    renderFooterLinks();
-
     const consent = readConsent();
     if (consent) {
       if (consent.analytics) initMetrika();

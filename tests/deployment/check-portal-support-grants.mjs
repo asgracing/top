@@ -145,7 +145,7 @@ try{
     assert.deepEqual(operator.errors,[]);
     assert.ok(await operator.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await operator.page.evaluate(async payload=>{
-      const {normalizeAuthPayload}=await import('/src/features/auth/header-auth.js');
+      const {normalizeAuthPayload}=await import('/src/features/auth/auth-model.js');
       const bridge=await import('/v2/bridge.js');
       let model;
       bridge.subscribe(next=>model=next)();

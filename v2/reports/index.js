@@ -1,6 +1,6 @@
 import {esc,STATUS,OUTCOME,SANCTION,REASON,actionsFor,reportHref} from './model.js';
 import {ACTION_LABELS,EVENT_LABELS,nextStep} from './ux.js';
-import {subscribe} from '/v2/bridge.js';
+import {subscribe} from '../../src/data/site-state.js';
 const BASE='https://auth.asgracing.ru',lang=()=>document.documentElement.lang==='en'?'en':'ru';
 const tx=(ru,en)=>lang()==='en'?en:ru;
 const word=(map,key)=>{

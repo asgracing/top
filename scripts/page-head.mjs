@@ -15,7 +15,7 @@ export async function createPageHead({read, scripts, files}) {
   const inline = async path => '<script>' + (await transform(await read(path), {minify: true, charset: 'utf8'})).code.trim() + '</script>';
   const front = await inline('src/early/front.js');
   const early = {
-    home: front,
+    home: front + await inline('src/early/next-race.js'),
     archive: front,
     driver: await inline('src/early/profile.js'),
     hourly: await inline('src/early/dock-wait.js')
@@ -25,14 +25,13 @@ export async function createPageHead({read, scripts, files}) {
   const trackWeek = `<link rel="stylesheet" href="${await files.style('/src/track-week/track-week.css')}">` + module(scripts['track-week']);
 
   // Preloads name the files a page asks for in any case, so the browser starts them at once and not one after another.
-  const screens = [scripts.runtime, scripts.controller];
-  const direct = [scripts.bridge, scripts.driverCard, scripts.home, ...screens];
+  const direct = [scripts.home, scripts.controller];
   const first = {
-    'home': preload([scripts.bridge, scripts.home, scripts.homeVersion, scripts.pageData, scripts.runtime]),
+    'home': preload([scripts.home, scripts.homeVersion, scripts.pageData]),
     'driver': preload(direct),
     'archive': preload(direct),
     'support': preload([...direct, scripts.support]),
-    'hourly': preload(screens),
+    'hourly': preload([scripts.controller]),
   };
   const last = {
     'home': trackWeek + lightFaqPromo,

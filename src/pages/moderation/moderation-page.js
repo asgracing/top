@@ -1,8 +1,8 @@
-import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js";
+import { buildAuthReturnPath } from "../../features/auth/auth-model.js";
 import { createRaceNumberReview } from "./race-number-review.js";
 import { createMottoReview } from "./motto-review.js";
 import { createSanctionDecisions } from "./sanction-decisions.js";
-import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
+import { resolvePageLocale } from "../../shared/localized-page.js";
 import {
   createIdempotencyKey,
   normalizeModerationSearch,
@@ -109,16 +109,9 @@ async function api(path, options = {}) {
 function applyCopy() {
   document.documentElement.lang = language();
   document.title = `${t("title")} | ASG Racing`;
-  const page = document.documentElement.dataset.v2Page ? document.getElementById("v2-control-root") : document;
+  const page = document.getElementById("v2-control-root");
   page.querySelectorAll("[data-copy]").forEach(node => { node.textContent = t(node.dataset.copy); });
   page.querySelectorAll("[data-copy-placeholder]").forEach(node => { node.placeholder = t(node.dataset.copyPlaceholder); });
-  document.querySelectorAll(".lang-btn[data-lang]").forEach(button => {
-    button.classList.toggle("active", button.dataset.lang === language());
-    button.addEventListener("click", () => {
-      setPageLocale(button.dataset.lang, { documentRef: document, windowRef: window });
-      location.assign(currentPageLanguageHref(button.dataset.lang, window.location));
-    });
-  });
 }
 
 function renderGate(auth) {
@@ -286,9 +279,8 @@ async function submit(event) {
   } finally { button.disabled = false; }
 }
 
-export function mountModerationWorkspace({ confirmAction, standalone = false } = {}) {
+export function mountModerationWorkspace({ confirmAction } = {}) {
 if (confirmAction) confirmModerationAction = confirmAction;
-if (standalone) applyLocalizedNavigation(language(), document, window);
 applyCopy();
 document.getElementById("moderation-gate").textContent = t("checking");
 document.querySelectorAll("[data-action]").forEach(tab => tab.addEventListener("click", () => {
@@ -310,8 +302,6 @@ document.getElementById("moderation-form").addEventListener("submit", event => v
 raceNumberReview = createRaceNumberReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: confirmModerationAction });
 mottoReview = createMottoReview({ api, language, getAuth: () => authState, authBaseUrl: AUTH_BASE_URL, confirmAction: message => confirmModerationAction(message) });
 sanctionDecisions = createSanctionDecisions({ api, language, getAuth: () => authState, signIn, createKey: createIdempotencyKey });
-if (standalone) createAuthHeaderController({ onAuthChange: renderGate });
 return { update: renderGate };
 }
 
-if (!document.documentElement.dataset.v2Page) mountModerationWorkspace({ standalone: true });

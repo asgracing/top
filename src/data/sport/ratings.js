@@ -3,7 +3,7 @@ import {activeBans} from '../bans.js';
 import {knownCar} from '../cars.js';
 import {strikeCounts, strikeFields} from '../strikes.js';
 import {lapTime} from '../../ui/format.js';
-import {getRuntime} from '../../../v2/bridge.js';
+import {loadMembers, memberOf} from '../clubs.js';
 import {sportJson} from './api.js';
 import {front} from './front.js';
 import {bestLapRow, latestRace, pageOf, pilotInfo, ratingRow, resultRow, stampTime} from './rows.js';
@@ -15,21 +15,10 @@ const visible = row => row.public_id !== hiddenPilot;
 const markBans = (rows, bans) => rows.filter(visible).map(row => bans ? {...row, is_banned: bans.has(row.public_id)} : row);
 
 // Clubs and teams are sorted by the name that the visitor sees.
-async function affiliationNames(rows, key) {
-  const runtime = getRuntime(), names = new Map(), box = document.createElement('template');
-  await runtime.prepareAffiliations();
-  for (const row of rows) {
-    const markup = runtime.affiliation(row, key);
-    if (!markup || markup === '—') continue;
-    box.innerHTML = markup;
-    const name = box.content.textContent.trim();
-    if (name && name !== '—') names.set(row.public_id, name);
-  }
-  return names;
-}
 async function sortRows(rows, key, direction = 1) {
-  const names = key === 'club' || key === 'team' ? await affiliationNames(rows, key) : null;
-  const value = row => names ? names.get(row.public_id) : row[key];
+  const byMember = key === 'club' || key === 'team';
+  if (byMember) await loadMembers();
+  const value = row => byMember ? memberOf(row.public_id, key)?.name : row[key];
   const {compare} = new Intl.Collator(document.documentElement.lang || 'ru', {numeric: true, sensitivity: 'base'});
   // Lines without a value stay at the end in both directions.
   return rows.sort((a, b) => {
@@ -111,19 +100,15 @@ export async function home() {
   return {
     leaderboard: markBans(answer.board.map(ratingRow), bans),
     safety: markBans(safety, bans),
-    bestlaps: [],
-    bestlapTracks: answer.tracks.map(track => ({track, track_code: track})),
-    globalStats: {drivers_total: answer.drivers, races_total: answer.races},
-    tables: {leaderboard: {total_items: answer.drivers}},
-    racesSummary: {total_items: answer.races},
-    driverOfDay: day ? {
+    tracks: answer.tracks.map(track => ({track, track_code: track})),
+    stats: {drivers_total: answer.drivers, races_total: answer.races},
+    day: day ? {
       ...ratingRow(day), best_lap: lapTime(day.best_lap_ms), best_lap_car_name: knownCar(day.best_lap_car_model_id),
       best_lap_updated_at: day.beststamp ? stampTime(day.beststamp) : null, updated_at: stampTime(day.updated),
       best_lap_session_type: 'R',
     } : null,
     online: answer.online,
-    latestHourlyRace: last ? {...latestRace(last), results: answer.winner ? [resultRow(answer.winner)] : []} : null,
-    serverStatus: null,
+    winner: last ? {...latestRace(last), results: answer.winner ? [resultRow(answer.winner)] : []} : null,
   };
 }
 

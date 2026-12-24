@@ -3,7 +3,7 @@ import {
   createAuthHeaderController,
   eloCategoryId,
   srCategory
-} from "../../features/auth/header-auth.js";
+} from "../../features/auth/auth-model.js";
 import { createHttpClient } from "../../shared/http-client.js";
 import { element } from "../../shared/safe-dom.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";

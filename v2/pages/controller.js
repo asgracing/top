@@ -9,7 +9,12 @@ import {createInformationViews} from './views/information.js';
 import information from './information-content.js';
 import {createEditorialViews} from './views/editorial.js';
 import {createHistoryViews} from './views/history.js';
-import {markNewsRead} from '/news-read-state.js';
+import {clubRatings} from '../../src/data/clubs.js';
+import {steamAvatar} from '../../src/data/drivers.js';
+import {readNews} from '../../src/data/news.js';
+import {loadSportHome} from '../../src/data/sport-home.js';
+import {clubLink} from '../../src/ui/club-link.js';
+import {trackName} from '../../src/ui/format.js';
 import {editorialImage} from './editorial-model.js';
 import {getCommunityPostKey} from '/src/pages/community/feed-model.js';
 import {createPageViews} from './views/core.js';
@@ -24,7 +29,7 @@ import {createCarLapsLoader} from './cars-laps-model.js';
 import {paintRace} from './views/race-modal.js';
 import {createPageData} from './data.js';
 import {createDriverAchievementsController} from '/src/pages/driver/achievements-widget.js';
-import {v2Route,v2EntityLinks,currentV2Path,migratedPaths} from '../routes.js';
+import {v2Route,currentV2Path,migratedPaths} from '../routes.js';
 import {screenPath,scopeSiteHref,siteContext} from '../site-routing.js';
 import {eventKind as resolveKind} from '../models.js';
 import {ratingsWithDay} from '../rating-period.js';
@@ -33,7 +38,7 @@ import {pageHasSidebarWidgets} from '../page-layout.js';
 export async function startPage(api) {
   if (document.documentElement.dataset.v2Page === 'faq') return;
   const currentMonth=()=>moscowDateKey(new Date().toISOString()).slice(0,7);
-  const {native,presentation,showDialog,esc,text,date,number,rating,car,language,subscribe}=api;
+  const {presentation,showDialog,esc,text,date,number,rating,car,language,subscribe}=api;
   let achievementCollection=null;
   let profileStrikeStatus=null;
   const closeCollection=()=>{achievementCollection?.destroy();achievementCollection=null;};
@@ -43,7 +48,7 @@ export async function startPage(api) {
   const center=document.querySelector('.center-column'),home=document.createElement('div'),view=document.createElement('div');
   const faqContext = center.querySelector('[data-faq-context]');
   faqContext?.remove();
-  const entityThumbnails=['club','team'].includes(screen)?createEntityThumbnails({root:center,loadAvatar:id=>native().steamAvatar(id)}):null;
+  const entityThumbnails=['club','team'].includes(screen)?createEntityThumbnails({root:center,loadAvatar:steamAvatar}):null;
   window.addEventListener('pagehide',()=>entityThumbnails?.destroy(),{once:true});
   home.id='home-view';home.hidden=true;home.append(...center.childNodes);view.id='page-view';center.append(home,view);
 
@@ -60,7 +65,7 @@ export async function startPage(api) {
       view.append(pollView);
       const {mountPollStats}=await import('./poll-stats.js');
       mountPollStats({view,home,language});
-      void native().prepareCommunityStats?.().catch(()=>{});
+      void loadSportHome();
     }
     await mountPollsPage({view:pollView,language,subscribe,admin:screen === 'polls-admin'});
     return;
@@ -141,7 +146,7 @@ export async function startPage(api) {
       driverAppearance.update(state.id,raw.profiles[state.id],model?.auth);
     }).catch(()=>{appearanceLoading=null;});
   }
-  const data=createPageData(native),raw={profiles:{},car_models:{},schedule:{items:[]},club_rankings:{},seasons:{},entities:{},entity_details:{}},fixture={profiles:raw.profiles,achievements:{},results:{},recent:[],captured_at:null};
+  const data=createPageData(),raw={profiles:{},car_models:{},schedule:{items:[]},club_rankings:{},seasons:{},entities:{},entity_details:{}},fixture={profiles:raw.profiles,achievements:{},results:{},recent:[],captured_at:null};
   Object.assign(state,{selectedCar:params.get('car'),carQuery:params.get('q')||'',brand:params.get('brand')||'',carPage:Math.max(1,Number(params.get('page'))||1),carSort:params.get('sort')||'races',carDirection:params.get('direction')==='asc'?'asc':'desc',compare:[]});
   Object.assign(state,{period:params.get('period')==='month'?'month':'week',bansQuery:params.get('q')||'',bansPage:Math.max(1,Number(params.get('page'))||1)});
   Object.assign(state,{newsQuery:params.get('q')||'',newsKind:params.get('kind')||'',newsPage:Math.max(1,Number(params.get('page'))||1),communityPage:Math.max(1,Number(params.get('page'))||1),historyQuery:params.get('q')||'',historyStatus:params.get('status')||''});
@@ -157,9 +162,9 @@ export async function startPage(api) {
   const privacy=e=>`${e?.participation_mode==='team'?text('Командная заявка и подтверждения требуют входа через Steam. Участвуя, ты соглашаешься с','Team entries and confirmations require Steam sign-in. By entering, you agree to the'):text('Для голосования используется ID браузера. Участвуя, ты соглашаешься с','Voting uses a browser ID. By entering, you agree to the')} <a href="${route('document','privacy')}">${text('условиями обработки данных','data processing terms')}</a>`;
   const informationViews=createInformationViews({raw,tx:text,label:esc,route,language,section:(title,html)=>`<section class="panel page-panel"><div class="panel-head"><h2>${esc(title)}</h2></div>${html}</section>`});
   const extraPages={missing:informationViews.missing};
-  const views=createPageViews({raw,fixture,state,view,center,lang:language,tracks:new Proxy({}, {get:(_,code)=>native().track(code)}),participation:data.participation,route,ruEn:text,escape:esc,number,time:date,
+  const views=createPageViews({raw,fixture,state,view,center,lang:language,tracks:new Proxy({}, {get:(_,code)=>trackName(code)}),participation:data.participation,route,ruEn:text,escape:esc,number,time:date,
     eloCategory:p=>p.elo_category_id??(p.elo>=1350?1:p.elo>=1250?2:p.elo>=1150?3:p.elo>=1050?4:p.elo>=950?5:6),
-    eloNumber:v=>v==null?'—':String(Math.round(Number(v))),entityLink:(entity,kind,profile)=>v2EntityLinks(native().affiliation(profile || {[kind]:entity},kind),language),
+    eloNumber:v=>v==null?'—':String(Math.round(Number(v))),entityLink:(entity,kind,profile)=>clubLink(profile?.public_id,kind),
     eventKind,eventKindLabel,eventStart,countdownText,votingPrivacy:privacy,carMarkup:(name,id)=>car({car_name:name,car_model_id:id}),
     ratingDetail:p=>ratingsWithDay(p,rating,text),extraPages});
   const modalApi={...views,fixture,missing:informationViews.missing,tx:text,time:date,eloNumber:v=>v==null?'—':String(Math.round(Number(v))),
@@ -293,11 +298,11 @@ export async function startPage(api) {
     const ticket=++loadTicket;showDialog(text('Результаты гонки','Race results'),`<p role="status">${text('Загрузка…','Loading…')}</p>`,trigger);
     try{const r=await data.race(id,fixture.results[id] || fixture.recent.find(r=>r.race_id===id));if(ticket!==loadTicket||!document.getElementById('v2-modal').open)return;fixture.results[id]=r;
       const modal=document.getElementById('v2-modal');modal.dataset.kind='page-race';modal.style.setProperty('--modal-track',`url('${trackScenes.cover(r,views.safeTrack(r),true)}')`);
-      document.getElementById('v2-modal-title').textContent=native().track(r.track_code||r.track)+' · '+text('Результаты гонки','Race results');modalApi.viewer={publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated};paintRace(r,{...modalApi,resultTab:screen==='race'?state.raceTab:'race'});highlightResults();
+      document.getElementById('v2-modal-title').textContent=trackName(r.track_code||r.track)+' · '+text('Результаты гонки','Race results');modalApi.viewer={publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated};paintRace(r,{...modalApi,resultTab:screen==='race'?state.raceTab:'race'});highlightResults();
     }catch{if(ticket===loadTicket)document.getElementById('v2-modal-body').innerHTML=`<p>${text('Результаты временно недоступны.','Results temporarily unavailable.')}</p><button class="button" data-page-race="${esc(id)}">${text('Повторить','Retry')}</button>`;}
   }
   function openEvent(e,trigger){presentation.openEvent(trigger,e,{html:()=>views.joinControls(e,{disclosure:false}),vote:()=>toggle(e)});}
-  function openWeather(e,trigger){const w=e.weather||{};showDialog(text('Погода','Weather')+' · '+(e.track_name||native().track(e.track_code)),`<div class="detail-grid">${modalApi.detail(text('Температура воздуха','Ambient temperature'),w.ambient_temp_c==null?'—':w.ambient_temp_c+' °C')}${modalApi.detail(text('Облачность','Cloud cover'),w.cloud_level==null?'—':Math.round(w.cloud_level*100)+'%')}${modalApi.detail(text('Дождь','Rain'),w.rain_level==null?'—':Math.round(w.rain_level*100)+'%')}${modalApi.detail(text('Изменчивость погоды','Weather randomness'),w.weather_randomness??'—')}</div>${weatherLink(e)}`,trigger);document.getElementById('v2-modal').style.setProperty('--modal-track',`url("${trackScenes.cover(e,null,true)}")`);}
+  function openWeather(e,trigger){const w=e.weather||{};showDialog(text('Погода','Weather')+' · '+(e.track_name||trackName(e.track_code)),`<div class="detail-grid">${modalApi.detail(text('Температура воздуха','Ambient temperature'),w.ambient_temp_c==null?'—':w.ambient_temp_c+' °C')}${modalApi.detail(text('Облачность','Cloud cover'),w.cloud_level==null?'—':Math.round(w.cloud_level*100)+'%')}${modalApi.detail(text('Дождь','Rain'),w.rain_level==null?'—':Math.round(w.rain_level*100)+'%')}${modalApi.detail(text('Изменчивость погоды','Weather randomness'),w.weather_randomness??'—')}</div>${weatherLink(e)}`,trigger);document.getElementById('v2-modal').style.setProperty('--modal-track',`url("${trackScenes.cover(e,null,true)}")`);}
   document.addEventListener('race-result-tab-change',event=>{
     if(screen!=='race'||!event.target.closest('#page-view'))return;
     state.raceTab=event.detail.tab;
@@ -393,7 +398,7 @@ export async function startPage(api) {
     }else if(screen==='seasons'){const result=await data.history();raw.historySeasons=result.items;raw.editorialUpdated=result.updated_at;paint();syncEditorialUrl();
     }else if(['news','article'].includes(screen)){
       raw.news=await data.news();raw.editorialUpdated=editorialViews.news()[0]?.published_at;
-      if(screen==='article'){const item=editorialViews.news().find(n=>n.id===state.id||n.slug===state.id);if(item){try{markNewsRead(localStorage,item);}catch{}native().markNews(item);document.title=item.title+' · ASG Racing';document.querySelector('meta[name="description"]').content=item.summary;}}
+      if(screen==='article'){const item=editorialViews.news().find(n=>n.id===state.id||n.slug===state.id);if(item){readNews(item);document.title=item.title+' · ASG Racing';document.querySelector('meta[name="description"]').content=item.summary;}}
       paint();if(screen==='news')syncEditorialUrl();
     }else if(screen==='community'){const result=await data.community();raw.community=result.posts;raw.likes=result.likes;raw.editorialUpdated=raw.community[0]?.date;paint();syncEditorialUrl();void loadLikes();
     }else if(screen==='fun'){raw.fun=await data.fun();paint();syncStatsUrl();
@@ -414,7 +419,7 @@ export async function startPage(api) {
       void results.then(applyHourlyResults);
       const finishVotes=()=>{raw.hourlyVotesLoading=false;applyVotes();};
       void data.loadVotes([raw.event,...raw.upcoming]).then(finishVotes,finishVotes);
-      void native().loadClubs('hourly').then(result=>{
+      void clubRatings('hourly').then(result=>{
         raw.club_rankings.hourly=result;
         views.updateSection('.hourly-clubs',views.hourlyClubs(),['.page-rank-clubs']);
       },()=>{});
@@ -425,7 +430,7 @@ export async function startPage(api) {
       }else {
         state.id ||= index.items.find(s=>s.status==='active')?.slug || index.items[0]?.slug;
         const s=await data.season(state.id);installSeason(s);raw.rankingsLoading=true;document.title=s.title+' · ASG Racing';paint();
-        try{raw.club_rankings.championship=await native().loadClubs('championship');}catch{raw.rankingsError=true;}finally{raw.rankingsLoading=false;document.getElementById('r24-championship-rankings').innerHTML=championshipViews.championshipRankings();}
+        try{raw.club_rankings.championship=await clubRatings('championship');}catch{raw.rankingsError=true;}finally{raw.rankingsLoading=false;document.getElementById('r24-championship-rankings').innerHTML=championshipViews.championshipRankings();}
       }
       await data.loadVotes(raw.schedule.items).catch(()=>null);applyVotes();
     }else if(screen==='catalog'){

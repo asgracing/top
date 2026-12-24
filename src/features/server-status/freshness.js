@@ -59,17 +59,16 @@ export function isInstanceStatusStale(server, now = Date.now()) {
 }
 
 export function serverDetailsAreOpen(documentRef) {
-  if (documentRef.getElementById("server-players-modal")?.getAttribute("aria-hidden") === "false") return true;
   const modal = documentRef.getElementById("v2-modal");
   return Boolean(modal?.open && ["server", "servers"].includes(modal.dataset.kind));
 }
 
-export function bindServerStatusFreshness({ windowRef, documentRef, lifecycle, refresh, isDetailsOpen = () => serverDetailsAreOpen(documentRef),isDirect=()=>false }) {
+export function followServerStatus({ windowRef = window, documentRef = document, refresh, isDetailsOpen = () => serverDetailsAreOpen(documentRef), isDirect = () => false }) {
   // Direct telemetry: 1 s where servers are watched, else 5 s. Published files: 5 s or 30 s.
   const seconds = () => !isDirect() ? isDetailsOpen() ? 5 : 30
     : documentRef.documentElement?.dataset.v2Page === "servers" || isDetailsOpen() ? 1 : 5;
   let elapsedMs = 0;
-  const timerId = windowRef.setInterval(() => {
+  windowRef.setInterval(() => {
     if (documentRef.hidden) return;
     elapsedMs += 1_000;
     if (elapsedMs >= seconds() * 1_000) {
@@ -77,8 +76,7 @@ export function bindServerStatusFreshness({ windowRef, documentRef, lifecycle, r
       refresh();
     }
   }, 1_000);
-  lifecycle.timer(timerId, id => windowRef.clearInterval(id));
-  lifecycle.listen(documentRef, "visibilitychange", () => {
+  documentRef.addEventListener("visibilitychange", () => {
     if (!documentRef.hidden) refresh();
   });
 }

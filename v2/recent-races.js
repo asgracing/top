@@ -1,3 +1,4 @@
+import {trackName} from '../src/ui/format.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
 import {bindPagination} from './pages/pagination.js';
 import {createPageData,normalizeEvent} from './pages/data.js';
@@ -6,13 +7,13 @@ import {createPageViews} from './pages/views/core.js';
 import {paintRace} from './pages/views/race-modal.js';
 
 // Use the same published list and protocol presentation as Hourly.
-export function createRecentRaces({$,native,getModel,presentation,showDialog,pushDialog,esc,text,date,number,car,classic,language}) {
-  const state={recentPage:1,month:''},fixture={recent:[]},raw={event:null,schedule:{items:[]}},data=createPageData(native);
+export function createRecentRaces({$,getModel,presentation,showDialog,pushDialog,esc,text,date,number,car,classic,language}) {
+  const state={recentPage:1,month:''},fixture={recent:[]},raw={event:null,schedule:{items:[]}},data=createPageData();
   let ticket=0,raceBackLabel='';
   const eventKind=e=>{const kind=resolveKind(e,e.car_restriction?.mode==='single_model');return kind==='mono'?'monoclass':kind;};
   const eventKindLabel=kind=>({team:text('Командная гонка','Team race'),hourly:text('Часовая гонка','Hourly race'),monoclass:text('Монокласс','Single model'),championship:text('Гонка чемпионата','Championship race'),endurance:text('Эндюранс','Endurance')})[kind];
   const views=createPageViews({raw,fixture,state,lang:language,participation:data.participation,eventKind,eventKindLabel,
-    tracks:new Proxy({}, {get:(_,code)=>native().track(code)}),
+    tracks:new Proxy({}, {get:(_,code)=>trackName(code)}),
     route:(name,id)=>classic(name==='home'?'':name+'/')+(id?'?id='+encodeURIComponent(id):''),
     ruEn:text,escape:esc,number,time:date,
     eloCategory:d=>d.elo_category_id??(d.elo>=1350?1:d.elo>=1250?2:d.elo>=1150?3:d.elo>=1050?4:d.elo>=950?5:6),

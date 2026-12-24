@@ -6,7 +6,7 @@ import {
   localizeAchievementDescription,
   selectAchievementCards
 } from "./achievements-model.js";
-import { buildAuthReturnPath, normalizeAuthPayload } from "../../features/auth/header-auth.js";
+import { buildAuthReturnPath, normalizeAuthPayload } from "../../features/auth/auth-model.js";
 import { createHttpClient } from "../../shared/http-client.js";
 
 const DEFAULT_DATA_BASE_URL = "https://data.asgracing.ru/achievements/v1";

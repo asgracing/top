@@ -13,3 +13,7 @@ export function lapTime(ms) {
 }
 
 export const hundredths = value => value == null ? '—' : Number(value).toFixed(2);
+
+/** nurburgring_24h → Nurburgring 24h */
+export const trackName = code => code
+  ? String(code).replace(/[_-]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()) : '-';

@@ -1,5 +1,5 @@
 import { runWhenDocumentReady } from "../../runtime/application-bootstrap.js";
-import { createAuthHeaderController } from "./header-auth.js";
+import { createAuthHeaderController } from "./auth-model.js";
 
 runWhenDocumentReady(document, () => {
   const controller = createAuthHeaderController();

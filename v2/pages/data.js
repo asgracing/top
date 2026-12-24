@@ -12,7 +12,7 @@ import {liveBestlapTracks,liveDirectoryPage,liveSiteView} from '../live-stats.js
 import {selectNextHourlyAnnouncement,upcomingHourlySlots} from '/src/features/hourly/announcement-model.js';
 import {catalog as readCatalog,entity as readEntity,linkRounds,seasonText} from '../../src/data/sport/entities.js';
 import {archivePage,race as readRace,recentHourly} from '../../src/data/sport/races.js';
-import {driver as readDriver} from '../../src/data/sport/driver.js';
+import {driver} from '../../src/data/sport/driver.js';
 const DATA = 'https://data.asgracing.ru/';
 const reads = new Map();
 export async function readJson(url) {
@@ -54,7 +54,7 @@ function topUrl(path) {
   if(!/^[a-z0-9_/{.}-]+$/i.test(path)||path.split('/').includes('..'))throw new Error('Invalid public data path');
   return publicUrl('top-data/v2/'+path);
 }
-export function createPageData(native) {
+export function createPageData() {
   async function cars() {
     for(let attempt=0;attempt<2;attempt++){
       try{
@@ -151,7 +151,6 @@ export function createPageData(native) {
       races:s.races.map(r=>({...r,race_id:r.event_id,_data_namespace:'season',_season_slug:slug,competition_mode:'championship'})),
       local_prizes:prizeItems(s.prizes,slug)};
   }
-  const driver=id=>readDriver(id,native());
   const race=(id,summary)=>readRace(summary?.protocol||id);
   async function raceFromLink(params) {
     const summary=raceLinkSummary(params);

@@ -9,7 +9,7 @@ import {
   safeDiscordAuthorizationUrl,
   safeDriverProfileUrl,
   srCategory
-} from "../../src/features/auth/header-auth.js";
+} from "../../src/features/auth/auth-model.js";
 
 test("maps ELO thresholds to the shared C1-C6 categories", () => {
   assert.equal(eloCategoryId(1350), 1);

@@ -1,5 +1,7 @@
 import markup from './control-content.js';
-import {normalizeAuthPayload,withRatings} from '/src/features/auth/header-auth.js';
+import {normalizeAuthPayload,withRatings} from '/src/features/auth/auth-model.js';
+import {changeDiscord} from '../../src/data/session.js';
+import {discordActions} from '../../src/ui/discord-actions.js';
 import {v2Route} from '../routes.js';
 
 // Approved control-page composition over the existing authenticated controllers.
@@ -90,11 +92,14 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       right.append(widget);
       const linked=makePanel(text('Связанные аккаунты','Linked accounts'));
       linked.querySelector('.control-panel-body').innerHTML=`<div class="control-linked"><span>Steam</span><b>${esc(auth.steam?.personaName||auth.driver?.displayName||text('Связан','Linked'))}</b></div><div class="control-linked"><span>Discord</span><b>${auth.discord?.linked?text('Связан','Linked'):text('Не связан','Not linked')}</b></div><div class="control-actions" data-discord-actions></div>${help(text('Имена и аватар берутся из Steam.','Name and avatar come from Steam.'))}`;
-      ['link','sync','unlink'].forEach(key=>{
-        const original=document.querySelector('.auth-header-discord-'+key);if(!original)return;
-        const button=document.createElement('button');button.type='button';button.className='button';button.textContent=original.textContent;
-        button.onclick=()=>document.querySelector('.auth-header-discord-'+key)?.click();linked.querySelector('[data-discord-actions]').append(button);
-      });
+      for(const [change,name] of discordActions(auth)){
+        const button=document.createElement('button');button.type='button';button.className='button';button.textContent=name;
+        button.onclick=()=>{
+          button.disabled=true;
+          changeDiscord(change).catch(()=>{button.disabled=false;button.title=text('Не получилось. Попробуй ещё раз.','That did not work. Try again.');});
+        };
+        linked.querySelector('[data-discord-actions]').append(button);
+      }
       right.append(linked);
       const operations=makePanel(text('Последние операции','Recent operations'));
       const notifications=auth.clubsTeams?.notifications||[];
@@ -221,7 +226,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
     navigate(auth);workspace.update(auth);wireLinks();
     if(screen!=='settings'&&!auth.authenticated){
       const gate=root.querySelector(screen==='ops'?'#portal-ops-gate':'#moderation-gate');
-      const failed=document.querySelector('.auth-header')?.dataset.authState==='error';
+      const failed=model.signIn==='error';
       if(failed)gate.textContent=text('Авторизация временно недоступна. Повторите вход через меню профиля.','Sign-in is temporarily unavailable. Retry using the profile menu.');
       else {const login=document.createElement('a');login.className='button primary';login.textContent=text('Войти через Steam','Sign in with Steam');login.href='https://auth.asgracing.ru/v1/auth/steam/start?return_path='+encodeURIComponent(location.pathname+location.search);gate.append(login);}
     }

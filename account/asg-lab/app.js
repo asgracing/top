@@ -1,4 +1,5 @@
-import { createAuthHeaderController } from "../../src/features/auth/header-auth.js";
+import { siteState, subscribe } from "../../src/data/site-state.js";
+import { retrySignIn, signInUrl, signOut, startSession } from "../../src/data/session.js";
 
 const BASE = "https://auth.asgracing.ru/v1/asg-lab";
 const content = document.getElementById("lab-content");
@@ -149,12 +150,40 @@ function translatePage() {
   document.querySelectorAll('[data-server-nav]').forEach(node => {node.href = lang === 'en' ? '/en/servers/' : '/servers/';});
   document.querySelectorAll("[data-ru]").forEach(node => {node.textContent = node.dataset[lang];});
   document.getElementById("lab-language").textContent = lang === "ru" ? "EN" : "RU";
-  renderDocuments();render();
+  renderDocuments();render();showPilot();
 }
 document.getElementById("lab-language").onclick = () => {lang = lang === "ru" ? "en" : "ru";localStorage.setItem("asgLang",lang);translatePage();};
 translatePage();
 api("/documents").then(value => {docs = value;renderDocuments();render();}).catch(() => renderDocuments());
-createAuthHeaderController({onAuthChange:async next => {
-  auth = next;state = null;catalog = null;generation++;message.textContent = "";render();
-  if (auth?.authenticated) {try {await reload();} catch(error) {message.textContent = error.message;}}
-}});
+
+function showPilot() {
+  const {auth: pilot, signIn} = siteState();
+  const actions = document.querySelector(".top-nav-actions");
+  actions.querySelectorAll("[data-pilot]").forEach(node => node.remove());
+  if (signIn === "loading") return;
+  if (pilot?.authenticated) {
+    const name = pilot.driver?.displayName || pilot.steam?.personaName || "Steam";
+    actions.insertAdjacentHTML("beforeend", `<a data-pilot class="auth-header-login" href="/account/">${escape(name)}</a>
+      <button data-pilot class="auth-header-login" type="button">${t("Выйти","Sign out")}</button>`);
+    actions.querySelector("button[data-pilot]").onclick = () => void signOut().catch(() => {});
+  } else if (signIn === "error") {
+    actions.insertAdjacentHTML("beforeend", `<button data-pilot class="auth-header-login" type="button">${t("Повторить вход","Retry sign-in")}</button>`);
+    actions.querySelector("button[data-pilot]").onclick = () => void retrySignIn();
+  } else {
+    actions.insertAdjacentHTML("beforeend", `<a data-pilot class="auth-header-login" href="${escape(signInUrl())}">${t("Войти через Steam","Sign in with Steam")}</a>`);
+  }
+}
+
+// The session is asked again every 30 s: the page starts over only when another pilot signs in or out.
+let shownPilot = null;
+subscribe(async () => {
+  showPilot();
+  const next = siteState();
+  if (next.signIn === "loading") return;
+  auth = next.auth;
+  const pilot = auth?.authenticated ? `${auth.driver?.publicId || ""}|${auth.steam?.personaName || "steam"}` : "";
+  if (pilot === shownPilot) return;
+  shownPilot = pilot;state = null;catalog = null;generation++;message.textContent = "";render();
+  if (pilot) {try {await reload();} catch(error) {message.textContent = error.message;}}
+});
+void startSession();

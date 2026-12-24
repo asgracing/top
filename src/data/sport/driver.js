@@ -1,5 +1,7 @@
 // The profile of a pilot: the full page and the short card in a window.
 import {banStatus} from '../bans.js';
+import {loadMembers} from '../clubs.js';
+import {pilotTitle, steamAvatar} from '../drivers.js';
 import {knownCar} from '../cars.js';
 import {strikeStatus} from '../strikes.js';
 import {lapTime, tr} from '../../ui/format.js';
@@ -72,8 +74,7 @@ function favoriteCar(history) {
 
 const perRace = (value, races) => races ? value / races : null;
 
-/** native: the functions of the site for the avatar, the title and the club of the pilot. */
-export const driver = (id, native) => fromOneRevision(async revision => {
+export const driver = id => fromOneRevision(async revision => {
   const accessRead = access(id);
   if (!isDriverId(id)) throw Object.assign(Error('Missing driver'), {status: 404});
   // The page asks for these answers before its scripts are loaded, see src/v3/first-profile.js.
@@ -89,7 +90,7 @@ export const driver = (id, native) => fromOneRevision(async revision => {
     (async () => await fresh?.history ?? sportJson('driver/' + id))(),
     readBrief(),
     (async () => await fresh?.awards ?? sportJson('career/' + id))(),
-    quiet(native?.steamAvatar(id)), quiet(native?.driverTitle(id)), quiet(native?.prepareAffiliations()),
+    quiet(steamAvatar(id)), quiet(pilotTitle(id)), quiet(loadMembers()),
     everybodyIsRead(revision) ? null : (async () => await fresh?.experience ?? readStarts(id))(),
   ]);
   if (starts) addStarts(starts);
@@ -129,22 +130,14 @@ export const driver = (id, native) => fromOneRevision(async revision => {
   };
 });
 
-const accessFields = ['active_strikes', 'strikes', 'is_banned', 'global_banned', 'manually_banned', 'ban'];
-const pickAccess = known => Object.fromEntries(accessFields
-  .map(name => [name, known?.[name] ?? known?.summary?.[name]]).filter(([, value]) => value != null));
-
-async function shortCard(id, native) {
-  const accessRead = access(id);
-  const [brief, known] = await Promise.all([
-    sportJson(`profile/${id}/brief`),
-    native.profileSummary(id).catch(() => native.profile(id).catch(() => null)),
-  ]);
+async function shortCard(id) {
+  const [brief, status] = await Promise.all([sportJson(`profile/${id}/brief`), access(id)]);
   if (brief.public_id !== id) throw Error('Wrong driver');
   const card = {
     ...brief, championship_rank: brief.rank, elo_internal_rating: brief.elo, favorite_car: knownCar(brief.favorite_model),
     leaderboard_rank: {rank: brief.rank, status: 'current'},
     best_laps_by_track: id === hiddenPilot ? [] : trackRecords(brief.records),
-    ...pickAccess(known), ...await accessRead,
+    ...status,
   };
   return {...card, summary: card};
 }
@@ -154,18 +147,18 @@ const SAFETY_START = Date.parse('2026-12-12T00:00:00+03:00');
 const sinceStart = rows => rows.filter(row => Date.parse(row.finished_at) >= SAFETY_START)
   .sort((a, b) => Date.parse(a.finished_at) - Date.parse(b.finished_at));
 
-/** The window of a pilot or of a rating. Without native the answer has the histories of both ratings. */
-export async function driverCard(id, native) {
-  if (native) {
-    try { return await shortCard(id, native); } catch { /* The full profile below has the same fields. */ }
+/** The window of a pilot needs the short card, the window of a rating also needs its history. */
+export async function driverCard(id, {withHistory = false} = {}) {
+  if (!withHistory) {
+    try { return await shortCard(id); } catch { /* The full profile below has the same fields. */ }
   }
-  const [{profile}, known] = await Promise.all([driver(id), quiet(native?.profile(id))]);
+  const [{profile}, status] = await Promise.all([driver(id), access(id)]);
   const safety_history = sinceStart(profile.safety_history), elo_history = sinceStart(profile.elo_history);
   const row = (await front()).safety.find(line => line.pilot === id);
   const facts = {
     safety_races: safety_history.length, safety_total_laps: row?.total_laps, safety_total_invalid_laps: row?.total_invalid_laps,
     safety_total_incident_points: row?.total_incident_points, safety_total_counted_penalties: row?.total_counted_penalties,
-    ...pickAccess(known), ...await access(id),
+    ...status,
   };
   return {...profile, ...facts, summary: {...profile.summary, ...facts}, safety_history, elo_history};
 }

@@ -1,4 +1,3 @@
-import { createAuthHeaderController } from "../../features/auth/header-auth.js";
 import { createHttpClient } from "../../shared/http-client.js";
 import { applyLocalizedNavigation, currentPageLanguageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 import { resolveRuntimeOverride } from "../../shared/runtime-config.js";
@@ -1551,54 +1550,7 @@ function render(auth) {
   }
 }
 
-function initializeLegacyAccount() {
-document.querySelectorAll("[data-account-copy]").forEach(element => {
-  element.textContent = t(element.dataset.accountCopy);
-});
-
-function closeNavigationGroups() {
-  document.querySelectorAll(".top-nav-group.is-open").forEach(group => {
-    group.classList.remove("is-open");
-    group.querySelector(".top-nav-group-toggle")?.setAttribute("aria-expanded", "false");
-    const menu = group.querySelector(".top-nav-group-menu");
-    if (menu) menu.hidden = true;
-  });
-}
-
-document.querySelectorAll(".top-nav-group").forEach(group => {
-  const toggle = group.querySelector(".top-nav-group-toggle");
-  const menu = group.querySelector(".top-nav-group-menu");
-  toggle?.addEventListener("click", event => {
-    event.stopPropagation();
-    const open = !group.classList.contains("is-open");
-    closeNavigationGroups();
-    group.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    if (menu) menu.hidden = !open;
-  });
-});
-document.addEventListener("click", event => {
-  if (!event.target.closest(".top-nav-group")) closeNavigationGroups();
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeNavigationGroups();
-});
-
-document.querySelectorAll(".lang-btn[data-lang]").forEach(button => {
-  button.addEventListener("click", async () => {
-    setPageLocale(button.dataset.lang, { documentRef: document, windowRef: window });
-    location.assign(currentPageLanguageHref(button.dataset.lang, window.location));
-  });
-  button.classList.toggle("active", button.dataset.lang === language());
-});
-
-applyLocalizedNavigation(language(), document, window);
-
-controller = createAuthHeaderController({ onAuthChange: handleAccountAuthChange });
-
-}
-
-// V2 reuses account actions while its existing header owns authentication.
+// The page gives the signed-in pilot, this file owns the actions of the account.
 export function mountAccountWorkspace({ refreshAuth, onRender, confirmAction } = {}) {
   controller = { refresh: refreshAuth };
   accountPresentation = onRender;
@@ -1606,4 +1558,3 @@ export function mountAccountWorkspace({ refreshAuth, onRender, confirmAction } =
   return { update: handleAccountAuthChange, mountOverlay: mountAccountOverlay };
 }
 
-if (!document.documentElement.dataset.v2Page) initializeLegacyAccount();

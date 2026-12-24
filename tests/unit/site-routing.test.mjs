@@ -26,7 +26,7 @@ test('scoping affects navigation only and preserves excluded workflows',()=>{
   assert.equal(scopeSiteHref('/v2/ru/hourly/','en',current('/en/'),root),'/en/hourly/');
   assert.equal(scopeSiteHref('/ru/hourly/team/?season=s','ru',page,old),'/hourly/team/?season=s&lang=ru');
   assert.equal(scopeSiteHref('/account/asg-lab/','en',page,old),'/account/asg-lab/?lang=en');
-  for(const href of ['https://data.asgracing.ru/top-data/v2/manifest.json','https://auth.asgracing.ru/v1/auth/steam/start','/src/features/auth/header-auth.js','/ads/desktop.jpg','#rules','https://dudarevmotorsport.ru?utm_source=partner'])assert.equal(scopeSiteHref(href,'ru',page,old),href);
+  for(const href of ['https://data.asgracing.ru/top-data/v2/manifest.json','https://auth.asgracing.ru/v1/auth/steam/start','/src/features/auth/auth-model.js','/ads/desktop.jpg','#rules','https://dudarevmotorsport.ru?utm_source=partner'])assert.equal(scopeSiteHref(href,'ru',page,old),href);
 });
 test('only an explicit root layout or old URL changes the existing address scheme',()=>{
   assert.equal(siteContext(current('/en/')).layout,'parallel');

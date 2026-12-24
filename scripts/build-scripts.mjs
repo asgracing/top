@@ -6,15 +6,13 @@ import {posix, resolve} from 'node:path';
 // Every script a page may start with. Everything else is found through imports.
 const entries = {
   'home': 'v2/home.js',
-  'home-start': 'v2/home-initial-data-v1.js',
-  'bridge': 'v2/bridge.js',
   'site-appearance': 'src/features/site-appearance/site-appearance.js',
   'faq': 'src/pages/faq/faq.js',
   'track-week': 'src/track-week/main.js',
   'moderation-live': 'v2/pages/moderation/moderation-live.js',
   'judging': 'src/judging/judging.js',
 };
-const generated = new Set(['v2/runtime/home.js', 'v2/copy.js', 'v2/pages/control-content.js', 'v2/pages/information-content.js']);
+const generated = new Set(['v2/copy.js', 'v2/pages/control-content.js', 'v2/pages/information-content.js']);
 
 export async function buildScripts({root, outputRoot, read, emit, files}) {
   const source = path => generated.has(path) || path.startsWith('v2/pages/views/')
@@ -49,11 +47,9 @@ export async function buildScripts({root, outputRoot, read, emit, files}) {
   const scripts = {};
   for (const [name, path] of Object.entries(entries)) scripts[name] = compiled(path);
   Object.assign(scripts, {
-    runtime: compiled('v2/runtime/home.js'),
     controller: compiled('v2/pages/controller.js'),
     homeVersion: compiled('v2/home-version.js'),
     support: compiled('v2/pages/project-support.js'),
-    driverCard: compiled('src/runtime/page-features/home.js'),
     pageData: containing('v2/pages/data.js'),
   });
 

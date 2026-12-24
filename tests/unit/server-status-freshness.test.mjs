@@ -3,19 +3,16 @@ import assert from "node:assert/strict";
 
 import {
   SERVER_STATUS_MAX_AGE_MS,
-  bindServerStatusFreshness,
+  followServerStatus,
   serverDetailsAreOpen,
   isServerStatusStale,
   isInstanceStatusStale,
   parseServerStatusUpdatedAt
 } from "../../src/features/server-status/freshness.js";
 
-test("details refresh follows either maintained dialog, excluding other V2 modals", () => {
+test("details refresh follows the server windows, excluding other windows", () => {
   const nodes = {}, doc = {getElementById:id=>nodes[id]};
   assert.equal(serverDetailsAreOpen(doc), false);
-  nodes['server-players-modal'] = {getAttribute:()=> 'false'};
-  assert.equal(serverDetailsAreOpen(doc), true);
-  delete nodes['server-players-modal'];
   nodes['v2-modal'] = {open:true,dataset:{kind:'server'}};
   assert.equal(serverDetailsAreOpen(doc), true);
   nodes['v2-modal'].dataset.kind = 'servers';
@@ -27,17 +24,15 @@ test("details refresh follows either maintained dialog, excluding other V2 modal
 });
 
 test("open details stay within timing TTL, closed widgets poll slowly and hidden pages pause", () => {
-  let tick, interval, cleanup, visibility, detailsOpen = false, refreshes = 0;
-  const documentRef = {hidden:false};
+  let tick, interval, visibility, detailsOpen = false, refreshes = 0;
+  const documentRef = {
+    hidden: false,
+    addEventListener(event, callback) { assert.equal(event, 'visibilitychange'); visibility = callback; }
+  };
   const windowRef = {
-    setInterval(callback, ms) { tick = callback; interval = ms; return 42; },
-    clearInterval(id) { assert.equal(id, 42); }
+    setInterval(callback, ms) { tick = callback; interval = ms; return 42; }
   };
-  const lifecycle = {
-    timer(id, callback) { cleanup = () => callback(id); },
-    listen(target, event, callback) { assert.equal(target, documentRef); assert.equal(event, 'visibilitychange'); visibility = callback; }
-  };
-  bindServerStatusFreshness({windowRef, documentRef, lifecycle, refresh:()=>refreshes++, isDetailsOpen:()=>detailsOpen});
+  followServerStatus({windowRef, documentRef, refresh:()=>refreshes++, isDetailsOpen:()=>detailsOpen});
   assert.equal(interval, 1000);
   for (let i=0;i<29;i++) tick();
   assert.equal(refreshes, 0);
@@ -50,7 +45,6 @@ test("open details stay within timing TTL, closed widgets poll slowly and hidden
   visibility(); assert.equal(refreshes, 7);
   documentRef.hidden = false;
   visibility(); assert.equal(refreshes, 8);
-  cleanup();
 });
 
 test("one fresh publisher cannot refresh another server's expired snapshot", () => {
@@ -65,9 +59,9 @@ test("one fresh publisher cannot refresh another server's expired snapshot", () 
 });
 
 test('independent hub metadata polls once per second without polling hidden pages',()=>{
-  let tick,refreshes=0;const documentRef={hidden:false,documentElement:{dataset:{v2Page:'servers'}}};
-  bindServerStatusFreshness({windowRef:{setInterval(fn,ms){tick=fn;assert.equal(ms,1000);return 1;},clearInterval(){}},
-    documentRef,lifecycle:{timer(){},listen(){}},refresh:()=>refreshes++,isDirect:()=>true});
+  let tick,refreshes=0;const documentRef={hidden:false,addEventListener(){},documentElement:{dataset:{v2Page:'servers'}}};
+  followServerStatus({windowRef:{setInterval(fn,ms){tick=fn;assert.equal(ms,1000);return 1;}},
+    documentRef,refresh:()=>refreshes++,isDirect:()=>true});
   tick();tick();assert.equal(refreshes,2);documentRef.hidden=true;tick();assert.equal(refreshes,2);
 });
 
@@ -99,9 +93,9 @@ test("fails closed when the update timestamp is missing or invalid", () => {
 });
 
 test('direct telemetry polls every second only on the servers pages or with an open server window',()=>{
-  let tick,refreshes=0,open=false;const documentRef={hidden:false,documentElement:{dataset:{v2Page:'home'}}};
-  bindServerStatusFreshness({windowRef:{setInterval(fn){tick=fn;return 1;},clearInterval(){}},
-    documentRef,lifecycle:{timer(){},listen(){}},refresh:()=>refreshes++,isDetailsOpen:()=>open,isDirect:()=>true});
+  let tick,refreshes=0,open=false;const documentRef={hidden:false,addEventListener(){},documentElement:{dataset:{v2Page:'home'}}};
+  followServerStatus({windowRef:{setInterval(fn){tick=fn;return 1;}},
+    documentRef,refresh:()=>refreshes++,isDetailsOpen:()=>open,isDirect:()=>true});
   const run=seconds=>{refreshes=0;for(let i=0;i<seconds;i++)tick();return refreshes;};
   assert.equal(run(20),4);
   open=true;assert.equal(run(20),20);

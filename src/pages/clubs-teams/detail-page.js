@@ -3,7 +3,7 @@ import {
   eloCategoryId,
   safeAvatarUrl,
   srCategory
-} from "../../features/auth/header-auth.js";
+} from "../../features/auth/auth-model.js";
 import { createHttpClient } from "../../shared/http-client.js";
 import { element } from "../../shared/safe-dom.js";
 import { applyLocalizedNavigation, currentPageLanguageHref, localizedPageHref, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";

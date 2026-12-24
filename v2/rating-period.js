@@ -118,15 +118,15 @@ export function setHistoryDay(view, name, value, now = Date.now()) {
 
 // Everything below the controls. It is redrawn alone while a date is being typed,
 // so the browser keeps the focus and the caret inside the date field.
-export function periodBody({info, view, text, chart, now}) {
-  const points = periodPoints(info.history, view, now);
+export function periodBody({history, view, text, chart, now}) {
+  const points = periodPoints(history, view, now);
   return periodSummaryHtml(points, view, text, now)
-    + (points.length ? `<div class="rating-chart-wrap">${chart({...info, history: points}, view.kind, 'all', view.grid, 0)}</div>` : '')
+    + (points.length ? `<div class="rating-chart-wrap">${chart(points, view.kind, view.grid)}</div>` : '')
     + '<div id="v2-sr-inspection"></div>';
 }
 
 // Handles a change of a date field. Returns true when the field belongs to the history dialog.
-export function changeHistoryDay(input, body, {info, view, text, chart}) {
+export function changeHistoryDay(input, body, {history, view, text, chart}) {
   const name = input.dataset?.historyDay;
   if (!name) return false;
   if (!setHistoryDay(view, name, input.value)) return true;
@@ -134,6 +134,6 @@ export function changeHistoryDay(input, body, {info, view, text, chart}) {
     button.classList.remove('active');
     button.setAttribute('aria-pressed', 'false');
   }
-  body.querySelector('#v2-history-view').innerHTML = periodBody({info, view, text, chart});
+  body.querySelector('#v2-history-view').innerHTML = periodBody({history, view, text, chart});
   return true;
 }

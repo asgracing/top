@@ -1,7 +1,7 @@
 import {mountSupportBudget} from "./support-budget.js";
 import {canManageSupportGrants} from "./support-grants.js";
 import { mountClubsManagement } from './portal-clubs-workspace.js';
-import { createAuthHeaderController, buildAuthReturnPath } from "../../features/auth/header-auth.js";
+import { buildAuthReturnPath } from "../../features/auth/auth-model.js";
 import { createIdempotencyKey, hourlyDraftEquals, normalizeHourlyState, snapshotHourlyDraft, validateHourlyDraft } from "./portal-ops-model.js";
 import { applyLocalizedNavigation, resolvePageLocale, setPageLocale } from "../../shared/localized-page.js";
 
@@ -86,15 +86,13 @@ function gate(auth){
   const gateNode=$("portal-ops-gate"),workspace=$("portal-ops-workspace"),identity=`${auth?.authenticated===true}:${auth?.permissions?.portalManage===true}:${auth?.driver?.publicId||""}`;if(!auth?.authenticated){authGateIdentity=identity;workspace.hidden=true;clubsWorkspace?.reset();gateNode.hidden=false;gateNode.textContent=t("signIn");return}if(!auth.permissions?.portalManage){authGateIdentity=identity;workspace.hidden=true;clubsWorkspace?.reset();gateNode.hidden=false;gateNode.textContent=t("denied");return}gateNode.hidden=true;workspace.hidden=false;if(identity!==authGateIdentity){authGateIdentity=identity;void Promise.all([loadClubs(),loadHourly()])}}
 let clubsWorkspace=null,supportBudget=null;
 function loadClubs(){return clubsWorkspace?.load()}
-export function mountPortalOpsWorkspace({ confirmAction, standalone = false } = {}) {
+export function mountPortalOpsWorkspace({ confirmAction } = {}) {
 if(confirmAction)confirmPortalAction=confirmAction;
 supportBudget=mountSupportBudget({root:$("portal-panel-support"),api,auth:()=>authState,text:localText,confirmAction:message=>confirmPortalAction(message)});
 setInterval(pollSupportMembers,300_000);
 document.addEventListener('visibilitychange',pollSupportMembers);
 clubsWorkspace=mountClubsManagement({root:$("portal-panel-clubs"),api,auth:()=>authState,confirmAction:message=>confirmPortalAction(message),onError:portalError,language:lang});
-if(standalone)applyLocalizedNavigation(lang(),document,window);copy();$("portal-ops-gate").textContent=t("checking");$a("[data-panel]").forEach(button=>button.onclick=event=>setPanel(button.dataset.panel,{link:event.isTrusted}));$("portal-hourly-refresh").onclick=()=>void loadHourly();$("portal-hourly-form").onsubmit=event=>void previewChange(event);$("hourly-apply").onclick=()=>void applyChange();$("hourly-restore").onclick=()=>void restore();$a("#portal-hourly-form input,#portal-hourly-form select").forEach(node=>node.addEventListener("input",()=>{invalidatePreview();validate()}));if(standalone)createAuthHeaderController({onAuthChange:gate});
-
+copy();$("portal-ops-gate").textContent=t("checking");$a("[data-panel]").forEach(button=>button.onclick=event=>setPanel(button.dataset.panel,{link:event.isTrusted}));$("portal-hourly-refresh").onclick=()=>void loadHourly();$("portal-hourly-form").onsubmit=event=>void previewChange(event);$("hourly-apply").onclick=()=>void applyChange();$("hourly-restore").onclick=()=>void restore();$a("#portal-hourly-form input,#portal-hourly-form select").forEach(node=>node.addEventListener("input",()=>{invalidatePreview();validate()}));
 
 return { update: gate };
 }
-if(!document.documentElement.dataset.v2Page)mountPortalOpsWorkspace({ standalone: true });
