@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,stat,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {dist,root} from '../../scripts/dist-paths.mjs';
-import {pageRegistry} from '../../v2/page-registry.js';
+import {pageRegistry,externalPages} from '../../v2/page-registry.js';
 import {nodes,escape} from '../../scripts/seo/html-source.mjs';
 import {redirects,redirectFor} from '../../scripts/root-redirects.mjs';
 const origin='https://asgracing.ru',sitemap=await readFile(resolve(dist,'sitemap.xml'),'utf8');
@@ -26,7 +26,7 @@ for(const p of pageRegistry)for(const lang of ['ru','en']){
  assert.ok(parsed.some(n=>n.name==='script'&&n.attrs.src?.startsWith('/legal.js')),'existing consent/analytics runtime');
  assert.ok(!/\b(?:href|src)="\/preview\//.test(html));
 }
-assert.equal((sitemap.match(/<loc>/g)||[]).length,pageRegistry.filter(p=>p.indexable&&p.sitemap!==false).length*2);
+assert.equal((sitemap.match(/<loc>/g)||[]).length,(pageRegistry.filter(p=>p.indexable&&p.sitemap!==false).length+externalPages.length)*2);
 assert.ok(!/\/(?:v2|ru|old|preview)\//.test(sitemap));
 await assert.rejects(stat(resolve(dist,'preview')),e=>e.code==='ENOENT');
 const map=JSON.parse(await readFile(resolve(dist,'route-map.json'),'utf8'));

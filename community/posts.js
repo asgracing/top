@@ -24,7 +24,7 @@ window.ASG_COMMUNITY_POSTS = [
     },
     images: [
       {
-        src: "../news-content/images/ASGRacing_July2026/ASGRacing_July2026_Finishedv2.png",
+        src: "../news-content/images/ASGRacing_July2026/ASGRacing_July2026_Finishedv2-1280.webp",
         alt: {
           en: "Aleksey Mihin wins the ASG Racing July 2026 Championship",
           ru: "Aleksey Mihin — победитель чемпионата ASG Racing July 2026"
@@ -55,7 +55,7 @@ window.ASG_COMMUNITY_POSTS = [
     },
     images: [
       {
-        src: "../news-content/images/ASGRacing_June2026/asgracingjune2026.png",
+        src: "../news-content/images/ASGRacing_June2026/asgracingjune2026-1280.webp",
         alt: {
           en: "ASG Racing June 2026 Championship winners announcement",
           ru: "Объявление победителей чемпионата ASG Racing June 2026"
@@ -104,14 +104,14 @@ window.ASG_COMMUNITY_POSTS = [
     },
     images: [
       {
-        src: "./newserv1.png",
+        src: "./newserv1-1280.webp",
         alt: {
           en: "ASG Racing new server announcement",
           ru: "Анонс новых серверов ASG Racing"
         }
       },
       {
-        src: "./newserv2.png",
+        src: "./newserv2-1280.webp",
         alt: {
           en: "ASG Racing new server announcement",
           ru: "Анонс новых серверов ASG Racing"

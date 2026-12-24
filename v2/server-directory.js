@@ -3,6 +3,14 @@ import {resolveTrackBackgroundFile} from '/src/features/server-status/track-back
 import {serverSessionLabel} from './server-session.js?v=20261018telemetry1';
 import {serverCountryFlag, serverTrackCountry} from './server-track-flags.js';
 
+// Cards show 340-580 px. The full 1536 px cover is not listed: dense phones would take it.
+// Sizes come from scripts/generate-cover-sizes.py.
+export function coverImage(name, index) {
+  const path = `/assets/v2-light/tracks/${name}`;
+  return `<img src="${path}.webp" srcset="${path}-640.webp 640w, ${path}-960.webp 960w"
+            sizes="(max-width: 700px) 95vw, 490px" alt=""${index < 4 ? '' : ' loading="lazy"'}>`;
+}
+
 export function startServerDirectory({view, center, subscribe, esc, text, label, number, date, serverAdmission}) {
   document.querySelector('.dashboard').classList.add('page-wide');
   for (const side of document.querySelectorAll('.dashboard>aside')) side.hidden = true;
@@ -58,7 +66,7 @@ export function startServerDirectory({view, center, subscribe, esc, text, label,
       return `<button type="button" class="server-directory-card is-${state}${warning ? ' is-sr-blocked' : ''}"
         data-server="${esc(row.key)}" aria-haspopup="dialog" aria-controls="v2-modal">
         <span class="server-directory-cover${file ? '' : ' is-without-photo'}">
-          ${file ? `<img src="/assets/v2-light/tracks/${file.replace(/\.jpg$/i, '.webp')}" alt=""${index < 4 ? '' : ' loading="lazy"'}>` : ''}
+          ${file ? coverImage(file.replace(/\.jpg$/i, ''), index) : ''}
           <span class="server-directory-track-label">
             ${country ? `<span class="server-directory-country">${serverCountryFlag(country)}${esc(countries.of(country))}</span>` : ''}
             <span class="server-directory-track-name">${esc(row.track || text('Трасса неизвестна', 'Unknown track'))}</span>

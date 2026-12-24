@@ -39,3 +39,8 @@ export const pageRegistry = [
   {"route":"moderation/","screen":"moderation","title":{"ru":"Модерация","en":"Moderation"},"description":{"ru":"Модерация пилотов и заявок на гоночные номера.","en":"Driver moderation and race number requests."},"access":"moderation_issue","indexable":false,"query":[],"target":{"ru":"/moderation/","en":"/en/moderation/"},"legacy":{"ru":"/moderation/","en":"/moderation/"}},
   {"route":"portal-ops/","screen":"ops","title":{"ru":"Portal Operations","en":"Portal Operations"},"description":{"ru":"Управление клубами, командами и будущими событиями.","en":"Manage clubs, teams and upcoming events."},"access":"portal_manage","indexable":false,"query":[],"target":{"ru":"/portal-ops/","en":"/en/portal-ops/"},"legacy":{"ru":"/portal-ops/","en":"/portal-ops/"}}
 ];
+
+// Public pages that are published from another place but belong to the sitemap of this site.
+export const externalPages = [
+  {target:{ru:'/servers/track-week/',en:'/en/servers/track-week/'}}
+];

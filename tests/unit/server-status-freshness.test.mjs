@@ -65,7 +65,7 @@ test("one fresh publisher cannot refresh another server's expired snapshot", () 
 });
 
 test('independent hub metadata polls once per second without polling hidden pages',()=>{
-  let tick,refreshes=0;const documentRef={hidden:false};
+  let tick,refreshes=0;const documentRef={hidden:false,documentElement:{dataset:{v2Page:'servers'}}};
   bindServerStatusFreshness({windowRef:{setInterval(fn,ms){tick=fn;assert.equal(ms,1000);return 1;},clearInterval(){}},
     documentRef,lifecycle:{timer(){},listen(){}},refresh:()=>refreshes++,isDirect:()=>true});
   tick();tick();assert.equal(refreshes,2);documentRef.hidden=true;tick();assert.equal(refreshes,2);
@@ -96,4 +96,15 @@ test("preserves explicit ISO timezones", () => {
 test("fails closed when the update timestamp is missing or invalid", () => {
   assert.equal(isServerStatusStale({}, Date.now()), true);
   assert.equal(isServerStatusStale({ updated_at: "not-a-date" }, Date.now()), true);
+});
+
+test('direct telemetry polls every second only on the servers pages or with an open server window',()=>{
+  let tick,refreshes=0,open=false;const documentRef={hidden:false,documentElement:{dataset:{v2Page:'home'}}};
+  bindServerStatusFreshness({windowRef:{setInterval(fn){tick=fn;return 1;},clearInterval(){}},
+    documentRef,lifecycle:{timer(){},listen(){}},refresh:()=>refreshes++,isDetailsOpen:()=>open,isDirect:()=>true});
+  const run=seconds=>{refreshes=0;for(let i=0;i<seconds;i++)tick();return refreshes;};
+  assert.equal(run(20),4);
+  open=true;assert.equal(run(20),20);
+  open=false;assert.equal(run(20),4);
+  documentRef.documentElement.dataset.v2Page='servers';assert.equal(run(20),20);
 });

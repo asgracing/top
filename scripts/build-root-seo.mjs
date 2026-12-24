@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {dist,root} from './dist-paths.mjs';
-import {pageRegistry} from '../v2/page-registry.js';
+import {pageRegistry,externalPages} from '../v2/page-registry.js';
 import {redirects,cloudflareCsv} from './root-redirects.mjs';
 import {taskScratchPath} from './workspace-scratch.mjs';
 import {nodes,edit,setAttribute,escape} from './seo/html-source.mjs';
@@ -30,7 +30,7 @@ for(const page of pageRegistry)for(const lang of ['ru','en']){
 }
 // Public query-based details keep the legacy indexing permission without adding
 // empty detail URLs or a generated inventory of entities to the sitemap.
-const sitemap=pageRegistry.filter(p=>p.indexable&&p.sitemap!==false).flatMap(p=>['ru','en'].map(lang=>`  <url><loc>${origin+p.target[lang]}</loc><xhtml:link rel="alternate" hreflang="ru-RU" href="${origin+p.target.ru}"/><xhtml:link rel="alternate" hreflang="en" href="${origin+p.target.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin+p.target.ru}"/></url>`));
+const sitemap=[...pageRegistry.filter(p=>p.indexable&&p.sitemap!==false),...externalPages].flatMap(p=>['ru','en'].map(lang=>`  <url><loc>${origin+p.target[lang]}</loc><xhtml:link rel="alternate" hreflang="ru-RU" href="${origin+p.target.ru}"/><xhtml:link rel="alternate" hreflang="en" href="${origin+p.target.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin+p.target.ru}"/></url>`));
 await emit('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemap.join('\n')}\n</urlset>\n`);
 await emit('robots.txt','User-agent: *\nAllow: /\n\nSitemap: https://asgracing.ru/sitemap.xml\n');
 // Client-side fallbacks are useful locally, but do not replace real edge 301s.

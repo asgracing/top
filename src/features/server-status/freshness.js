@@ -65,13 +65,14 @@ export function serverDetailsAreOpen(documentRef) {
 }
 
 export function bindServerStatusFreshness({ windowRef, documentRef, lifecycle, refresh, isDetailsOpen = () => serverDetailsAreOpen(documentRef),isDirect=()=>false }) {
-  // Fine timing expires after 15 seconds. Fetch every publication cycle while
-  // the dialog is open; keep the coarse widget cadence elsewhere.
+  // Direct telemetry: 1 s where servers are watched, else 5 s. Published files: 5 s or 30 s.
+  const seconds = () => !isDirect() ? isDetailsOpen() ? 5 : 30
+    : documentRef.documentElement?.dataset.v2Page === "servers" || isDetailsOpen() ? 1 : 5;
   let elapsedMs = 0;
   const timerId = windowRef.setInterval(() => {
     if (documentRef.hidden) return;
     elapsedMs += 1_000;
-    if (isDirect() || elapsedMs >= (isDetailsOpen()?5_000:30_000)) {
+    if (elapsedMs >= seconds() * 1_000) {
       elapsedMs = 0;
       refresh();
     }
