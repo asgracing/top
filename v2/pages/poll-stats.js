@@ -10,6 +10,8 @@ export function mountPollStats({stats,language='ru'}){
   const dock=panel.closest('.left-column').querySelector('[data-widget-dock]');
   const t=(ru,en)=>language==='en'?en:ru;
   let current='current',wanted='current',generation=0,dead=false,stopStats=null,removeStyle=null,resize=null,dockObserver=null;
+  // Shown when it is known that the other layout, which has these numbers in the left column, is off.
+  stats.hidden=true;
   function label(statistics){
     if(!dock)return;
     const value=statistics?t('Статистика','Statistics'):t('Поддержка','Support');
@@ -25,7 +27,7 @@ export function mountPollStats({stats,language='ru'}){
   }
   async function apply(version){
     wanted=version;const ticket=++generation;
-    if(version==='current'){if(current!=='current')restore();return;}
+    if(version==='current'){if(current!=='current')restore();stats.hidden=false;return;}
     if(current==='membership')return;
     let style;
     try{
@@ -46,6 +48,8 @@ export function mountPollStats({stats,language='ru'}){
     }catch{style?.();restore();}
   }
   const stop=watchHomeVersion(version=>void apply(version));
+  // The setting did not arrive: the numbers must be seen all the same.
+  setTimeout(()=>{if(!generation)stats.hidden=false;},3000);
   function pageHide(event){if(event.persisted)return;dead=true;++generation;stop();restore();window.removeEventListener('pagehide',pageHide);}
   window.addEventListener('pagehide',pageHide);
 }

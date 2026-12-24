@@ -1,18 +1,8 @@
-// Move the existing links rather than maintain a separate mobile menu.
-export function createMobileNavigation({header,host,text}) {
+// On a phone the links of the header move into the menu panel: there is no second copy of them.
+export function createMobileNavigation({header,host}) {
   const nav=header.querySelector('.navigation'),media=matchMedia('(max-width:600px)');
-  const button=document.createElement('button');button.type='button';button.id='v2-menu-trigger';
-  button.className='mobile-menu-trigger';button.setAttribute('aria-controls','v2-mobile-menu');
-  button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',text('Открыть меню','Open menu'));
-  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-  const panel=document.createElement('div');panel.id='v2-mobile-menu';panel.className='mobile-menu';
-  panel.setAttribute('popover','auto');panel.setAttribute('aria-label',text('Меню сайта','Site menu'));
-  const head=document.createElement('div');head.className='mobile-menu-head';
-  const title=document.createElement('b');title.textContent=text('Меню','Menu');
-  const exit=document.createElement('button');exit.type='button';exit.textContent='×';
-  exit.setAttribute('aria-label',text('Закрыть меню','Close menu'));head.append(title,exit);
-  const body=document.createElement('div'),settings=document.createElement('div');settings.className='mobile-menu-settings';
-  panel.append(head,body,settings);header.append(panel);host.append(button);
+  const button=document.getElementById('v2-menu-trigger'),panel=document.getElementById('v2-mobile-menu');
+  const [head,body,settings]=panel.children,exit=head.querySelector('button');
   const items=[nav,...host.querySelectorAll('.version-switch,.v2-language')].map(node=>{
     const placeholder=document.createComment('desktop navigation position');node.before(placeholder);return {node,placeholder};
   });
@@ -29,7 +19,6 @@ export function createMobileNavigation({header,host,text}) {
   function layout() {
     close();
     for(const {node,placeholder} of items)media.matches?(node===nav?body:settings).append(node):placeholder.after(node);
-    header.classList.toggle('has-mobile-navigation',media.matches);
   }
   button.addEventListener('click',()=>{
     if(panel.matches(':popover-open')){close(true);return;}

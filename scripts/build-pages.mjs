@@ -78,6 +78,7 @@ export async function buildPages({read, emit, scripts, files, information}) {
     }
     const waiting = `<section class="panel page-panel"><p role="status">${text('Загрузка…', 'Loading…')}</p></section>`;
 
+    /** keeps the height of the screen until the content comes, so the footer does not jump. */
     function content({screen, route}) {
       if (screen === 'home') return homeContent;
       if (readyPages.has(route)) return `<div id="page-view" data-ready-page>${ready[route]}</div>`;

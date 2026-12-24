@@ -1,6 +1,9 @@
 @import url("../../driver-safety.css?v=20261119srvepisodes");
 /* R13: Hourly and driver layouts built on the homepage's shared cockpit. */
 #page-view[hidden],.dashboard>aside[hidden] {display:none!important;}
+/* Content comes later than the page: without this height the footer would be seen first and then jump away. */
+html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:100vh;}
+@media (max-width:1000px) {#page-view:not([data-ready-page]) {min-height:100vh;}}
 #page-view {display:flex;flex-direction:column;gap:9px;min-width:0;padding-bottom:4px;}
 .page-wide.dashboard {grid-template-columns:minmax(0,1fr)!important;}
 .page-wide .center-column {grid-column:1;}

@@ -52,6 +52,8 @@ async function fetchSnapshot(){
     if(text.length>8192)throw Error('Oversize snapshot');
     snapshot.accept(JSON.parse(text),now());
   }catch{/* No manufactured winner; receipt's own timestamp controls visibility. */}
+  // The servers page draws its cards after this, see server-directory.js.
+  document.documentElement.dataset.trackWeek='known';dispatchEvent(new Event('asg-track-week'));
   queued();pollTimer=setTimeout(fetchSnapshot,nextPoll(snapshot.value,now()));
 }
 new MutationObserver(events=>{

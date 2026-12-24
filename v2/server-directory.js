@@ -11,7 +11,14 @@ export function coverImage(name, index) {
             sizes="(max-width: 700px) 95vw, 490px" alt=""${index < 4 ? '' : ' loading="lazy"'}>`;
 }
 
-export function startServerDirectory({view, center, subscribe, esc, text, label, number, date, serverAdmission}) {
+/** The track of the week stands above the cards. Drawn together with them it does not push them down. */
+const trackWeekIsKnown = () => new Promise(resolve => {
+  if (document.documentElement.dataset.trackWeek) return resolve();
+  addEventListener('asg-track-week', resolve, {once: true});
+  setTimeout(resolve, 1200);
+});
+
+export async function startServerDirectory({view, center, subscribe, esc, text, label, number, date, serverAdmission}) {
   view.innerHTML = `<section class="server-directory" aria-labelledby="server-directory-title">
     <header class="server-directory-head"><div>
       <h1 id="server-directory-title">${text('Серверы ASG Racing', 'ASG Racing servers')}</h1>
@@ -40,6 +47,7 @@ export function startServerDirectory({view, center, subscribe, esc, text, label,
   const countries = new Intl.DisplayNames(text('ru', 'en'), {type: 'region', style: 'short'});
   const pilotLabel = text('пилотов', 'drivers');
   let signature = '';
+  await trackWeekIsKnown();
   const unsubscribe = subscribe(model => {
     const rows = orderedServers(model.servers);
     const current = JSON.stringify([rows, model.serversStale, model.auth?.authenticated, model.auth?.driver?.sr]);

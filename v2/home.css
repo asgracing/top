@@ -389,6 +389,8 @@ body[data-v2] .mobile-menu-trigger {display:none;}
  body[data-v2] .header.has-mobile-navigation {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:8px;min-height:0;padding:10px 4px;border-bottom:1px solid var(--line);}
  body[data-v2] .has-mobile-navigation .brand {grid-column:1;grid-row:1;align-self:center;width:140px;height:30px;}
  body[data-v2] .has-mobile-navigation .header-actions {display:contents;}
+ /* Until the script moves the links into the menu they must not take a place. */
+ body[data-v2] .has-mobile-navigation>.navigation,body[data-v2] .header.has-mobile-navigation .header-actions>.v2-language {display:none;}
  body[data-v2] .has-mobile-navigation .notification-trigger {grid-column:2;grid-row:1;width:44px;height:44px;margin:0;}
  body[data-v2] .has-mobile-navigation .mobile-menu-trigger {display:grid;place-items:center;grid-column:3;grid-row:1;width:44px;height:44px;padding:8px;border:1px solid #536b81;border-radius:3px;}
  body[data-v2] .has-mobile-navigation .profile-trigger {grid-column:1/-1;grid-row:2;width:100%;max-width:none;min-height:52px;padding:7px 10px;gap:10px;}

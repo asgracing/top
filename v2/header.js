@@ -6,10 +6,8 @@ import {createMobileNavigation} from './mobile-navigation.js';
 export function createHeader({$,esc,text,number,rating,driverHref,privacy,newsHref}){
   const language=document.documentElement.lang==='en'?'en':'ru';
   const host=document.querySelector('.header-actions');
-  const bell=document.createElement('button');bell.type='button';bell.id='v2-notification-trigger';bell.className='notification-trigger';bell.setAttribute('aria-label',text('Уведомления','Notifications'));bell.setAttribute('aria-haspopup','dialog');bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="v2-notification-count" hidden></span>';
-  const trigger=document.createElement('button');trigger.type='button';trigger.id='v2-profile-trigger';trigger.className='profile-trigger';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label',text('Открыть панель профиля','Open profile panel'));
-  host.prepend(bell);host.append(trigger);
-  const mobileNavigation=createMobileNavigation({header:host.closest('.header'),host,text});
+  const bell=$('notification-trigger'),trigger=$('profile-trigger');
+  const mobileNavigation=createMobileNavigation({header:host.closest('.header'),host});
   for(const id of ['profile','notification'])$(id+'-popover-title').textContent=id==='profile'?text('Профиль пилота','Driver profile'):text('Уведомления','Notifications');
   const readAll=document.createElement('button');readAll.type='button';readAll.className='notification-read-all';readAll.textContent=text('Прочитано всё','Mark all as read');readAll.disabled=true;
   $('notification-popover').querySelector('.popover-head').insertBefore(readAll,$('notification-popover').querySelector('[data-close-popover]'));

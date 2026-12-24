@@ -12,8 +12,9 @@ export const ownScreens = {
   },
   servers: async tools => {
     const hint = tools.center.querySelector('[data-faq-context]');
-    (await import('../server-directory.js')).startServerDirectory(tools);
+    const drawn = (await import('../server-directory.js')).startServerDirectory(tools);
     tools.view.querySelector('.server-directory-head')?.after(hint);
+    await drawn;
   },
   support: async tools => (await import('./project-support.js')).startSupportPage(tools),
   account: async tools => (await import('./account.js')).startAccountPage(tools),
