@@ -15,16 +15,25 @@ function openColumns(front) {
   return {...front, safety, people, now};
 }
 
-let read, until = 0;
-/** One copy serves the whole page for 12 seconds. */
-export function front() {
+let read, until = 0, everybody = false;
+/**
+ * The short answer has ten lines of the safety table and only the pilots that are visible before the first click.
+ * whole: the table and the numbers of races of everybody, 150 KB more. After it was needed once, the page keeps asking for it.
+ * One copy serves the whole page for 12 seconds.
+ */
+export function front({whole = false} = {}) {
+  if (whole && !everybody) {
+    everybody = true;
+    read = null;
+  }
   if (!read || Date.now() > until) {
     until = Date.now() + 12000;
-    const early = window.asgFirstFront;
+    const early = everybody ? null : window.asgFirstFront, all = everybody;
     delete window.asgFirstFront;
-    read = Promise.resolve(early).then(answer => answer || sportJson('front/compact'))
-      .then(openColumns, () => sportJson('front'))
-      .then(answer => { useFront(answer); return answer; })
+    const longer = () => sportJson('front/compact').then(openColumns, () => sportJson('front'));
+    read = (all ? longer() : Promise.resolve(early).then(answer => answer || sportJson('front/short')).catch(longer))
+      // The whole answer that was asked for meanwhile knows more pilots.
+      .then(answer => { if (all === everybody) useFront(answer); return answer; })
       .catch(error => { until = 0; throw error; });
   }
   return read;

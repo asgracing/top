@@ -155,7 +155,7 @@ export async function driverCard(id, {withHistory = false} = {}) {
   }
   const [{profile}, status] = await Promise.all([driver(id), access(id)]);
   const safety_history = sinceStart(profile.safety_history), elo_history = sinceStart(profile.elo_history);
-  const row = (await front()).safety.find(line => line.pilot === id);
+  const row = (await front({whole: true})).safety.find(line => line.pilot === id);
   const facts = {
     safety_races: safety_history.length, safety_total_laps: row?.total_laps, safety_total_invalid_laps: row?.total_invalid_laps,
     safety_total_incident_points: row?.total_incident_points, safety_total_counted_penalties: row?.total_counted_penalties,

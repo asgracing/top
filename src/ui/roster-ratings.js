@@ -9,7 +9,7 @@ let rows = new Map(), nextRead = 0;
 export function refreshRosterRatings(done) {
   if (Date.now() <= nextRead) return;
   nextRead = Date.now() + 15000;
-  front().then(answer => {
+  front({whole: true}).then(answer => {
     rows = new Map(answer.safety.map(row => [row.pilot, row]));
     done?.();
   }).catch(() => { nextRead = Date.now() + 3000; });

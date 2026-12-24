@@ -17,12 +17,14 @@ await inParallel(visits, 10, async ([path, mobile]) => {
 // Complete lists are asked for only after a search or a filter. A small part of them is enough here.
 const page = await browser.newPage();
 await page.goto('https://asgracing.ru/robots.txt');
-const [races, people, experience, board, second] = await page.evaluate(() => Promise.all(['/v3/api/races', '/v3/api/people', '/v3/live/experience', '/v3/api/board', '/v3/api/page/board/all/2'].map(async path => (await fetch(path)).json())));
+const [races, people, experience, board, second, compact] = await page.evaluate(() => Promise.all(['/v3/api/races', '/v3/api/people', '/v3/live/experience', '/v3/api/board', '/v3/api/page/board/all/2', '/v3/api/front/compact'].map(async path => (await fetch(path)).json())));
 await browser.close();
 const recent = races.slice(0, 600), leaders = board.slice(0, 300);
 const wanted = new Set([...leaders.map(row => row.pilot), ...recent.flatMap(race => [race.winner, race.fastest]), ...[...recording.values()].flatMap(answer => answer.body.toString('latin1').match(/drv_[a-f0-9]{12}/g) || [])]);
 const part = all => Object.fromEntries(Object.entries(all).filter(([id]) => wanted.has(id)));
 const whole = value => ({status: 200, headers: {'content-type': 'application/json'}, body: Buffer.from(JSON.stringify(value))});
+// The long answer of the front page is needed only by the safety table and the list of drivers on a server.
+recording.set('GET https://asgracing.ru/v3/api/front/compact', whole(compact));
 recording.set('GET https://asgracing.ru/v3/api/races', whole(recent));
 recording.set('GET https://asgracing.ru/v3/api/board', whole(leaders));
 recording.set('GET https://asgracing.ru/v3/api/page/board/all/2', whole(second));

@@ -29,7 +29,7 @@ async function sortRows(rows, key, direction = 1) {
 }
 
 async function safetyPage(page, {query, sort, direction}) {
-  const [answer, strikes] = await Promise.all([front(), strikeCounts()]);
+  const [answer, strikes] = await Promise.all([front({whole: true}), strikeCounts()]);
   const wanted = String(query || '').trim().toLowerCase();
   const rows = answer.safety
     .map((row, i) => ({...ratingRow(row), ...strikeFields(strikes?.[row.pilot]), rank: i + 1}))
@@ -80,7 +80,8 @@ async function rankingPage(kind, page, track, options) {
     const {board, drivers} = await front();
     return {items: board.map(ratingRow), page: 1, total_items: drivers, total_pages: Math.ceil(drivers / 10)};
   }
-  await front();
+  // The numbers of races of the pilots on the next pages.
+  await front({whole: true});
   const scope = encodeURIComponent((track || 'nurburgring') + (options.session ? '--' + options.session : ''));
   if (plain) return readyPage(kind, number, scope);
   return fromOneRevision(() => searchPage(kind, page, scope, options), {needsEverybody: true});
