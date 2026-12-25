@@ -1,6 +1,7 @@
 import {lapButton,splitRows} from '../../../src/ui/laps.js';
 import {srButton} from '../../../src/features/safety/sr-breakdown.js';
 import {addLapTelemetry} from '../../../src/features/race-tools/lap-telemetry.js';
+import {addRaceReplayButton} from '../../../src/features/race-tools/recordings.js';
 import {copyRaceButton} from '../../reports/ux.js';
 import {reportButton} from '../../reports/model.js';
 // Approved results layout; only the official fastest lap is highlighted.
@@ -8,7 +9,9 @@ import {decorateRaceHeading, renderResultTabs, installResultTabs} from '../../..
 import {renderTeamResults} from '../../../src/shared/team-racing-results-view.js';
 export function paintRace(r,api) {
  installResultTabs();
- decorateRaceHeading(document.getElementById('v2-modal-title'), r, api);
+ const heading=document.getElementById('v2-modal-title');
+ decorateRaceHeading(heading, r, api);
+ addRaceReplayButton(heading.querySelector('.race-heading-title'),r.race_id);
  const {fixture,tx,label,detail,time,eloNumber,pageDriver,raceRating,raceBestLapId,delta,num,carMarkup,viewer}=api;
  const rows=r.results || [];
  if(r.participation_mode==='team') {

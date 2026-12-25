@@ -160,6 +160,19 @@ const actions = {
     await lap.click();
     assert.equal(await laps.count(), 0);
   },
+  async 'admin and guest: recording of a race in its window'({open}) {
+    const {page} = await open(race, {admin: true});
+    await page.locator('[data-page-race]').first().click();
+    const button = page.locator('#v2-modal[open] .race-share + .race-replay-open');
+    await button.waitFor();
+    assert.equal(await text(button), 'Запись повтора гонки');
+    assert.match(await button.getAttribute('href'), /^https:\/\/auth\.asgracing\.ru\/v1\/asg-replay\/\?race=[a-f0-9]{64}$/);
+    const guest = await open(race);
+    await guest.page.locator('[data-page-race]').first().click();
+    await guest.page.locator('#v2-modal[open] .race-copy-link').waitFor();
+    await guest.settle();
+    assert.equal(await guest.page.locator('.race-replay-open').count(), 0);
+  },
   async 'guest: best laps have a filter by session'({open}) {
     const {page} = await open('/');
     await page.locator('[data-ranking-nav=bestlaps]').first().evaluate(node => node.click());

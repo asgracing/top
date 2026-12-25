@@ -2,6 +2,7 @@
 // so everybody else never sees the button.
 import {notLoaded} from '../../shared/not-loaded.js';
 import {tr} from '../../ui/format.js';
+import {readMe} from '../safety/appeal-api.js';
 
 const base = 'https://auth.asgracing.ru/v1/asg-replay/';
 const known = new Map();
@@ -11,17 +12,28 @@ function hasRecording(sha) {
   return known.get(sha);
 }
 
-/** at: driver, and the second of the race (t) or the lap. */
-export async function addRecordingButton(place, race, at) {
+/** at: driver, and the second of the race (t) or the lap; without them the recording opens from the start. */
+export async function addRecordingButton(place, race, at = {}, {text = tr('Открыть запись гонки', 'Open race recording'), className = 'button'} = {}) {
   const sha = String(race).replace(/^hist_/, '');
   if (!/^[a-f0-9]{64}$/.test(sha) || !await hasRecording(sha)) return;
   const query = new URLSearchParams({race: sha});
   for (const [name, value] of Object.entries(at)) if (value != null) query.set(name, value);
   const link = document.createElement('a');
-  Object.assign(link, {href: base + '?' + query, target: '_blank', rel: 'noopener', className: 'button race-replay-open',
-    textContent: tr('Открыть запись гонки', 'Open race recording')});
+  Object.assign(link, {href: base + '?' + query, target: '_blank', rel: 'noopener', className: className + ' race-replay-open',
+    textContent: text});
   link.style.cssText = 'display:inline-block;width:auto';
   place.append(link);
+}
+
+/**
+ * The recording of a whole race in the heading of its window, beside the copy button.
+ * A guest has no rights, so the service is not asked for him.
+ */
+export async function addRaceReplayButton(heading, race) {
+  try {
+    if (!(await readMe()).authenticated) return;
+    await addRecordingButton(heading, race, {}, {text: tr('Запись повтора гонки', 'Race replay recording'), className: 'race-copy-link'});
+  } catch (error) { notLoaded('button of the race recording')(error); }
 }
 
 /** The recording is opened five seconds before the moment. */

@@ -91,6 +91,8 @@ export function signedIn(time, writes = [], recording = new Map()) {
       const guest = JSON.parse(recording.get('GET ' + request.url())?.body || '{}');
       return json({...guest, authenticated: true, csrf_token: 'test-csrf', tier: 'pro', limit: 3, picks: {}});
     }
+    // An administrator is a judge as well, and every race of the check has a recording.
+    if (url.pathname.startsWith('/v1/asg-replay/has/')) return {status: 204, headers: allow};
     return answers[url.pathname] ? json(answers[url.pathname]) : null;
   };
 }
