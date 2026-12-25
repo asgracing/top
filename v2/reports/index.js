@@ -86,9 +86,10 @@ export function installReports(){
   if(triggers.length)style();
   triggers.forEach(b=>b.hidden=false);
   if(!root)return;
-  const profile=screen==='driver'?root.querySelector('.profile-main'):null,control=screen==='moderation'?root.querySelector('.control-workspace')||root:null;
+  // Judges have the page of reports for the list; the moderation page only links to it.
+  const profile=screen==='driver'?root.querySelector('.profile-main'):null;
   const nav=document.querySelector('.control-navigation');if(nav&&!nav.querySelector('a[href$="/reports/"]')){const a=document.createElement('a');a.className='button';a.dataset.reportNavigation='true';a.href=lang()==='en'?'/en/reports/':'/reports/';a.textContent=tx('Репорты','Reports');nav.append(a);}
-  const parent=profile||control;if(parent&&!document.getElementById('report-section')){const section=document.createElement('section');section.id='report-section';section.className='panel report-section';parent.append(section);identity().then(()=>mountList(section,{driverId:profile?new URLSearchParams(location.search).get('id'):null,judicial:!!control}));}
+  if(profile&&!document.getElementById('report-section')){const section=document.createElement('section');section.id='report-section';section.className='panel report-section';profile.append(section);identity().then(()=>mountList(section,{driverId:new URLSearchParams(location.search).get('id')}));}
  };
  new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan);}}).observe(document.body,{childList:true,subtree:true});scan();
 }

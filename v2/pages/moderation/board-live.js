@@ -383,6 +383,7 @@ export function mount(host) {
     if (stack)
       stack.scrollTop +=
         el.getBoundingClientRect().top - stack.getBoundingClientRect().top;
+    el.scrollIntoView({ block: "nearest" });
   }
   $("jump").onchange = () => {
     reveal(board.children[lanes.indexOf($("jump").value)]);
@@ -565,6 +566,11 @@ export function mount(host) {
       rect = s.getBoundingClientRect();
     if (e.clientY < rect.top + 25) s.scrollTop -= 15;
     if (e.clientY > rect.bottom - 28) s.scrollTop += 15;
+    // Long columns scroll with the page, so a dragged task moves the page too.
+    let page = host.closest(".center-column"),
+      edge = page.getBoundingClientRect(),
+      step = e.clientY < edge.top + 40 ? -15 : e.clientY > edge.bottom - 40 ? 15 : 0;
+    if (step && !root.querySelector("#kb.full")) page.scrollBy({ top: step, behavior: "instant" });
   };
   board.ondragend = () => {
     drag = null;

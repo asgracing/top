@@ -1063,6 +1063,36 @@ dialog.kd[open] {
   min-height: 0;
   flex: 1;
 }
+/* On a computer the columns are as long as their tasks and the page scrolls; the names of the columns stay in sight. */
+@media (min-width: 1001px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+  #kb:not(.full) {
+    flex: 1 0 auto;
+    height: auto;
+  }
+  #kb:not(.full) :is(#lanes, #listview) {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  #kb:not(.full) #lanes {
+    grid-template-rows: auto;
+  }
+  #kb:not(.full) #lanes .stack {
+    overflow: visible;
+  }
+  #kb:not(.full) .kh {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #0a1621;
+  }
+  #kb .ticket {
+    scroll-margin: 50px 0 10px;
+  }
+}
 #saveinfo {
   color: #a2dabb;
 }

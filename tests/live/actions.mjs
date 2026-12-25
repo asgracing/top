@@ -249,6 +249,17 @@ const actions = {
     await page.locator('[data-sr-nav]').filter({visible: true}).first().click();
     await page.waitForURL('**/moderation/?tab=sr');
   },
+  async 'admin: every section of moderation fills the screen, without the list of reports'({open}) {
+    for (const section of ['board', 'sanctions', 'numbers', 'journal']) {
+      const {page} = await open('/moderation/#' + section, {admin: true});
+      const state = await page.evaluate(() => ({
+        reports: !!document.querySelector('#report-section'),
+        gap: document.querySelector('.center-column').getBoundingClientRect().bottom - document.querySelector('#moderation-workspace').getBoundingClientRect().bottom,
+      }));
+      assert.equal(state.reports, false, section + ': the list of reports has its own page');
+      assert.ok(state.gap < 10, `${section}: ${state.gap} pixels below are empty`);
+    }
+  },
   async 'case: empty calendar'({open}) { await open('/hourly/', {data: 'emptyCalendar'}); await open('/', {data: 'emptyCalendar'}); },
   async 'case: servers do not answer'({open}) {
     const {page} = await open('/servers/', {data: 'serversOff'});

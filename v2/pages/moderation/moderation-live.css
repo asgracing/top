@@ -156,6 +156,34 @@ body:has(#moderation-workspace:not([hidden])) :is(.control-heading, .control-nav
 .modCompact .button:last-child {
   margin-left: auto;
 }
+/* Every section reaches the bottom of the screen; a longer one scrolls together with the page. */
+@media (min-width: 1001px) {
+  html[data-v2-page="moderation"] :is(#page-view, #v2-control-root, .control-native-host, #moderation-workspace:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+  #moderation-workspace > :not(.control-tabs),
+  html[data-v2-page="moderation"] .sr-workspace {
+    flex: 1 0 auto;
+  }
+  #moderation-workspace .control-columns > div {
+    align-self: stretch;
+    align-content: stretch;
+  }
+  #moderation-workspace .numberMode .numberPicker {
+    max-height: none;
+  }
+  /* The chosen request stays in sight next to a long list. */
+  #moderation-workspace .numberMode .panel {
+    overflow: visible;
+  }
+  #moderation-workspace .numberMode #race-number-review-list {
+    position: sticky;
+    top: 10px;
+  }
+}
 @media (max-width: 760px) {
   #moderation-workspace .control-tabs strong {
     display: none;
