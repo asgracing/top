@@ -202,7 +202,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         case 'open': return line(text(`Запись не нужна: заходи на сервер ${server.name ? '«' + esc(server.name) + '»' : 'ивента'}, пока есть места.`, `No sign-up needed: join ${server.name ? '“' + esc(server.name) + '”' : 'the server of the event'} while there are places.`));
         case 'soon': return line(text('Запись откроется ', 'Sign-up opens on ') + moment(event.entry.opensAt) + '.');
         case 'closed': return count + line(text('Запись закрыта. На сервер попадут только записавшиеся.', 'Sign-up is closed. Only pilots from the list can join the server.'));
-        case 'signed': return count + failure + mine(text('Ты записан', 'You are in'), text('Место за тобой. Заходи на сервер с того же Steam.', 'Your place is reserved. Join the server with the same Steam account.'));
+        case 'signed': return count + failure + mine(text('Ты записан', 'You are in'), text('Место за тобой. Заходи на сервер с того же Steam.', 'Your place is reserved. Join the server with the same Steam account.') + (server.password ? text(' Пароль: ', ' Password: ') + `<b>${esc(server.password)}</b>` : ''));
         case 'queued': return count + failure + mine(text('Ты в очереди: ', 'You are in the queue: ') + entries.me.queue, text('Место достанется, если кто-то отменит запись или не придёт к квалификации.', 'You get a place when someone cancels or does not come to qualifying.'));
         case 'blocked': return count + line(blockedText(), ' is-error');
         case 'full': return count + line(text('Мест нет, очередь для этого ивента не ведётся.', 'No places left, and this event has no queue.'));
@@ -378,11 +378,11 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
   function conditions(event) {
     const {race, entry} = event, {server = {}, rules = {}, weather = {}, session = {}, game_time: hour} = race, car = race.car_restriction || {}, elo = eloMultiplier(race);
     const reserve = [entry.pro && 'PRO ' + entry.pro, entry.vip && 'VIP ' + entry.vip].filter(Boolean).join(', ');
-    const admission = [server.sr_requirement > 0 && 'ASG SR ' + server.sr_requirement, server.safety_rating_requirement > 0 && 'SA ' + server.safety_rating_requirement].filter(Boolean).join(' · ');
+    const admission = [server.sr_requirement > 0 && 'ASG SR ' + server.sr_requirement, server.safety_rating_requirement > 0 && 'SA ' + server.safety_rating_requirement, server.track_medals_requirement > 0 && text('медали трассы: ', 'track medals: ') + server.track_medals_requirement].filter(Boolean).join(' · ');
     return `<section class="panel os-panel"><h2>${text('Условия', 'Conditions')}</h2>${facts([
       [text('Трасса', 'Track'), esc(race.track_name)],
       weather.ambient_temp_c != null && [text('Погода', 'Weather'), `${weather.ambient_temp_c} °C, ${weather.rain_level > 0 ? text('возможен дождь', 'rain is possible') : weather.cloud_level >= .65 ? text('пасмурно', 'overcast') : text('без дождя', 'dry')}`],
-      hour?.hour_of_day != null && [text('Игровое время', 'In-game time'), `${String(hour.hour_of_day).padStart(2, '0')}:00, ${text('время', 'time')} ×${session.time_multiplier ?? 1}`],
+      hour?.hour_of_day != null && [text('Игровое время', 'In-game time'), `${String(hour.hour_of_day).padStart(2, '0')}:00, ${session.time_multiplier === 0 ? text('время стоит', 'time stands still') : `${text('время', 'time')} ×${session.time_multiplier ?? 1}`}`],
       [text('Машины', 'Cars'), car.mode === 'single_model' ? esc(car.car_model_name || text('одна модель', 'one model')) : text('все ', 'all ') + esc(server.car_group || 'GT3')],
       [text('Вход', 'Entry'), entry.byList ? text('только по записи через Steam', 'only by Steam sign-up') : text('свободный', 'open')],
       entry.places && [text('Мест', 'Places'), entry.places + (reserve ? text(', из них ', ', including ') + reserve : '')],
