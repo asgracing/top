@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {calendarFile, entryState, eventStage, litLamps, nextEvent, normalizeEntries, normalizeEvent, normalizeResults, pastEvents, prizeOf, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
+import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, normalizeEntries, normalizeEvent, normalizeResults, pastEvents, prizeOf, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 const raw = (more = {}) => ({
@@ -58,6 +58,23 @@ test('every state of the sign-up button', () => {
   // The pilot keeps seeing the place after the sign-up is closed.
   assert.equal(state(normalizeEntries({places: 1, entries: [{name: 'A', me: true}]}, event), start), 'signed');
   assert.equal(normalizeEntries({detail: 'x'}, event), null);
+});
+
+test('a request on its way hides the button until the calendar answers', () => {
+  const now = start - DAY, waiting = pending => entryState(event, list(2, {me: {pending}}), now);
+  assert.equal(waiting('join'), 'joining');
+  assert.equal(waiting('leave'), 'leaving');
+  assert.equal(waiting(null), 'queue');
+  // The answer counts even when the sign-up has closed in the meantime.
+  assert.equal(entryState(event, list(1, {me: {pending: 'join'}}), start), 'joining');
+  assert.equal(list(1, {me: {refused: 'entry_full'}}).me.refused, 'entry_full');
+  assert.deepEqual([0, 20000, 600000].map(askAgainIn), [1000, 5000, 30000]);
+});
+
+test('times of the calendar service are read in UTC', () => {
+  const of = normalizeEvent(raw({entry: {...raw().entry, opens_at: '2026-12-20T09:00:00Z', closes_at: '2027-01-02T17:00:00Z'}}));
+  assert.equal(of.entry.closesAt, start);
+  assert.equal(of.entry.opensAt, event.entry.opensAt);
 });
 
 test('rewards come from the places of the event and only for a finish', () => {

@@ -59,11 +59,13 @@ export const pastEvents = (events, now) => events.filter(event => ['waiting', 'p
 
 /**
  * What the sign-up button says. list: the answer of the account service, null while it is not known.
+ * joining, leaving — the request is on its way to the calendar;
  * open — anyone may join the server; soon, closed — by time; signed, queued — this pilot; blocked — with a reason;
  * full — no places and no queue; queue — the next pilot gets into the queue; ready — a place is free.
  */
 export function entryState(event, list, now) {
   if (!event.entry.byList) return 'open';
+  if (list?.me?.pending) return list.me.pending;
   if (list?.me?.place) return 'signed';
   if (list?.me?.queue) return 'queued';
   if (event.entry.opensAt && now < event.entry.opensAt) return 'soon';
@@ -84,7 +86,8 @@ export function normalizeEntries(raw, event) {
   const mine = entries.find(entry => entry.me);
   return {
     entries, places: count(raw.places) || event.entry.places, taken: entries.filter(entry => !entry.queue).length,
-    me: {place: Boolean(mine && !mine.queue), queue: mine?.queue || null, blocked: raw.me?.blocked || null, required: raw.me?.required_sr ?? null, sr: raw.me?.sr ?? null},
+    me: {place: Boolean(mine && !mine.queue), queue: mine?.queue || null, pending: {join: 'joining', leave: 'leaving'}[raw.me?.pending] || null, refused: raw.me?.refused || null,
+      blocked: raw.me?.blocked || null, required: raw.me?.required_sr ?? null, sr: raw.me?.sr ?? null},
   };
 }
 
@@ -103,6 +106,9 @@ export function normalizeResults(raw, event) {
   };
 }
 export const prizeOf = (event, position) => event.prizes.find(prize => position >= prize.from && position <= prize.to) || null;
+
+/** How soon to ask again about a request that the calendar has not answered yet: every second at first, then rarely. */
+export const askAgainIn = waited => waited < 15000 ? 1000 : waited < 120000 ? 5000 : 30000;
 
 /** Lamps of the start lights: one more is lit on each of the last five days, all five on the last one. */
 export const litLamps = (event, now) => Math.max(0, Math.min(5, 5 - Math.floor((event.startsAt - now) / DAY)));

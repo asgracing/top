@@ -3,14 +3,14 @@
 import {changeEntry, loadEntries, loadEvents, loadResults, mediaHref} from '../../src/data/one-shot.js';
 import {signInUrl} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
-import {calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
+import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {notLoaded} from '../../src/shared/not-loaded.js';
 import {eloMultiplier, eloText} from '../elo-duration.js';
 import {clockOf, dayWithYear, eventCover, eventDay, eventHref, eventName, eventWhen, markedName, minutes, moment, shortDay} from '../one-shot-parts.js';
 
 const ROWS = 10, REFRESH = 60000;
-/** The pilot pressed the button before signing in: the entry is finished right after Steam brings them back. */
+/** The pilot pressed the button and was sent to Steam: the request is finished right after Steam brings them back. */
 const intention = 'asgOneShotJoin', intentionLife = 10 * 60000;
 
 export async function startOneShotPage({view, screen, language, text, esc, number, subscribe, showDialog, presentation}) {
@@ -124,7 +124,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     if (!event) return problem(text('Такого ивента нет', 'No such event'), text('Проверь ссылку или выбери ивент в разделе.', 'Check the link or choose an event in the section.'));
     document.title = eventName(event) + ' · ASG Racing';
     const seen = {entries: false, results: false};
-    let entries = null, entriesFailed = false, results = null, resultsFailed = false, busy = false, note = '';
+    let entries = null, entriesFailed = false, results = null, resultsFailed = false, busy = false, note = '', pendingSince = 0, nextAsk = 0;
 
     view.innerHTML = crumbs(event) + `<div class="os" data-theme="${event.theme}"><div data-part="hero"></div><div data-part="results"></div>
       <div class="os-two"><div class="os-column"><div data-part="entries"></div><div data-part="difference"></div><div data-part="rewards"></div></div>
@@ -182,7 +182,12 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       const failure = note ? line(note, ' is-error') : '';
       const mine = (words, hint) => `<div class="os-in"><b>${words}</b>${Date.now() < event.entry.closesAt ? `<button type="button" class="os-link" data-os="leave"${busy ? ' disabled' : ''}>${busy ? text('Сохраняем…', 'Saving…') : text('Отменить запись', 'Cancel entry')}</button>` : ''}</div>${line(hint, ' is-good')}`;
       const steam = siteState().auth?.authenticated ? text('Записаться', 'Sign up') : text('Записаться через Steam', 'Sign up through Steam');
+      const sending = words => `<button type="button" class="os-go" disabled>${words}</button>${line(Date.now() - pendingSince > 10000
+        ? text('Запрос принят и не потеряется, ждём ответ сервера гонок. Страницу можно закрыть.', 'The request is accepted and will not be lost, the race server has yet to answer. You may close the page.')
+        : text('Обычно это занимает пару секунд.', 'It usually takes a couple of seconds.'))}`;
       switch (state) {
+        case 'joining': return count + sending(text('Записываем…', 'Signing you up…'));
+        case 'leaving': return count + sending(text('Отменяем запись…', 'Cancelling your entry…'));
         case 'open': return line(text(`Запись не нужна: заходи на сервер ${server.name ? '«' + esc(server.name) + '»' : 'ивента'}, пока есть места.`, `No sign-up needed: join ${server.name ? '“' + esc(server.name) + '”' : 'the server of the event'} while there are places.`));
         case 'soon': return line(text('Запись откроется ', 'Sign-up opens on ') + moment(event.entry.opensAt) + '.');
         case 'closed': return count + line(text('Запись закрыта. На сервер попадут только записавшиеся.', 'Sign-up is closed. Only pilots from the list can join the server.'));
@@ -197,6 +202,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     }
     function blockedText() {
       const {blocked, required, sr} = entries.me;
+      if (blocked === 'sr' && sr == null) return text(`Для записи нужен ASG SR ${required}, а у тебя его пока нет. Он появится после первых гонок на серверах SR Gainer.`, `Sign-up needs ASG SR ${required}, and you do not have one yet. You get it after your first races on the SR Gainer servers.`);
       if (blocked === 'sr') return text(`Для записи нужен ASG SR ${required}, у тебя ${sr}. Поднять его можно на серверах SR Gainer.`, `Sign-up needs ASG SR ${required}, yours is ${sr}. You can raise it on the SR Gainer servers.`);
       if (blocked === 'banned') return text('Запись закрыта: у тебя действует бан.', 'You cannot sign up while your ban is active.');
       return text('Сейчас записаться нельзя. Напиши администраторам в Discord.', 'You cannot sign up now. Write to the administrators in Discord.');
@@ -268,28 +274,50 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         try { results = await loadResults(event); resultsFailed = !results; }
         catch (error) { resultsFailed = true; notLoaded('results of the event')(error); }
       }
+      follow();
       draw();
     }
-    async function change(join) {
+    /** While the calendar has not answered, the page asks again by itself and then shows a refusal, if there is one. */
+    function follow() {
+      clearTimeout(nextAsk);
+      if (entries?.me.pending) {
+        pendingSince ||= Date.now();
+        nextAsk = setTimeout(() => void refresh(), askAgainIn(Date.now() - pendingSince));
+      } else if (pendingSince) {
+        pendingSince = 0;
+        note = entries?.me.refused ? refusals[entries.me.refused] || refusals.event_unavailable : '';
+      }
+    }
+    const refusals = {
+      entry_closed: text('Запись уже закрыта.', 'Sign-up is already closed.'), entry_full: text('Последнее место только что заняли.', 'The last place has just been taken.'),
+      event_unavailable: text('Запись на этот ивент сейчас недоступна.', 'Sign-up for this event is unavailable now.'),
+      rating_unavailable: text('Не получилось проверить твой SR. Попробуй через минуту.', 'Your SR could not be checked. Try again in a minute.'),
+    };
+    /** confirmed: the pilot has just come back from Steam, so it makes no sense to send them there again. */
+    async function change(join, confirmed = false) {
       if (busy) return;
+      let confirm = false;
       busy = true; note = '';
       draw();
-      try { entries = await changeEntry(event, join); }
+      try { entries = await changeEntry(event, join); follow(); }
       catch (error) {
-        note = {entry_closed: text('Запись уже закрыта.', 'Sign-up is already closed.'), entry_full: text('Последнее место только что заняли.', 'The last place has just been taken.')}[error.reason]
+        confirm = error.reason === 'steam_confirmation_required' && !confirmed;
+        // A pilot who is blocked sees the reason instead of the button after the list is read again.
+        note = confirm || error.reason?.startsWith('entry_blocked_') ? '' : refusals[error.reason]
           || (error.status === 401 ? text('Вход истёк. Войди через Steam ещё раз.', 'Your session has expired. Sign in through Steam again.') : text('Не получилось сохранить. Попробуй ещё раз.', 'Could not save. Try again.'));
         await refresh();
       }
       busy = false;
       draw();
+      if (confirm) askSteam(view.querySelector(`[data-os="${join ? 'join' : 'leave'}"]`), join);
     }
-    function askSteam(trigger) {
-      try { sessionStorage.setItem(intention, JSON.stringify({slug: event.slug, at: Date.now()})); } catch {}
+    function askSteam(trigger, join = true) {
+      try { sessionStorage.setItem(intention, JSON.stringify({slug: event.slug, join, at: Date.now()})); } catch {}
       const cell = (name, value) => `<div><span>${name}</span><b>${value}</b></div>`;
       showDialog(text('Запись на ивент', 'Sign-up'), `<p>${text('Steam подтвердит аккаунт, и сервер пустит именно его. Пароль остаётся у Steam, твой Steam ID на сайте не показывается.', 'Steam confirms your account, and the server lets in exactly that account. Your password stays with Steam, and your Steam ID is never shown on the site.')}</p>
         <div class="detail-grid">${cell(text('Ивент', 'Event'), esc(eventName(event)))}${cell(text('Когда', 'When'), eventWhen(event))}</div>
         <p>${text('В списке будут видны ник, номер, SR и Elo. Отменить запись можно до её закрытия.', 'The list shows your name, number, SR and Elo. You can cancel until sign-up closes.')} <a href="${pageHref('privacy/')}">${text('Обработка данных', 'Data processing')}</a></p>
-        <a class="button primary" href="${esc(signInUrl())}">${text('Войти через Steam и записаться', 'Sign in through Steam and sign up')}</a>`, trigger);
+        <a class="button primary" href="${esc(signInUrl())}">${join ? text('Войти через Steam и записаться', 'Sign in through Steam and sign up') : text('Подтвердить в Steam и отменить запись', 'Confirm in Steam and cancel the entry')}</a>`, trigger);
       document.getElementById('v2-modal-eyebrow').textContent = text('Один шанс', 'One Shot');
     }
 
@@ -315,7 +343,8 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         if (!account) return;
         let wanted = null;
         try { wanted = JSON.parse(sessionStorage.getItem(intention)); sessionStorage.removeItem(intention); } catch {}
-        if (wanted?.slug === event.slug && Date.now() - wanted.at < intentionLife && ['ready', 'queue'].includes(entryState(event, entries, Date.now()))) void change(true);
+        const possible = wanted?.join ? ['ready', 'queue'] : ['signed', 'queued'];
+        if (wanted?.slug === event.slug && Date.now() - wanted.at < intentionLife && possible.includes(entryState(event, entries, Date.now()))) void change(wanted.join, true);
       });
     });
     setInterval(() => { if (!document.hidden && !busy) void refresh(); }, REFRESH);

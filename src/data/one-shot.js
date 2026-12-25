@@ -1,5 +1,5 @@
-// One-off events «Один шанс». The list and the protocols are published by the calendar service,
-// the sign-up belongs to the account service: it knows the Steam account, which the page never sees.
+// One-off events «Один шанс». The cards and the sign-up come from the account service: it receives them from the calendar
+// and knows the Steam account, which the page never sees. The protocols are published with the other race files.
 import {normalizeEntries, normalizeEvent, normalizeResults} from '../features/one-shot/event-model.js';
 import {createHttpClient} from '../shared/http-client.js';
 import {AUTH, HOURLY} from './addresses.js';
@@ -10,8 +10,8 @@ const fresh = {cache: 'no-store', retries: 1};
 
 /** All announced and past events. Throws when the list cannot be read. */
 export async function loadEvents() {
-  const answer = await client.requestJson(HOURLY + 'events.json', fresh);
-  if (!Array.isArray(answer?.items)) throw Error('events.json: no list');
+  const answer = await client.requestJson(AUTH + 'events', {retries: 1});
+  if (!Array.isArray(answer?.items)) throw Error('events: no list');
   return answer.items.map(normalizeEvent).filter(Boolean);
 }
 
@@ -22,7 +22,10 @@ export async function loadEntries(event) {
   return list;
 }
 
-/** Signs the pilot up or takes the entry back; answers with the new list. A refusal has the reason in "reason". */
+/**
+ * Asks to sign the pilot up or to take the entry back. The list in the answer still shows the state before it and has
+ * me.pending: the calendar accepts the request within seconds. A refusal has the reason in "reason".
+ */
 export async function changeEntry(event, join) {
   const response = await fetch(entriesOf(event), {method: join ? 'PUT' : 'DELETE', credentials: 'include', cache: 'no-store',
     headers: {Accept: 'application/json', 'X-CSRF-Token': siteState().auth?.csrfToken || ''}, signal: AbortSignal.timeout(12000)});
