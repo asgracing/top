@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {cupLevel, levelsHtml, shelfHtml, windowHtml} from '../../src/pages/driver/trophies.js';
-import {parseTrophies} from '../../src/data/trophies.js';
+import {parseBadges, parseTrophies} from '../../src/data/trophies.js';
 
 const days = count => Array.from({length: count}, (_, index) => [`2026-12-${String(index % 28 + 1).padStart(2, '0')}`, index < 2 ? null : 100 + index]);
 const titles = count => Array.from({length: count}, (_, index) => ({slug: `season-${index + 1}`, period: `2026-0${index + 1}`}));
@@ -63,4 +63,15 @@ test('the list of trophies: an unknown pilot has none, broken rows are left out'
   assert.deepEqual(parseTrophies({pilots: {}}, 'constructor'), {days: [], titles: []});
   const list = {pilots: {a: {days: [['2026-12-12', 251], ['2026-12-11', null], ['<b>', 1], null], titles: [{slug: 'july-2026', period: '2026-07'}, {slug: '"><b>', period: '2026-07'}, {slug: 'x', period: '2026-13'}]}}};
   assert.deepEqual(parseTrophies(list, 'a'), {days: [['2026-12-12', 251], ['2026-12-11', null]], titles: [{slug: 'july-2026', period: '2026-07'}]});
+});
+
+test('badges of the events stand on the shelf and in the window with the place', () => {
+  const events = parseBadges({items: [{slug: 'first-lap', place: 14, badge: {ru: 'Первый <круг>', en: null}}, {slug: '../x', place: 1, badge: {ru: 'x'}}, {slug: 'none', place: 2, badge: null}]});
+  assert.equal(events.length, 1);
+  const shelf = shelfHtml({days: [], titles: [], events}, 'ru');
+  assert.equal(cups(shelf), 1);
+  assert.match(shelf, /event\.webp.*Один шанс<\/b><span>Первый &lt;круг&gt;/);
+  assert.match(shelfHtml({days: [], titles: [], events: [events[0], events[0]]}, 'ru'), /2 ивента/);
+  assert.match(windowHtml({days: [], titles: [], events}, 'en'), /\/en\/one-shot\/event\/\?id=first-lap.*14 place/);
+  assert.deepEqual(parseBadges(null), []);
 });

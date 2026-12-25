@@ -1,4 +1,6 @@
 // The cups in the profile of a pilot: the shelf in the header, the row of levels and the window with all of them.
+import {escapeHtml} from '../../ui/format.js';
+
 export const LEVELS = [1, 3, 5, 10, 20, 35, 50, 100];
 // More titles than this stand in the header as one medal with a number.
 const SHELF_TITLES = 3;
@@ -25,12 +27,17 @@ function words(language) {
   };
 }
 
+const badgeName = (event, language) => event.badge[language] || event.badge.ru;
+function eventsCount(count, language) {
+  if (language !== 'ru') return `${count} events`;
+  return `${count} ${{one: 'ивент', few: 'ивента'}[new Intl.PluralRules('ru').select(count)] || 'ивентов'}`;
+}
 const picture = name => `${PICTURES}${name}.webp`;
 
 /** The shelf of the header; an empty text when the pilot has no cups. */
 export function shelfHtml(trophies, language) {
-  const {text, times, month} = words(language), {days = [], titles = []} = trophies || {}, {earned} = cupLevel(days.length);
-  if (!earned && !titles.length) return '';
+  const {text, times, month} = words(language), {days = [], titles = [], events = []} = trophies || {}, {earned} = cupLevel(days.length);
+  if (!earned && !titles.length && !events.length) return '';
   let order = 0;
   const cup = (name, kind, heading, note) => `<button type="button" class="cup ${kind}" style="--cup:url(${picture(name)});--order:${order++}" data-profile-trophies aria-haspopup="dialog">`
     + `<img src="${picture(name)}" alt="" width="256" height="256"><i aria-hidden="true"></i><b>${heading}</b><span>${note}</span></button>`;
@@ -40,7 +47,7 @@ export function shelfHtml(trophies, language) {
     titles.length > 1 ? cup('champion', few ? 'is-group' : 'is-champion', champion, times(titles.length)) : '',
     ...titles.length <= SHELF_TITLES ? titles.map(title => cup('champion', 'is-champion', champion, month(title.period))) : [],
   ];
-  return `<div class="cup-shelf"${few ? ' data-several' : ''}>${medals.join('')}${earned ? cup('day-' + earned, 'is-day', text('Пилот дня', 'Pilot of the day'), times(days.length)) : ''}</div>`;
+  return `<div class="cup-shelf"${few ? ' data-several' : ''}>${medals.join('')}${earned ? cup('day-' + earned, 'is-day', text('Пилот дня', 'Pilot of the day'), times(days.length)) : ''}${events.length ? cup('event', 'is-event', text('Один шанс', 'One Shot'), events.length > 1 ? eventsCount(events.length, language) : escapeHtml(badgeName(events[0], language))) : ''}</div>`;
 }
 
 function ladder(count, {text}) {
@@ -69,7 +76,7 @@ export function levelsHtml(trophies, language) {
 
 export const windowTitle = language => words(language).text('Кубки пилота', 'Trophies');
 
-export function windowHtml({days, titles}, language) {
+export function windowHtml({days, titles, events = []}, language) {
   const say = words(language), {text, times, month, date, number} = say, count = days.length, {earned} = cupLevel(count);
   const championship = slug => `${language === 'en' ? '/en' : ''}/hourly/championship/?slug=${slug}`;
   const main = `<div class="cup-main">${earned ? `<img src="${picture('day-' + earned)}" alt="" width="256" height="256">` : ''}<div><span class="eyebrow">${text('Пилот дня', 'Pilot of the day')}</span>`
@@ -78,8 +85,10 @@ export function windowHtml({days, titles}, language) {
     `<li><img src="${picture('champion')}" alt="" width="256" height="256"><a href="${championship(title.slug)}">${month(title.period)}</a><b>${text('1 место', '1st place')}</b></li>`).join('')}</ul></div>` : '';
   const dayRows = count ? `<div><h3>${text('Дни', 'Days')}</h3><ul class="cup-list cup-days" tabindex="0">${days.toReversed().map(([value, points]) =>
     `<li><time datetime="${value}">${date(value)}</time><b>${points === null ? text('по расчёту', 'calculated') : number(points) + ' ' + text('очк.', 'pts')}</b></li>`).join('')}</ul></div>` : '';
+  const raced = events.length ? `<div><h3>${text('Ивенты «Один шанс»', 'One Shot events')}</h3><ul class="cup-list">${events.toReversed().map(event =>
+    `<li><img src="${picture('event')}" alt="" width="256" height="256"><a href="${language === 'en' ? '/en' : ''}/one-shot/event/?id=${event.slug}">${escapeHtml(badgeName(event, language))}</a><b>${event.place} ${text('место', 'place')}</b></li>`).join('')}</ul></div>` : '';
   const calculated = days.some(([, points]) => points === null) ? text('До 12.12.2026 официальных очков не было: победитель дня определён расчётом по той же шкале. ',
     'There were no official points before 12.12.2026: the winner of a day was calculated with the same scale. ') : '';
-  return `<div class="cup-window">${main}${ladder(count, say)}<div class="cup-columns">${won}${dayRows}</div>`
+  return `<div class="cup-window">${main}${ladder(count, say)}<div class="cup-columns">${won}${raced}${dayRows}</div>`
     + `<p class="cup-note">${calculated}${text('Кубок появляется через сутки после окончания дня, когда проверены решения судей.', 'A cup appears a day after the day ends, when the decisions of the stewards are final.')}</p></div>`;
 }

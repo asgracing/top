@@ -34,3 +34,26 @@
 .portal-support-item input,.portal-support-item select { min-width:0; width:100%; }
 @media (max-width:760px) { .portal-support-item { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:760px) { .project-support-tiers { grid-template-columns:1fr; } }
+/* Grants and rewards of the events in the portal, waiting grants in the account. */
+.grant-columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px 28px; margin-top:12px; }
+.grant-columns[hidden] { display:none; }
+.grant-columns h3 { margin:0 0 8px; }
+.grant-label { display:block; margin:10px 0 6px; font-size:.82rem; }
+.grant-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.grant-chips label { position:relative; cursor:pointer; }
+.grant-chips input { position:absolute; opacity:0; }
+.grant-chips span { display:flex; align-items:center; min-height:40px; padding:0 13px; border:1px solid #47596e; border-radius:3px; }
+.grant-chips input:checked+span { border-color:#8fdcff; background:#1b3a4d; color:#fff; font-weight:700; }
+.grant-chips input:focus-visible+span { outline:2px solid #8fdcff; outline-offset:2px; }
+.grant-forecast { margin:12px 0; padding:10px 14px; border-left:3px solid #8fdcff; background:#14293a; }
+.grant-forecast.is-warning { border-color:#deb971; background:#2c2618; }
+.grant-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+.grant-copy small { display:block; color:#9fb0c3; }
+[data-event-awards] { margin:12px 0; }
+.award-group { border-top:1px solid #334458; }
+.award-group summary { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.award-group summary b { margin-left:auto; }
+.award-group .project-support-badge[data-tier="prize"] { color:#ffd873; }
+.award-group .project-support-badge[data-tier="badge"] { color:#8fdcff; }
+.award-state { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
+.support-grant { display:grid; justify-items:start; gap:3px; padding-top:8px; border-top:1px solid #334458; }

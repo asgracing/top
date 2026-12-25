@@ -2,7 +2,7 @@ import { createHttpClient } from "../../shared/http-client.js";
 import {splitBanTerm} from '../../shared/ban-term.js';
 import {install,reportId,reportLink,sanctionDetails,sanctionTerm,sanctionAppeal} from '../../../v2/reports/notification-copy.js';
 
-const TYPES = new Set(["strike.issued", "strike.revoked", "ban.issued", "ban.revoked", "race_number.approved", "race_number.rejected", "race_number.expiring", "race_number.expired", "invitation.club", "invitation.team"]);
+const TYPES = new Set(["strike.issued", "strike.revoked", "ban.issued", "ban.revoked", "race_number.approved", "race_number.rejected", "race_number.expiring", "race_number.expired", "invitation.club", "invitation.team", "reward.event"]);
 const COPY = {
   ru: {
     title: "Уведомления", personal: "Личные", news: "Новости", close: "Закрыть", empty: "Личных уведомлений пока нет.",
@@ -16,6 +16,7 @@ const COPY = {
     numberKeep: "Зайдите на игровой сервер ASG до указанной даты, чтобы сохранить номер. Вход на сайт срок не продлевает.",
     numberRelease: "Дата отвязки", numberInactive: "Это предупреждение больше не действует.",
     numberReleased: "Номер отвязан после 60 дней без захода на игровой сервер. Теперь можно выбрать свободный номер.",
+    "reward.event": "Награда за ивент «Один шанс»", rewardNote: "Подписка и знак видны в кабинете и профиле, приз вручают организаторы.",
     "invitation.club": "Приглашение в клуб", "invitation.team": "Приглашение в команду",
     rule_violation: "Нарушение правил", unsportsmanlike: "Неспортивное поведение", intentional_crash: "Преднамеренное столкновение",
     dangerous_driving: "Опасное вождение", disrespect: "Неуважительное поведение", strike_limit: "Три активных страйка",
@@ -33,6 +34,7 @@ const COPY = {
     numberKeep: "Join an ASG game server before the date below to keep your number. Signing into the website does not extend it.",
     numberRelease: "Release date", numberInactive: "This warning is no longer active.",
     numberReleased: "Your number was released after 60 days without visiting a game server. You can now choose a free number.",
+    "reward.event": "Reward of a One Shot event", rewardNote: "The subscription and the badge are in your account and profile, prizes are handed over by the organisers.",
     "invitation.club": "Club invitation", "invitation.team": "Team invitation",
     rule_violation: "Rule violation", unsportsmanlike: "Unsportsmanlike conduct", intentional_crash: "Intentional collision",
     dangerous_driving: "Dangerous driving", disrespect: "Disrespectful conduct", strike_limit: "Three active strikes",
@@ -48,7 +50,7 @@ export function normalizeNotifications(raw) {
     return { id: item.id, type: item.event_type, at: clean(item.occurred_at), read: item.read === true, actionable: item.actionable === true,
       details: { reportId: reportId(d), ...sanctionDetails(d), reason: clean(d.reason), reasonCode: clean(d.reason_code), comment: clean(d.comment), removalComment: clean(d.removal_comment),
         strikes: Number.isInteger(d.active_strikes) ? d.active_strikes : null, number: Number.isInteger(d.number) && d.number > 0 && d.number <= 999 ? d.number : null,
-        name: clean(d.target_display_name), sender: clean(d.sender_display_name), senderId: publicId(d.initiated_by_public_id), expires: clean(d.expires_at) } };
+        name: clean(d.target_display_name) || clean(d.name?.ru), nameEn: clean(d.name?.en), sender: clean(d.sender_display_name), senderId: publicId(d.initiated_by_public_id), expires: clean(d.expires_at) } };
   });
   return { items, linked: raw?.linked === true, unread: Math.max(0, Number.isSafeInteger(raw?.unread_count) ? raw.unread_count : 0), latest: Number.isSafeInteger(raw?.latest_id) ? raw.latest_id : 0,
     next: Number.isSafeInteger(raw?.next_before) && raw.next_before > 0 ? raw.next_before : null };
@@ -132,7 +134,8 @@ export function createPersonalNotifications({ documentRef, windowRef, fetchImpl,
       const time = element("time", "personal-notification-time", date(item.at)); time.dateTime = item.at;
       card.append(row, time);
       const d = item.details;
-      if (d.name) card.append(element("p", "", d.name));
+      if (d.name) card.append(element("p", "", language() === "en" && d.nameEn || d.name));
+      if (item.type === "reward.event") card.append(element("p", "", t("rewardNote")));
       if (d.number !== null) card.append(element("p", "", `${t("number")} #${d.number}`));
       if (item.type === 'race_number.expiring') card.append(element('p', '', t(item.actionable ? 'numberKeep' : 'numberInactive')));
       if (item.type === 'race_number.expired') card.append(element('p', '', t('numberReleased')));

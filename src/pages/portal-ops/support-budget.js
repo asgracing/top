@@ -19,6 +19,7 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
   root.classList.add('panel','project-support-panel');
   root.innerHTML = `<h2>${text('Поддержка проекта','Project support')}</h2>
     <details data-support-grants hidden></details>
+    <details data-event-awards hidden><summary>${text('Награды ивентов «Один шанс»','Rewards of the One Shot events')}</summary></details>
     <div data-support-finance hidden>
     <section data-support-members></section>
     <h3>${text('Бюджет месяца','Monthly budget')}</h3>
@@ -95,6 +96,21 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
   const grants = root.querySelector('[data-support-grants]');
   const supportGrants = mountSupportGrants({root:grants,api,auth,text,confirmAction,
     onChange:()=>{if (allowed()) supportMembers.refresh();}});
+  const awards = root.querySelector('[data-event-awards]');
+  // Needed after an event only, so its code is loaded when somebody opens the section. A failed load is tried again at the next opening.
+  let eventAwards = null;
+  awards.addEventListener('toggle',async()=>{
+    if (!awards.open) return;
+    try {
+      const {mountEventAwards} = await import('./event-awards.js');
+      eventAwards ??= mountEventAwards({root:awards,api,auth,text,confirmAction,language:()=>document.documentElement.lang==='en'?'en':'ru',
+        onChange:()=>{if (allowed()) supportMembers.refresh();}});
+    } catch {
+      awards.open = false;
+      return;
+    }
+    void eventAwards.open();
+  });
   const currentMonth = () => new Intl.DateTimeFormat('sv-SE',{
     year:'numeric',month:'2-digit',timeZone:'Europe/Moscow',
   }).format(new Date());
@@ -224,7 +240,7 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
       const financeAllowed = allowed();
       const grantsAllowed = canManageSupportGrants(auth());
       if (grants.hidden && grantsAllowed && !financeAllowed) grants.open = true;
-      grants.hidden = !grantsAllowed;
+      grants.hidden = awards.hidden = !grantsAllowed;
       finance.hidden = !financeAllowed;
       if (!financeAllowed) return;
       supportMembers.open();
@@ -234,8 +250,10 @@ export function mountSupportBudget({root,api,auth,text,confirmAction}) {
     },
     reset(){
       supportGrants.reset();
+      awards.open = false;
+      eventAwards?.reset();
       supportMembers.reset();
-      finance.hidden = grants.hidden = true;
+      finance.hidden = grants.hidden = awards.hidden = true;
       generation++;
       activeRequest?.abort();
       state=null;

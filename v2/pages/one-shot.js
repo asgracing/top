@@ -5,6 +5,7 @@ import {carName} from '../../src/data/cars.js';
 import {signInUrl} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
 import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
+import {prizeName} from '../../src/features/one-shot/prize-name.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {notLoaded} from '../../src/shared/not-loaded.js';
 import {lapTime} from '../../src/ui/format.js';
@@ -26,12 +27,9 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     + (event ? `<a href="${pageHref('one-shot/')}">${text('Один шанс', 'One Shot')}</a><span>/</span><b>${esc(eventName(event))}</b>` : `<b>${text('Один шанс', 'One Shot')}</b>`) + '</nav>';
 
   /* Rewards */
-  const term = days => days % 30 === 0 && days < 365 ? (days === 30 ? text('месяц', '1 month') : text(days / 30 + ' мес.', days / 30 + ' months')) : text(days + ' дн.', days + ' days');
   const tiers = {pro: 'PRO', vip: 'VIP', supporter: 'Supporter'};
   const places = prize => (prize.from === prize.to ? prize.from : prize.from + '–' + prize.to) + text(' место', prize.from === prize.to ? ' place' : ' places');
-  const gift = prize => !prize ? '' : prize.kind === 'prize'
-    ? `<span class="os-gift is-prize">${esc(prize.title?.[language] || text('Приз', 'Prize'))}</span>`
-    : `<span class="os-gift is-${esc(prize.kind)}">${tiers[prize.kind] || esc(prize.kind)}${prize.days ? ', ' + term(prize.days) : ''}</span>`;
+  const gift = prize => prize ? `<span class="os-gift is-${esc(prize.kind)}">${esc(prizeName(prize, text, language))}</span>` : '';
   function rewards(event) {
     // Up to three first places with a prize are shown as cards, everything else as lines.
     const cards = event.prizes.filter(prize => prize.kind === 'prize' && prize.from === prize.to && prize.to <= 3), lines = event.prizes.filter(prize => !cards.includes(prize));
@@ -232,7 +230,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     const mine = row => row.id && row.id === siteState().viewer;
     function resultSide(stage) {
       const official = stage === 'official', own = results?.rows.find(mine);
-      const won = own ? `<div class="os-won"><b>${own.disqualified ? text('Дисквалификация', 'Disqualified') : own.finished ? text(`Ты на ${own.position} месте`, `You finished ${own.position}`) : text('Гонка не закончена', 'You did not finish')}</b><span>${own.prize ? text('Твоя награда: ', 'Your reward: ') + gift(own.prize) : event.badge && own.finished ? text('Твой знак: ', 'Your badge: ') + `«${esc(event.badge[language])}»` : text('Спасибо за гонку!', 'Thank you for racing!')}${official ? '' : text('<br>Награды выдадим после официальных итогов.', '<br>Rewards are given after the official results.')}</span></div>` : '';
+      const won = own ? `<div class="os-won"><b>${own.disqualified ? text('Дисквалификация', 'Disqualified') : own.finished ? text(`Ты на ${own.position} месте`, `You finished ${own.position}`) : text('Гонка не закончена', 'You did not finish')}</b><span>${own.prize ? text('Твоя награда: ', 'Your reward: ') + gift(own.prize) : event.badge && own.finished ? text('Твой знак: ', 'Your badge: ') + `«${esc(event.badge[language])}»` : text('Спасибо за гонку!', 'Thank you for racing!')}${official ? own.prize && own.prize.kind !== 'prize' && !event.autoStart ? `<br><a class="text-link" href="${pageHref('account/')}">${text('Включить в кабинете', 'Start it in your account')} ↗</a>` : '' : text('<br>Награды выдадим после официальных итогов.', '<br>Rewards are given after the official results.')}</span></div>` : '';
       const until = official ? '' : `<p class="os-when">${text('Судьи проверяют гонку. После этого итоги станут официальными.', 'The judges are checking the race. After that the results become official.')}</p>`;
       const table = results ? facts([[text('Стартовали / финишировали', 'Started / finished'), results.started + ' / ' + results.finished], results.best && [text('Лучший круг', 'Best lap'), lapTime(results.best.ms) + ' · ' + esc(results.best.name)]]) : '';
       return `<span class="os-label">${official ? text('Итоги официальные', 'Official results') : text('Итоги предварительные', 'Preliminary results')}</span>${won}${until}${table}

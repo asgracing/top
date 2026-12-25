@@ -5,7 +5,7 @@ import {loadMembers} from '../clubs.js';
 import {pilotTitle, steamAvatar} from '../drivers.js';
 import {knownCar} from '../cars.js';
 import {strikeStatus} from '../strikes.js';
-import {pilotTrophies} from '../trophies.js';
+import {pilotAwards} from '../trophies.js';
 import {lapTime, tr} from '../../ui/format.js';
 import {isDriverId, readStarts, sportJson} from './api.js';
 import {front} from './front.js';
@@ -93,7 +93,7 @@ export const driver = id => fromOneRevision(async revision => {
     (async () => await fresh?.history ?? sportJson('driver/' + id))(),
     readBrief(),
     (async () => await fresh?.awards ?? sportJson('career/' + id))(),
-    quiet(steamAvatar(id)), pilotTitle(id).catch(() => undefined), pilotTrophies(id), quiet(loadMembers()),
+    quiet(steamAvatar(id)), pilotTitle(id).catch(() => undefined), pilotAwards(id), quiet(loadMembers()),
     everybodyIsRead(revision) ? null : (async () => await fresh?.experience ?? readStarts(id))(),
   ]);
   if (starts) addStarts(starts);

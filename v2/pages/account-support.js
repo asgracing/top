@@ -1,6 +1,7 @@
 import {formatMoscowDateTime,parseAsgTimestamp} from '../../src/shared/time.js';
 
 import {siteHref} from '../site-routing.js';
+import {grantLines} from './account-grants.js';
 
 const TIERS = {supporter:'Supporter',vip:'VIP',pro:'PRO'};
 const STATUS_URL = 'https://auth.asgracing.ru/v1/me/support';
@@ -14,6 +15,8 @@ function currentSupport(raw, now) {
   return {tier:TIERS[status.tier],source:status.source,endsAt};
 }
 
+const rewardOf = grants => grants?.some(grant => grant.state === 'active' && grant.event);
+
 export function mountAccountSupport(card,{client,text,language,linked,csrfToken,signal}) {
   card.className = 'panel project-support-account';
   const heading = document.createElement('small');
@@ -26,7 +29,8 @@ export function mountAccountSupport(card,{client,text,language,linked,csrfToken,
   link.href = siteHref('support/',language);
   link.textContent = text('Открыть раздел поддержки','Open support')+' ↗';
   const preference = document.createElement('div');
-  card.append(heading,status,information,link,preference);
+  const grants = document.createElement('div');
+  card.append(heading,status,information,grants,link,preference);
   if (!linked) {
     status.textContent = text('Профиль пилота не связан','Driver profile not linked');
     return;
@@ -36,11 +40,13 @@ export function mountAccountSupport(card,{client,text,language,linked,csrfToken,
     status.textContent = text('Проверяем статус…','Checking status…');
     information.replaceChildren();
     preference.replaceChildren();
+    grants.replaceChildren();
     try {
       const raw = await client.requestJson(STATUS_URL,{credentials:'include',cache:'no-store',signal,
         headers:{Accept:'application/json'}});
       if (signal.aborted) return;
       if (csrfToken && Number.isSafeInteger(raw.visibility?.revision)) showPreference(raw.visibility);
+      grants.append(...grantLines(raw.grants || [],{text,language,start:csrfToken ? start : null}));
       const active = currentSupport(raw,Date.now());
       if (!active) {
         status.textContent = raw.sync?.status === 'current'
@@ -50,7 +56,7 @@ export function mountAccountSupport(card,{client,text,language,linked,csrfToken,
       }
       status.textContent = active.tier;
       const source = {
-        manual:text('Ручное назначение','Manual access'),
+        manual:rewardOf(raw.grants) ? text('Награда ивента','Reward of an event') : text('Ручное назначение','Manual access'),
         sponsr:'Sponsr',
         trial:text('Пробный доступ','Trial access')
       }[active.source];
@@ -76,6 +82,20 @@ export function mountAccountSupport(card,{client,text,language,linked,csrfToken,
       retry.textContent = text('Повторить','Retry');
       retry.addEventListener('click',refresh,{once:true});
       information.append(retry);
+    }
+  }
+
+  /** The reward has started: the card reads the new state. A refusal means that it has already ended or been taken back. */
+  async function start(grant, message) {
+    try {
+      await client.requestJson(`${STATUS_URL}/grants/${grant.id}/start`,{method:'POST',credentials:'include',cache:'no-store',signal,
+        headers:{Accept:'application/json','X-CSRF-Token':csrfToken}});
+      if (!signal.aborted) await refresh();
+    } catch (error) {
+      if (signal.aborted) return;
+      if (error.status === 409) return refresh();
+      message.textContent = text('Не получилось включить. Попробуй ещё раз.','Could not start. Try again.');
+      return false;
     }
   }
 

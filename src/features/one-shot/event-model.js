@@ -31,7 +31,7 @@ export function normalizeEvent(raw) {
     prizes: (raw.prizes || []).filter(prize => prize?.from > 0 && prize.to >= prize.from).map(prize => ({
       from: prize.from, to: prize.to, kind: prize.kind, days: prize.days ?? null, title: both(prize.title), image: picture(prize.image),
     })).sort((a, b) => a.from - b.from),
-    badge: both(raw.badge),
+    badge: both(raw.badge), autoStart: raw.activate_subscriptions === true,
     entry: {
       byList: entry.mode !== 'open', opensAt: time(entry.opens_at), closesAt: time(entry.closes_at) ?? startsAt,
       places: count(entry.places), pro: count(entry.pro_places), vip: count(entry.vip_places), queue: entry.queue === true,
