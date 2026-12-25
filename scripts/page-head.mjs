@@ -26,7 +26,7 @@ const withJudges = new Set(['moderation', 'reports', 'polls-admin']);
 const formScreens = new Set(['account', 'settings', 'moderation', 'ops']);
 const extraStyles = {
   account: ['/styles/components/project-support.css'],
-  driver: ['/styles/components/project-support.css', '/v2/pages/profile-appearance.css', '/v2/pages/profile-badges-podium.css'],
+  driver: ['/styles/components/project-support.css', '/v2/pages/profile-appearance.css', '/v2/pages/profile-badges-podium.css', '/v2/pages/sanction-history.css'],
   'site-admin': ['/v2/pages/site-appearance-admin.css'],
   polls: ['/v2/pages/polls.css'], poll: ['/v2/pages/polls.css'], 'polls-admin': ['/v2/pages/polls.css'],
 };

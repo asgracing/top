@@ -214,6 +214,7 @@ body.studio-refreshed .profile-main > .panel:has(.profile-stat-grid) > .profile-
   padding: 14px 0;
 }
 body.studio-refreshed .profile-main > .panel > .profile-discipline > h2 { display: block; margin: 0 0 10px; }
+body.studio-refreshed .profile-main > .panel > .profile-discipline .profile-discipline-head { justify-content: flex-start; margin: -6px 0 7px; }
 body.studio-refreshed .profile-analysis { scroll-margin-top: 14px; }
 body.studio-refreshed .profile-analysis-head { padding: 0 11px; }
 body.studio-refreshed .profile-analysis-tabs { gap: 4px; }

@@ -424,7 +424,7 @@ export async function startPage(api) {
           if(details.innerHTML!==html)details.innerHTML=html;
           details.hidden=!html;
         };
-        profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text,onStatus});
+        profileStrikeStatus=module.mountProfileStrikeStatus({root:view,modal:document.getElementById('v2-modal'),publicId:state.id,showDialog,language,text,esc,activeBan:()=>result.profile.is_banned?result.profile.ban_details:null,onStatus});
       });
     }
   } catch(error) {view.innerHTML=error.status===404?missing(screen,state.id):unavailablePage(problem);if(error.status===404)document.title=view.querySelector('h1').textContent+' · ASG Racing';}

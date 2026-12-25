@@ -1,0 +1,58 @@
+/* The mark of past and active sanctions in the profile, its hint and the window with the history. */
+.sanction-mark,.sanction-totals,.sanction-entry {--tone:var(--ink-8);}
+.sanction-mark[data-state=strike],.sanction-totals [data-state=strike],.sanction-entry[data-sanction=strike][data-active] {--tone:var(--amber);}
+.sanction-mark[data-state=ban],.sanction-totals [data-state=ban],.sanction-entry[data-sanction=ban][data-active] {--tone:#ff8091;}
+.sanction-totals [data-state=clear] {--tone:var(--green);}
+
+.sanction-mark {position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 8px;border:1px solid color-mix(in srgb,var(--tone) 45%,transparent);border-radius:3px;background:color-mix(in srgb,var(--tone) 10%,transparent);color:var(--tone);font:inherit;font-size:12px;font-weight:650;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s;animation:sanction-appear .25s ease;}
+.sanction-mark:hover {background:color-mix(in srgb,var(--tone) 20%,transparent);border-color:var(--tone);}
+.sanction-mark:focus-visible {outline:2px solid var(--sky);outline-offset:2px;}
+.sanction-mark svg {width:15px;height:15px;flex-shrink:0;}
+.sanction-mark b {margin-right:-4px;min-width:19px;padding:2px 5px;border-radius:2px;background:color-mix(in srgb,var(--tone) 20%,transparent);text-align:center;font-variant-numeric:tabular-nums;}
+/* A finger needs a larger target than the mark itself. */
+.sanction-mark::after {content:"";position:absolute;inset:-8px -4px;}
+:is(.sanction-mark,.sanction-node) svg {fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+@keyframes sanction-appear {from {opacity:0;}}
+
+/* The clear border above and below joins the hint with the mark, so the pointer can move into it. */
+.sanction-hint {position:fixed;inset:auto;margin:0;padding:0;border:solid transparent;border-width:8px 0;background:none;max-width:min(310px,calc(100vw - 24px));color:var(--ink-4);font-size:13px;line-height:1.45;overflow:visible;}
+.sanction-hint:popover-open {display:grid;gap:5px;animation:sanction-appear .15s ease;}
+.sanction-hint::before {content:"";position:absolute;inset:0;z-index:-1;border:1px solid #859abb;border-radius:4px;background:linear-gradient(135deg,#1c3045,#101b2c);box-shadow:0 12px 30px #0008;}
+.sanction-hint>* {margin:0 14px;}
+.sanction-hint>:first-child {margin-top:11px;color:var(--ink-1);}
+.sanction-hint>:last-child {margin-bottom:11px;color:var(--ink-10);font-size:12px;}
+.sanction-hint span b {color:var(--ink-2);}
+
+body[data-v2] #v2-modal[data-kind=sanctions] {width:min(640px,calc(100vw - 28px));}
+.sanction-history {font-size:14px;line-height:1.5;}
+.sanction-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px;}
+.sanction-totals>div {display:flex;flex-direction:column;padding:10px 13px;border:1px solid var(--edge-soft);border-radius:4px;background:var(--veil-1);}
+.sanction-totals>[data-state] {border-color:color-mix(in srgb,var(--tone) 40%,transparent);background:color-mix(in srgb,var(--tone) 8%,transparent);}
+.sanction-totals dt {color:var(--ink-9);font-size:12px;}
+.sanction-totals dd {margin:0;color:var(--ink-1);font-size:24px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;}
+.sanction-totals>[data-state] dd {color:var(--tone);}
+
+body .sanction-history .sanction-timeline {margin:0;padding:0;list-style:none;}
+.sanction-history .sanction-entry {position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin:0;padding:0 0 12px;}
+.sanction-entry:not(:last-child)::before {content:"";position:absolute;left:16.5px;top:34px;bottom:0;width:1px;background:var(--edge-strong);}
+.sanction-node {display:grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);border-radius:50%;background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone);}
+.sanction-node svg {width:17px;height:17px;}
+.sanction-card {min-width:0;padding:10px 14px 12px;border:1px solid var(--edge-soft);border-radius:4px;background:var(--veil-1);}
+.sanction-entry[data-active] .sanction-card {border-color:color-mix(in srgb,var(--tone) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 10%,transparent),transparent 70%);}
+.sanction-card-head {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.sanction-card-head h3 {margin:0;color:var(--ink-1);font-size:16px;line-height:1.4;}
+.sanction-status {padding:2px 8px;border:1px solid color-mix(in srgb,var(--tone) 45%,transparent);border-radius:3px;color:var(--tone);font-size:12px;font-weight:650;line-height:1.4;}
+.sanction-reason {margin:2px 0 0;color:var(--ink-6);overflow-wrap:anywhere;}
+.sanction-dates {display:flex;flex-wrap:wrap;gap:6px 24px;margin:9px 0 0;}
+.sanction-dates dt {color:var(--ink-10);font-size:12px;line-height:1.4;}
+.sanction-dates dd {margin:0;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.sanction-note {margin:6px 0 0;color:var(--ink-9);font-size:12px;line-height:1.55;}
+@media(max-width:600px) {
+ .sanction-totals>div {padding:8px 10px;}
+ .sanction-totals dd {font-size:21px;}
+ .sanction-history .sanction-entry {grid-template-columns:28px minmax(0,1fr);gap:9px;}
+ .sanction-entry:not(:last-child)::before {left:13.5px;top:28px;}
+ .sanction-node {width:28px;height:28px;}
+ .sanction-node svg {width:14px;height:14px;}
+}
+@media(prefers-reduced-motion:reduce) {.sanction-mark,.sanction-hint:popover-open {animation:none;transition:none;}}

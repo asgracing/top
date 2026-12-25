@@ -1,4 +1,5 @@
 import {formatMoscowDateTime} from '../../shared/time.js';
+import {mountSanctionHistory, parseSanctions} from './sanction-history.js';
 
 const endpoint = 'https://auth.asgracing.ru/v1/drivers/';
 const publicIdPattern = /^drv_[0-9a-f]{12}$/;
@@ -10,7 +11,8 @@ export function parseStrikeStatus(value, publicId) {
   if (!Number.isInteger(count) || count < 0 || count > 100) return null;
   const validDate = date => typeof date === 'string' && utcPattern.test(date) && Number.isFinite(Date.parse(date));
   if (dates !== undefined && (!Array.isArray(dates) || dates.length > count || !dates.every(validDate))) return null;
-  const status = {count, state, deadline, dates};
+  // A broken or missing history hides only the history, the strikes are still shown.
+  const status = {count, state, deadline, dates, sanctions: parseSanctions(value.sanctions)};
   if (count === 0 && state === 'none' && deadline === null) return status;
   if (count >= 3 && state === 'paused' && deadline === null) return status;
   if (count > 0 && state === 'unavailable' && deadline === null) return status;
@@ -48,9 +50,10 @@ export function describeStrikeStatus(status, language, now = Date.now()) {
 }
 
 // Fetch separately from the profile so a slow moderation response cannot delay statistics or the rest of the page.
-export function mountProfileStrikeStatus({root, modal, publicId, showDialog, language, text, onStatus, request = globalThis.fetch}) {
+export function mountProfileStrikeStatus({root, modal, publicId, showDialog, language, text, esc, activeBan, onStatus, request = globalThis.fetch}) {
   if (!publicIdPattern.test(publicId)) return null;
   const lifetime = new AbortController();
+  const history = mountSanctionHistory({root, modal, showDialog, language, text, esc, activeBan, signal: lifetime.signal});
   let latest = null;
   let pending = null;
 
@@ -59,6 +62,7 @@ export function mountProfileStrikeStatus({root, modal, publicId, showDialog, lan
     const trigger = root.querySelector('[data-profile-strike-status]');
     if (!latest || !metric || !trigger) return;
     metric.textContent = `${latest.count} / 3`;
+    history.update(latest);
     onStatus?.(latest);
     // Keep the dialog's focus target available until it closes if the last strike disappears while it is open.
     trigger.hidden = latest.count === 0 && !modal.open;
