@@ -29,7 +29,7 @@ function chargeMarkup(charge, {incidents, contacts, pilot, car}) {
     : ['ACC', escapeHtml(charge.type), escapeHtml(penaltyReasons()[charge.reason] ?? charge.reason)].filter(Boolean).join(' · ');
   const appeal = contacts.includes(charge) && charge.incidentId != null
     ? `<button type="button" data-kind="contacts" data-dispute="${escapeHtml(charge.incidentId)}">${tr('Апелляция', 'Appeal')}</button>` : '';
-  return `<article class="stage-charge"><div><strong>${tr('Круг ', 'Lap ')}${escapeHtml(own?.lapNumber ?? charge.lapNumber ?? '—')} · ${title}</strong>`
+  return `<article class="stage-charge"${charge.incidentId != null ? ` data-episode="${escapeHtml(charge.incidentId)}"` : ''}><div><strong>${tr('Круг ', 'Lap ')}${escapeHtml(own?.lapNumber ?? charge.lapNumber ?? '—')} · ${title}</strong>`
     + `<small>${cars.length ? cars.map(item => carName(item, pilot)).join(' · ') : escapeHtml(pilotName(pilot))}</small></div>${signed(charge.sr)}${appeal}</article>`;
 }
 
@@ -70,9 +70,58 @@ function addRecordings(box, sha, pilot, charges, incidents) {
 }
 
 const two = value => Number(value).toFixed(2), withSign = value => (value > 0 ? '+' : '') + two(value ?? 0);
+const penaltyNames = () => ({TP5: tr('+5 секунд ко времени гонки', '+5 seconds to the race time'), TP15: tr('+15 секунд ко времени гонки', '+15 seconds to the race time'),
+  DT: tr('проезд по пит-лейну', 'drive-through'), SG10: tr('стоп 10 секунд', '10-second stop'), SG20: tr('стоп 20 секунд', '20-second stop'),
+  SG30: tr('стоп 30 секунд', '30-second stop'), DSQ: tr('дисквалификация', 'disqualification')});
+
+/** Decisions the judges have given in LIVE or in the recording: only those about this pilot, with the text to show. */
+export function decisionsFor(pilot, incidents, decisions) {
+  return (decisions || []).flatMap(decision => {
+    const incident = incidents.find(item => item.incidentId === decision.item);
+    const involved = decision.drivers?.includes(pilot) || decision.pilots?.includes(pilot)
+      || incident?.cars.some(car => car.driverIds.includes(pilot));
+    if (!involved) return [];
+    const verdict = decision.penalty
+      ? tr('Штраф ', 'Penalty for ') + '#' + decision.car + ' · ' + (penaltyNames()[decision.penalty] ?? decision.penalty)
+        + (decision.clash ? tr(' · за столкновение', ' · causing a collision') : '')
+      : tr('Гоночный инцидент, без штрафа', 'Racing incident, no penalty');
+    return [{item: decision.item, at: decision.at, pilots: decision.pilots || [],
+      head: tr('Решение судьи · инцидент №', 'Judge decision · incident #') + decision.number, verdict, text: decision.text || ''}];
+  });
+}
+
+function showDecisions(box, pilot, incidents, decisions) {
+  for (const decision of decisionsFor(pilot, incidents, decisions)) {
+    let place = decision.item && box.querySelector(`[data-episode="${decision.item}"]`);
+    if (!place) {
+      // The pilot has no deduction of his own in this episode.
+      place = document.createElement('article');
+      place.className = 'stage-charge';
+      const about = document.createElement('div'), title = document.createElement('strong');
+      title.textContent = tr('Эпизод · ', 'Incident · ') + lapTime(decision.at);
+      about.append(title);
+      place.append(about);
+      if (decision.item && decision.pilots.includes(pilot)) {
+        const button = document.createElement('button');
+        Object.assign(button, {type: 'button', textContent: tr('Апелляция', 'Appeal')});
+        Object.assign(button.dataset, {kind: 'contacts', dispute: decision.item});
+        place.append(button);
+      }
+      box.append(place);
+    }
+    const note = document.createElement('p'), head = document.createElement('strong');
+    note.className = 'stage-verdict';
+    head.textContent = decision.head;
+    note.append(head, document.createElement('br'), decision.verdict);
+    if (decision.text) note.append(document.createElement('br'), '«' + decision.text + '»');
+    place.append(note);
+  }
+}
+
 // Only final outcomes are public. The original costs stay visible.
-async function showOutcomes(box, sha, pilot) {
-  const {items} = await appealRequest({action: 'public', race: sha});
+async function showOutcomes(box, sha, pilot, incidents) {
+  const {items, decisions} = await appealRequest({action: 'public', race: sha});
+  showDecisions(box, pilot, incidents, decisions);
   for (const outcome of items) {
     const part = /^[a-f0-9]{64}$/.test(outcome.item) && outcome.changes[pilot];
     if (!part) continue;
@@ -83,6 +132,12 @@ async function showOutcomes(box, sha, pilot) {
       place.querySelector(':scope > b')?.classList.add('stage-cleared');
     }
     const note = document.createElement('p');
+    if (outcome.bare) {
+      note.textContent = tr('Штраф судьи в игре не снимает SR', 'A penalty given by a judge costs no SR')
+        + ' · ' + tr('Изменение SR ', 'SR change ') + withSign(outcome.actual[pilot]);
+      box.append(note);
+      continue;
+    }
     note.textContent = (cleared ? tr('Снято судьёй', 'Removed by judge') : tr('Перераспределение по решению судьи', 'Redistributed after review'))
       + ' · ' + tr('Списание за эпизод ', 'Incident deduction ') + two(part.tariff) + ' SR · ' + tr('Изменение SR ', 'SR change ') + withSign(outcome.actual[pilot]);
     place.append(note);
@@ -113,7 +168,7 @@ export function srBreakdown({raceId, race, before = race.old_sr ?? race.safety_r
     };
     nameOthers(box, sha).catch(notLoaded('names in the incidents'));
     addRecordings(box, sha, pilot, charges, answer.incidents);
-    showOutcomes(box, sha, pilot).catch(notLoaded('decisions of the judges'));
+    showOutcomes(box, sha, pilot, answer.incidents).catch(notLoaded('decisions of the judges'));
   }).catch(() => {
     const box = document.getElementById(id);
     if (box) box.textContent = tr('Подробности расчёта недоступны', 'Breakdown unavailable');

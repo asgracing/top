@@ -111,6 +111,7 @@ dialog table.lapProtocol button.l37 { display:inline-flex; align-items:center; j
 .sr-breakdown::backdrop { background:#0009; }
 .sr-breakdown header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .stage-cleared { text-decoration: line-through; color: #9baabc; }
+.stage-charge .stage-verdict { flex:1 1 100%; margin:0; padding:8px 10px; border-left:3px solid #51738c; background:#16202c; overflow-wrap:anywhere; }
 
 /* Weather forecast */
 .weather-forecast .wx-body { background:linear-gradient(120deg,#182f48,#151f2c 75%); border:1px solid #40556b; border-radius:9px; color:#f0f6fc; font:inherit; font-size:14px; line-height:1.45; text-align:left; container-type:inline-size; }

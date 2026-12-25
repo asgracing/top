@@ -80,7 +80,7 @@ const labels = [
 ];
 const kind = (c, now) => {
   if (['published', 'rejected'].includes(c.state)) return 'closed';
-  if (['pending', 'publishing', 'held', 'recipient'].includes(c.state)) return 'review';
+  if (c.live || ['pending', 'publishing', 'held', 'recipient'].includes(c.state)) return 'review';
   if (now < c.due) return 'waiting';
   return mode === 'list' && c.canJudge && c.state === 'ready' ? 'decision' : 'review';
 };
@@ -164,12 +164,13 @@ async function card(parent, c, now) {
   element(title, 'b', '№' + c.ticket.slice(0, 8) + ' · ' + show(c.pilot));
   const group = box.dataset.kind;
   const me = user.driver.public_id;
-  const staff = mode === 'list' && judge && c.canJudge;
+  // A decision a judge has given in the race is carried out by itself. Staff are needed only when it got stuck.
+  const staff = mode === 'list' && judge && c.canJudge && (!c.live || c.state === 'held');
   const waiting = now < c.due;
   const mine = c.pilot === me;
   const replyBy = c.notices[me] ? c.notices[me] + 86400 : 0;
   const replyOpen =
-    replyBy > now && !c.answers[me] && group !== 'closed' && !['pending', 'publishing'].includes(c.state);
+    !c.live && replyBy > now && !c.answers[me] && group !== 'closed' && !['pending', 'publishing'].includes(c.state);
   const single = Object.keys(c.charges).length === 1;
   const ready = c.state === 'ready';
   const choose = staff && single && ready && !c.quote?.possible;
@@ -184,14 +185,16 @@ async function card(parent, c, now) {
         ? tr('Приём ответов', 'Awaiting replies')
         : states.ready;
   }
+  if (c.live) status = c.state === 'published' ? tr('Решение судьи', 'Judge decision') : tr('Обновляем рейтинг', 'Updating ratings');
   if (staff && c.state === 'held') status = tr('Обновите прогноз', 'Refresh preview');
   element(title, 'span', status);
-  const role =
-    mode === 'mine'
+  const role = c.live
+    ? tr('Решение по эпизоду гонки', 'Decision on a race incident')
+    : mode === 'mine'
       ? mine
         ? tr('Ваша заявка', 'Your appeal')
         : tr('Вы участник', 'Participant')
-      : tr('Круг ', 'Lap ') + (c.episode.cars[0]?.lapNumber ?? '—');
+      : tr('Круг ', 'Lap ') + (c.episode?.cars[0]?.lapNumber ?? '—');
   element(
     title,
     'small',
@@ -209,7 +212,7 @@ async function card(parent, c, now) {
     show(c.pilot),
     c.race,
     c.item,
-    ...c.episode.cars.flatMap(car => car.driverIds.map(show)),
+    ...(c.episode?.cars || []).flatMap(car => car.driverIds.map(show)),
   ]
     .join(' ')
     .toLowerCase();
@@ -219,6 +222,15 @@ async function card(parent, c, now) {
     element(tip, 'strong', label);
     element(tip, 'p', body);
   };
+  if (c.live && c.recipient === me && group === 'closed')
+    element(
+      tip,
+      'small',
+      tr(
+        'Не согласны — подайте апелляцию в разборе SR этой гонки.',
+        'If you disagree, file an appeal in the SR details of this race.',
+      ),
+    );
   if (group === 'closed')
     line(
       status,
@@ -229,7 +241,7 @@ async function card(parent, c, now) {
           )
         : tr('Исходные списания остаются в силе.', 'The original deductions stand.'),
     );
-  else if (['pending', 'publishing'].includes(c.state))
+  else if (['pending', 'publishing'].includes(c.state) || (c.live && !staff))
     line(
       status,
       tr(
@@ -322,7 +334,7 @@ async function card(parent, c, now) {
         'You are involved. Another judge must rule.',
       ),
     ).className = 'sr-note';
-  const ms = c.episode.raceElapsedMs;
+  const ms = c.episode?.raceElapsedMs;
   element(
     node,
     'h3',
@@ -333,7 +345,7 @@ async function card(parent, c, now) {
   );
   if (judge)
     addRecordingButton(element(node, 'p'), c.race, { driver: c.pilot, t: secondsBefore(ms) });
-  for (const car of c.episode.cars)
+  for (const car of c.episode?.cars || [])
     for (const id of car.driverIds) {
       const cost = c.charges[id];
       element(
@@ -359,8 +371,8 @@ async function card(parent, c, now) {
       tr('Эпизод ', 'Incident ') +
       c.item.slice(0, 12),
   );
-  element(node, 'h3', tr('Материалы заявителя', 'Applicant evidence'));
-  for (const [desc, url] of c.materials) {
+  if (!c.live) element(node, 'h3', tr('Материалы заявителя', 'Applicant evidence'));
+  for (const [desc, url] of c.live ? [] : c.materials) {
     element(node, 'p', desc);
     link(node, tr('Открыть видео', 'Watch video'), url);
   }
@@ -405,7 +417,11 @@ async function card(parent, c, now) {
       }
     return;
   }
-  if (c.state === 'pending' || c.state === 'publishing') return;
+  if (c.live) {
+    element(node, 'h3', tr('Решение судьи', 'Judge decision'));
+    element(node, 'p', c.reason).className = 'ruling';
+  }
+  if (c.state === 'pending' || c.state === 'publishing' || (c.live && !staff)) return;
   if (replyOpen) {
     element(node, 'h3', tr('Ваш ответ', 'Your reply'));
     const comment = field(node, tr('Комментарий обязателен для возражения', 'Explain an objection'));
@@ -414,7 +430,7 @@ async function card(parent, c, now) {
     button(node, tr('Согласен с пересмотром', 'Agree to review'), () => reply(true), 'positive');
     button(node, tr('Возражаю', 'Object'), () => reply(false), 'negative');
   }
-  if (c.pilot === me) {
+  if (c.pilot === me && !c.live) {
     const more = element(node, 'details');
     element(more, 'summary', tr('Дополнить материалы', 'Add evidence'));
     const desc = field(more, tr('Комментарий', 'Comment'));
@@ -434,7 +450,7 @@ async function card(parent, c, now) {
   if (c.state === 'preview') return;
   if (!ready) {
     button(node, tr('Обновить прогноз SR', 'Refresh SR preview'), () =>
-      send('preview', { recipient: c.recipient || null }),
+      send('preview', { recipient: (!c.live && c.recipient) || null }),
     );
     return;
   }
