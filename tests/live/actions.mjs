@@ -95,6 +95,33 @@ const actions = {
     assert.equal(await button.getAttribute('aria-expanded'), 'true');
     assert.ok(await page.locator('header a, nav a').filter({visible: true}).count() > 5, 'the menu shows links');
   },
+  async 'guest: start lights hidden in the garland'({open}) {
+    const {page} = await open('/');
+    // Red bulbs of one wire, in parts of its width; between them the mouse goes below the bulbs.
+    const wires = await page.locator('.asg-new-year-wire').evaluateAll(list => list.map(wire => wire.getBoundingClientRect().toJSON()).filter(box => box.width));
+    const reds = wires.flatMap(box => [.1617, .4653, .8307].map(part => ({x: box.x + part * box.width, y: box.y + .7 * box.height, below: box.bottom + 6})));
+    const dialog = page.locator('dialog.asg-start-lights');
+    const lit = page.locator('.asg-new-year-bulb-held');
+    const hover = async bulbs => {
+      for (const {x, y, below} of bulbs) {
+        await page.mouse.move(x, below);
+        await page.mouse.move(x, y);
+        await page.mouse.move(x, below);
+      }
+    };
+    await hover(reds.slice(0, 2));
+    assert.equal(await lit.count(), 2, 'two red bulbs in a row stay lit');
+    await page.mouse.move(wires[0].x + .0927 * wires[0].width, reds[0].y);
+    assert.equal(await lit.count(), 0, 'another colour puts them out');
+    await hover(reds.slice(0, 5));
+    await dialog.waitFor();
+    await dialog.locator('.is-lit').first().waitFor();
+    await page.keyboard.press('Space');
+    assert.match(await text(dialog), /Фальстарт/, 'Space before the lights go out');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state: 'detached'});
+    assert.equal(await lit.count(), 0, 'nothing is left in the garland');
+  },
   async 'guest: outside links are not blocked'({open}) {
     const {page} = await open('/clubs/?slug=wall-enjoyers');
     const blocked = await page.evaluate(() => [...document.querySelectorAll('a[href^="http"]')].filter(link => new URL(link.href).origin !== location.origin).filter(link => {

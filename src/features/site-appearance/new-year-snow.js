@@ -2,6 +2,8 @@ const flakeCount = 25;
 const frameInterval = 1000 / 30;
 const pixelBudget = 1048576;
 const cellSize = 21;
+const stormCopies = 4;
+const stormFade = 1200;
 
 function createFlake(index) {
   const depth = index % 5;
@@ -63,6 +65,9 @@ export function mountSnow(stylesheetUrl) {
   let clock = 0;
   let last = 0;
   let timer;
+  let frozen = false;
+  let stormStart = 0;
+  let stormEnd = 0;
 
   function stop() {
     clearTimeout(timer);
@@ -72,18 +77,24 @@ export function mountSnow(stylesheetUrl) {
   function draw() {
     if (document.hidden || motion.matches) return;
     const now = performance.now();
-    clock += last ? now - last : 0;
+    clock += last && !frozen ? now - last : 0;
     last = now;
+    const storm = now < stormEnd ? Math.min(1, (now - stormStart) / stormFade, (stormEnd - now) / stormFade) : 0;
 
     context.clearRect(0, 0, canvas.width, canvas.height);
-    for (const { x, duration, phase, sway, atlasX, pixels } of activeFlakes) {
-      const progress = (phase + clock / duration) % 1;
-      const side = progress < 1 / 3 ? progress * 3
-        : progress < 2 / 3 ? 3 - progress * 6 : progress * 3 - 3;
-      const left = Math.round(x * canvas.width + side * sway * scale);
-      const top = Math.round(progress * (canvas.height + 50 * scale) - 24 * scale);
-      context.drawImage(atlas, atlasX, 0, pixels, pixels, left, top, pixels, pixels);
+    // Copy 0 is the usual snow, the others are the same flakes elsewhere, visible only in a snowfall.
+    for (let copy = 0; copy <= (storm ? stormCopies : 0); copy++) {
+      context.globalAlpha = copy ? storm : 1;
+      for (const { x, duration, phase, sway, atlasX, pixels } of activeFlakes) {
+        const progress = (phase + copy * .37 + clock / duration * (copy ? 2.5 : 1)) % 1;
+        const side = progress < 1 / 3 ? progress * 3
+          : progress < 2 / 3 ? 3 - progress * 6 : progress * 3 - 3;
+        const left = Math.round((x + copy * .213) % 1 * canvas.width + side * sway * scale);
+        const top = Math.round(progress * (canvas.height + 50 * scale) - 24 * scale);
+        context.drawImage(atlas, atlasX, 0, pixels, pixels, left, top, pixels, pixels);
+      }
     }
+    context.globalAlpha = 1;
     timer = setTimeout(draw, frameInterval);
   }
 
@@ -107,10 +118,19 @@ export function mountSnow(stylesheetUrl) {
   const css = getComputedStyle(canvas).getPropertyValue("--asg-new-year-crystals").trim();
   const path = css.match(/^url\(["']?(.*?)["']?\)$/)?.[1] || "./assets/crystals.webp";
   image.src = new URL(path, stylesheetUrl).href;
-  return () => {
+  function remove() {
     stop();
     controller.abort();
     dimensions.disconnect();
     canvas.remove();
-  };
+  }
+  return Object.assign(remove, {
+    freeze(value) {
+      frozen = value;
+    },
+    storm(duration) {
+      stormStart = performance.now();
+      stormEnd = duration ? stormStart + duration : 0;
+    }
+  });
 }

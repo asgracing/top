@@ -14,6 +14,10 @@ const lamps = [
   [1320, 47, 1385, 107, "green", 86], [1410, 33, 1481, 92, "ivory", 79]
 ].map(([left, top, right, bottom, color, note]) => ({ left, top, right, bottom, color, note }));
 
+// This many red bulbs in a row, no other colour touched, open the start lights.
+const redsToStart = 5;
+const trailLifetime = 12_000;
+
 const bellPartials = [
   [1, .022, .014, .63],
   [2.01, .011, .008, .42],
@@ -32,7 +36,7 @@ function createChime(signal) {
     void audio?.close().catch(() => {});
   }, { once: true });
 
-  return async note => {
+  return async (note, loudness = 1) => {
     const ticket = ++requested;
     if (note === undefined || typeof AudioContext !== "function" ||
         navigator.userActivation?.hasBeenActive === false) return;
@@ -60,7 +64,7 @@ function createChime(signal) {
       const envelope = audio.createGain();
       oscillator.frequency.value = frequency * ratio;
       envelope.gain.setValueAtTime(.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(volume, start + attack);
+      envelope.gain.exponentialRampToValueAtTime(volume * loudness, start + attack);
       envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
       oscillator.connect(envelope).connect(audio.destination);
       oscillator.start(start);
@@ -69,7 +73,7 @@ function createChime(signal) {
   };
 }
 
-export function mountGarland(host) {
+export function mountGarland(host, snow) {
   const lights = document.createElement("div");
   lights.className = "asg-new-year-lights";
   lights.setAttribute("aria-hidden", "true");
@@ -78,10 +82,7 @@ export function mountGarland(host) {
     wire.className = "asg-new-year-wire";
     lights.append(wire);
   }
-  const glow = document.createElement("span");
-  glow.className = "asg-new-year-bulb-glow";
-  glow.style.position = "absolute";
-  glow.style.background = "radial-gradient(ellipse, var(--bulb-color) 10%, transparent 70%)";
+  const glow = createGlow();
   glow.hidden = true;
   lights.append(glow);
   host.prepend(lights);
@@ -90,6 +91,91 @@ export function mountGarland(host) {
   const { signal } = controller;
   const chime = createChime(signal);
   let hovered = -1;
+  let trail = [];
+  let trailGlows = [];
+  let trailTimer;
+  let gameRequest;
+
+  function createGlow() {
+    const element = document.createElement("span");
+    element.className = "asg-new-year-bulb-glow";
+    element.style.position = "absolute";
+    element.style.background = "radial-gradient(ellipse, var(--bulb-color) 10%, transparent 70%)";
+    return element;
+  }
+
+  /** Puts a glow over a bulb; bulbs are counted from the left through all the wires. */
+  function placeGlow(element, bulb, color) {
+    const { left, top, right, bottom } = lamps[bulb % lamps.length];
+    const wire = lights.firstElementChild.getBoundingClientRect();
+    const scaleX = wire.width / imageWidth;
+    const scaleY = wire.height / imageHeight;
+    element.style.left = `${Math.floor(bulb / lamps.length) * wire.width + left * scaleX}px`;
+    element.style.top = `${top * scaleY}px`;
+    element.style.width = `${(right - left) * scaleX}px`;
+    element.style.height = `${(bottom - top) * scaleY}px`;
+    element.style.setProperty("--bulb-color", colors[color]);
+  }
+
+  /** The bulbs on the screen: narrow screens show fewer wires. */
+  function visibleBulbs() {
+    const wires = [...lights.querySelectorAll(".asg-new-year-wire")].filter(wire => wire.offsetWidth).length;
+    return Array.from({ length: wires * lamps.length }, (_, bulb) => ({ bulb, ...lamps[bulb % lamps.length] }));
+  }
+
+  function lightBulb(bulb, color) {
+    const element = createGlow();
+    element.classList.add("asg-new-year-bulb-held");
+    placeGlow(element, bulb, color);
+    lights.append(element);
+    return element;
+  }
+
+  function clearTrail() {
+    window.clearTimeout(trailTimer);
+    for (const element of trailGlows) element.remove();
+    trail = [];
+    trailGlows = [];
+  }
+
+  function loadGame() {
+    gameRequest ??= import("./garland-start.js").then(({ createStartGame }) =>
+      createStartGame({ host, lights, visibleBulbs, lightBulb, chime, snow, signal }))
+      .catch(error => {
+        gameRequest = undefined;
+        throw error;
+      });
+    return gameRequest;
+  }
+
+  async function openGame(bulbs) {
+    try {
+      const game = await loadGame();
+      if (!signal.aborted) game.open(bulbs);
+    } catch {
+      // Without its files the garland simply stays a garland.
+    }
+  }
+
+  /** From the second red bulb in a row the bulbs stay lit: this is the only hint. */
+  function follow(bulb, color) {
+    if (color !== "red") {
+      clearTrail();
+      return;
+    }
+    if (trail.includes(bulb)) return;
+    trail.push(bulb);
+    window.clearTimeout(trailTimer);
+    trailTimer = window.setTimeout(clearTrail, trailLifetime);
+    if (trail.length < 2) return;
+    void loadGame().catch(() => {});
+    for (const lit of trail.slice(trailGlows.length)) trailGlows.push(lightBulb(lit, "red"));
+    if (trail.length < redsToStart) return;
+    const bulbs = trail;
+    leave();
+    clearTrail();
+    void openGame(bulbs);
+  }
 
   function leave() {
     if (hovered === -1) return;
@@ -126,21 +212,22 @@ export function mountGarland(host) {
     const bulb = segment * lamps.length + index;
     if (bulb === hovered) return;
     hovered = bulb;
-    const { left, top, right, bottom, color, note } = lamps[index];
-    glow.style.left = `${segment * wireWidth + left * scaleX}px`;
-    glow.style.top = `${top * scaleY}px`;
-    glow.style.width = `${(right - left) * scaleX}px`;
-    glow.style.height = `${(bottom - top) * scaleY}px`;
-    glow.style.setProperty("--bulb-color", colors[color]);
+    const { color, note } = lamps[index];
+    placeGlow(glow, bulb, color);
     glow.hidden = false;
     void chime(note);
+    follow(bulb, color);
   }
 
   host.addEventListener("pointermove", hover, { passive: true, signal });
   host.addEventListener("pointerleave", leave, { signal });
-  window.addEventListener("resize", leave, { signal });
+  window.addEventListener("resize", () => {
+    leave();
+    clearTrail();
+  }, { signal });
   document.addEventListener("visibilitychange", leave, { signal });
   return () => {
+    window.clearTimeout(trailTimer);
     controller.abort();
     lights.remove();
   };

@@ -13,6 +13,11 @@ export function mountNewYear(stylesheetUrl) {
   stylesheet.href = stylesheetUrl;
   const root = document.documentElement;
   let removeSnow;
+  // The start game stops the snow and makes a snowfall; until the snow is loaded there is nothing to control.
+  const snow = {
+    freeze: value => removeSnow?.freeze(value),
+    storm: duration => removeSnow?.storm(duration)
+  };
   let frost;
   let removeGarland;
   let disposed = false;
@@ -22,7 +27,7 @@ export function mountNewYear(stylesheetUrl) {
       if (!disposed) {
         const header = document.querySelector("#v2-site-shell > header, header:not([hidden]), .top-nav");
         const footer = document.querySelector("#v2-site-shell > footer, footer:not([hidden])");
-        removeGarland = mountGarland(header || document.body);
+        removeGarland = mountGarland(header || document.body, snow);
         frost = decoration("asg-new-year-frost");
         (footer || document.body).append(frost);
         root.setAttribute("data-asg-new-year", "");

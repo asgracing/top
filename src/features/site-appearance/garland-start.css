@@ -1,0 +1,129 @@
+/* The game is drawn above the page; the header with its garland stays visible over the dimmed page. */
+dialog.asg-start-lights {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--text, #f2f3f5);
+  background: linear-gradient(transparent var(--start-top), var(--start-shade, #02070ed9) var(--start-top));
+  outline: none;
+  animation: asg-start-fade .25s ease;
+}
+
+/* The site blurs the page under its windows; here the garland must stay sharp. */
+dialog.asg-start-lights::backdrop { background: none; backdrop-filter: none; }
+
+.asg-start-dark .asg-new-year-wire { filter: brightness(.3); transition: filter .3s; }
+
+.asg-new-year-bulb-held { scale: 1.9; }
+
+.asg-start-gantry {
+  position: absolute;
+  top: calc(var(--start-top) + 46px);
+  left: 50%;
+  width: min(520px, calc(100% - 24px));
+  translate: -50% 0;
+  text-align: center;
+  animation: asg-start-drop .45s cubic-bezier(.2, .9, .3, 1.15);
+}
+
+/* The two wires the gantry hangs on. */
+.asg-start-gantry::before,
+.asg-start-gantry::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 2px;
+  height: 46px;
+  background: linear-gradient(#2b4a36, #45515d);
+}
+
+.asg-start-gantry::before { left: 14%; }
+.asg-start-gantry::after { right: 14%; }
+
+.asg-start-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid var(--line, #45515d);
+  border-radius: var(--radius, 4px);
+  background: linear-gradient(#171d24, #0b0f14);
+  box-shadow: 0 18px 50px #000a;
+}
+
+.asg-start-row i {
+  flex: 0 1 72px;
+  aspect-ratio: 1;
+  border: 3px solid #05070a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #4a2226, #1c0c0f 62%);
+  box-shadow: 0 0 0 1px #45515d;
+}
+
+.asg-start-row i.is-lit {
+  background: radial-gradient(circle at 42% 38%, #ffd9d0, #ff3b3f 34%, #c90f20 78%);
+  box-shadow: 0 0 0 1px #ff6b6b, 0 0 34px 6px #ff2635a6;
+}
+
+.asg-start-hint { margin: 16px 0 0; color: #dfe4ea; font-size: 15px; line-height: 1.4; }
+
+.asg-start-result {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 20px 18px 18px;
+  border: 1px solid var(--line, #45515d);
+  border-top: 2px solid var(--ending, #45515d);
+  border-radius: var(--radius, 4px);
+  background: linear-gradient(125deg, #191e25, #14181d);
+}
+
+.asg-start-result[hidden],
+.asg-start-result [hidden],
+.asg-start-hint[hidden] { display: none; }
+
+/* The snowfall is under the shade. */
+[data-ending] { --start-shade: #02070e99; }
+[data-ending="jump"] { --ending: #ff2635; }
+[data-ending="slow"], [data-ending="stalled"] { --ending: #ffcc55; }
+[data-ending="good"] { --ending: #40e58e; }
+[data-ending="pole"] { --ending: #a855f7; }
+
+.asg-start-time { font-size: 46px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.asg-start-verdict { font-size: 21px; line-height: 1.25; }
+.asg-start-note { color: var(--muted, #aab3c2); font-size: 14px; }
+.asg-start-record { font-size: 14px; font-variant-numeric: tabular-nums; }
+.asg-start-record.is-new { color: var(--gold, #ffcc55); font-weight: 700; }
+
+.asg-start-buttons { display: flex; gap: 10px; margin-top: 12px; }
+
+.asg-start-buttons button {
+  min-width: 130px;
+  padding: 10px 18px;
+  border: 1px solid #45515d;
+  border-radius: var(--radius, 4px);
+  color: #fff;
+  background: #252d36;
+  font: 700 14px/1.2 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.asg-start-buttons .asg-start-again { border-color: #ff4852; background: linear-gradient(100deg, #cc172b, #ff293c); }
+.asg-start-buttons button:hover { filter: brightness(1.12); }
+.asg-start-buttons button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@keyframes asg-start-fade { from { opacity: 0; } }
+@keyframes asg-start-drop { from { transform: translateY(-70px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.asg-start-lights, .asg-start-gantry { animation: none; }
+}
