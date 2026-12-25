@@ -61,6 +61,12 @@ const actions = {
     await dialog.waitFor({state: 'hidden'});
     assert.ok(await cup.evaluate(node => node === document.activeElement), 'the focus returns to the cup');
   },
+  async 'case: achievements of a pilot without the pass card'({open}) {
+    const {page} = await open(driver, {data: 'plainPilot'});
+    assert.equal(await page.locator('.studio-pass-panel').count(), 0, 'no pass card');
+    const hidden = await page.locator('.achievement-collection').evaluate(list => list.scrollHeight - list.clientHeight);
+    assert.ok(hidden <= 1, `the whole list is visible, hidden ${hidden} px`);
+  },
   async 'guest: club roster search'({open}) {
     const {page} = await open('/clubs/?slug=wall-enjoyers');
     const rating = page.locator('main [data-rating-driver]').filter({visible: true}), before = await rating.count();

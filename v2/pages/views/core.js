@@ -224,12 +224,13 @@ export function createPageViews(api) {
     const breadcrumb=view.querySelector('.page-breadcrumb'), workspace=document.createElement('div'), main=document.createElement('div'), sidebar=document.createElement('aside');
     workspace.className='profile-workspace';main.className='profile-main';sidebar.className='profile-sidebar';
     main.append(...[...view.children].filter(el=>el!==breadcrumb));sidebar.append(rail);workspace.append(main,sidebar);view.append(workspace);
-    sizeProfileRail();
+    new ResizeObserver(placeProfileRail).observe(sidebar);
   }
-  function sizeProfileRail() {
-    if(state.screen!=='driver')return;
-    const breadcrumb=view.querySelector('.page-breadcrumb'), height=Math.max(240,center.clientHeight-(breadcrumb?.offsetHeight || 0)-12);
-    if(view.style.getPropertyValue('--profile-side-height')!==height+'px')view.style.setProperty('--profile-side-height',height+'px');
+  /** A side column taller than the window stops where its lower edge is seen, not its upper one. */
+  function placeProfileRail() {
+    const sidebar=view.querySelector('.profile-sidebar');if(!sidebar)return;
+    const top=Math.min(0,center.clientHeight-sidebar.offsetHeight-12)+'px';
+    if(view.style.getPropertyValue('--profile-side-top')!==top)view.style.setProperty('--profile-side-top',top);
   }
   function updateSection(selector,markup,parts) {
     const target=view.querySelector(selector);if(!target)return;
@@ -239,5 +240,5 @@ export function createPageViews(api) {
       if(existing&&replacement)existing.replaceChildren(...replacement.childNodes);
     }
   }
- return {hourlyView,driverView,moderationDetails,layoutDriver,sizeProfileRail,updateSection,calendar,updateCompletedRaces,recent,picker,profileRaceTable,hourlyClubs,eventData,card,joinControls,raceRating,raceBestLapId,pageDriver,section,metric,num,decimal,delta,trackName,trackCode,safeTrack,label};
+ return {hourlyView,driverView,moderationDetails,layoutDriver,placeProfileRail,updateSection,calendar,updateCompletedRaces,recent,picker,profileRaceTable,hourlyClubs,eventData,card,joinControls,raceRating,raceBestLapId,pageDriver,section,metric,num,decimal,delta,trackName,trackCode,safeTrack,label};
 }

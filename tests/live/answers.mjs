@@ -24,6 +24,7 @@ const edited = edit => answer => { const value = JSON.parse(answer.body); edit(v
 export const cases = {
   emptyCalendar: recording => change(change(recording, /hourly-data\/schedule\.json/, edited(value => { value.items = []; })), /hourly-data\/announcement\.json/, () => json({}, 404)),
   serversOff: recording => change(recording, /telemetry\/v1\/status|server_status\.json/, () => json({detail: 'unavailable'}, 503)),
+  plainPilot: recording => change(recording, /\/v1\/drivers\/[^/]+\/appearance$/, () => json({tier: null, effect: null, paddock_version: 1})),
   sportOff: recording => change(recording, /\/v3\/(api|live)\//, () => json({detail: 'unavailable'}, 503)),
 };
 

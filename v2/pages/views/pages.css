@@ -314,7 +314,6 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
 .profile-main .profile-hero {padding:14px;gap:14px;}
 .profile-main .profile-heading h1 {font-size:clamp(23px,1.8vw,32px);overflow-wrap:anywhere;}
 .profile-main .profile-heading {min-width:0;}
-.profile-sidebar .profile-achievements {height:100%;display:flex;flex-direction:column;}
 .profile-sidebar .achievement-summary {flex-wrap:wrap;}
 .profile-sidebar .achievement-summary>b {font-size:25px;}
 .profile-sidebar .page-disclosure {margin-top:auto;}
@@ -330,7 +329,7 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .calendar-entry {flex-shrink:0;}
  .calendar-entry {font-size:9px;}
  .profile-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,340px);align-items:start;gap:9px;}
- .profile-sidebar {position:sticky;top:0;height:var(--profile-side-height);}
+ .profile-sidebar {position:sticky;top:var(--profile-side-top,0px);}
  .profile-main .profile-hero {flex-wrap:wrap;}
  .profile-main .profile-ratings {padding-left:14px;}
  .profile-main .profile-portrait {width:64px;height:64px;}
@@ -360,7 +359,7 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .profile-main {display:contents;}
  .profile-sidebar {width:100%;order:1;}
  .profile-main>.page-panel:has(#profile-history-content),.profile-main>.page-panel:has(#profile-history-content)~* {order:2;}
- .profile-sidebar {height:auto;position:static;}
+ .profile-sidebar {position:static;}
  .profile-sidebar .page-disclosure {margin-top:0;}
 }
 

@@ -195,12 +195,10 @@ body.studio-refreshed .profile-main > *,
 body.studio-refreshed .profile-sidebar { order: 0; }
 body.studio-refreshed .profile-sidebar {
   position: static;
-  height: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-body.studio-refreshed .profile-sidebar .profile-achievements { height: auto; }
 body.studio-refreshed .profile-main > .panel,
 body.studio-refreshed .profile-sidebar > .panel {
   border: 1px solid var(--studio-line);
@@ -328,8 +326,6 @@ body.studio-refreshed .profile-hero[data-profile-header=modern] { position:relat
 body.studio-refreshed .studio-pass-panel .panel-head h2 { font-size:13px; }
 
 
-.profile-sidebar:has(.studio-pass-panel) { height:auto; }
-.profile-sidebar:has(.studio-pass-panel) .profile-achievements { height:auto; }
 .racing-pass [hidden] { display:none; }
 .pass-flip { position:absolute; inset:0; z-index:1; padding:0; border:0; border-radius:inherit; background:none; cursor:pointer; }
 .pass-flip::after { content:""; position:absolute; right:0; bottom:0; width:17px; height:17px; border-top-left-radius:5px; background:linear-gradient(135deg,var(--pass-accent) 48%,var(--ground-2) 50%); box-shadow:-2px -2px 5px #0000007a; transition:width .15s,height .15s; }
