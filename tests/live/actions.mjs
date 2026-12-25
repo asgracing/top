@@ -42,8 +42,24 @@ const actions = {
     await page.locator('#profile-tab-sr').click();
     assert.equal(await page.locator('#profile-tab-sr').getAttribute('aria-selected'), 'true');
     await page.locator('#profile-tab-races').click();
+    const lap = page.locator('.page-lap-card.is-lap'), before = await text(lap);
     await page.locator('select[data-profile-track]').first().selectOption({index: 1});
+    assert.notEqual(await text(lap), before, 'the best lap of another track');
+    assert.ok(await lap.locator('.lap-facts>span').count() > 0, 'the facts of the lap');
     assert.ok(await page.locator('svg').filter({visible: true}).count() > 0, 'the charts are drawn');
+  },
+  async 'guest: trophies of a pilot'({open}) {
+    const {page} = await open(driver);
+    assert.equal(await page.locator('.cup-levels .is-earned').count(), 4, 'earned levels');
+    const cup = page.locator('.cup-shelf .is-day');
+    await cup.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('#v2-modal[data-kind=trophies]');
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('.cup-days li').count(), 16, 'all days');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state: 'hidden'});
+    assert.ok(await cup.evaluate(node => node === document.activeElement), 'the focus returns to the cup');
   },
   async 'guest: club roster search'({open}) {
     const {page} = await open('/clubs/?slug=wall-enjoyers');

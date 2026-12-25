@@ -1,0 +1,118 @@
+/* Trophies of a pilot: the shelf in the header, the levels in the panel of achievements, the window with all cups. */
+.cup-shelf {position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;}
+.cup {--size:80px;position:relative;display:flex;flex-direction:column;align-items:center;width:calc(var(--size) + 8px);padding:4px 2px 5px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;transition:background .18s;}
+.cup.is-day {--size:96px;}
+.cup:hover,.cup:focus-visible {background:#22314299;}
+.cup:focus-visible {outline:2px solid var(--sky);outline-offset:1px;}
+.cup img {width:var(--size);height:var(--size);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 8px #000b);}
+.cup b {margin-top:3px;color:#f6fbff;font-size:12px;line-height:1.3;text-shadow:0 1px 3px #000;}
+.cup span {color:#c5cedb;font-size:11px;line-height:1.3;text-shadow:0 1px 3px #000;white-space:nowrap;}
+.cup.is-day span {color:#f3cc5a;font-weight:700;}
+.cup.is-group,.cup i {display:none;}
+
+/* With the VIP and PRO effects light runs over the cups from time to time. It stops together with the effect. */
+.asg-profile-effects .cup i {display:block;position:absolute;left:50%;top:4px;width:var(--size);aspect-ratio:1;transform:translateX(-50%);-webkit-mask:var(--cup) 50% 100%/contain no-repeat;mask:var(--cup) 50% 100%/contain no-repeat;background:linear-gradient(112deg,transparent 42%,#fffbe6d9 50%,transparent 58%) 160% 0/300% 100% no-repeat;animation:cup-light 7s ease-in-out infinite;animation-delay:calc(var(--order)*.18s);pointer-events:none;}
+.asg-profile-effects.vip-paused .cup i {animation-play-state:paused;}
+@keyframes cup-light {0%,62% {background-position:160% 0;} 84%,100% {background-position:-60% 0;}}
+
+@media(min-width:761px) {
+/* Modern header: the name, the cups and the ratings stand on one line; the figures below are part of the same card. */
+ body.studio-refreshed .profile-hero[data-profile-header=modern] {grid-template-columns:fit-content(60%) minmax(max-content,1fr) max-content;grid-template-areas:"identity shelf ratings";align-items:center;gap:clamp(14px,2vw,32px);min-height:0;padding:20px clamp(18px,1.9vw,28px);border-radius:12px 12px 0 0;}
+ [data-profile-header=modern]>.cup-shelf {grid-area:shelf;justify-self:center;}
+ /* The photo may be bright behind the captions. */
+ [data-profile-header=modern]>.cup-shelf::before {content:"";position:absolute;inset:-22px -46px;z-index:-1;background:radial-gradient(closest-side,#07101ad9 35%,#07101a00);pointer-events:none;}
+ body.studio-refreshed [data-profile-header=modern] .profile-ratings {align-self:center;}
+ body.studio-refreshed [data-profile-header=modern] .profile-heading h1 {margin:3px 0 6px;font-size:clamp(25px,2.6vw,40px);}
+ body.studio-refreshed [data-profile-header=modern] .profile-form {margin-top:9px;}
+ body.studio-refreshed .profile-hero[data-profile-header=modern]+.studio-key-metrics {margin-top:-17px;padding:0;border-color:#465366;border-radius:0 0 12px 12px;}
+ body.studio-refreshed [data-profile-header=modern]+.studio-key-metrics>.page-metric {flex-direction:row;align-items:baseline;justify-content:space-between;padding-block:9px;}
+ body.studio-refreshed [data-profile-header=modern]+.studio-key-metrics .page-metric>b {font-size:clamp(20px,1.8vw,26px);}
+/* Classic header: the cups stand at the right of the name. */
+ .profile-main .profile-hero[data-profile-header=classic] {gap:12px 20px;padding-block:12px;}
+ .profile-hero[data-profile-header=classic] .profile-heading h1 {margin:3px 0 5px;}
+ .profile-hero[data-profile-header=classic] .profile-form {margin-top:7px;}
+ [data-profile-header=classic] .cup-shelf {margin-left:auto;}
+ [data-profile-header=classic] .cup {--size:72px;width:88px;}
+ [data-profile-header=classic] .cup.is-day {--size:88px;width:104px;}
+}
+/* A tablet has no place for three columns: the cups take a row of their own. */
+@media(min-width:761px) and (max-width:1000px) {
+ body.studio-refreshed .profile-hero[data-profile-header=modern] {grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"identity ratings" "shelf shelf";}
+}
+/* The ratings and the discipline share one low row under the name. */
+@media(min-width:761px) and (max-width:1499px) {
+ .profile-main .profile-hero[data-profile-header=classic] {grid-template-columns:auto minmax(0,1fr);align-items:center;}
+ .profile-main [data-profile-header=classic] :is(.profile-ratings,.profile-discipline) {align-self:stretch;padding:10px 0 0;border-top:1px solid #7897af3d;}
+ .profile-main [data-profile-header=classic] .profile-ratings {gap:7px;}
+ .profile-main [data-profile-header=classic] .profile-ratings>span:last-child {display:none;}
+ .profile-main [data-profile-header=classic] .profile-discipline {padding-left:18px;}
+ [data-profile-header=classic] .profile-discipline-head {justify-content:flex-start;gap:4px 12px;min-height:0;margin:0 0 7px;}
+ [data-profile-header=classic] .sanction-mark {margin-block:-7px;}
+ [data-profile-header=classic] .profile-discipline-grid {grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 14px;}
+ [data-profile-header=classic] .profile-discipline-grid .page-metric {gap:2px;}
+ [data-profile-header=classic] .profile-discipline-grid :is(.page-metric>b,.profile-strike-value>b) {font-size:19px;line-height:1.1;}
+ [data-profile-header=classic] .profile-discipline-grid .page-metric>span {white-space:nowrap;}
+}
+@media(min-width:1600px) {
+ [data-profile-header=modern] .cup-shelf {gap:14px;}
+ [data-profile-header=modern] .cup {--size:92px;width:104px;}
+ [data-profile-header=modern] .cup.is-day {--size:112px;width:120px;}
+}
+/* Several titles become one medal with a number where the row is short. */
+@media(min-width:761px) and (max-width:1279px),(min-width:1500px) {
+ [data-profile-header=classic] [data-several]>.is-champion {display:none;}
+ [data-profile-header=classic] [data-several]>.is-group {display:flex;}
+}
+@media(min-width:761px) and (max-width:1439px) {
+ [data-profile-header=modern] [data-several]>.is-champion {display:none;}
+ [data-profile-header=modern] [data-several]>.is-group {display:flex;}
+}
+/* The pass and the achievements are two cards. */
+.profile-sidebar:has(.studio-pass-panel):not(.studio-refreshed *) {display:grid;align-content:start;gap:9px;}
+
+.cup-block {padding:12px 14px;border-bottom:1px solid var(--edge-soft);}
+.cup-block-head {display:flex;align-items:center;justify-content:space-between;}
+.cup-block-head b {color:#f3cc5a;font-size:22px;line-height:1.1;}
+body .cup-levels {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin:8px 0 10px;padding:0;list-style:none;}
+.cup-levels li {display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;color:#8b9caf;font-size:12px;}
+.cup-levels i {width:100%;max-width:60px;aspect-ratio:1;background:url("/assets/trophies/levels.webp") calc(var(--level)*100%/7) 0/800% 100% no-repeat;filter:brightness(0) invert(.42);opacity:.45;}
+.cup-levels .is-earned {color:#f6fbff;}
+.cup-levels .is-earned i {filter:drop-shadow(0 3px 5px #0009);opacity:1;}
+.cup-levels .is-next {color:#f3cc5a;}
+.cup-levels .is-next i {opacity:.8;}
+.cup-progress {height:4px;border-radius:2px;background:#819db528;}
+.cup-progress span {display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#a2833c,#f3d981);}
+.cup-note {margin:6px 0 0;color:#b3c0d0;font-size:12px;line-height:1.5;}
+
+body[data-v2] #v2-modal[data-kind=trophies] {width:min(720px,calc(100vw - 28px));}
+.cup-main {display:flex;align-items:center;gap:20px;}
+.cup-main>img {flex:none;width:168px;height:168px;filter:drop-shadow(0 12px 20px #000b);}
+.cup-main>div {flex:1;min-width:0;}
+.cup-main strong {display:block;font-size:30px;line-height:1.2;}
+.cup-main p:not(.cup-note) {margin:4px 0 12px;color:#b3c0d0;font-size:13px;}
+body .cup-window .cup-levels {grid-template-columns:repeat(8,minmax(0,1fr));margin:16px 0;}
+.cup-window .cup-levels i {max-width:78px;}
+.cup-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 28px;}
+.cup-columns h3 {margin:0 0 4px;font-size:13px;}
+body .cup-list {margin:0;padding:0;list-style:none;}
+.cup-list li {display:flex;align-items:center;gap:8px;min-height:36px;margin:0;border-top:1px solid #7897af3d;font-size:13px;}
+.cup-list img {width:32px;height:32px;}
+.cup-list b {margin-left:auto;padding-right:6px;font-variant-numeric:tabular-nums;}
+.cup-days {max-height:230px;overflow:auto;}
+.cup-window>.cup-note {margin-top:14px;}
+@media(max-width:760px) {
+ .cup-shelf {justify-content:space-between;gap:2px;width:100%;}
+ body.studio-refreshed .profile-hero[data-profile-header=modern]:has(.cup-shelf) {grid-template-areas:"shelf" "identity" "ratings";}
+ [data-profile-header=modern]>.cup-shelf {grid-area:shelf;}
+ .profile-identity:has(.cup-shelf) {flex-wrap:wrap;}
+ .profile-identity:has(.cup-shelf) .profile-heading {flex:1 1 200px;}
+ .cup {--size:66px;flex:1 1 0;width:auto;min-width:0;}
+ .cup.is-day {--size:76px;}
+ .cup span {font-size:10px;}
+ .cup-main {gap:10px;}
+ .cup-main>img {width:112px;height:112px;}
+ body .cup-window .cup-levels {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:reduce) {.cup i {animation:none!important;}}
+/* The corner mark of the effects would lie over the facts of a lap. */
+.page-lap-card .vip-panel-dashes{display:none}

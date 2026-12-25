@@ -142,18 +142,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
 .page-metric .car-cell img {width:46px;height:30px;}
 .profile-overview-grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:9px;}
 .profile-laps {display:flex;flex-direction:column;gap:9px;}
-.profile-lap-grid {display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-.page-lap-card {border:1px solid #5d7b9466;border-radius:4px;padding:12px 16px;background:linear-gradient(130deg,#182936bb,#0a1420b3);display:grid;grid-template-columns:minmax(70px,.5fr) minmax(0,2fr) minmax(110px,143px);align-items:start;gap:10px;min-width:0;}
-.page-lap-card>.eyebrow {padding-top:8px;}
-.profile-lap-result {display:flex;flex-direction:column;gap:3px;min-width:0;}
-.profile-lap-time {display:flex;align-items:center;gap:10px;min-width:0;}
-.profile-lap-time>b {font-size:30px;letter-spacing:-.8px;color:#d5eeff;line-height:1.1;flex-shrink:0;}
-.profile-lap-time>small {font-size:11px;color:var(--ink-9);white-space:nowrap;}
-.profile-lap-session {color:#c7dceb;border:1px solid #7e9cb64f;background:#25405650;padding:2px 4px;}
-.profile-lap-result>span,.profile-lap-result>small {font-size:11px;color:var(--ink-9);}
-.profile-lap-result .car-cell {white-space:normal;}
-.page-lap-card>select {min-width:0;width:100%;}
-.page-lap-card .car-cell img {width:38px;}
 .page-metric-row {display:flex;padding:13px 16px;gap:13px;justify-content:space-between;}
 .page-metric-row .page-metric {flex:1;}
 .page-metric-row .page-metric>b {font-size:21px;}
@@ -225,7 +213,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
  .profile-stat-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
  .profile-heading h1 {font-size:26px;}
  .profile-overview-grid {grid-template-columns:minmax(0,1fr) minmax(290px,.8fr);}
- .profile-lap-grid {grid-template-columns:1fr;}
  .profile-ratings {padding-left:14px;}
 }
 @media(max-width:760px) {
@@ -246,9 +233,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
  .page-metric {padding-left:8px;}
  .page-metric>b {font-size:23px;}
  .page-metric>span {font-size:10px;}
- .profile-lap-grid {grid-template-columns:1fr 1fr;}
- .page-lap-card {padding:11px;}
- .page-lap-card>div:first-child {flex-direction:column;align-items:flex-start;gap:7px;}
  .page-snapshot {width:100%;margin:0;}
  .page-event-content h2 {font-size:31px;}
  .hero-event .page-points {font-size:14px;}
@@ -276,7 +260,6 @@ html[data-v2-sidebars="hidden"] #page-view:not([data-ready-page]) {min-height:10
  .profile-heading h1 {font-size:22px;}
  .profile-ratings>span:last-child {margin-left:0;}
  .profile-form {flex-wrap:wrap;}
- .profile-lap-grid {grid-template-columns:1fr;}
  .page-metric-row {gap:5px;padding:12px 9px;flex-wrap:wrap;}
  .page-metric-row .page-metric {min-width:40%;margin-bottom:4px;}
  .calendar-controls [data-month-reset] {display:block;max-width:72px;font-size:9px;padding:4px 5px;}
@@ -352,7 +335,6 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .profile-main .profile-ratings {padding-left:14px;}
  .profile-main .profile-portrait {width:64px;height:64px;}
  .profile-main .profile-ratings>span:last-child {max-width:140px;}
- .profile-main .profile-lap-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
  .profile-main .page-metric-row {flex-wrap:wrap;}
  .profile-main .page-metric-row .page-metric {min-width:110px;}
 }
@@ -368,13 +350,11 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .profile-main .profile-ratings {border-left:0;padding:0;}
  .profile-main .profile-ratings .rating-badge {font-size:12px;padding:5px 9px;}
  .profile-main .profile-ratings>span:last-child {max-width:none;}
- .profile-main .profile-stat-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
- .profile-main .profile-lap-grid {grid-template-columns:1fr;}
+ .profile-main .profile-stat-grid {gap:9px 12px;}
+ .profile-main .profile-stat-grid .page-metric {padding-left:10px;}
+ .profile-main .profile-stat-grid .page-metric>span {white-space:nowrap;}
 }
 @media(max-width:1000px) {
- .page-lap-card {grid-template-columns:minmax(0,1fr) minmax(110px,143px);gap:6px 10px;}
- .page-lap-card>select {grid-column:2;grid-row:1;}
- .profile-lap-result {grid-column:1/-1;grid-row:2;}
  .hourly-feature-grid {grid-template-columns:1fr;}
  .profile-workspace {display:flex;flex-direction:column;gap:9px;}
  .profile-main {display:contents;}
@@ -561,11 +541,6 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .achievement-collection {overflow:visible;}
 }
 @media(max-width:760px) {
- .profile-lap-time {gap:8px;}
- .profile-lap-time>b {font-size:27px;}
- .profile-lap-time>small {font-size:10px;}
-}
-@media(max-width:760px) {
  .page-event-card .page-event-label {padding-right:105px;}
  .page-event-card .event-kind {font-size:9px;max-width:100px;white-space:normal;text-align:center;}
  .page-event-card .page-event-content h2 {font-size:27px;padding-right:100px;}
@@ -597,3 +572,52 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
 .elo-step.is-next i {background:linear-gradient(#ffdb72,#b98a1f);}
 .elo-duration-copy p {margin:0 0 7px;font-size:13px;color:var(--ink-6);}
 @media(max-width:1000px) {.elo-duration-body {grid-template-columns:minmax(0,1fr);}}
+
+/* Best lap and typical pace of a pilot: one low line. The circuit is chosen under the title, every fact has its own column. */
+.profile-lap-grid {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:9px;}
+.page-lap-card {display:grid;grid-template-columns:clamp(108px,10vw,150px) minmax(max-content,auto) minmax(0,1fr);grid-template-areas:"title main facts" "track main facts";align-items:center;gap:4px clamp(12px,1.4vw,22px);min-width:0;padding:9px 14px;border:1px solid #5d7b9466;border-radius:4px;background:linear-gradient(130deg,#182936bb,#0a1420b3);}
+.page-lap-card>.eyebrow {grid-area:title;white-space:nowrap;}
+.page-lap-card>select {grid-area:track;min-width:0;width:100%;height:32px;min-height:0;padding-block:0;font-size:12px;line-height:normal;}
+.lap-main {grid-area:main;display:grid;gap:2px;min-width:0;}
+.lap-time {display:flex;align-items:center;gap:7px;}
+.lap-time>b {color:#d5eeff;font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.05;}
+.lap-session {padding:2px 4px;border:1px solid #7e9cb64f;background:#25405650;color:#c7dceb;font-size:11px;line-height:1.2;}
+.lap-note {color:#f3cc5a;font-size:11px;}
+.page-lap-card .car-cell {color:var(--ink-9);font-size:12px;white-space:normal;}
+.page-lap-card .car-cell img {width:38px;}
+.lap-facts {grid-area:facts;display:flex;justify-content:space-evenly;gap:14px;}
+.lap-facts>span {display:flex;flex-direction:column;gap:4px;padding-left:14px;border-left:1px solid #7897af3d;color:var(--ink-9);font-size:11px;white-space:nowrap;}
+.lap-facts b {color:#e8f1f8;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;}
+@media(min-width:1600px) {
+ .profile-lap-grid {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
+}
+/* There is room for the car in a column of its own. */
+@media(min-width:1800px) {
+ .page-lap-card.is-lap {grid-template-columns:150px max-content minmax(max-content,1fr) minmax(110px,auto);grid-template-areas:"title main facts car" "track main facts car";}
+ .is-lap .lap-main {display:contents;}
+ .is-lap .lap-time {grid-area:main;}
+ .is-lap .car-cell {grid-area:car;color:#e8f1f8;font-size:13px;}
+ .is-lap .car-cell img {width:62px;height:auto;}
+}
+/* A short column of facts takes the height that the title and the list need anyway. */
+@media(min-width:1280px) and (max-width:1599px) {
+ .lap-time>b {font-size:clamp(26px,2.1vw,31px);}
+ .lap-facts:not(:empty) {flex-direction:column;gap:2px;justify-self:end;padding-left:14px;border-left:1px solid #7897af3d;}
+ .lap-facts>span {flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:0;border:0;line-height:1.35;}
+ .lap-facts b {font-size:13px;}
+}
+@media(max-width:1279px) {
+ .profile-lap-grid {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:760px) {
+ .page-lap-card {grid-template-columns:minmax(0,1fr) minmax(110px,143px);grid-template-areas:"title track" "time car" "facts facts";gap:6px 10px;padding:11px;}
+ .page-lap-card.is-pace {grid-template-areas:"title track" "time time" "car car";}
+ .lap-main {display:contents;}
+ .lap-time {grid-area:time;}
+ .page-lap-card :is(.car-cell,.lap-note) {grid-area:car;}
+ .lap-facts {justify-self:start;}
+ .lap-facts>span:first-child {padding-left:0;border-left:0;}
+ .is-pace .lap-facts {grid-area:2/1/4/-1;justify-self:end;gap:9px;}
+ .is-pace .lap-facts>span+span {padding-left:9px;}
+ .profile-stat-grid>.page-metric:last-child:nth-child(3n+1) {grid-column:1/-1;}
+}

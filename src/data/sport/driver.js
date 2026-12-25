@@ -5,6 +5,7 @@ import {loadMembers} from '../clubs.js';
 import {pilotTitle, steamAvatar} from '../drivers.js';
 import {knownCar} from '../cars.js';
 import {strikeStatus} from '../strikes.js';
+import {pilotTrophies} from '../trophies.js';
 import {lapTime, tr} from '../../ui/format.js';
 import {isDriverId, readStarts, sportJson} from './api.js';
 import {front} from './front.js';
@@ -50,12 +51,13 @@ function averagePace(rows, track) {
   const known = conditions.map(({name, races}) => ({name, races: races.slice(0, 10)})).filter(({races}) => races.length)
     .map(({name, races}) => ({
       pace: lapTime(Math.round(median(races.map(race => race.ms)))),
-      caption: name + ' · ' + tr('гонок ', 'races ') + races.length + ' · ' + tr('кругов ', 'laps ')
-        + races.reduce((sum, race) => sum + race.laps, 0) + (races.length < 3 ? tr(' · предварительно', ' · preliminary') : ''),
+      weather: name, races: races.length, laps: races.reduce((sum, race) => sum + race.laps, 0), preliminary: races.length < 3,
     }));
-  if (!known.length) return {track, average_pace: null, caption: tr('Недостаточно кругов', 'Not enough laps'), note};
-  const [shown, ...others] = known;
-  return {track, average_pace: shown.pace, caption: shown.caption, note: [note, ...others.map(other => other.caption + ' · ' + other.pace)].join(' ')};
+  if (!known.length) return {track, average_pace: null, note};
+  const [{pace, ...shown}, ...others] = known;
+  const line = other => [other.weather, tr('гонок ', 'races ') + other.races, tr('кругов ', 'laps ') + other.laps,
+    ...other.preliminary ? [tr('предварительно', 'preliminary')] : [], other.pace].join(' · ');
+  return {track, average_pace: pace, ...shown, note: [note, ...others.map(line)].join(' ')};
 }
 
 // Best laps from the race history: only for profiles where V3 gives no ready records.
@@ -87,11 +89,11 @@ export const driver = id => fromOneRevision(async revision => {
     const brief = await part(id, 'brief');
     return brief?.revision === revision ? brief : part(id, 'summary');
   };
-  const [rows, brief, awards, avatar, title, , starts] = await Promise.all([
+  const [rows, brief, awards, avatar, title, trophies, , starts] = await Promise.all([
     (async () => await fresh?.history ?? sportJson('driver/' + id))(),
     readBrief(),
     (async () => await fresh?.awards ?? sportJson('career/' + id))(),
-    quiet(steamAvatar(id)), pilotTitle(id).catch(() => undefined), quiet(loadMembers()),
+    quiet(steamAvatar(id)), pilotTitle(id).catch(() => undefined), pilotTrophies(id), quiet(loadMembers()),
     everybodyIsRead(revision) ? null : (async () => await fresh?.experience ?? readStarts(id))(),
   ]);
   if (starts) addStarts(starts);
@@ -106,7 +108,7 @@ export const driver = id => fromOneRevision(async revision => {
     win_rate: perRace(100 * brief.wins, brief.races), podium_rate: perRace(100 * brief.podiums, brief.races),
     average_points_per_race: perRace(brief.points, brief.races),
     avatar_url: avatar || null, achievementTitle: title && !awards.titles?.includes(title.title) ? null : title,
-    fastest_lap_awards: awards.fastest_lap_awards,
+    trophies, fastest_lap_awards: awards.fastest_lap_awards,
     favorite_car: favoriteCar(history), penalty_count: history.reduce((sum, row) => sum + row.penalties.length, 0),
     average_positions_delta: moved.length ? moved.reduce((sum, row) => sum + row.positions_delta, 0) / moved.length : null,
     positions_delta_races: moved.length,

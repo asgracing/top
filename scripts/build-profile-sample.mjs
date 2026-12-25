@@ -5,7 +5,7 @@ import {posix} from 'node:path';
 
 // Styles of the profile page that the sample needs.
 const styles = ['v2/styles/design.css', 'v2/home.css', 'v2/pages/views/pages.css', 'v2/pages/views/r24-pages.css', 'styles/components/project-support.css',
-  'v2/pages/profile-appearance.css', 'v2/pages/profile-badges-podium.css', 'v2/pages/profile-effects-art.css', 'v2/driver-support.css'];
+  'v2/pages/profile-appearance.css', 'v2/pages/profile-trophies.css', 'v2/pages/profile-badges-podium.css', 'v2/pages/profile-effects-art.css', 'v2/driver-support.css'];
 const ownStyles = `
 :host{display:block;contain:paint;isolation:isolate;color:#edf2fa;font:13px/1.45 Barlow,"Segoe UI",sans-serif;--text:#edf2fa;--muted:#a8b8cb;--line:#354658;--red:#ef2440;--panel:#111d2a;--studio-surface:#121a26;--studio-line:#344252;--studio-muted:#b3c0d0;--layer-background:-1}
 .native-demo-content{min-width:0}

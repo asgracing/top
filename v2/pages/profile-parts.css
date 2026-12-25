@@ -1,0 +1,3 @@
+/* Parts of the profile in one file: a page has a limit on the number of files. */
+@import url("./sanction-history.css");
+@import url("./profile-trophies.css");

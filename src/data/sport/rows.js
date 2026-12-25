@@ -105,7 +105,7 @@ export const archiveRace = row => ({
   best_lap: lapTime(row.best < NO_LAP ? row.best : null),
 });
 
-/** The best lap of every track; the best laps of the other sessions stand in one line. */
+/** The best lap of every track with the best laps of the other sessions. */
 export function trackRecords(records) {
   const tracks = new Map();
   for (const record of records) tracks.set(record.track, {...tracks.get(record.track), [record.session]: record});
@@ -115,7 +115,7 @@ export function trackRecords(records) {
     return {
       track: best.track, best_lap: lapTime(best.ms), best_lap_ms: best.ms, best_lap_updated_at: stampTime(best.stamp),
       best_lap_car_name: knownCar(best.model), best_lap_car_model_id: best.model, best_lap_session_type: best.session,
-      other_session: others.map(other => other.session + ' ' + lapTime(other.ms)).join(' · '),
+      other_sessions: others.map(other => ({session: other.session, lap: lapTime(other.ms)})),
     };
   });
 }

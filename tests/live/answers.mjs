@@ -27,6 +27,10 @@ export const cases = {
   sportOff: recording => change(recording, /\/v3\/(api|live)\//, () => json({detail: 'unavailable'}, 503)),
 };
 
+// Every kind of a trophy: calculated and official days, several titles.
+const trophyDays = Array.from({length: 16}, (_, index) => [`2026-12-${String(index + 4).padStart(2, '0')}`, index < 8 ? null : 150 + index]);
+const trophyTitles = ['july', 'september', 'october'].map((month, index) => ({slug: month + '-2026', period: ['2026-07', '2026-09', '2026-10'][index]}));
+
 /** Answers for every visitor that cannot be recorded without writing: the token of a voter, the votes themselves. */
 export function visitor(time, writes = []) {
   const voted = new Set();
@@ -36,6 +40,7 @@ export function visitor(time, writes = []) {
     if (request.method() === 'OPTIONS') return json({});
     if (url.pathname.endsWith('/voter-token')) return json({voter_token: 'test-only', expires_at: later(time)});
     if (url.pathname.endsWith('/hourly-votes-api/votes')) return json({items: Object.fromEntries((url.searchParams.get('event_ids') || '').split(',').map(id => [id, item(id)]))});
+    if (url.pathname === '/trophies/v1/pilots.json') return json({settled_until: '2026-12-23', pilots: {[pilot]: {days: trophyDays, titles: trophyTitles}}});
     if (request.method() === 'GET') return null;
     const body = request.postData();
     writes.push({method: request.method(), path: url.pathname, body});

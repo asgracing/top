@@ -374,3 +374,39 @@ body.studio-refreshed .studio-pass-panel .panel-head h2 { font-size:13px; }
   .studio-card-controls input[type=text],.studio-card-controls select { min-height:44px; font-size:16px; }
   }
 @media(prefers-reduced-motion:reduce){ .racing-pass::after,.racing-pass.is-turning { animation:none; } }
+
+/* Statistics under the modern header. Four figures stand in the header, so six are left and the discipline joins them. */
+@media(min-width:761px) and (max-width:1000px) {
+  body.studio-refreshed .profile-main .profile-stat-grid { grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.4fr); }
+}
+@media(min-width:761px) and (max-width:1279px) {
+  body.studio-refreshed .profile-main .profile-discipline-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(min-width:1001px) {
+  body.studio-refreshed .profile-main .profile-stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Driving on the left, discipline on the right, both titles on one line. */
+@media(min-width:1280px) {
+  body.studio-refreshed .profile-main > .panel:has(> .profile-stat-grid) { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2.1fr); grid-template-rows:auto 1fr; align-items:start; }
+  body.studio-refreshed .profile-main .profile-stat-grid { grid-column:1; }
+  body.studio-refreshed .profile-main > .panel:has(> .profile-stat-grid) > .profile-discipline { grid-column:2; grid-row:1/3; align-self:stretch; margin:0; padding:0 16px 10px; border:0; }
+  body.studio-refreshed .profile-main > .panel:has(> .profile-stat-grid) > .profile-discipline .profile-discipline-head { align-items:center; min-height:39px; margin:0 0 10px; padding:0; border-bottom:1px solid #7897af3d; }
+  body.studio-refreshed .profile-main .profile-discipline .sanction-mark { margin-block:-4px; }
+  body.studio-refreshed .profile-main .profile-discipline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; }
+  body.studio-refreshed .profile-main .profile-discipline .page-metric { gap:5px; }
+  body.studio-refreshed .profile-main .profile-discipline :is(.page-metric > b,.profile-strike-value > b) { font-size:25px; line-height:1.1; }
+}
+@media(min-width:1800px) {
+  body.studio-refreshed .profile-main .profile-stat-grid { grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.6fr); gap:9px 10px; }
+  body.studio-refreshed .profile-main .profile-stat-grid .page-metric { padding-left:10px; }
+  body.studio-refreshed .profile-main .profile-stat-grid .page-metric > span { white-space:nowrap; }
+  body.studio-refreshed .profile-main .profile-discipline-grid { grid-template-columns:repeat(4,auto); justify-content:space-between; }
+}
+@media(max-width:760px) {
+  body.studio-refreshed .profile-main .profile-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr); }
+}
+/* The button about the expiry does not push the number out of the line. */
+@media(min-width:761px) {
+  .profile-strike-value { flex-wrap:nowrap; }
+  .profile-strike-timing { margin-block:-6px; white-space:nowrap; }
+}

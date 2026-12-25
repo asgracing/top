@@ -305,6 +305,13 @@ export async function startPage(api) {
       achievementCollection=part.createDriverAchievementsController();
       return;
     }
+    const cup=target.closest('[data-profile-trophies]');
+    if(cup){
+      showDialog(part.trophiesTitle(language),part.trophiesHtml(raw.profiles[state.id].trophies,language),cup);
+      document.getElementById('v2-modal').dataset.kind='trophies';
+      document.getElementById('v2-modal-eyebrow').textContent='ASG RACING / '+text('НАГРАДЫ','AWARDS');
+      return;
+    }
     if(target.closest('[data-page-retry]')){location.reload();return;}
     const contentPage=target.closest('[data-site-step="news"],[data-site-step="community"]');if(contentPage){const key=contentPage.dataset.siteStep+'Page';state[key]+=Number(contentPage.dataset.step);refreshEditorial();return;}
     const image=target.closest('[data-site-image]');if(image){const post=raw.community?.find(p=>getCommunityPostKey(p)===image.dataset.siteImage),images=(post?.images||[]).filter(img=>editorialImage(img.src,'https://asgracing.ru/community/')).slice(0,2),item=images[Number(image.dataset.imageIndex)];if(item)showDialog(post.title?.[language]||text('Изображение','Image'),`<img class="site-zoom-image" src="${esc(editorialImage(item.src,'https://asgracing.ru/community/'))}" alt="${esc(item.alt?.[language]||'')}">`,image);return;}

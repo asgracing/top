@@ -42,6 +42,7 @@ export function setProfileLayout(root, hero, modern, text) {
   const main=workspace?.querySelector('.profile-main');
   const analysis=main?.querySelector('.profile-analysis');
   const discipline=hero.querySelector('.profile-discipline');
+  const shelf=hero.querySelector('.cup-shelf');
   const stats=main?.querySelector('.profile-stat-grid');
   if(!workspace || !main || !analysis || !stats || !discipline)return;
   refreshed(true);
@@ -51,7 +52,7 @@ export function setProfileLayout(root, hero, modern, text) {
   summary.className='studio-key-metrics';
   summary.setAttribute('aria-label',text('Ключевые показатели пилота','Driver highlights'));
   const highlights=[...stats.querySelectorAll('[data-profile-key-metric]')];
-  const origins=[hero,analysis,discipline,...highlights].map(node=>{
+  const origins=[hero,analysis,discipline,...highlights,...shelf?[shelf]:[]].map(node=>{
     const marker=doc.createComment('Classic profile layout');
     node.before(marker);
     return [marker,node];
@@ -61,6 +62,8 @@ export function setProfileLayout(root, hero, modern, text) {
   photo.setAttribute('aria-hidden','true');
   photo.style.setProperty('--studio-hero-image',profileHeaderImage(doc));
   hero.prepend(photo);
+  // The cups are a column of their own between the name and the ratings.
+  if(shelf)hero.append(shelf);
   workspace.before(hero,summary);
   summary.append(...highlights);
   main.prepend(analysis);
