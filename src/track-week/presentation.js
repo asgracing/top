@@ -86,8 +86,14 @@ function ptFlag(root,code,cls){
   return country;
 }
 const ptCountry=(country,lang)=>country?new Intl.DisplayNames(lang,{type:'region'}).of(country):'';
+// The size of a photo follows its place on the screen: a small file stretched over a wide cover looks blurred.
+function ptPhotoWidth(root){
+  if(root.closest(".tw-chip,.tw-next-photo"))return 192;
+  if(root.closest(".tw-widget-photo"))return 640;
+  return root.clientWidth*(devicePixelRatio||1)>1200?1536:1080;
+}
 function ptPhoto(root,code,opts,lazy=true){
-  const src=code&&opts.photo(code,root.closest(".tw-chip,.tw-widget-photo,.tw-next-photo")?192:640);
+  const src=code&&opts.photo(code,ptPhotoWidth(root));
   if(!src){root.classList.add('is-without-photo');return null;}
   const image=ptEl(root,'img');image.alt='';image.decoding='async';if(lazy)image.loading='lazy';image.src=src;
   image.addEventListener('error',()=>{image.remove();root.classList.add('is-without-photo');},{once:true});
