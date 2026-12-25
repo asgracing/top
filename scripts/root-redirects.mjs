@@ -16,8 +16,8 @@ function add(source, target, kind) {
 const pageOf = path => path === '/404.html' ? '404/' : movedRoutes[screenPath(path)] || screenPath(path);
 
 for (const page of pageRegistry) {
-  // This closed page appeared after the move and never had another address.
-  if (page.route === 'site-admin/') continue;
+  // These pages appeared after the move and never had another address.
+  if (page.route === 'site-admin/' || page.route.startsWith('one-shot/')) continue;
   add('/ru/' + page.route, page.target.ru, 'language');
   for (const lang of ['ru', 'en']) add(`/v2/${lang}/${page.route}`, page.target[lang], 'v2');
 }

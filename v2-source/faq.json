@@ -25,8 +25,8 @@
     },
     {
       "id":"hourly","group":"connection","intents":["hourly_registration"],
-      "ru":{"question":"Где расписание и как поехать часовую гонку?","answer":"Откройте «Часовые гонки» и проверьте время и допуск: нужны SR 3.30 и SA 50. Кнопка «Я хочу поехать!» показывает, сколько соберётся пилотов, но место не бронирует. В день гонки зайдите на сервер ASG Racing 1H Race с 19:00 по Москве. Анонсы и напоминания приходят в Telegram.","action":"Часовые гонки"},
-      "en":{"question":"Where is the schedule and how do I enter an hourly race?","answer":"Open Hourly Races and check the start time and requirements: SR 3.30 and SA 50. Signing up shows how many drivers plan to race but does not reserve a slot. On race day, join the ASG Racing 1H Race server from 19:00 Moscow time. Join Telegram for announcements and reminders.","action":"Hourly races"},
+      "ru":{"question":"Где расписание и как поехать часовую гонку?","answer":"Откройте «Гонки дня» и проверьте время и допуск: нужны SR 3.30 и SA 50. Кнопка «Я хочу поехать!» показывает, сколько соберётся пилотов, но место не бронирует. В день гонки зайдите на сервер ASG Racing 1H Race с 19:00 по Москве. Анонсы и напоминания приходят в Telegram.","action":"Гонки дня"},
+      "en":{"question":"Where is the schedule and how do I enter an hourly race?","answer":"Open Daily races and check the start time and requirements: SR 3.30 and SA 50. Signing up shows how many drivers plan to race but does not reserve a slot. On race day, join the ASG Racing 1H Race server from 19:00 Moscow time. Join Telegram for announcements and reminders.","action":"Daily races"},
       "link":"hourly/"
     },
     {
@@ -77,8 +77,8 @@
     },
     {
       "id":"race-times","group":"connection","intents":[],
-      "ru":{"question":"Что начинается в 20:00 — квалификация или гонка?","answer":"Обычно сервер и практика открываются в 19:00, квалификация — в 20:00, гонка — около 20:22 по Москве. В расписании указано время квалификации. Пароль сервера написан в его названии: ghbdtn.","action":"Часовые гонки"},
-      "en":{"question":"What starts at 20:00, qualifying or the race?","answer":"The server and practice usually open at 19:00, qualifying starts at 20:00 and the race at about 20:22 Moscow time. The schedule shows the qualifying time. The password is in the server name: ghbdtn.","action":"Hourly races"},
+      "ru":{"question":"Что начинается в 20:00 — квалификация или гонка?","answer":"Обычно сервер и практика открываются в 19:00, квалификация — в 20:00, гонка — около 20:22 по Москве. В расписании указано время квалификации. Пароль сервера написан в его названии: ghbdtn.","action":"Гонки дня"},
+      "en":{"question":"What starts at 20:00, qualifying or the race?","answer":"The server and practice usually open at 19:00, qualifying starts at 20:00 and the race at about 20:22 Moscow time. The schedule shows the qualifying time. The password is in the server name: ghbdtn.","action":"Daily races"},
       "link":"hourly/"
     },
     {

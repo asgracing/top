@@ -392,6 +392,7 @@ export async function startPage(api) {
       const finishVotes=()=>{raw.hourlyVotesLoading=false;applyVotes();};
       void data.loadVotes([raw.event,...raw.upcoming]).then(finishVotes,finishVotes);
       void loadHourlyClubs();
+      void import('../one-shot-teaser.js').then(({mountOneShotTeaser})=>mountOneShotTeaser(view.querySelector('[data-one-shot-place]'),{compact:true}));
     }else if(['championships','championship'].includes(screen)) {
       const index=await data.championships();raw.seasonsUpdated=index.updated_at;for(const s of index.items)raw.seasons[s.slug]=s;
       if(screen==='championships') {

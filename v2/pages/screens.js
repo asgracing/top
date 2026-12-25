@@ -16,6 +16,8 @@ export const ownScreens = {
     tools.view.querySelector('.server-directory-head')?.after(hint);
     await drawn;
   },
+  'one-shot': async tools => (await import('./one-shot.js')).startOneShotPage(tools),
+  'one-shot-event': async tools => (await import('./one-shot.js')).startOneShotPage(tools),
   support: async tools => (await import('./project-support.js')).startSupportPage(tools),
   account: async tools => (await import('./account.js')).startAccountPage(tools),
   settings: showControl,

@@ -23,6 +23,9 @@ const kinds = {
 const spotlight = document.createElement('div');
 spotlight.id = 'v2-team-race-feature';
 spotlight.hidden = true;
+/** The nearest event «Один шанс» stands above everything else. */
+const oneShot = document.createElement('div');
+oneShot.hidden = true;
 
 /** The Elo coefficient, next to the points of the race. */
 const eloBadge = document.createElement('span');
@@ -96,7 +99,8 @@ function drawClock() {
 }
 
 export function mountNextRace() {
-  document.querySelector('.event-grid').before(spotlight);
+  document.querySelector('.event-grid').before(oneShot, spotlight);
+  void import('../one-shot-teaser.js').then(({mountOneShotTeaser}) => mountOneShotTeaser(oneShot));
   $('multiplier').after(eloBadge);
   eloBadge.hidden = true;
   $('participation-note').innerHTML = privacy();

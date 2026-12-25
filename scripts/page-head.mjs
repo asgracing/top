@@ -28,6 +28,7 @@ const extraStyles = {
   account: ['/styles/components/project-support.css'],
   driver: ['/styles/components/project-support.css', '/v2/pages/profile-appearance.css', '/v2/pages/profile-badges-podium.css', '/v2/pages/profile-parts.css'],
   'site-admin': ['/v2/pages/site-appearance-admin.css'],
+  'one-shot': ['/v2/pages/one-shot.css'], 'one-shot-event': ['/v2/pages/one-shot.css'],
   polls: ['/v2/pages/polls.css'], poll: ['/v2/pages/polls.css'], 'polls-admin': ['/v2/pages/polls.css'],
 };
 
