@@ -1,10 +1,15 @@
+import {dayCount} from '../../src/shared/ban-term.js';
 export const REPORT_EVENTS=['submitted','claim','comment','evidence','request_evidence','extend_evidence','escalate','release','decide','appeal','exception','appoint_reviewer','execution'];
 export const STATUS={submitted:['Ждёт судью','Waiting for a judge'],late_pending:['Рассмотрение просрочки','Late submission review'],late_rejected:['Подача отклонена','Submission declined'],review:['В работе','In review'],awaiting_evidence:['Ждём материалы','Awaiting evidence'],escalated:['Передано главному судье','Referred to chief judge'],decided:['Решение вынесено','Decision issued'],appealed:['Подана апелляция','Appeal filed'],appeal_late_pending:['Поздняя апелляция','Late appeal'],appeal_review:['Апелляция в работе','Appeal under review'],closed:['Закрыто','Closed'],pending:['Ожидает исполнения','Awaiting execution'],applied:['Решение применено','Decision applied'],rejected:['Исполнение отклонено','Execution rejected'],retryable_error:['Исполнение повторяется','Execution retrying'],not_required:['Не требуется','Not required']};
 export const OUTCOME={upheld:['Подтверждено','Upheld'],rejected:['Не подтверждено','Rejected'],insufficient:['Недостаточно доказательств','Insufficient evidence'],duplicate:['Дубликат','Duplicate'],withdrawn:['Отозвано','Withdrawn']};
 export const SANCTION={none:['Без наказания','No sanction'],strike:['Страйк','Strike'],ban:['Бан','Ban']};
 // Два страйка за одно решение хранятся как страйк со счётчиком 2.
 export const TWO_STRIKES=['Два страйка','Two strikes'];
-export const sanctionPair=f=>f.sanction==='strike'&&f.strikes===2?TWO_STRIKES:SANCTION[f.sanction];
+export function sanctionPair(f){
+ if(f.sanction==='strike'&&f.strikes===2)return TWO_STRIKES;
+ if(f.sanction==='ban'&&f.ban_days)return [`Бан на ${dayCount(f.ban_days,'ru')}`,`Ban for ${dayCount(f.ban_days,'en')}`];
+ return SANCTION[f.sanction];
+}
 export const REASON={dangerous_driving:['Опасное вождение','Dangerous driving'],intentional_contact:['Намеренный контакт','Intentional contact'],unsporting_conduct:['Неспортивное поведение','Unsporting conduct'],abusive_behavior:['Оскорбления','Abusive behaviour'],cheating:['Читерство','Cheating'],rule_violation:['Нарушение правил','Rule violation'],other:['Другое','Other']};
 // Одно нарушение хранится в reason_code. Два-три — ещё и списком reason_codes, главное первым.
 export const reasonsOf=item=>item?.reason_codes||[item?.reason_code||'other'];

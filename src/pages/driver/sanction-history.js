@@ -1,6 +1,7 @@
 // Bans and strikes of a pilot over all time: the mark next to "Form & discipline", its hint and the window with the timeline.
 // A sanction cancelled as a mistake never gets here: Main does not publish it.
 import {formatMoscowDateTime} from '../../shared/time.js';
+import {banTermText, splitBanTerm} from '../../shared/ban-term.js';
 import {REASON} from '../../../v2/reports/model.js';
 
 const utcPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -48,7 +49,7 @@ function wording(language) {
     count: (number, forms) => `${number} ${forms[plural.select(number)] || forms.other}`,
     date: value => formatMoscowDateTime(value, ru ? 'ru-RU' : 'en-GB', {hour: undefined, minute: undefined}),
     days: ru ? {one: 'день', few: 'дня', many: 'дней', other: 'дня'} : {one: 'day', other: 'days'},
-    ended: row => row.outcome === 'expired' ? text('Сгорел', 'Expired') : text('Снят', 'Lifted'),
+    ended: row => row.outcome !== 'expired' ? text('Снят', 'Lifted') : row.kind === 'ban' ? text('Истёк', 'Expired') : text('Сгорел', 'Expired'),
   };
 }
 
@@ -74,8 +75,8 @@ export function hintLines(summary, language) {
 }
 
 // When an active sanction ends. Strikes expire one after another, so only the oldest one has a date of its own.
-function activeNote(row, rows, status, {text, date}) {
-  if (row.kind === 'ban') return text('Бессрочно, до решения судей', 'Indefinite, until the stewards decide');
+function activeNote(row, rows, status, {text, date}, banTerm) {
+  if (row.kind === 'ban') return banTerm ? banTermText(banTerm, text('ru', 'en')) : text('Бессрочно, до решения судей', 'Indefinite, until the stewards decide');
   if (status.state === 'paused') return text('Отсчёт остановлен: три страйка дают бан', 'The timer is paused: three strikes are a ban');
   if (status.state !== 'scheduled') return text('Срок сгорания временно недоступен', 'The expiry time is temporarily unavailable');
   const queue = rows.filter(item => item.kind === 'strike' && !item.outcome);
@@ -86,7 +87,8 @@ function activeNote(row, rows, status, {text, date}) {
 function entry(row, rows, status, language, esc, activeBan) {
   const words = wording(language), {text, date, count, days, ended} = words, active = !row.outcome;
   // The comment on a ban in force is public already; of an ended sanction only the kind of the offence is shown.
-  const reason = REASON[row.reason_code]?.[language === 'ru' ? 0 : 1] || (active && row.kind === 'ban' ? activeBan?.reason : '');
+  const {term: banTerm, comment} = splitBanTerm(active && row.kind === 'ban' ? activeBan?.reason : '');
+  const reason = REASON[row.reason_code]?.[language === 'ru' ? 0 : 1] || comment;
   const lasted = row.issued_at && row.ended_at ? Math.round((Date.parse(row.ended_at) - Date.parse(row.issued_at)) / DAY) : null;
   const lastedText = lasted === null ? '' : lasted < 1 ? text('меньше суток', 'less than a day') : count(lasted, days);
   const time = value => `<time datetime="${esc(value)}">${esc(date(value))}</time>`;
@@ -97,7 +99,7 @@ function entry(row, rows, status, language, esc, activeBan) {
       ${reason ? `<p class="sanction-reason">${esc(reason)}</p>` : ''}
       <dl class="sanction-dates">
         <div><dt>${text('Выдан', 'Issued')}</dt><dd>${row.issued_at ? time(row.issued_at) : text('дата не сохранилась', 'date not recorded')}</dd></div>
-        ${active ? `<div><dt>${text('Срок', 'Term')}</dt><dd>${esc(activeNote(row, rows, status, words))}</dd></div>`
+        ${active ? `<div><dt>${text('Срок', 'Term')}</dt><dd>${esc(activeNote(row, rows, status, words, banTerm))}</dd></div>`
           : `<div><dt>${ended(row)}</dt><dd>${time(row.ended_at)}</dd></div>${lastedText ? `<div><dt>${text('Действовал', 'Lasted')}</dt><dd>${lastedText}</dd></div>` : ''}`}
       </dl>
     </div></li>`;

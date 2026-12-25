@@ -37,6 +37,14 @@
               <option value="other" data-copy="reasonOther">Other</option>
             </select>
           </label>
+          <label class="moderation-field" data-ban-term>
+            <span data-copy="banTerm">Term of the ban</span>
+            <select id="moderation-ban-term" required></select>
+          </label>
+          <label class="moderation-field" data-ban-term hidden>
+            <span data-copy="banDays">Days, 1–365</span>
+            <input id="moderation-ban-days" type="number" inputmode="numeric" min="1" max="365" step="1">
+          </label>
           <label class="moderation-field">
             <span data-copy="comment">Comment (at least 20 characters)</span>
             <textarea id="moderation-comment" minlength="20" maxlength="1000" required></textarea>

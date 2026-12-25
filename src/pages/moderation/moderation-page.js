@@ -2,6 +2,7 @@ import { buildAuthReturnPath } from "../../features/auth/auth-model.js";
 import { createRaceNumberReview } from "./race-number-review.js";
 import { createMottoReview } from "./motto-review.js";
 import { createSanctionDecisions } from "./sanction-decisions.js";
+import { banTermChoices, dayCount, readBanDays } from "../../shared/ban-term.js";
 import {
   createIdempotencyKey,
   normalizeModerationSearch,
@@ -21,12 +22,16 @@ const COPY = {
     event: "Event reference (optional)", warning: "Verify the pilot and reason before submitting. A mistaken decision can be cancelled below within 24 hours.",
     twoStrikes: "Two strikes for one decision", twoStrikesHint: "Explain in the comment why two are needed. They expire one after another: the first after 60 days, the second 60 days later.",
     twoStrikesClosed: "The pilot already has two active strikes: only one more can be issued.", confirmTwo: "Confirm TWO strikes for {name}?",
+    banTerm: "Term of the ban", banDays: "Days, 1–365",
+    ban_term_required: "Choose the term of the ban: from 1 to 365 days or no end date.",
+    already_banned: "The pilot is already banned for the same time or longer.",
     strike_limit_reached: "The pilot already has too many active strikes for this decision.",
     issueBan: "Issue ban", issueStrike: "Issue strike", checking: "Checking administrator access…",
     signIn: "Sign in with Steam to use moderation.", denied: "This Steam account does not have moderation permission.",
     unavailable: "Moderation is temporarily unavailable.", searching: "Searching…", noResults: "No pilots found.",
     searchHint: "Enter at least 2 characters.", selected: "Selected", protected: "Protected administrator",
-    banned: "Banned", strikes: "Strikes", rank: "Rank", confirmBan: "Confirm ban for {name}?",
+    banned: "Banned", strikes: "Strikes", rank: "Rank", confirmBan: "Confirm a ban with NO end date for {name}?",
+    confirmBanTerm: "Confirm a ban for {days} for {name}? It ends by itself after the term.",
     confirmStrike: "Confirm strike for {name}?", confirmThird: "The pilot will have three active strikes, which will globally ban the pilot. Confirm once more.",
     queued: "Command queued. Waiting for the primary backend…",
     applied: "Action applied and entrylist updated.", rejected: "Action rejected: {code}",
@@ -47,12 +52,16 @@ const COPY = {
     event: "Ссылка на событие (необязательно)", warning: "Перед отправкой проверьте пилота и причину. Ошибочное решение можно отменить ниже в течение 24 часов.",
     twoStrikes: "Два страйка за одно решение", twoStrikesHint: "Объясните в комментарии, почему нужны два. Сгорают по очереди: первый через 60 дней, второй ещё через 60.",
     twoStrikesClosed: "У пилота уже два активных страйка: выдать можно только один.", confirmTwo: "Подтвердить ДВА страйка для {name}?",
+    banTerm: "Срок бана", banDays: "Дней, от 1 до 365",
+    ban_term_required: "Выберите срок бана: от 1 до 365 дней или бессрочно.",
+    already_banned: "Пилот уже забанен на такой же срок или дольше.",
     strike_limit_reached: "У пилота уже слишком много активных страйков для этого решения.",
     issueBan: "Выдать бан", issueStrike: "Выдать страйк", checking: "Проверяем права администратора…",
     signIn: "Войдите через Steam, чтобы использовать модерацию.", denied: "У этого Steam-аккаунта нет прав модератора.",
     unavailable: "Модерация временно недоступна.", searching: "Ищем…", noResults: "Пилоты не найдены.",
     searchHint: "Введите минимум 2 символа.", selected: "Выбран", protected: "Защищённый администратор",
-    banned: "Забанен", strikes: "Страйки", rank: "Место", confirmBan: "Подтвердить бан для {name}?",
+    banned: "Забанен", strikes: "Страйки", rank: "Место", confirmBan: "Подтвердить БЕССРОЧНЫЙ бан для {name}?",
+    confirmBanTerm: "Подтвердить бан на {days} для {name}? После срока он снимется сам.",
     confirmStrike: "Подтвердить страйк для {name}?", confirmThird: "У пилота станет три активных страйка: он будет забанен. Подтвердите действие ещё раз.",
     queued: "Команда поставлена в очередь. Ожидаем основной бэкенд…",
     applied: "Действие применено, entrylist обновлён.", rejected: "Действие отклонено: {code}",
@@ -74,6 +83,7 @@ let raceNumberReview = null;
 let mottoReview = null;
 let sanctionDecisions = null;
 let twoStrikes = null;
+let banTerm = null;
 let confirmModerationAction = message => globalThis.confirm(message);
 
 function language() {
@@ -178,6 +188,24 @@ function createTwoStrikes() {
   };
 }
 
+// Срок есть только у бана. Готового значения нет: судья всегда выбирает сам.
+function createBanTerm() {
+  const choice = document.getElementById("moderation-ban-term");
+  const days = document.getElementById("moderation-ban-days");
+  choice.append(...banTermChoices(language()).map(([value, label]) => new Option(label, value)));
+  function update() {
+    choice.closest("label").hidden = action !== "ban.issue";
+    days.closest("label").hidden = action !== "ban.issue" || choice.value !== "custom";
+  }
+  choice.addEventListener("change", () => { retryIdempotencyKey = null; update(); });
+  days.addEventListener("input", () => { retryIdempotencyKey = null; });
+  return {
+    get days() { return readBanDays(choice.value, days.value); },
+    clear() { choice.value = ""; days.value = ""; update(); },
+    update
+  };
+}
+
 function selectDriver(driver) {
   selectedDriver = driver;
   retryIdempotencyKey = null;
@@ -233,9 +261,10 @@ async function pollCommand(commandId) {
     await new Promise(resolve => setTimeout(resolve, 2000));
     const payload = await api(`/v1/moderation/commands/${encodeURIComponent(commandId)}`);
     const command = payload?.command;
-    if (command?.status === "applied") { setMessage(t("applied"), "success"); twoStrikes.clear(); void sanctionDecisions.reload(); return; }
+    if (command?.status === "applied") { setMessage(t("applied"), "success"); twoStrikes.clear(); banTerm.clear(); void sanctionDecisions.reload(); return; }
     if (["rejected", "expired", "dead_letter"].includes(command?.status)) {
-      setMessage(t("rejected").replace("{code}", command?.receipt?.code || command.status), "error"); return;
+      const code = command?.receipt?.code || command.status;
+      setMessage(COPY.en[code] ? t(code) : t("rejected").replace("{code}", code), "error"); return;
     }
   }
   setMessage(t("pending"));
@@ -249,11 +278,13 @@ async function submit(event) {
     comment: document.getElementById("moderation-comment").value,
     evidenceUrl: document.getElementById("moderation-evidence").value,
     eventReference: document.getElementById("moderation-event").value,
-    twoStrikes: twoStrikes.checked
+    twoStrikes: twoStrikes.checked, banDays: banTerm.days
   });
   if (!validation.ok) { setMessage(t(validation.code), "error"); return; }
   if (selectedDriver.protected) { setMessage(t("protected"), "error"); return; }
-  const confirmation = t(action === "ban.issue" ? "confirmBan" : validation.value.strikes ? "confirmTwo" : "confirmStrike").replace("{name}", selectedDriver.displayName);
+  const { ban_days: days, strikes } = validation.value;
+  const question = action === "ban.issue" ? (days ? "confirmBanTerm" : "confirmBan") : strikes ? "confirmTwo" : "confirmStrike";
+  const confirmation = t(question).replace("{days}", dayCount(days, language())).replace("{name}", selectedDriver.displayName);
   if (!await confirmModerationAction(confirmation)) return;
   if (action === "strike.issue" && selectedDriver.activeStrikes + (validation.value.strikes || 1) === 3 && !await confirmModerationAction(t("confirmThird"))) return;
   if (!authState?.authenticated || !authState.permissions?.moderationIssue || !authState.csrfToken) return;
@@ -290,9 +321,12 @@ document.querySelectorAll("[data-action]").forEach(tab => tab.addEventListener("
   submitButton.dataset.copy = action === "ban.issue" ? "issueBan" : "issueStrike";
   submitButton.textContent = t(submitButton.dataset.copy);
   twoStrikes.update();
+  banTerm.update();
 }));
 twoStrikes = createTwoStrikes();
 twoStrikes.update();
+banTerm = createBanTerm();
+banTerm.update();
 document.getElementById("moderation-search").addEventListener("input", () => {
   selectedDriver = null; retryIdempotencyKey = null; renderTarget(); twoStrikes.update();
   clearTimeout(searchTimer); searchTimer = setTimeout(() => void searchPilots(), 250);

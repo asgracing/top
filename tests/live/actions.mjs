@@ -158,6 +158,24 @@ const actions = {
     await page.waitForTimeout(500);
     assert.ok(writes.some(write => write.path === '/v1/moderation/commands'), 'the decision is sent');
   },
+  async 'admin: ban with a term'({open}) {
+    const {page, writes} = await open('/moderation/', {admin: true});
+    await page.locator('#moderation-search').fill('Pilot');
+    await page.locator('.moderation-result').first().click();
+    await page.locator('#moderation-reason').selectOption({index: 1});
+    await page.locator('#moderation-comment').fill('Проверка сборки сайта на подставных данных');
+    await page.locator('#moderation-submit').click();
+    assert.match(await page.locator('#moderation-message').innerText(), /Выберите срок бана/);
+    assert.equal(await page.locator('#moderation-ban-days').isVisible(), false, 'the days are asked only when they are needed');
+    await page.locator('#moderation-ban-term').selectOption('custom');
+    await page.locator('#moderation-ban-days').fill('21');
+    await page.locator('#moderation-submit').click();
+    assert.match(await page.locator('dialog[open], [role=dialog]').filter({visible: true}).first().innerText(), /бан на 21 день/);
+    await confirm(page);
+    await page.waitForTimeout(500);
+    const sent = writes.find(write => write.path === '/v1/moderation/commands');
+    assert.equal(JSON.parse(sent.body).ban_days, 21, 'the term is sent');
+  },
   async 'admin: number request'({open}) {
     const {page, writes} = await open('/moderation/', {admin: true});
     await page.locator('[data-mod-view]').filter({hasText: 'номера'}).click();

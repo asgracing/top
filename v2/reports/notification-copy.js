@@ -1,3 +1,4 @@
+import {banTermText,splitBanTerm} from '../../src/shared/ban-term.js';
 export const reportEvents=['submitted','against','claim','comment','evidence','request_evidence','extend_evidence','escalate','release','decide','appeal','exception','appoint_reviewer','execution','retry_execution','amend'];
 export function install(types,copy){
  for(const type of reportEvents)types.add('report.'+type);
@@ -15,6 +16,8 @@ export const sanctionDetails=d=>({
 });
 export function sanctionTerm(item,lang){
  const en=lang==='en',term=item.details.term;
+ const ban=item.type==='ban.issued'?splitBanTerm(item.details.comment).term:null;
+ if(ban)return `${en?'Term':'Срок'}: ${banTermText(ban,lang)}`;
  if(item.type==='ban.issued')return en?'No end date: lasts until the administration lifts it':'Бессрочно, до снятия администрацией';
  if(item.type!=='strike.issued'||!term)return '';
  if(term.state==='paused')return en?'The countdown is on hold: three active strikes, the ban applies':'Отсчёт остановлен: три активных страйка, действует бан';

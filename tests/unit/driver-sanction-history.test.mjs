@@ -48,6 +48,16 @@ test('only the oldest active strike has a date of expiry', () => {
   assert.match(html([first, second, second], {state: 'paused'}), /Отсчёт остановлен/);
 });
 
+test('a ban with a term shows its end and is called ended, not burnt', () => {
+  const activeBan = {reason: 'Бан на 7 дней, до 01.01.2027 12:00 МСК. Таран на старте'};
+  const page = html([row('ban', '2026-12-25T09:00:00Z')], scheduled, {activeBan});
+  assert.match(page, /7 дней, до 01\.01\.2027 12:00 МСК<\/dd>/);
+  assert.match(page, /sanction-reason">Таран на старте</);
+  assert.doesNotMatch(page, /Бессрочно/);
+  assert.match(html([row('ban', '2026-12-01T09:00:00Z')], scheduled, {activeBan: {reason: 'Таран'}}), /Бессрочно/);
+  assert.match(html([row('ban', '2026-08-01T10:00:00Z', '2026-08-08T10:00:00Z', 'expired')]), /Истёк/);
+});
+
 test('the comment is shown only for a ban in force and is escaped', () => {
   const activeBan = {reason: '<img src=x>'};
   assert.match(html([row('ban', null)], scheduled, {activeBan}), /&#60;img src=x&#62;/);

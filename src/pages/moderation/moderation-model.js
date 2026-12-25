@@ -53,6 +53,8 @@ export function validateModerationDraft(draft) {
   if (!MODERATION_ACTIONS.includes(action)) return { ok: false, code: "invalid_action" };
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(targetPublicId)) return { ok: false, code: "target_required" };
   if (!MODERATION_REASONS.includes(reasonCode)) return { ok: false, code: "reason_required" };
+  // undefined: the judge has not said how long. null: a ban without an end, sent without a term as before.
+  if (action === "ban.issue" && draft?.banDays === undefined) return { ok: false, code: "ban_term_required" };
   if (comment.length < 20 || comment.length > 1000) return { ok: false, code: "comment_length" };
   if (eventReference.length > 240) return { ok: false, code: "event_length" };
   if (evidenceUrl) {
@@ -73,7 +75,8 @@ export function validateModerationDraft(draft) {
       evidence_url: evidenceUrl || null,
       event_reference: eventReference || null,
       // Обычный страйк уходит без счётчика: так его понимают и прежние версии сервера.
-      ...(draft?.twoStrikes && action === "strike.issue" ? { strikes: 2 } : {})
+      ...(draft?.twoStrikes && action === "strike.issue" ? { strikes: 2 } : {}),
+      ...(action === "ban.issue" && draft.banDays !== null ? { ban_days: draft.banDays } : {})
     }
   };
 }

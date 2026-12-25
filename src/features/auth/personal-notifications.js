@@ -1,4 +1,5 @@
 import { createHttpClient } from "../../shared/http-client.js";
+import {splitBanTerm} from '../../shared/ban-term.js';
 import {install,reportId,reportLink,sanctionDetails,sanctionTerm,sanctionAppeal} from '../../../v2/reports/notification-copy.js';
 
 const TYPES = new Set(["strike.issued", "strike.revoked", "ban.issued", "ban.revoked", "race_number.approved", "race_number.rejected", "race_number.expiring", "race_number.expired", "invitation.club", "invitation.team"]);
@@ -136,7 +137,9 @@ export function createPersonalNotifications({ documentRef, windowRef, fetchImpl,
       if (item.type === 'race_number.expiring') card.append(element('p', '', t(item.actionable ? 'numberKeep' : 'numberInactive')));
       if (item.type === 'race_number.expired') card.append(element('p', '', t('numberReleased')));
       if (d.reasonCode) card.append(element("p", "personal-notification-reason", (d.reasonCodes.length ? d.reasonCodes : [d.reasonCode]).map(t).join("; ")));
-      const reason = d.removalComment || d.comment || d.reason;
+      // The term of a new ban has its own line below.
+      const comment = item.type === 'ban.issued' ? splitBanTerm(d.comment).comment : d.comment;
+      const reason = d.removalComment || comment || d.reason;
       if (reason) card.append(element("p", "personal-notification-reason", reason));
       if (d.strikes !== null) card.append(element("p", "", `${t("strikes")}: ${d.strikes}`));
       const term = sanctionTerm(item, language()), appeal = sanctionAppeal(item, language());

@@ -32,8 +32,16 @@ test("validates strict issue-only moderation drafts", () => {
   assert.equal(validateModerationDraft({ ...valid.value, action: "ban.remove" }).code, "invalid_action");
   assert.equal(validateModerationDraft({
     action: "ban.issue", targetPublicId: "drv_target", reasonCode: "other",
-    comment: "A sufficiently detailed reason.", evidenceUrl: "https://u:p@example.test/e", eventReference: ""
+    comment: "A sufficiently detailed reason.", banDays: 7, evidenceUrl: "https://u:p@example.test/e", eventReference: ""
   }).code, "evidence_url");
+});
+
+test("a ban needs an explicit term, a strike has none", () => {
+  const draft = { action: "ban.issue", targetPublicId: "drv_target", reasonCode: "other", comment: "A sufficiently detailed reason." };
+  assert.equal(validateModerationDraft(draft).code, "ban_term_required");
+  assert.equal(validateModerationDraft({ ...draft, banDays: 7 }).value.ban_days, 7);
+  assert.equal("ban_days" in validateModerationDraft({ ...draft, banDays: null }).value, false);
+  assert.equal("ban_days" in validateModerationDraft({ ...draft, action: "strike.issue", banDays: 7 }).value, false);
 });
 
 test("creates an opaque idempotency key from secure random bytes", () => {

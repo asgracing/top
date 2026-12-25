@@ -1,5 +1,6 @@
 import {eloAttributes,pilotRank,rankAttributes} from '../../../src/ui/elo-rank.js';
 import {lapButton} from '../../../src/ui/laps.js';
+import {banReason} from '../../../src/shared/ban-term.js';
 import {resolveTrackBackgroundFile} from "../../../src/features/server-status/track-background.js";
 import {profileRaces} from '../../profile-races.js';
 import {hourlySrRequirement} from '../../../src/features/hourly/entry-requirements.js';
@@ -197,7 +198,7 @@ export function createPageViews(api) {
     if (!records.length) return '';
     const headings = [tx('Наказание','Sanction'), tx('Дата · UTC+3','Date · UTC+3'), tx('Кто выдал','Issued by'), tx('Причина','Reason')];
     const rows = records.map(([kind, date, entry]) => {
-      const reason = entry.reason_code === 'strike_limit' ? tx('Три действующих страйка','Three active strikes') : entry.reason;
+      const reason = entry.reason_code === 'strike_limit' ? tx('Три действующих страйка','Three active strikes') : banReason(entry.reason, lang);
       return `<tr><td>${kind}</td><td>${time(date)}</td><td>${label(entry.actor || '—')}</td><td>${label(reason || '—')}</td></tr>`;
     }).join('');
     return section(tx('Действующие баны и страйки','Active bans and strikes'),

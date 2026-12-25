@@ -33,6 +33,9 @@ test("sanction cards show the term and the way to appeal", () => {
   assert.equal(sanctionAppeal(two, "ru").href, "/#rules");
   assert.match(sanctionTerm(card("strike.issued", { strike_term: { state: "paused", dates: [] } }), "ru"), /Отсчёт остановлен/);
   assert.match(sanctionTerm(card("ban.issued"), "ru"), /Бессрочно/);
+  const timed = card("ban.issued", { comment: "Бан на 21 день, до 12.01.2027 00:15 МСК. Таран на старте" });
+  assert.equal(sanctionTerm(timed, "ru"), "Срок: 21 день, до 12.01.2027 00:15 МСК");
+  assert.equal(sanctionTerm(timed, "en"), "Term: 21 days, until 12.01.2027 00:15 Moscow time");
   assert.equal(sanctionTerm(card("strike.issued"), "ru"), "");
   assert.equal(sanctionTerm(card("strike.revoked"), "ru"), "");
   assert.equal(sanctionAppeal(card("strike.revoked"), "ru"), null);

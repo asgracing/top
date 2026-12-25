@@ -1,3 +1,5 @@
+import { dayCount } from "../../shared/ban-term.js";
+
 // Недавние решения формы модерации. Судья отменяет своё в течение суток, главный судья — любое.
 // Права, срок и сама отмена проверяются на Main; страница только показывает список и отправляет запрос.
 export function createSanctionDecisions({ api: request, language: locale, getAuth, signIn, createKey }) {
@@ -41,7 +43,8 @@ export function createSanctionDecisions({ api: request, language: locale, getAut
     if (error.message === "recent_auth_required") signIn();
     else status(ERRORS[error.message]?.[locale() === "en" ? 1 : 0] || say("Не получилось. Обновите страницу и проверьте список.", "Failed. Reload the page and check the list."), "error");
   };
-  const title = item => item.action === "ban.issue" ? say("Бан", "Ban") : item.strikes === 2 ? say("Два страйка", "Two strikes") : say("Страйк", "Strike");
+  const banTitle = days => days ? say(`Бан на ${dayCount(days, "ru")}`, `Ban for ${dayCount(days, "en")}`) : say("Бессрочный бан", "Ban with no end date");
+  const title = item => item.action === "ban.issue" ? banTitle(item.ban_days) : item.strikes === 2 ? say("Два страйка", "Two strikes") : say("Страйк", "Strike");
 
   function row(item) {
     const node = make("div", "moderation-number-request");
