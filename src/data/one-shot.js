@@ -1,12 +1,14 @@
 // One-off events «Один шанс». The cards and the sign-up come from the account service: it receives them from the calendar
-// and knows the Steam account, which the page never sees. The protocols are published with the other race files.
-import {normalizeEntries, normalizeEvent, normalizeResults} from '../features/one-shot/event-model.js';
+// and knows the Steam account, which the page never sees.
+import {fromProtocol, normalizeEntries, normalizeEvent, normalizeResults} from '../features/one-shot/event-model.js';
 import {createHttpClient} from '../shared/http-client.js';
-import {AUTH, HOURLY} from './addresses.js';
+import {AUTH} from './addresses.js';
 import {siteState} from './site-state.js';
 
 const client = createHttpClient({defaultTimeoutMs: 10000});
 const fresh = {cache: 'no-store', retries: 1};
+/** Files are named by their content, so the browser may keep them. */
+const fileHref = name => AUTH + 'events/files/' + name;
 
 /** All announced and past events. Throws when the list cannot be read. */
 export async function loadEvents() {
@@ -34,7 +36,13 @@ export async function changeEntry(event, join) {
   return list;
 }
 
-export const loadResults = async event => normalizeResults(await client.requestJson(`${HOURLY}events/${event.slug}.json`, fresh), event);
+/** The table of a rated event is the protocol of the sport database; an unrated one has a file of its own. */
+export async function loadResults(event) {
+  if (event.results) return normalizeResults(await client.requestJson(fileHref(event.results), {retries: 1}), event);
+  if (!event.raceId) return null;
+  const {race} = await import('./sport/races.js');
+  return normalizeResults(fromProtocol(await race(event.raceId)), event);
+}
 
 /** Covers and pictures of prizes that the organizer has added. */
-export const mediaHref = name => HOURLY + 'events/media/' + name;
+export const mediaHref = fileHref;

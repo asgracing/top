@@ -1,11 +1,13 @@
 // «Один шанс»: the section with all one-off events and the page of one event. The address of an event never changes,
 // its content follows the time: announcement, race, preliminary results, official results.
 import {changeEntry, loadEntries, loadEvents, loadResults, mediaHref} from '../../src/data/one-shot.js';
+import {carName} from '../../src/data/cars.js';
 import {signInUrl} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
 import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {notLoaded} from '../../src/shared/not-loaded.js';
+import {lapTime} from '../../src/ui/format.js';
 import {eloMultiplier, eloText} from '../elo-duration.js';
 import {clockOf, dayWithYear, eventCover, eventDay, eventHref, eventName, eventWhen, markedName, minutes, moment, shortDay} from '../one-shot-parts.js';
 
@@ -103,10 +105,20 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         <div><b>${text('Свои правила', 'Its own rules')}</b><span>${text('Трасса, машины, длина и погода выбираются под каждый ивент.', 'The track, cars, length and weather are chosen for every event.')}</span></div>
         <div><b>${text('Свои награды', 'Its own rewards')}</b><span>${text('Призы, PRO и VIP за места и знак, которого больше нигде нет.', 'Prizes, PRO and VIP for places and a badge found nowhere else.')}</span></div>
         <div><b>${text('Вход по записи', 'Entry by sign-up')}</b><span>${text('Запись через Steam. Сервер пускает только тех, кто в списке.', 'Sign up through Steam. The server lets in only pilots from the list.')}</span></div></div></section>
-      ${past.length ? `<section class="panel os-panel" id="past"><h2>${text('Прошедшие ивенты', 'Past events')}</h2><div class="os-cards">${past.map(item => `<a class="os-card" href="${eventHref(item)}"><img src="${esc(eventCover(item))}" alt="" loading="lazy"><b>${esc(eventName(item))}</b><span>${dayWithYear(item.startsAt)}${item.winner ? ' · ' + text('победитель', 'winner') + ' ' + esc(item.winner.name) : ''}</span></a>`).join('')}</div></section>` : ''}</div>`;
+      ${past.length ? `<section class="panel os-panel" id="past"><h2>${text('Прошедшие ивенты', 'Past events')}</h2><div class="os-cards">${past.map(item => `<a class="os-card" href="${eventHref(item)}"><img src="${esc(eventCover(item))}" alt="" loading="lazy"><b>${esc(eventName(item))}</b><span data-past="${esc(item.slug)}">${pastLine(item, item.winner?.name)}</span></a>`).join('')}</div></section>` : ''}</div>`;
     // The menu leads straight to the past events, and they are drawn after the browser has looked for them.
     if (location.hash === '#past') document.getElementById('past')?.scrollIntoView();
     if (event) runClock(view, event, () => location.reload());
+    // The winner of a rated event is known to the sport database only, so the name is added after the page is shown.
+    for (const item of past.filter(item => !item.winner && item.raceId)) {
+      void loadResults(item).then(results => {
+        const winner = results?.rows.find(row => row.position === 1 && row.finished);
+        if (winner) view.querySelector(`[data-past="${CSS.escape(item.slug)}"]`).innerHTML = pastLine(item, winner.name);
+      }).catch(notLoaded('the winner of a past event'));
+    }
+  }
+  function pastLine(item, winner) {
+    return dayWithYear(item.startsAt) + (winner ? ` · ${text('победитель', 'winner')} ${esc(winner)}` : '');
   }
   function shortRewards(event) {
     const rows = event.prizes.slice(0, 3).map(prize => [places(prize), gift(prize)]);
@@ -120,7 +132,8 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
 
   /* One event */
   async function showEvent() {
-    const slug = new URLSearchParams(location.search).get('id'), event = events.find(item => item.slug === slug);
+    const slug = new URLSearchParams(location.search).get('id');
+    let event = events.find(item => item.slug === slug);
     if (!event) return problem(text('Такого ивента нет', 'No such event'), text('Проверь ссылку или выбери ивент в разделе.', 'Check the link or choose an event in the section.'));
     document.title = eventName(event) + ' · ASG Racing';
     const seen = {entries: false, results: false};
@@ -208,18 +221,20 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       return text('Сейчас записаться нельзя. Напиши администраторам в Discord.', 'You cannot sign up now. Write to the administrators in Discord.');
     }
 
+    const car = row => esc(carName(row.carId) || '—');
+    const gap = row => row.gapLaps ? `+${row.gapLaps} ${text('кр.', row.gapLaps === 1 ? 'lap' : 'laps')}` : row.gapMs ? '+' + (row.gapMs < 60000 ? (row.gapMs / 1000).toFixed(3) : lapTime(row.gapMs)) : '';
     function podium() {
       const top = results?.rows.filter(row => row.position <= 3) || [];
       if (top.length < 3) return keyFacts(event);
-      const cell = (row, title) => `<div data-place="${row.position}"><i>${title}</i><b>${driver(row)}</b><span>${esc(row.car)}${row.position === 1 ? row.laps ? ` · ${row.laps} ${text('кр.', 'laps')}` : '' : row.gap ? ' · ' + esc(row.gap) : ''}</span></div>`;
+      const cell = (row, title) => `<div data-place="${row.position}"><i>${title}</i><b>${driver(row)}</b><span>${car(row)}${row.position === 1 ? row.laps ? ` · ${row.laps} ${text('кр.', 'laps')}` : '' : gap(row) ? ' · ' + gap(row) : ''}</span></div>`;
       return `<div class="os-podium">${cell(top[1], text('2 место', '2nd place'))}${cell(top[0], text('Победитель', 'Winner'))}${cell(top[2], text('3 место', '3rd place'))}</div>`;
     }
     const mine = row => row.id && row.id === siteState().viewer;
     function resultSide(stage) {
       const official = stage === 'official', own = results?.rows.find(mine);
-      const won = own ? `<div class="os-won"><b>${text(`Ты на ${own.position} месте`, `You finished ${own.position}`)}</b><span>${own.prize ? text('Твоя награда: ', 'Your reward: ') + gift(own.prize) : event.badge && own.finished ? text('Твой знак: ', 'Your badge: ') + `«${esc(event.badge[language])}»` : text('Спасибо за гонку!', 'Thank you for racing!')}${official ? '' : text('<br>Награды выдадим после официальных итогов.', '<br>Rewards are given after the official results.')}</span></div>` : '';
-      const until = results?.reportsUntil && !official ? `<p class="os-when">${text(`Репорты принимаются до ${moment(new Date(results.reportsUntil))}. После разбора итоги станут официальными.`, `Reports are accepted until ${moment(new Date(results.reportsUntil))}. After the review the results become official.`)}</p>` : '';
-      const table = results ? facts([[text('Стартовали / финишировали', 'Started / finished'), results.started + ' / ' + results.finished], results.best && [text('Лучший круг', 'Best lap'), esc(results.best.time) + ' · ' + esc(results.best.name)]]) : '';
+      const won = own ? `<div class="os-won"><b>${own.disqualified ? text('Дисквалификация', 'Disqualified') : own.finished ? text(`Ты на ${own.position} месте`, `You finished ${own.position}`) : text('Гонка не закончена', 'You did not finish')}</b><span>${own.prize ? text('Твоя награда: ', 'Your reward: ') + gift(own.prize) : event.badge && own.finished ? text('Твой знак: ', 'Your badge: ') + `«${esc(event.badge[language])}»` : text('Спасибо за гонку!', 'Thank you for racing!')}${official ? '' : text('<br>Награды выдадим после официальных итогов.', '<br>Rewards are given after the official results.')}</span></div>` : '';
+      const until = official ? '' : `<p class="os-when">${text('Судьи проверяют гонку. После этого итоги станут официальными.', 'The judges are checking the race. After that the results become official.')}</p>`;
+      const table = results ? facts([[text('Стартовали / финишировали', 'Started / finished'), results.started + ' / ' + results.finished], results.best && [text('Лучший круг', 'Best lap'), lapTime(results.best.ms) + ' · ' + esc(results.best.name)]]) : '';
       return `<span class="os-label">${official ? text('Итоги официальные', 'Official results') : text('Итоги предварительные', 'Preliminary results')}</span>${won}${until}${table}
         <div class="os-actions">${results?.raceId ? `<a class="os-go" href="${pageHref('race/')}?id=${encodeURIComponent(results.raceId)}">${text('Полный протокол', 'Full protocol')}</a>` : ''}${windowButtons}</div>`;
     }
@@ -227,10 +242,10 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     function resultTable() {
       if (!hasResults()) return '';
       const head = `<h2>${text('Итоговая таблица', 'Results')}</h2>`;
-      if (!results) return `<section class="panel os-panel">${head}<p class="os-sub" role="status">${resultsFailed ? text('Таблица сейчас недоступна. Обнови страницу через минуту.', 'The results are unavailable now. Refresh the page in a minute.') : text('Загрузка…', 'Loading…')}</p></section>`;
+      if (!results) return `<section class="panel os-panel">${head}<p class="os-sub" role="status">${resultsFailed ? text('Таблица готовится, обычно это пара минут. Она появится здесь сама.', 'The results are being prepared, it usually takes a couple of minutes. They will appear here.') : text('Загрузка…', 'Loading…')}</p></section>`;
       const extra = event.rated ? [[text('Очки', 'Points'), row => row.points ?? '—'], ['Elo', row => signed(row.elo)], ['SR', row => signed(row.sr, 2)]] : [];
-      const body = results.rows.map((row, index) => `<tr${mine(row) ? ' class="is-me"' : index >= ROWS && !seen.results ? ' hidden' : ''}><td>${row.finished ? row.position : '—'}</td><td>${driver(row)}</td><td class="is-wide">${esc(row.car)}</td><td class="is-wide">${row.laps ?? '—'}</td><td>${row.finished ? row.gap ? esc(row.gap) : '—' : text('сход', 'DNF')}</td><td class="is-wide">${esc(row.best || '—')}</td>${extra.map(([, value]) => `<td class="is-wide">${value(row)}</td>`).join('')}<td>${gift(row.prize) || (event.badge && row.finished ? `<span class="os-gift">${text('Знак', 'Badge')}</span>` : '')}</td></tr>`).join('');
-      return `<section class="panel os-panel">${head}<p class="os-sub">${eventStage(event, Date.now()) === 'official' ? text('Утверждена после разбора репортов.', 'Confirmed after the review of reports.') : text('Обновится после разбора репортов.', 'It will be updated after the review of reports.')}${event.rated ? '' : ' ' + text('Очки, Elo и SR за эту гонку не меняются.', 'Points, Elo and SR do not change after this race.')}</p>
+      const body = results.rows.map((row, index) => `<tr${mine(row) ? ' class="is-me"' : index >= ROWS && !seen.results ? ' hidden' : ''}><td>${row.finished ? row.position : '—'}</td><td>${driver(row)}</td><td class="is-wide">${car(row)}</td><td class="is-wide">${row.laps ?? '—'}</td><td>${row.disqualified ? text('снят', 'DSQ') : row.finished ? gap(row) || '—' : text('сход', 'DNF')}${row.penalty ? `<small title="${text('Штраф судей', 'Penalty of the judges')}"> +${row.penalty} ${text('с', 's')}</small>` : ''}</td><td class="is-wide">${lapTime(row.bestMs)}</td>${extra.map(([, value]) => `<td class="is-wide">${value(row)}</td>`).join('')}<td>${gift(row.prize) || (event.badge && row.finished ? `<span class="os-gift">${text('Знак', 'Badge')}</span>` : '')}</td></tr>`).join('');
+      return `<section class="panel os-panel">${head}<p class="os-sub">${eventStage(event, Date.now()) === 'official' ? text('Утверждена судьями.', 'Confirmed by the judges.') : text('Может измениться после проверки судьями.', 'It may change after the check by the judges.')}${event.rated ? '' : ' ' + text('Очки, Elo и SR за эту гонку не меняются.', 'Points, Elo and SR do not change after this race.')}</p>
         <div class="os-scroll"><table class="os-table is-results"><thead><tr><th>#</th><th>${text('Пилот', 'Driver')}</th><th class="is-wide">${text('Машина', 'Car')}</th><th class="is-wide">${text('Круги', 'Laps')}</th><th>${text('Отрыв', 'Gap')}</th><th class="is-wide">${text('Лучший круг', 'Best lap')}</th>${extra.map(([name]) => `<th class="is-wide">${name}</th>`).join('')}<th>${text('Награда', 'Reward')}</th></tr></thead><tbody>${body}</tbody></table></div>${showAll('results', results.rows.length)}</section>`;
     }
     const showAll = (list, total) => total > ROWS && !seen[list] ? `<button type="button" class="os-button is-more" data-os="all-${list}">${text('Показать всех', 'Show all')} (${total})</button>` : '';
@@ -255,7 +270,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         qualifying: [text('Квалификация', 'Qualifying'), text(`${minutes(event.qualifying)}, решает лучший круг`, `${minutes(event.qualifying)}, the best lap counts`)],
         race: [text('Гонка', 'Race'), minutes(event.raceMinutes) + (stops ? text(`, обязательных пит-стопов: ${stops}`, `, mandatory pit stops: ${stops}`) : '')],
         finish: [text('Финиш', 'Finish'), text('Предварительные итоги появятся здесь же', 'Preliminary results appear on this page')],
-        rewards: [text('Награды', 'Rewards'), text('После разбора репортов', 'After the review of reports')],
+        rewards: [text('Награды', 'Rewards'), text('После проверки судьями', 'After the check by the judges')],
       };
       const rows = programme(event, Date.now()).filter(step => step.key !== 'rewards' || event.prizes.length || event.badge);
       return `<section class="panel os-panel"><h2>${text('Программа, МСК', 'Schedule, MSK')}</h2><ol class="os-steps">${rows.map(({key, at, on}) => `<li${on ? ' class="is-now" aria-current="step"' : ''}><b>${at ? clockOf(at) : text('позже', 'later')}</b><span>${words[key][0]}<small>${words[key][1]}</small></span></li>`).join('')}</ol></section>`;
@@ -269,6 +284,12 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       if (needsEntries()) {
         try { entries = await loadEntries(event); entriesFailed = false; }
         catch (error) { entriesFailed = true; notLoaded('entries')(error); }
+      }
+      // The race is over: its results arrive with the list of events, and the judges may still change them.
+      if (['waiting', 'provisional'].includes(eventStage(event, Date.now()))) {
+        const next = await loadEvents().then(list => list.find(item => item.slug === slug)).catch(notLoaded('one-off events'));
+        if (next && next.results !== event.results) results = null;
+        event = next || event;
       }
       if (hasResults() && !results) {
         try { results = await loadResults(event); resultsFailed = !results; }

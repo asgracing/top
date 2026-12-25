@@ -73,7 +73,7 @@ export function resultRow(row) {
     counted_for_stats: row.career_counted == null ? row.counted === 1 : Boolean(row.career_counted),
     positions_delta: row.grid ? row.grid - position : null,
     penalties: row.penalties || [], split: row.split, split_position: row.split_rank,
-    gap: row.gap_laps > 0 ? '+' + row.gap_laps + tr(' кр.', ' laps') : row.gap_ms > 0 ? '+' + lapTime(row.gap_ms) : null,
+    gap_ms: row.gap_ms, gap: row.gap_laps > 0 ? '+' + row.gap_laps + tr(' кр.', ' laps') : row.gap_ms > 0 ? '+' + lapTime(row.gap_ms) : null,
     elo_rating_after: row.elo_after, elo_rating_before: row.elo_before,
     elo_rating_delta: eloKnown ? row.elo_after - row.elo_before : null,
     safety_rating_after: row.sr_after, safety_rating_before: row.sr_before,

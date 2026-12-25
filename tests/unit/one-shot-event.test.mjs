@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, normalizeEntries, normalizeEvent, normalizeResults, pastEvents, prizeOf, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
+import {askAgainIn, calendarFile, entryState, eventStage, fromProtocol, litLamps, nextEvent, normalizeEntries, normalizeEvent, normalizeResults, pastEvents, prizeOf, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 const raw = (more = {}) => ({
   slug: 'first-lap', name: {ru: 'Первый круг года', en: 'First lap'}, theme: 'winter', damage_percent: 0, restrictor_percent: 20, badge: {ru: 'Знак'},
-  prizes: [{from: 4, to: 10, kind: 'pro', days: 30}, {from: 1, to: 1, kind: 'prize', title: {ru: 'Приз'}, image: 'prize.webp'}],
+  prizes: [{from: 4, to: 10, kind: 'pro', days: 30}, {from: 1, to: 1, kind: 'prize', title: {ru: 'Приз'}, image: '0123456789abcdef01234567.webp'}],
   entry: {mode: 'entries', opens_at: '2026-12-20T12:00', closes_at: '2027-01-02T20:00', places: 2, queue: true},
   race: {date: '2027-01-02', start_time_local: '20:00', track_code: 'spa', session: {practice_duration_minutes: 60, qualifying_duration_minutes: 20, race_duration_minutes: 90, pre_race_waiting_time_seconds: 120}},
   ...more,
@@ -86,6 +86,24 @@ test('rewards come from the places of the event and only for a finish', () => {
   assert.equal(results.rows[1].prize, null);
   assert.equal(results.finished, 1);
   assert.equal(normalizeResults({rows: []}, event), null);
+});
+
+test('files of an event have names made of their content', () => {
+  const file = '0123456789abcdef01234567';
+  assert.equal(event.prizes[0].image, file + '.webp');
+  assert.equal(normalizeEvent(raw({cover: '../secret.png', results: 'first-lap.json'})).cover, null);
+  assert.equal(normalizeEvent(raw({results: 'first-lap.json'})).results, null);
+  assert.equal(normalizeEvent(raw({results: file + '.json'})).results, file + '.json');
+});
+
+test('the table of a rated event comes from the sport protocol', () => {
+  const row = (position, id, laps, more = {}) => ({position, public_id: id, driver: 'P' + id, car_model_id: 32, laps: Array(laps).fill(0), counted_for_stats: true, ...more});
+  // Pilot b rejoined: two lines of the protocol are one pilot here, and everybody after them moves up.
+  const results = normalizeResults(fromProtocol({race_id: 'hist_x', results: [row(1, 'a', 20, {best_lap_ms: 140000}), row(3, 'b', 18, {best_lap_ms: 139000, points: 20, elo_rating_delta: -4}),
+    row(4, 'c', 15), row(2, 'b', 1), row(5, 'd', 14), row(6, 'e', 0, {counted_for_stats: false})]}), event);
+  assert.deepEqual(results.rows.map(line => [line.position, line.id, line.finished]), [[1, 'a', true], [2, 'b', true], [3, 'c', true], [4, 'd', false], [5, 'e', false]]);
+  assert.deepEqual([results.started, results.finished, results.best.ms, results.rows[1].gapLaps, results.rows[1].elo], [4, 3, 139000, 2, -4]);
+  assert.equal(results.raceId, 'hist_x');
 });
 
 test('lamps, the countdown and the calendar file', () => {

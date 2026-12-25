@@ -5,14 +5,16 @@ import {parseAsgTimestamp} from '../../shared/time.js';
 const MINUTE = 60000, DAY = 24 * 60 * MINUTE;
 const themes = ['standard', 'winter', 'night', 'fire'];
 const slugShape = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const pictureShape = /^[a-z0-9][a-z0-9_-]*\.(webp|png|jpg|jpeg|svg)$/;
+const pictureShape = /^[0-9a-f]{24}\.(webp|png|jpg)$/, protocolShape = /^[0-9a-f]{24}\.json$/;
+/** A finisher has covered this share of the winner's distance; the same share is in OneShotProtocol.cs of the race service. */
+const FINISH_SHARE = .75;
 
 const both = value => value?.ru ? {ru: String(value.ru), en: String(value.en || value.ru)} : null;
 const time = value => value ? parseAsgTimestamp(value)?.getTime() ?? null : null;
 const count = value => Number.isInteger(value) && value >= 0 ? value : 0;
 const picture = value => pictureShape.test(value || '') ? value : null;
 
-/** One item of events.json. Returns null when the page could not be drawn from it. race: the same form as in schedule.json. */
+/** One item of the list. Returns null when the page could not be drawn from it. race: the same form as in schedule.json. */
 export function normalizeEvent(raw) {
   const {race} = raw || {}, name = both(raw?.name);
   const startsAt = race?.date && race.start_time_local ? time(`${race.date}T${race.start_time_local}`) : null;
@@ -35,6 +37,7 @@ export function normalizeEvent(raw) {
       places: count(entry.places), pro: count(entry.pro_places), vip: count(entry.vip_places), queue: entry.queue === true,
     },
     status: ['cancelled', 'provisional', 'official'].includes(raw.status) ? raw.status : 'scheduled',
+    results: protocolShape.test(raw.results || '') ? raw.results : null, raceId: raw.race_id || null,
     winner: raw.winner?.name ? raw.winner : null, stream: raw.stream_url || null,
     practice, qualifying, raceMinutes,
     opensAt: startsAt - practice * MINUTE, startsAt, greenAt, finishAt: greenAt + raceMinutes * MINUTE,
@@ -95,15 +98,28 @@ export function normalizeEntries(raw, event) {
 export function normalizeResults(raw, event) {
   if (!Array.isArray(raw?.rows) || !raw.rows.length) return null;
   const rows = raw.rows.map(row => ({
-    position: row.position, name: String(row.name || '—'), id: row.public_id || null, car: row.car_name || '—', carId: row.car_model_id ?? null,
-    laps: row.laps ?? null, gap: row.gap || null, best: row.best_lap || null, points: row.points ?? null,
-    elo: row.elo_delta ?? null, sr: row.sr_delta ?? null, finished: row.finished !== false,
+    position: row.position ?? null, name: String(row.name || '—'), id: row.public_id || null, carId: row.car_model_id ?? null,
+    laps: row.laps ?? null, gapLaps: count(row.gap_laps), gapMs: row.gap_ms > 0 ? row.gap_ms : null, bestMs: row.best_ms ?? null, points: row.points ?? null,
+    elo: row.elo_delta ?? null, sr: row.sr_delta ?? null, finished: row.finished !== false, disqualified: row.disqualified === true, penalty: count(row.penalty_seconds),
   }));
   return {
     rows: rows.map(row => ({...row, prize: row.finished ? prizeOf(event, row.position) : null})),
     started: raw.started ?? rows.length, finished: raw.finished ?? rows.filter(row => row.finished).length,
-    best: raw.best_lap || null, reportsUntil: raw.reports_until || null, raceId: raw.race_id || null,
+    best: raw.best_lap?.ms ? raw.best_lap : null, raceId: raw.race_id || null,
   };
+}
+/** The protocol of the sport database in the form of an event. A pilot who rejoined has two lines there and one here. */
+export function fromProtocol(race) {
+  const longest = new Map();
+  for (const row of race.results) if (!(longest.get(row.public_id)?.laps.length >= row.laps.length)) longest.set(row.public_id, row);
+  const lines = race.results.filter(row => longest.get(row.public_id) === row).sort((a, b) => a.position - b.position);
+  const leader = lines[0]?.laps.length || 0, fastest = lines.filter(row => row.best_lap_ms).sort((a, b) => a.best_lap_ms - b.best_lap_ms)[0];
+  const rows = lines.map((row, index) => ({
+    position: index + 1, name: row.driver, public_id: row.public_id, car_model_id: row.car_model_id, laps: row.laps.length,
+    gap_laps: Math.max(0, leader - row.laps.length), gap_ms: row.gap_ms, best_ms: row.best_lap_ms, points: row.points,
+    elo_delta: row.elo_rating_delta, sr_delta: row.safety_delta, finished: row.counted_for_stats && row.laps.length > 0 && row.laps.length >= leader * FINISH_SHARE,
+  }));
+  return {rows, race_id: race.race_id, started: rows.filter(row => row.laps).length, best_lap: fastest ? {ms: fastest.best_lap_ms, name: fastest.driver} : null};
 }
 export const prizeOf = (event, position) => event.prizes.find(prize => position >= prize.from && position <= prize.to) || null;
 
