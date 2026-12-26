@@ -11,6 +11,7 @@ const event = {
   slug: 'first-lap', name: {ru: 'Первый круг', en: 'First lap'}, theme: 'winter',
   entry: {mode: 'entries', opens_at: date(-2) + 'T12:00', closes_at: date(3) + 'T20:00', places: 2, queue: true},
   race: {date: date(3), start_time_local: '20:00', track_code: 'spa', track_name: 'Spa',
+    server: {password: 'fixture<&>'},
     session: {practice_duration_minutes: 60, qualifying_duration_minutes: 20, race_duration_minutes: 90}},
 };
 
@@ -60,6 +61,13 @@ async function signup(browser, result) {
   const expected = [['asg_steam_login', 'general']];
   if (result !== 'refused') expected.push(['asg_one_shot_signup', result]);
   assert.deepEqual(await goals(page), expected);
+  // Check both renderers with synthetic text that also needs HTML escaping.
+  if (result === 'place') {
+    const masked = page.locator('[data-part="hero"] .ym-hide-content');
+    assert.equal(await masked.first().innerText(), event.race.server.password);
+    await page.locator('[data-os="details"]').first().click();
+    assert.equal(await page.locator('.event-connection .ym-hide-content').innerText(), event.race.server.password);
+  }
   await page.reload();
   await settle(state);
   assert.deepEqual(await goals(page), []);

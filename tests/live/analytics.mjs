@@ -20,6 +20,22 @@ try {
    document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
   },{mode});
   await page.route('**/*',r=>r.request().url().includes('mc.yandex.ru')?(mode==='blocked'?r.abort():r.fulfill({contentType:'application/javascript',body:'window.testAnalyticsCalls=window.ym.a; window.testTagLoaded=true;'})):r.fulfill({contentType:'text/html',body:`<!doctype html><html lang="${language}" data-page-language="${language}"><head><meta name="yandex-metrika-id" content="107697834"></head><body>${controls}</body></html>`}));
+  // The map opens the real page with the same debug flag as the standalone diagnostic.
+  if (mode === 'allowed' || mode === 'denied') {
+   const target = base + (language === 'en' ? '/en' : '') + '/?_ym_debug=1';
+   await page.goto(target);
+   await page.addScriptTag({content: legal});
+   assert.equal(await page.locator('#asg-metrika-diagnostic').count(), 1);
+   await page.goto('https://metrika.yandex.ru/inpage/link_map');
+   await page.setContent(`<iframe src="${target}"></iframe>`);
+   const frame = page.frame({url: target});
+   await frame.addScriptTag({content: legal});
+   assert.equal(await frame.locator('#asg-metrika-diagnostic').count(), 0);
+   assert.equal(await frame.locator('.asg-legal-banner.is-visible').count(), mode === 'denied' ? 1 : 0);
+   const init = await frame.evaluate(() => window.ym?.a?.[0]?.[2]);
+   if (mode === 'allowed') assert.deepEqual([init.webvisor, init.clickmap, init.trackLinks], [true, true, true]);
+   else assert.equal(init, undefined);
+  }
   await page.goto(base+(language==='en'?'/en':'')+(mode==='private'?'/account/settings/':'/'));
   await page.addScriptTag({content:legal});
   if(mode==='allowed'||mode==='private')await page.waitForFunction(()=>window.testTagLoaded);

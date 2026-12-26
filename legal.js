@@ -297,7 +297,8 @@
   }
 
   function showMetrikaDiagnostic() {
-    if (!metrikaDebug) return;
+    // Metrica adds _ym_debug inside its maps. Keep the page clear for the report overlays.
+    if (!metrikaDebug || window.self !== window.top) return;
     const en = getLanguage() === "en";
     const panel = document.createElement("aside");
     panel.id = "asg-metrika-diagnostic";
