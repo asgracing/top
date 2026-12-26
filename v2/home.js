@@ -33,10 +33,7 @@ const recentRaces = onDemand(async () => {
   installReports();
   return createRecentRaces({$, getModel: siteState, presentation, showDialog, pushDialog, esc, text, date, number, car, classic: pageHref, language});
 });
-const guide = onDemand(async () => {
-  const [{createGuide}, {default: texts}] = await Promise.all([import('./guide.js'), import('./guide-texts.js')]);
-  return createGuide({$, copy: texts[language]});
-});
+const guide = onDemand(() => import('./guide.js'));
 const run = (part, method, ...details) => void part().then(it => it[method](...details))
   .catch(error => console.error('Part of the home page is unavailable', error));
 
@@ -50,7 +47,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('[data-about-nav]')) showAbout();
   if (event.target.closest('[data-tour-start]')) {
     event.preventDefault();
-    run(guide, 'open');
+    run(guide, 'openGuide');
   }
 });
 
@@ -60,7 +57,9 @@ function openByAddress() {
   if (tables[place]) {
     chooseTable(tables[place]);
     $('ranking').scrollIntoView({block: 'start'});
-  } else if (place === 'tour') run(guide, 'open');
+  } else if (place === 'tour' || place.startsWith('tour-')) {
+    void version.ready.then(() => run(guide, 'openGuide'));
+  }
   else if (place === 'about-server') showAbout();
 }
 addEventListener('hashchange', openByAddress);

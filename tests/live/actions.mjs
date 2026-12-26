@@ -15,6 +15,44 @@ const text = locator => locator.evaluate(node => node.innerText);
 const confirm = page => page.locator('dialog[open] button, [role=dialog] button').filter({visible: true, hasText: /^Подтвердить/}).first().click();
 
 const actions = {
+  async 'guide: launch and close without voting'({open}) {
+    const {page, writes} = await open('/');
+    const tour = page.locator('#asg-pilot-guide');
+    assert.equal(await tour.count(), 0);
+    await page.locator('[data-tour-start]').click();
+    await tour.locator('#chapters').click();
+    await tour.locator('#navList button').first().click();
+    await page.locator('.navigation a[href="/hourly/"]').click();
+    await tour.locator('.next').waitFor();
+    await page.locator('.hero-event [data-page-event]').click();
+    await page.locator('#asg-pilot-guide[data-step=entry] .next').waitFor();
+    await tour.locator('.link').click();
+    await tour.locator('#sa').fill('99');
+    await tour.locator('#sr').fill('9,99');
+    assert.equal(await tour.locator('#explain').getAttribute('data-status'), 'ok');
+    await tour.locator('.next').click();
+    await page.locator('#asg-pilot-guide[data-step=session]').waitFor({state:'attached'});
+    await page.keyboard.press('Escape');
+    assert.equal(await tour.count(), 0);
+    assert.equal(await page.locator('#v2-site-shell[inert]').count(), 0);
+    assert.equal(writes.filter(w => /\/(un)?vote$/.test(w.path)).length, 0);
+  },
+  async 'guide: mobile menu and signed-in server'({open}) {
+    const {page} = await open('/servers/#tour-practice', {admin:true, mobile:true});
+    const tour = page.locator('#asg-pilot-guide');
+    await tour.locator('.next').click();
+    await page.locator('#v2-modal[open] .server-parameter-row').waitFor();
+    await tour.locator('.next').click();
+    await page.locator('#v2-menu-trigger').click();
+    await page.locator('#v2-stats-navigation summary').click();
+    await page.locator('[data-ranking-nav=leaderboard]').click();
+    await page.locator('#asg-pilot-guide[data-step=find] .next').waitFor();
+    await page.locator('#v2-ranking tr[data-row]').first().waitFor();
+    await tour.locator('#exit').click();
+    assert.equal(await tour.count(), 0);
+    await page.locator('#v2-menu-trigger').click();
+    await page.locator('#v2-mobile-menu:popover-open').waitFor();
+  },
   async 'guest: rating, search and next page'({open}) {
     const {page} = await open('/');
     await page.locator('[data-ranking-nav=leaderboard]').first().evaluate(node => node.click());

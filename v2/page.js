@@ -131,4 +131,8 @@ if (!isHome) {
     // Buttons "report" and "copy the link" of races and profiles.
     (await import('./reports/index.js')).installReports();
   }
+  if (location.hash.startsWith('#tour-') && ['hourly', 'servers', 'driver'].includes(screen)) {
+    const {openGuide} = await import('./guide.js');
+    openGuide();
+  }
 }
