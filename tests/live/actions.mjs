@@ -267,7 +267,10 @@ const actions = {
     const {page} = await open('/');
     for (const [kind, words] of [['elo', /Бронза/], ['safety', /круг/]]) {
       await page.locator(`#v2-intro-note a[data-modal=${kind}]`).first().evaluate(node => node.click());
-      assert.match(await text(page.locator('dialog[open]').first()), words);
+      // The dialog opens before its explanation has finished loading.
+      const dialog = page.locator('dialog[open]').first();
+      await dialog.filter({hasText: words}).waitFor({state: 'visible'});
+      assert.match(await text(dialog), words);
       await page.keyboard.press('Escape');
     }
   },
