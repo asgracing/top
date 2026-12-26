@@ -66,6 +66,55 @@ test('watcher reuses early config even in background and does not reread on ordi
   win.dispatchEvent(Object.assign(new Event('pageshow'),{persisted:true}));await flush();assert.equal(calls,1);assert.deepEqual(seen,['membership','current']);
 });
 
+// Returning to the tab can trigger a refresh before the first layout has arrived.
+function watchDuringStartup(t, fetcher) {
+  const before = {document: globalThis.document, window: globalThis.window};
+  globalThis.document = new EventTarget();
+  globalThis.window = new EventTarget();
+  let resolveInitial;
+  const initial = new Promise(resolve => { resolveInitial = resolve; });
+  const seen = [];
+  const stop = watchHomeVersion(version => seen.push(version), {initial, fetcher});
+  t.after(() => {
+    stop();
+    Object.assign(globalThis, before);
+  });
+  return {resolveInitial, seen};
+}
+
+test('a failed visibility refresh cannot strand the homepage behind the loader', async t => {
+  const {resolveInitial, seen} = watchDuringStartup(t, async () => ({ok: false}));
+  document.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.deepEqual(seen, []);
+  resolveInitial({home_version: 'membership'});
+  await flush();
+  assert.deepEqual(seen, ['membership']);
+});
+
+test('the initial fallback can render while a newer refresh is still pending', async t => {
+  let resolveRefresh;
+  const {resolveInitial, seen} = watchDuringStartup(t, () => new Promise(resolve => { resolveRefresh = resolve; }));
+  document.dispatchEvent(new Event('visibilitychange'));
+  resolveInitial(null);
+  await flush();
+  assert.deepEqual(seen, ['current']);
+  resolveRefresh({ok: true, json: async () => ({home_version: 'membership'})});
+  await flush();
+  assert.deepEqual(seen, ['current', 'membership']);
+});
+
+test('a successful restore wins over a late initial configuration', async t => {
+  const {resolveInitial, seen} = watchDuringStartup(t, async () =>
+    ({ok: true, json: async () => ({home_version: 'membership'})}));
+  window.dispatchEvent(Object.assign(new Event('pageshow'), {persisted: true}));
+  await flush();
+  assert.deepEqual(seen, ['membership']);
+  resolveInitial({home_version: 'current'});
+  await flush();
+  assert.deepEqual(seen, ['membership']);
+});
+
 test('critical styles wait for load, report failure and can be cancelled without a hanging promise',async t=>{
   const before=globalThis.document,links=[];
   class Link extends EventTarget {remove(){this.removed=true;}}

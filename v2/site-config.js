@@ -4,6 +4,7 @@ export function homeVersion(config) { return homeVersions.has(config?.home_versi
 
 export function watchHomeVersion(update, {fetcher=globalThis.fetch, interval=60_000, initial}={}) {
   let stopped=false, request=0;
+  let hasLayout = false;
   const read=async(source)=>{
     if((!source&&document.hidden)||stopped)return;
     const ticket=++request;
@@ -15,7 +16,11 @@ export function watchHomeVersion(update, {fetcher=globalThis.fetch, interval=60_
         if(!response.ok)throw Error('site_config_unavailable');
         config=await response.json();
       }
-      if(!stopped&&ticket===request)update(homeVersion(config));
+      // A refresh on tab return can fail. Keep the startup result until a newer layout actually arrives.
+      const firstLayout = source && !hasLayout;
+      if (stopped || (ticket !== request && !firstLayout)) return;
+      hasLayout = true;
+      update(homeVersion(config));
     } catch { /* Keep the last confirmed layout during a temporary outage. */ }
   };
   const refresh=()=>void read();
