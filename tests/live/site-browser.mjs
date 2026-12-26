@@ -118,10 +118,12 @@ export async function settle(state, limit = 15000) {
   }
 }
 
-// Stops the clock one minute after the recorded moment, so that countdowns show the same value in every visit.
+// After the jump, let the status request settle and tick the countdown again.
+// Otherwise the last rendered label can still show the time before the jump.
 export async function freeze(state, time) {
-  await state.page.clock.pauseAt(new Date(time.getTime() + 60000)).catch(() => {});
+  await state.page.clock.pauseAt(new Date(time.getTime() + 60000));
   await new Promise(done => setTimeout(done, 300));
+  await state.page.clock.runFor(1200);
 }
 
 // What a visitor sees: text, addresses of links, colours and places of every visible element.
