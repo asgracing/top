@@ -1,6 +1,7 @@
 // What every page of the site has: sign-in and news in the header, side columns, windows and the background.
 // The home page adds its blocks in home.js, all other pages are drawn by pages/controller.js.
 import {startSiteData} from '../src/app/site-data.js';
+import {notLoaded} from '../src/shared/not-loaded.js';
 import {refreshServers} from '../src/data/servers.js';
 import {siteState, subscribe} from '../src/data/site-state.js';
 import {startBackground} from './background.js';
@@ -122,17 +123,25 @@ openByAddress();
 
 if (!isHome) {
   startBackground();
+  // Start loading the guide alongside the page. A pilot need not wait for the
+  // reporting tools to download before seeing the next hint.
+  const continueTour = location.hash.startsWith('#tour-') && ['hourly', 'servers', 'driver'].includes(screen);
+  const guide = continueTour ? import('./guide.js').catch(notLoaded('guide')) : null;
+  if (continueTour && screen === 'driver') {
+    // The controller will import the same module when it creates the profile.
+    void import('./pages/views/driver-tools.js').catch(notLoaded('profile tools'));
+  }
   const view = document.getElementById('page-view');
   // Pages with a ready text need nothing more.
-  if (!view.hasAttribute('data-ready-page')) {
+  const interactive = !view.hasAttribute('data-ready-page');
+  if (interactive) {
     const show = ownScreens[screen] || (await import('./pages/controller.js')).startPage;
     await show({presentation, showDialog, esc, text, label, date, number, rating, car, language, subscribe, serverAdmission,
       screen, view, center: document.querySelector('.center-column')});
+  }
+  if (guide && location.hash.startsWith('#tour-')) (await guide)?.openGuide();
+  if (interactive) {
     // Buttons "report" and "copy the link" of races and profiles.
     (await import('./reports/index.js')).installReports();
-  }
-  if (location.hash.startsWith('#tour-') && ['hourly', 'servers', 'driver'].includes(screen)) {
-    const {openGuide} = await import('./guide.js');
-    openGuide();
   }
 }

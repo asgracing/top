@@ -33,9 +33,11 @@ const actions = {
     await tour.locator('.next').click();
     await page.locator('#asg-pilot-guide[data-step=session]').waitFor({state:'attached'});
     await page.keyboard.press('Escape');
-    assert.equal(await tour.count(), 0);
-    assert.equal(await page.locator('#v2-site-shell[inert]').count(), 0);
-    assert.equal(writes.filter(w => /\/(un)?vote$/.test(w.path)).length, 0);
+    assert.equal(await tour.count(), 0, 'Escape removes the guide');
+    // The native dialog dispatches close on the next frame. That event restores the shell.
+    await page.locator('#v2-site-shell:not([inert])').waitFor({state: 'attached'});
+    assert.equal(await page.locator('dialog[open]').count(), 0, 'Escape closes the race');
+    assert.equal(writes.filter(w => /\/(un)?vote$/.test(w.path)).length, 0, 'tour sends no votes');
   },
   async 'guide: mobile menu and signed-in server'({open}) {
     const {page} = await open('/servers/#tour-practice', {admin:true, mobile:true});
