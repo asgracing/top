@@ -35,7 +35,7 @@ export const presentation = {
 
 // The code starts loading when the pointer comes to a button, so the window opens at once.
 const openers = '[data-server],[data-rating],[data-rating-kind],[data-modal=event],[data-modal=online],[data-modal=servers],'
-  + '#v2-day-driver,#v2-winner-name,#v2-rating-table tr[data-row],[data-page-event]';
+  + '#v2-day-driver,#v2-winner-name,#v2-search,#v2-rating-table tr[data-row],[data-page-event]';
 function prepare(event) {
   if (!event.target.closest?.(openers)) return;
   for (const name of ['pointerover', 'focusin']) document.removeEventListener(name, prepare);

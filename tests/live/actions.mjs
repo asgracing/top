@@ -53,6 +53,29 @@ const actions = {
     await page.locator('#v2-menu-trigger').click();
     await page.locator('#v2-mobile-menu:popover-open').waitFor();
   },
+  async 'guide: a delayed driver card resumes without opening it twice'({open}) {
+    const {page} = await open('/#tour-find');
+    let release, requests = 0;
+    const hold = new Promise(resolve => { release = resolve; });
+    await page.route('**/v3/api/profile/*/brief', async route => {
+      requests++;
+      const id = new URL(route.request().url()).pathname.split('/').at(-2);
+      await hold;
+      await route.fulfill({json: {public_id: id, driver: 'Pilot', records: [], elo: 1800, sr: 4}});
+    });
+    const tour = page.locator('#asg-pilot-guide[data-step=scores]');
+    await page.locator('#v2-rating-table tr[data-row] .col-driver a').first().click();
+    await page.locator('#v2-modal[open] [role=status]').first().waitFor();
+    await page.clock.fastForward(9000);
+    await tour.locator('[data-action=retry]').waitFor();
+    release();
+    await tour.locator('[data-action=next]').waitFor();
+    assert.equal(requests, 1);
+    await tour.locator('.next').click();
+    await page.locator('#asg-pilot-guide[data-step=open] .next').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+  },
   async 'guest: rating, search and next page'({open}) {
     const {page} = await open('/');
     await page.locator('[data-ranking-nav=leaderboard]').first().evaluate(node => node.click());

@@ -6,8 +6,8 @@ import {lapTime} from '../../ui/format.js';
 import {loadMembers, memberOf} from '../clubs.js';
 import {sportJson} from './api.js';
 import {front} from './front.js';
-import {bestLapRow, latestRace, pageOf, pilotInfo, ratingRow, resultRow, stampTime} from './rows.js';
-import {fromOneRevision, listOnce, people, readPilots, rememberPilot} from './state.js';
+import {bestLapRow, latestRace, pageOf, ratingRow, resultRow, stampTime} from './rows.js';
+import {fromOneRevision, listOnce, people, readPilots, rememberPilot, rememberStarts} from './state.js';
 
 // This pilot is not shown in the tables and records.
 export const hiddenPilot = 'drv_0b8968fdfcff';
@@ -40,15 +40,16 @@ async function safetyPage(page, {query, sort, direction}) {
 }
 
 const percent = (part, all) => all ? 100 * part / all : null;
-const allRatings = () => listOnce('board', async () => (await sportJson('board')).map(row => ({
-  ...row, ...pilotInfo(row), championship_rank: row.rank,
+const fullRating = row => ({
+  ...ratingRow(row),
   average_points_per_race: row.races ? row.points / row.races : null,
   win_rate: percent(row.wins, row.races), podium_rate: percent(row.podiums, row.races),
-})));
+});
+const allRatings = () => listOnce('board', async () => (await sportJson('board')).map(fullRating));
 const allLaps = track => listOnce('best/' + track, async () =>
   (await sportJson('best?track=' + track)).map((row, i) => bestLapRow(row, i + 1)));
 
-// A search or a sort needs the whole table.
+// Other tables, custom ordering and servers without paged search use the local lists.
 async function searchPage(kind, page, track, {query = '', sort, direction}) {
   const all = await (kind === 'bestlaps' ? allLaps(track) : allRatings());
   const wanted = query.trim().toLowerCase(), number = /^#\d+$/.test(wanted) ? Number(wanted.slice(1)) : null;
@@ -75,12 +76,32 @@ async function readyPage(kind, page, track) {
     kind === 'bestlaps' ? bestLapRow(row, (answer.page - 1) * 10 + i + 1) : ratingRow(row))};
 }
 
+// One response includes both the names and the calibration of the visible pilots.
+// Only a previous release (404) needs the old full-table search.
+async function findPilots(query, page) {
+  const params = new URLSearchParams({q: query});
+  const reply = await fetch('/v3/api/page/board/search/' + page + '?' + params, {
+    credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(10000),
+  });
+  if (reply.status === 404) return null;
+  if (!reply.ok) throw Error('Pilot search unavailable');
+  const answer = await reply.json();
+  answer.items.forEach(rememberPilot);
+  rememberStarts(answer.now);
+  return {...answer, items: answer.items.map(fullRating)};
+}
+
 async function rankingPage(kind, page, track, options) {
   const plain = !options.query && !options.sort, number = Number(page) || 1;
   if (kind === 'safety') return safetyPage(page, options);
   if (plain && kind === 'leaderboard' && number === 1) {
     const {board, drivers} = await front();
     return {items: board.map(ratingRow), page: 1, total_items: drivers, total_pages: Math.ceil(drivers / 10)};
+  }
+  const query = options.query?.trim();
+  if (kind === 'leaderboard' && !options.sort && query && query.length <= 128 && !/[\x00-\x1f]/.test(query)) {
+    const results = await findPilots(query, number);
+    if (results) return results;
   }
   await front();
   const scope = encodeURIComponent((track || 'nurburgring') + (options.session ? '--' + options.session : ''));

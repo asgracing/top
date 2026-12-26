@@ -44,7 +44,15 @@ export function openGuide() {
     if (frame || signal.aborted) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (!menu && !failed && !signal.aborted) sync();
+      if (menu || signal.aborted) return;
+      // A slow profile can arrive after Retry is shown. Resume from the DOM
+      // without replaying the click or opening a dialog the pilot has closed.
+      if (failed) {
+        if (step.modal && !dialog()) return;
+        if (!visible(targets(step, phase, pageHref).target)) return;
+        failed = false;
+      }
+      sync();
     });
   }
   function press(element) {

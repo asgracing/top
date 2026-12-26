@@ -14,6 +14,9 @@ export const rememberPilot = row =>
 
 /** Races of a pilot before the calibration ends; undefined while nothing is known. */
 export const startsNow = pilot => starts?.now?.[pilot];
+export function rememberStarts(now) {
+  starts = {now: {...starts?.now, ...now}, then: starts?.then || {}};
+}
 export const startsInRace = (race, pilot) => starts?.then?.[race + ':' + pilot];
 export const addStarts = answer => { starts = {now: answer.now, then: {...starts?.then, ...answer.then}}; };
 
@@ -84,6 +87,6 @@ export async function readPilots(ids) {
   const answer = wanted.length > 200 ? null : await sportJson('pilots/' + wanted.join(',')).catch(() => null);
   if (!answer) return readEverybody(await revisionNow());
   Object.assign(people, answer.people);
-  starts = {now: {...starts?.now, ...answer.now}, then: starts?.then || {}};
+  rememberStarts(answer.now);
 }
 export const readAllNames = async () => { Object.assign(people, await sportJson('people')); };
