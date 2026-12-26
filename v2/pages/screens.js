@@ -35,8 +35,7 @@ export const screenParts = {
 async function showPolls({view, language, subscribe}) {
   const [{mountPollsPage}, {mountPollStats}, {mountStats}, {loadSportHome}] = await Promise.all([
     import('./polls.js'), import('./poll-stats.js'), import('../home/stats.js'), import('../../src/data/sport-home.js')]);
-  const polls = document.createElement('div');
-  view.append(polls);
+  const polls = view.querySelector('[data-polls-content]');
   mountStats();
   mountPollStats({stats: view.querySelector('.stats-panel'), language});
   void loadSportHome();

@@ -7,6 +7,10 @@ import {resolve} from 'node:path';
 import {launch,site as base} from './site-browser.mjs';
 const legal=await readFile(resolve(import.meta.dirname,'../../legal.js'),'utf8'),reports=[],browser=await launch();
 const controls=`<button data-modal="announce1"><span>Guide</span></button><button data-tour-start>Tour</button><button data-modal="rules">Rules</button><button data-server="private-server-key">Server</button><button data-page-join="private-event-id">Join</button><button data-event-vote class="participation-active">Cancel</button><button data-page-join disabled>Disabled</button><button data-tab="safety">SR</button><a href="/driver/?id=drv_private">Profile</a><a href="https://discord.gg/private-invite">Discord</a><a href="https://donationalerts.com/r/asgracing">Donate</a><div class="track-guide-links"><a href="https://drive.google.com/file/d/private">Setup</a></div><input value="private@email.example">`;
+const actions = `<a id="steam" href="https://auth.asgracing.ru/v1/auth/steam/start?return_path=private">Steam</a>
+  <a id="vip" href="https://sponsr.ru/checkout/?project=asgracing&lid=50046&type=subscribe"><span>VIP</span></a>
+  <a id="pro" href="https://sponsr.ru/checkout/?type=subscribe&lid=50047&project=asgracing">PRO</a>
+  <a id="other" href="https://sponsr.ru/checkout/?project=other&lid=50047&type=subscribe">Other</a>`;
 try {
  for(const language of ['ru','en'])for(const mode of ['allowed','denied','blocked','private']) {
   const context=await browser.newContext(),page=await context.newPage(),errors=[];
@@ -21,15 +25,32 @@ try {
   if(mode==='allowed'||mode==='private')await page.waitForFunction(()=>window.testTagLoaded);
   if(mode==='blocked')await page.waitForFunction(()=>document.querySelector('script[src*="mc.yandex.ru"]'));
   for(const selector of ['[data-modal="announce1"] span','[data-tour-start]','[data-modal="rules"]','[data-server]','[data-page-join]:not(:disabled)','[data-event-vote]','[data-tab]','a[href^="/driver"]','a[href*="discord"]','a[href*="donationalerts"]','.track-guide-links a'])await page.locator(selector).click();
+  await page.evaluate(html => {
+    document.body.insertAdjacentHTML('beforeend', html);
+    window.ASGLegal.sessionReady(false);
+    for (const selector of ['#steam', '#vip span', '#pro', '#other']) document.querySelector(selector).click();
+    window.ASGLegal.sessionReady(true);
+    window.ASGLegal.sessionReady(true);
+    window.ASGLegal.oneShotEntry(false);
+  }, actions);
   const calls=await page.evaluate(()=>Array.from(window.ym?.a||[],args=>Array.from(args)));
   const goals=calls.filter(a=>a[1]==='reachGoal');
-  assert.equal(goals.length,mode==='allowed'?10:0,`${language}/${mode}`);
+  assert.equal(goals.length,mode==='allowed'?15:0,`${language}/${mode}`);
   if(mode==='allowed') {
-   assert.equal(new Set(goals.map(a=>a[2])).size,10,'nested targets must not duplicate events');
+   assert.equal(new Set(goals.map(a=>a[2])).size,15,'nested targets must not duplicate events');
+   assert.deepEqual(goals.slice(-5).map(row => row[2]), ['asg_steam_click', 'asg_sponsr_vip_click',
+    'asg_sponsr_pro_click', 'asg_steam_login', 'asg_one_shot_signup']);
+   assert.equal(goals.at(-1)[3].asg.category,'place');
    assert.equal(goals.find(a=>a[2]==='asg_social_click')[3].asg.category,'discord');
    assert.equal(goals.find(a=>a[2]==='asg_race_interest_click')[3].asg.category,'general');
    assert.equal(goals[0][3].asg.language,language);
    assert.doesNotMatch(JSON.stringify(goals),/private|email|drv_|invite/);
+   for (const section of ['support', 'faq', 'one-shot/event', 'polls/view']) {
+    await page.goto(base + (language === 'en' ? '/en/' : '/') + section + '/');
+    await page.addScriptTag({content:legal});
+    await page.waitForFunction(() => window.testTagLoaded);
+    assert.equal(await page.evaluate(() => window.ym.a[0][2].params.asg.section), section.split('/')[0]);
+   }
    await page.evaluate(()=>window.ASGLegal.openSettings());
    await Promise.all([page.waitForEvent('domcontentloaded'),page.locator('.asg-legal-banner-btn-secondary').click()]);
    await page.addScriptTag({content:legal});
@@ -40,6 +61,13 @@ try {
   if(mode==='private') {
    const options=calls.find(a=>a[1]==='init')[2];
    assert.equal(options.webvisor,false);assert.equal(options.clickmap,false);assert.equal(options.trackLinks,false);
+   for(const path of ['/site-admin/', '/reports/', '/moderation/polls/']) {
+    await page.goto(base+(language==='en'?'/en':'')+path);
+    await page.addScriptTag({content:legal});
+    await page.waitForFunction(()=>window.testTagLoaded);
+    const settings=await page.evaluate(()=>window.ym.a[0][2]);
+    assert.deepEqual([settings.webvisor,settings.clickmap,settings.trackLinks],[false,false,false]);
+   }
   }
   assert.deepEqual(errors,[]);reports.push({language,mode,goals:goals.length});await context.close();
  }

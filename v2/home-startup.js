@@ -8,6 +8,20 @@
     settled = true;
     clearTimeout(requestTimer);
     if (value?.home_version === 'membership') {
+      // The large desktop picture would otherwise start only after the panel's script and CSS.
+      const picture = document.createElement('link');
+      picture.rel = 'preload';
+      picture.as = 'image';
+      picture.media = '(min-width: 1280px)';
+      picture.fetchPriority = 'high';
+      picture.href = '/v2/membership/mustang-panorama.webp';
+      document.head.append(picture);
+      for (const address of panelScripts) {
+        const code = document.createElement('link');
+        code.rel = 'modulepreload';
+        code.href = address;
+        document.head.append(code);
+      }
       for (const address of ['/v2/membership/home.css','/v2/membership/native-pass.css','/v2/membership/badges.css']) {
         const preload = document.createElement('link');
         preload.rel = 'preload';
@@ -27,6 +41,7 @@
     const shell = document.getElementById('v2-site-shell');
     if (shell && !document.querySelector('dialog[open]')) shell.inert = false;
   };
+  const panelScripts = document.currentScript?.dataset.panel?.split(' ') || [];
   root.classList.add('asg-home-layout-pending');
   root.dataset.homeLayoutState = 'pending';
   window.asgHomeStartup = {config, finish, get expired() { return expired; }};

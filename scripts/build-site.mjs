@@ -3,7 +3,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFile, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {dirname, extname, resolve} from 'node:path';
-import {externalPages, pageRegistry} from '../v2/page-registry.js';
+import {pageRegistry} from '../v2/page-registry.js';
+import {articles, origin} from './seo/pages.mjs';
 import {buildPages} from './build-pages.mjs';
 import {buildProfileSample} from './build-profile-sample.mjs';
 import {buildScripts} from './build-scripts.mjs';
@@ -12,7 +13,6 @@ import {dist, root} from './dist-paths.mjs';
 import {redirects} from './root-redirects.mjs';
 import {createStaticFiles} from './static-files.mjs';
 
-const origin = 'https://asgracing.ru';
 // Pictures, data and other files that are published as they are.
 const publicFiles = ['CNAME', 'yandex_c76adf2164af15e6.html', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png',
   'assets/track-credits.html', 'styles/components/rating-palette.css'];
@@ -78,10 +78,10 @@ async function buildSeparatePages({scripts, files}) {
   }
 }
 
-async function writeServicePages() {
+async function writeServicePages(news) {
   await emit('404.html', await read('v2-source/404.html'));
-  await emit('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
-  const addresses = [...pageRegistry.filter(page => page.indexable && page.sitemap !== false), ...externalPages]
+  await emit('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-sport.xml\n`);
+  const addresses = [...pageRegistry.filter(page => page.indexable && page.sitemap !== false), ...news]
     .flatMap(({target}) => ['ru', 'en'].map(language => `  <url><loc>${origin + target[language]}</loc>`
       + `<xhtml:link rel="alternate" hreflang="ru-RU" href="${origin + target.ru}"/><xhtml:link rel="alternate" hreflang="en" href="${origin + target.en}"/>`
       + `<xhtml:link rel="alternate" hreflang="x-default" href="${origin + target.ru}"/></url>`));
@@ -113,7 +113,8 @@ for (const [path, text] of await createTextModules(read)) made.set(path, text);
 for (const [path, text] of Object.entries(await buildProfileSample(read))) made.set(path, text);
 const files = createStaticFiles({read, emit});
 const scripts = await buildScripts({root, read, emit, files});
-await buildPages({read, emit, scripts, files, information: await readTexts(read)});
+const news = articles(JSON.parse(await read('news-content/news.json')));
+await buildPages({read, emit, scripts, files, information: await readTexts(read), news});
 await buildSeparatePages({scripts, files});
-await writeServicePages();
+await writeServicePages(news);
 await writeMetadata();

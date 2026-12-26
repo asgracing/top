@@ -135,6 +135,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     if (!event) return problem(text('Такого ивента нет', 'No such event'), text('Проверь ссылку или выбери ивент в разделе.', 'Check the link or choose an event in the section.'));
     document.title = eventName(event) + ' · ASG Racing';
     const seen = {entries: false, results: false};
+    let awaitingSignup = false;
     let entries = null, entriesFailed = false, results = null, resultsFailed = false, busy = false, note = '', pendingSince = 0, nextAsk = 0;
 
     view.innerHTML = crumbs(event) + `<div class="os" data-theme="${event.theme}"><div data-part="hero"></div><div data-part="results"></div>
@@ -299,6 +300,12 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     /** While the calendar has not answered, the page asks again by itself and then shows a refusal, if there is one. */
     function follow() {
       clearTimeout(nextAsk);
+      // A successful PUT can still be refused by the calendar. Only count our own confirmed entry once.
+      if (awaitingSignup && entries && !entries.me.pending) {
+        awaitingSignup = false;
+        const {place, queue, refused} = entries.me;
+        if (!refused && (place || queue)) window.ASGLegal?.oneShotEntry?.(Boolean(queue));
+      }
       if (entries?.me.pending) {
         pendingSince ||= Date.now();
         nextAsk = setTimeout(() => void refresh(), askAgainIn(Date.now() - pendingSince));
@@ -318,7 +325,11 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       let confirm = false;
       busy = true; note = '';
       draw();
-      try { entries = await changeEntry(event, join); follow(); }
+      try {
+        entries = await changeEntry(event, join);
+        awaitingSignup = join;
+        follow();
+      }
       catch (error) {
         confirm = error.reason === 'steam_confirmation_required' && !confirmed;
         // A pilot who is blocked sees the reason instead of the button after the list is read again.

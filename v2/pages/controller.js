@@ -410,12 +410,15 @@ export async function startPage(api) {
     }else if(['club','team'].includes(screen)){
       const result=await data.entity(screen,state.id),entity=result.detail;raw.entity_details[(screen==='club'?'clubs/':'teams/')+state.id]=entity;raw.entitiesUpdated=result.pointer.completed_at;
       for(const r of entity.recent_races)fixture.results[r.race_uid]={...r,race_id:r.race_uid,details_path:`races/details/${r.race_uid}.json`,_data_namespace:'entity'};
-      document.title=entity.display_name+' · ASG Racing';paint();
+      if(!view.querySelector('[data-introduction]'))document.title=entity.display_name+' · ASG Racing';
+      paint();
     }else if(screen==='archive') {
       raw.archiveTracks=['barcelona','brands_hatch','donington','hungaroring','imola','kyalami','laguna_seca','misano','monza','mount_panorama','nurburgring','nurburgring_24h','oulton_park','paul_ricard','red_bull_ring','silverstone','snetterton','spa','suzuka','valencia','watkins_glen','zandvoort','zolder'];
       await loadArchive(true);
     }else if(screen==='race') {
-      fixture.results[state.id]=await data.raceFromLink(params);document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';paint();
+      fixture.results[state.id]=await data.raceFromLink(params);
+      if(!view.querySelector('[data-introduction]'))document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';
+      paint();
     }else{
       const strikeModule=import('../../src/pages/driver/strike-status.js').catch(notLoaded('strikes'));
       const result=await data.driver(state.id);raw.profiles[state.id]=result.profile;fixture.achievements[state.id]=result.achievement;fixture.captured_at=result.profile.updated_at;

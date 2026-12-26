@@ -4,8 +4,8 @@ import {transform} from 'esbuild';
 import {pageHasSidebarWidgets} from '../v2/page-layout.js';
 import {ownScreens, screenParts} from '../v2/pages/screens.js';
 import {escape} from './seo/html-source.mjs';
+import {origin, structuredData} from './seo/pages.mjs';
 
-const origin = 'https://asgracing.ru';
 const preload = addresses => addresses.map(address => `<link rel="modulepreload" href="${address}">`);
 const module = address => `<script type="module" src="${address}"></script>`;
 
@@ -40,12 +40,7 @@ const inlineRules = {
     + '{background-image:url("/v2/membership/mustang-panorama-mobile.webp")!important}}',
 };
 
-const organization = JSON.stringify({'@context': 'https://schema.org', '@graph': [
-  {'@type': 'WebSite', '@id': origin + '/#website', name: 'ASG Racing', url: origin + '/', inLanguage: ['en', 'ru']},
-  {'@type': 'Organization', '@id': origin + '/#organization', name: 'ASG Racing', url: origin + '/'},
-]});
-
-function searchData(page, language) {
+function searchData(page, language, faq) {
   const address = origin + page.target[language], other = language === 'ru' ? 'en' : 'ru';
   const title = escape(page.fullTitle?.[language] || page.title[language] + ' · ASG Racing');
   const description = escape(page.description[language]);
@@ -57,7 +52,7 @@ function searchData(page, language) {
 <link rel="alternate" hreflang="ru-RU" href="${origin + page.target.ru}">
 <link rel="alternate" hreflang="en" href="${origin + page.target.en}">
 <link rel="alternate" hreflang="x-default" href="${origin + page.target.ru}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${page.published ? 'article' : 'website'}">
 <meta property="og:site_name" content="ASG Racing">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
@@ -65,17 +60,17 @@ function searchData(page, language) {
 <meta property="og:locale" content="${locale[language]}">
 <meta property="og:locale:alternate" content="${locale[other]}">
 <meta property="og:image" content="${origin}/social/og.jpg">
-<meta property="og:image:alt" content="ASG Racing ACC Leaderboard preview">
+<meta property="og:image:alt" content="ASG Racing">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${origin}/social/og.jpg">
-<meta name="twitter:image:alt" content="ASG Racing ACC Leaderboard preview">
-<script type="application/ld+json">${organization}</script>`;
+<meta name="twitter:image:alt" content="ASG Racing">
+<script type="application/ld+json">${structuredData(page, language, faq)}</script>`;
 }
 
 /** readyPages: addresses of the pages with a ready text, they need no script of their own. */
-export async function createPageHead({read, scripts, files, readyPages}) {
+export async function createPageHead({read, scripts, files, readyPages, faq}) {
   const inline = async path => '<script>' + (await transform(await read(path), {minify: true, charset: 'utf8'})).code.trim() + '</script>';
   const link = async address => `<link rel="stylesheet" href="${await files.style(address)}">`;
   const front = await inline('src/early/front.js');
@@ -88,9 +83,11 @@ export async function createPageHead({read, scripts, files, readyPages}) {
       '<style>html[data-dock-wait] :is(.left-column,.right-column){visibility:hidden!important}</style>'],
   };
   // Hides the first screen of the home page until it is known which layout is switched on.
+  const initial = new Set(scripts.start('v2/home.js'));
+  const panel = scripts.start('v2/membership/home.js').filter(address => !initial.has(address));
   const homeStartup = [
     `<style data-home-startup>${await read('v2/home-startup.css')}</style>`,
-    `<script data-home-startup>${await files.replaceStyles(await read('v2/home-startup.js'), 'v2/home-startup.js')}</script>`,
+    `<script data-home-startup data-panel="${panel.join(' ')}">${await files.replaceStyles(await read('v2/home-startup.js'), 'v2/home-startup.js')}</script>`,
   ];
   // The browser starts these files at once and not one after another.
   function preloads({screen, route}) {
@@ -120,11 +117,11 @@ export async function createPageHead({read, scripts, files, readyPages}) {
 
     return [
       '<meta charset="UTF-8">',
+      ...home ? homeStartup : [],
       ...early[screen] || [],
       ...preloads(page),
-      ...home ? homeStartup : [],
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
-      searchData(page, language),
+      searchData(page, language, faq),
       '<meta name="author" content="ASG Racing">',
       '<meta name="theme-color" content="#0b0f14">',
       '<meta name="yandex-verification" content="c76adf2164af15e6">',

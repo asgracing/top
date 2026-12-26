@@ -5,7 +5,8 @@ import {readFile, readdir} from 'node:fs/promises';
 import {extname, posix, resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {dist} from '../../scripts/dist-paths.mjs';
-import {pageRegistry, externalPages} from '../../v2/page-registry.js';
+import {pageRegistry} from '../../v2/page-registry.js';
+import {articles} from '../../scripts/seo/pages.mjs';
 import {nodes, escape} from '../../scripts/seo/html-source.mjs';
 import {redirects, redirectFor} from '../../scripts/root-redirects.mjs';
 
@@ -28,10 +29,14 @@ for (const path of files) {
 
 /* The head of every page. */
 const sitemap = await text('sitemap.xml');
-const inSitemap = pageRegistry.filter(page => page.indexable && page.sitemap !== false);
+const news = articles(JSON.parse(await text('news-content/news.json')));
+const inSitemap = [...pageRegistry.filter(page => page.indexable && page.sitemap !== false), ...news];
+const faq = JSON.parse(await readFile(new URL('../../v2-source/faq.json', import.meta.url), 'utf8'));
 const titles = new Map();
-for (const page of pageRegistry) for (const lang of ['ru', 'en']) {
-  const address = page.target[lang], file = address.slice(1) + 'index.html', html = await text(file), all = nodes(html);
+for (const page of [...pageRegistry, ...news]) for (const lang of ['ru', 'en']) {
+  const address = page.target[lang];
+  const file = page.slug ? `_search${address.split('?')[0]}${page.slug}.html` : address.slice(1) + 'index.html';
+  const html = await text(file), all = nodes(html);
   const attr = (name, value) => all.filter(node => node.attrs[name] === value).map(node => node.attrs.content ?? node.attrs.href);
   const inside = name => { const node = all.find(item => item.name === name); return node && html.slice(node.openEnd, node.close).trim(); };
   assert.equal(all.find(node => node.name === 'html').attrs.lang, lang, file);
@@ -40,6 +45,19 @@ for (const page of pageRegistry) for (const lang of ['ru', 'en']) {
     assert.deepEqual(attr('hreflang', code).filter(Boolean).slice(0, 1), [ORIGIN + target], file + ' ' + code);
   assert.deepEqual(attr('name', 'robots'), [page.indexable ? 'index,follow' : 'noindex,follow'], file);
   assert.deepEqual(attr('name', 'description'), [escape(page.description[lang])], file);
+  assert.deepEqual(attr('property', 'og:url'), [ORIGIN + address], file);
+  if (['driver', 'bans', 'club', 'team', 'race', 'article'].includes(page.screen) && !page.slug)
+    assert.deepEqual(attr('name', 'robots'), ['noindex,follow'], file);
+  if (page.indexable) {
+    assert.equal(all.filter(node => node.name === 'h1').length, 1, file + ' has one initial heading');
+    assert.ok(inside('h1') && inside('p'), file + ' has initial text');
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])['@graph'];
+    const schema = type => graph.find(node => node['@type'] === type);
+    if (page.screen !== 'home') assert.equal(schema('BreadcrumbList').itemListElement.at(-1).item, ORIGIN + address);
+    if (page.slug) assert.equal(schema('NewsArticle').headline, page.title[lang]);
+    if (page.screen === 'faq') assert.deepEqual(schema('FAQPage').mainEntity.map(row => row.acceptedAnswer.text),
+      faq.questions.map(row => row[lang].answer));
+  }
   assert.equal(attr('name', 'yandex-metrika-id')[0], '107697834', file);
   assert.equal(attr('name', 'google-site-verification').length, 1, file);
   assert.ok(attr('name', 'yandex-verification').length, file);
@@ -51,8 +69,13 @@ for (const page of pageRegistry) for (const lang of ['ru', 'en']) {
   assert.doesNotMatch(html, /\{\{|undefined|\[object Object\]/, file + ': an unfilled place of the template');
   assert.equal(sitemap.includes(`<loc>${ORIGIN + address}</loc>`), inSitemap.includes(page), file + ' in the sitemap');
 }
-assert.equal(sitemap.match(/<loc>/g).length, (inSitemap.length + externalPages.length) * 2);
+const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+assert.equal(locations.length, inSitemap.length * 2);
+assert.equal(new Set(locations).size, locations.length);
+assert.doesNotMatch(sitemap, /\/(?:driver|bans)\//);
+assert.ok((await readFile(resolve(dist, 'social/og.jpg'))).length < 200_000);
 assert.match(await text('robots.txt'), /Sitemap: https:\/\/asgracing\.ru\/sitemap\.xml/);
+assert.match(await text('robots.txt'), /Sitemap: https:\/\/asgracing\.ru\/sitemap-sport\.xml/);
 
 /* Old addresses lead to an existing page at once. */
 for (const {source, target} of redirects) {

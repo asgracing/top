@@ -11,6 +11,8 @@ import {faqDock, faqLink, faqPage, faqPromo, faqServerHint, faqWelcome} from './
 import {informationPages} from './information-pages.mjs';
 import {createPageHead} from './page-head.mjs';
 import {edit, escape, nodes, setAttribute} from './seo/html-source.mjs';
+import {introduction} from './seo/pages.mjs';
+import {emitSportTemplate, sportPage} from './seo/sport.mjs';
 
 const ownRoutes = new Set(pageRegistry.map(page => page.route));
 
@@ -60,11 +62,11 @@ function fill(template, parts, name) {
 }
 const afterFirst = (html, end, addition) => html.replace(end, () => end + addition);
 
-export async function buildPages({read, emit, scripts, files, information}) {
+export async function buildPages({read, emit, scripts, files, information, news}) {
   const [shell, home, homeLoader, stats] = await Promise.all(['page', 'home', 'home-loader', 'stats'].map(name => read(`v2-source/${name}.html`)));
   const faq = JSON.parse(await read('v2-source/faq.json'));
   const readyPages = new Set([...Object.keys(informationPages('ru', information)), 'faq/']);
-  const pageHead = await createPageHead({read, scripts, files, readyPages});
+  const pageHead = await createPageHead({read, scripts, files, readyPages, faq});
 
   for (const language of ['ru', 'en']) {
     const text = (ru, en) => language === 'ru' ? ru : en;
@@ -79,20 +81,28 @@ export async function buildPages({read, emit, scripts, files, information}) {
     const waiting = `<section class="panel page-panel"><p role="status">${text('Загрузка…', 'Loading…')}</p></section>`;
 
     /** keeps the height of the screen until the content comes, so the footer does not jump. */
-    function content({screen, route}) {
+    function content(page) {
+      const {screen, route} = page;
       if (screen === 'home') return homeContent;
       if (readyPages.has(route)) return `<div id="page-view" data-ready-page>${ready[route]}</div>`;
-      if (screen === 'servers') return `<div data-faq-context>${faqServerHint(language)}</div><div id="page-view"></div>`;
-      if (['polls', 'poll'].includes(screen)) return `<div id="page-view">${translate(stats, language)}</div>`;
-      return `<div id="page-view">${ownScreens[screen] ? '' : waiting}</div>`;
+      const intro = introduction(page, language, news);
+      if (screen === 'servers') return `<div data-faq-context>${faqServerHint(language)}</div><div id="page-view">${intro}</div>`;
+      if (['polls', 'poll'].includes(screen)) {
+        // mountPollStats starts with the panel hidden until the choice of column arrives.
+        const panel = translate(stats, language).replace('<section ', '<section hidden ');
+        return `<div id="page-view">${panel}<div data-polls-content>${intro}</div></div>`;
+      }
+      return `<div id="page-view">${intro || (ownScreens[screen] ? '' : waiting)}</div>`;
     }
 
-    for (const page of pageRegistry) {
+    const sport = pageRegistry.filter(page => ['race', 'club', 'team'].includes(page.screen)).map(sportPage);
+    for (const page of [...pageRegistry, ...news, ...sport]) {
+      const shellPage = page.sportType ? pageRegistry.find(item => item.route === page.route) : page;
       const {screen} = page, isHome = screen === 'home', wide = !pageHasSidebarWidgets(screen);
-      const title = isHome ? text('Главная: прокручиваемый контент', 'Main content, scrollable') : page.title[language];
+      const title = isHome ? text('Главная: прокручиваемый контент', 'Main content, scrollable') : shellPage.title[language];
       let body = fill(translate(shell, language), {
         loader: isHome ? translate(homeLoader, language) : '',
-        language: languageSwitch(page, language),
+        language: languageSwitch(shellPage, language),
         'faq-nav': faqLink(screen),
         'faq-dock': wide ? '' : faqDock(language),
         welcome: isHome ? faqWelcome(language) : '',
@@ -101,7 +111,7 @@ export async function buildPages({read, emit, scripts, files, information}) {
       if (wide) body = hideColumns(body);
       const marks = isHome ? '' : ` data-v2-page="${screen}" data-v2-sidebars="${wide ? 'hidden' : 'visible'}"`
         + (page.page === 'track-week' ? ' data-asg-track-week-view="1"' : '');
-      await emit(page.target[language].slice(1) + 'index.html', localLinks(`<!doctype html>
+      const html = localLinks(`<!doctype html>
 <html lang="${language}" data-page="home" data-page-language="${language}" data-v2="home"${marks} data-site-layout="root" data-site-version="v2">
 <head>
 ${await pageHead(page, language)}
@@ -109,7 +119,10 @@ ${await pageHead(page, language)}
 <body data-v2="${isHome ? 'home' : 'page'}">
 ${body}</body>
 </html>
-`, language));
+`, language);
+      if (page.sportType) await emitSportTemplate(emit, html, page, language);
+      else if (page.slug) await emit(`_search${page.target[language].split('?')[0]}${page.slug}.html`, html);
+      else await emit(page.target[language].slice(1) + 'index.html', html);
     }
   }
 }

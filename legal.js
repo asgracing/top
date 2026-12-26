@@ -13,9 +13,14 @@
   const COOKIES_URL = `${LEGAL_BASE_PATH}cookies/`;
   const METRIKA_SRC = "https://mc.yandex.ru/metrika/tag.js";
   const pageRoute = location.pathname.replace(/^\/(?:v2\/)?(?:ru|en)(?=\/|$)/, "").replace(/\/index\.html$/, "/") || "/";
-  const privatePage = /^\/(?:account|moderation|portal-ops|asg-lab|overlay)(?:\/|$)/.test(pageRoute);
+  const privatePage = /^\/(?:account|moderation|portal-ops|site-admin|reports|asg-lab|overlay)(?:\/|$)/.test(pageRoute);
   const rawSection = pageRoute.split("/").filter(Boolean)[0] || "home";
-  const analyticsSection = ["home", "hourly", "servers", "races", "race", "driver", "teams", "clubs", "championships", "cars", "fun-stats", "bans", "news", "community", "about", "instructions", "join", "documents", "privacy", "cookies"].includes(rawSection) ? rawSection : "other";
+  const analyticsSection = ["home", "hourly", "servers", "races", "race", "driver", "teams", "clubs", "championships",
+    "cars", "fun-stats", "bans", "news", "community", "about", "instructions", "join", "documents", "privacy", "cookies",
+    "support", "polls", "faq", "one-shot"].includes(rawSection) ? rawSection : "other";
+  const steamStart = "asgAnalyticsSteamStart";
+  let guest = false;
+  let loginConfirmed = false;
   const METRIKA_OPTIONS = {
     clickmap: !privatePage,
     trackLinks: !privatePage,
@@ -201,6 +206,8 @@
   }
 
   function clearMetrikaStorage() {
+    loginConfirmed = false;
+    try { sessionStorage.removeItem(steamStart); } catch {}
     const hostname = window.location.hostname;
     const hostParts = hostname.split(".").filter(Boolean);
     const cookieDomains = new Set(["", hostname]);
@@ -259,6 +266,7 @@
       metrikaScriptState = "loading";
       metrikaScript.addEventListener("load", () => {
         metrikaScriptState = "loaded";
+        reportLogin();
         updateMetrikaDiagnostic();
       });
       metrikaScript.addEventListener("error", () => {
@@ -461,15 +469,39 @@
     },
     hasAnalyticsConsent() {
       return Boolean(readConsent()?.analytics);
+    },
+    // A refresh of an existing session and a Steam confirmation by a signed-in pilot are not logins.
+    sessionReady(authenticated) {
+      guest = !authenticated;
+      try {
+        const started = Number(sessionStorage.getItem(steamStart));
+        if (!started) return;
+        sessionStorage.removeItem(steamStart);
+        const age = Date.now() - started;
+        if (authenticated && age >= 0 && age < 15 * 60_000 && !privatePage && readConsent()?.analytics) {
+          loginConfirmed = true;
+          reportLogin();
+        }
+      } catch { /* Storage may be unavailable. */ }
+    },
+    oneShotEntry(queued) {
+      trackSiteGoal("asg_one_shot_signup", queued ? "queue" : "place");
     }
   };
+
+  function reportLogin() {
+    if (!loginConfirmed || metrikaScriptState !== "loaded") return;
+    loginConfirmed = false;
+    trackSiteGoal("asg_steam_login");
+  }
 
   // Stable events shared by dynamically rendered RU/EN pages. Payloads contain
   // categories only: never form values, pilot names/IDs, queries or auth data.
   const analyticsGoals = new Set([
     "asg_track_guide_open", "asg_tour_open", "asg_rules_open",
     "asg_server_details_open", "asg_race_interest_click", "asg_stats_interaction",
-    "asg_profile_open", "asg_social_click", "asg_donation_click", "asg_setup_click"
+    "asg_profile_open", "asg_social_click", "asg_donation_click", "asg_setup_click",
+    "asg_steam_click", "asg_steam_login", "asg_sponsr_vip_click", "asg_sponsr_pro_click", "asg_one_shot_signup"
   ]);
   function trackSiteGoal(goal, category = "general") {
     if (privatePage || !analyticsGoals.has(goal) || !readConsent()?.analytics || !metrikaInitQueued) return;
@@ -505,7 +537,17 @@
     if (!/^https?:$/.test(url.protocol)) return;
     const host = url.hostname.replace(/^www\./, "");
     const networks = { "discord.gg": "discord", "discord.com": "discord", "t.me": "telegram", "youtube.com": "youtube", "youtu.be": "youtube", "twitch.tv": "twitch", "tiktok.com": "tiktok", "vk.com": "vk", "vk.ru": "vk" };
-    if (networks[host]) trackSiteGoal("asg_social_click", networks[host]);
+    if (url.origin === "https://auth.asgracing.ru" && url.pathname === "/v1/auth/steam/start") {
+      if (guest && !privatePage && readConsent()?.analytics && metrikaScriptState === "loaded") {
+        try { sessionStorage.setItem(steamStart, String(Date.now())); } catch {}
+      }
+      trackSiteGoal("asg_steam_click", guest ? "login" : "confirmation");
+    } else if (url.origin === "https://sponsr.ru" && url.pathname === "/checkout/"
+      && url.searchParams.get("project") === "asgracing" && url.searchParams.get("type") === "subscribe") {
+      const level = url.searchParams.get("lid");
+      if (level === "50046") trackSiteGoal("asg_sponsr_vip_click", "vip");
+      if (level === "50047") trackSiteGoal("asg_sponsr_pro_click", "pro");
+    } else if (networks[host]) trackSiteGoal("asg_social_click", networks[host]);
     else if (host === "donationalerts.com") trackSiteGoal("asg_donation_click");
     else if (host === "drive.google.com" && target.closest(".track-guide-links")) trackSiteGoal("asg_setup_click", "monza_mustang");
     else if (url.origin === location.origin && /^\/(?:en\/|ru\/)?driver\/$/.test(url.pathname)) trackSiteGoal("asg_profile_open", "link");

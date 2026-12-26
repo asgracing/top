@@ -10,6 +10,7 @@ let request = null;
 export const signInUrl = () => `${AUTH}auth/steam/start?return_path=${encodeURIComponent(buildAuthReturnPath(location))}`;
 
 function show(auth, signIn = 'ready') {
+  if (signIn === 'ready') window.ASGLegal?.sessionReady?.(auth.authenticated);
   const actions = auth.authenticated ? auth.clubsTeams?.membershipActions || [] : [];
   change({
     auth, signIn, viewer: auth.authenticated && auth.linked ? String(auth.driver?.publicId || '') : '',
