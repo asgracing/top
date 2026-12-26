@@ -73,4 +73,17 @@
 }
 @media (max-width: 600px) {
   .hero-badges { width: 100%; margin-bottom: 48px; }
+  .membership-center .membership-tier h3 { gap: 5px; }
+  .membership-center .membership-tier p { font-size: 12px; }
+  .membership-center .membership-tier > b { justify-self: end; }
+  .membership-center .membership-tier .tier-actions { gap: 8px; align-items: stretch; }
+  .membership-center .membership-tier .tier-actions > :is(a,button) {
+    min-height: 44px;
+    padding: 7px 8px;
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+    align-content: center;
+  }
+  .membership-center .membership-news { min-height: 40px; gap: 5px; }
 }

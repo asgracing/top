@@ -189,6 +189,29 @@ const actions = {
     await page.waitForURL('**/en/servers/track-week/');
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   },
+  async 'guest: phone ranking and footer links'({open}) {
+    const {page} = await open('/', {mobile: true});
+    const consent = page.getByRole('button', {name: 'Только необходимые', exact: true});
+    if (await consent.isVisible()) await consent.click();
+    const table = page.locator('#v2-rating-panel');
+    await table.scrollIntoViewIfNeeded();
+    await table.locator('tr[data-row] .col-elo').first().waitFor();
+    for (const width of [320, 375, 430]) {
+      await page.setViewportSize({width, height: 690});
+      const fits = await table.evaluate(panel => {
+        const limit = panel.getBoundingClientRect().right;
+        return [...panel.querySelectorAll('tbody .col-elo')].every(cell => cell.getBoundingClientRect().right <= limit + 1);
+      });
+      assert.ok(fits, `ELO must fit without scrolling at ${width}px`);
+      const photos = page.locator('footer .footer-links a:last-child');
+      await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
+      const reachable = await photos.evaluate(link => {
+        const box = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      });
+      assert.ok(reachable, `The assistant covers the last footer link at ${width}px`);
+    }
+  },
   async 'guest: phone menu'({open}) {
     const {page} = await open('/', {mobile: true});
     const button = page.locator('header button[aria-expanded]').filter({visible: true}).first();

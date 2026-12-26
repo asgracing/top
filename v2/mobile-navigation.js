@@ -13,8 +13,11 @@ export function createMobileNavigation({header,host}) {
     if(focus)button.focus({preventScroll:true});
   }
   function place() {
-    const top=Math.min(header.getBoundingClientRect().bottom+6,innerHeight-100);
-    panel.style.top=Math.max(8,top)+'px';panel.style.maxHeight=`calc(100dvh - ${Math.max(8,top)+8}px)`;
+    // Use the space above the profile if the last menu row would be clipped.
+    const height=panel.scrollHeight+panel.offsetHeight-panel.clientHeight;
+    const top=Math.max(8,Math.min(header.getBoundingClientRect().bottom+6,innerHeight-height-8));
+    panel.style.top=top+'px';
+    panel.style.maxHeight=`calc(100dvh - ${top+8}px)`;
   }
   function layout() {
     close();

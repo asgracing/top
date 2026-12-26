@@ -115,6 +115,7 @@ export async function createPageHead({read, scripts, files, readyPages, faq}) {
     }
     if (sidebars || screen === 'servers') sheets.push(styles.faq);
     sheets.push('/src/styles/sport.css');
+    if (home) sheets.push('/v2/styles/home-mobile.css');
     if (withJudges.has(screen)) sheets.push('/v2/pages/moderation/moderation-live.css');
     if (screen === 'support') sheets.push(...supportStyles);
 
