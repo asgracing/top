@@ -148,9 +148,11 @@ export function createMask(panel, signal) {
     if(step.nav||step.action||step.tap||step.id==='laps'){
       const target=step.id==='laps'?$('.is-lap select'):activeTarget;
       if(!target?.isConnected)return;
-      const box=fitBox(target);
-      const ax=step.id==='find'?Math.min(box.left+133,box.right-22):box.right-4;
-      const ay=step.id==='find'?(box.top+box.bottom)/2:box.top+3;
+      // The driver name varies in length. Put the hint on the cell edge, never over the name.
+      const name = step.id === 'find' && target.querySelector('.col-driver');
+      const box = fitBox(name || target);
+      const ax = box.right - (name ? 10 : 4);
+      const ay = name ? box.top : box.top + 3;
       dot.hidden=!target.offsetHeight||ax<l||ax>r||ay<t||ay>b;
       dot.style.left=(ax-5.5)+'px';dot.style.top=(ay-5.5)+'px';
     }
