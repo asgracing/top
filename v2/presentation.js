@@ -18,6 +18,7 @@ import {serverConditions} from '../src/features/server-status/conditions.js';
 import {LiveServerStream} from '../src/features/server-status/live-stream.js';
 import {animateLiveMap} from '../src/features/server-status/live-map.js';
 import {changeHistoryDay,periodBody,periodControls,periodPoints} from './rating-period.js';
+import {watchActivity} from './activity-feed.js';
 import {createOnlineActivity} from './online-activity.js';
 import {signInUrl} from '../src/data/session.js';
 import {knownCar} from '../src/data/cars.js';
@@ -31,7 +32,7 @@ import {ratingChart,ratingPoints} from '../src/ui/rating-history.js';
 export function createPresentation({$,getModel,esc,text,label,date,number,rating,car,driverHref,classic,privacy,serverAdmission,showDialog}) {
   const affiliation=(row,kind)=>clubLink(row.public_id,kind);
   let request=0,profile=null,parent=null,historyView=null,eventEntry=null,driverDaySignature='',activeServerKey=null;
-  const onlineActivity=createOnlineActivity({getDays:()=>getModel()?.onlineDays||[],esc,text,number,track:trackName});
+  const onlineActivity=createOnlineActivity({esc,text,number,track:trackName});
   function revealOnlineSelection(){
     const chart=$('modal-body').querySelector('.online-history-scroll'),selected=chart?.querySelector('[aria-pressed="true"]');
     if(!selected)return;
@@ -39,12 +40,33 @@ export function createPresentation({$,getModel,esc,text,label,date,number,rating
     if(left<chart.scrollLeft)chart.scrollLeft=left;
     else if(right>chart.scrollLeft+chart.clientWidth)chart.scrollLeft=right-chart.clientWidth+4;
   }
+  function activityTarget(target) {
+    if (!target) return '';
+    if (target.id) return '#' + target.id;
+    for (const attr of ['mode','tab','scale','page','date','hour','latest','retry']) {
+      const key = 'data-activity-' + attr;
+      if (target.hasAttribute(key)) return '[' + key + '="' + target.getAttribute(key) + '"]';
+    }
+    return target.hasAttribute('data-activity-drill') ? '[data-activity-date][aria-pressed=true]' : '';
+  }
+  watchActivity(() => {
+    if (!$('modal').open || $('modal').dataset.kind !== 'online') return;
+    const active = document.activeElement;
+    refreshOnline($('modal-body').contains(active) ? activityTarget(active) : '');
+  });
   function refreshOnline(focus){
     const body=$('modal-body'),scroll=body.querySelector('.online-history-scroll')?.scrollLeft||0;
+    const expanded = [...body.querySelectorAll('.activity-tracks')].map(node => node.open);
     body.innerHTML=onlineActivity.render();
+    body.querySelectorAll('.activity-tracks').forEach((node, index) => { node.open = Boolean(expanded[index]); });
     const chart=body.querySelector('.online-history-scroll');if(chart)chart.scrollLeft=scroll;
-    if(focus)body.querySelector(focus)?.focus({preventScroll:true});
     revealOnlineSelection();
+    if (focus) {
+      const node = body.querySelector(focus);
+      const next = node && !node.disabled ? node : body.querySelector('[data-activity-date][aria-pressed=true]') || body.querySelector('[data-activity-tab][aria-selected=true]');
+      next?.focus({preventScroll:true});
+      if (next && (!node || node.disabled || focus.includes('aria-pressed'))) next.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
   }
   let serverStream=null,serverFrame=0,serverRefresh=0;
   const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -140,7 +162,7 @@ export function createPresentation({$,getModel,esc,text,label,date,number,rating
     if(own)$('modal-eyebrow').textContent=text('Один шанс','One Shot');
     else $('modal-eyebrow').innerHTML=`<span class="event-kind kind-${kind==='mono'?'monoclass':kind}">${kinds[kind]}</span>`;
   }
-  function openOnline(trigger){++request;onlineActivity.open();display(text('Активность пилотов','Driver activity'),onlineActivity.render(),'online',trigger);$('modal-body').scrollTop=0;revealOnlineSelection()}
+  function openOnline(trigger){++request;onlineActivity.open(trigger);display(text('Активность пилотов','Driver activity'),onlineActivity.render(),'online',trigger);$('modal-body').scrollTop=0;revealOnlineSelection()}
   function openServer(key,trigger,refresh=false){
     ++request;const m=getModel();if(!m)return;
     const draw=(title,html,kind)=>{
@@ -206,9 +228,8 @@ export function createPresentation({$,getModel,esc,text,label,date,number,rating
   });
   $('modal-body').addEventListener('click',e=>{
     if($('modal').dataset.kind==='online'&&onlineActivity.click(e.target)){
-      const target=e.target.closest('[data-activity-tab],[data-activity-scale],[data-activity-page],[data-activity-date],[data-activity-drill],[data-activity-overview-date]');
-      const attribute=['data-activity-tab','data-activity-scale','data-activity-page','data-activity-date'].find(name=>target?.hasAttribute(name));
-      refreshOnline(attribute?`[${attribute}="${target.getAttribute(attribute)}"]`:'[data-activity-scale="days"]');return;
+      refreshOnline(activityTarget(e.target.closest('button')));
+      return;
     }
     const period=e.target.closest('[data-history-period]'),step=e.target.closest('[data-history-step]'),point=e.target.closest('[data-sr-history-index]');
     if(period){historyView.period=period.dataset.historyPeriod;historyView.offset=0;renderHistory();$('modal-body').querySelector(`[data-history-period="${historyView.period}"]`).focus()}

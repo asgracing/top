@@ -22,13 +22,11 @@
         code.href = address;
         document.head.append(code);
       }
-      for (const address of ['/v2/membership/home.css','/v2/membership/native-pass.css','/v2/membership/badges.css']) {
-        const preload = document.createElement('link');
-        preload.rel = 'preload';
-        preload.as = 'style';
-        preload.href = address;
-        document.head.append(preload);
-      }
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'style';
+      preload.href = '/v2/membership/home-panel.css';
+      document.head.append(preload);
     }
     resolveConfig(value);
   };

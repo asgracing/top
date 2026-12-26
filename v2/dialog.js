@@ -35,6 +35,11 @@ function closed() {
   $('site-shell').inert = false;
   // The list of servers is drawn again every few seconds, so the pressed card may be a new element.
   opener = serverDialogTrigger(opener);
+  if (opener?.dataset?.modal === 'online' && !opener.isConnected) {
+    const widget = $('activity-widget');
+    const date = opener.dataset.widgetDate;
+    opener = (date && widget?.querySelector('[data-widget-date="' + date + '"]:enabled')) || widget?.querySelector('.activity-open');
+  }
   opener?.focus?.({preventScroll: true});
 }
 

@@ -1,3 +1,5 @@
+import {combineSamples} from './activity-metrics.js';
+
 const DAY = 86_400_000;
 const key = date => date.toISOString().slice(0, 10);
 const parsedDate = value => {
@@ -46,6 +48,17 @@ export function buildActivityHistory(rawDays = [], scale = 'days') {
       races: period.days.length ? period.days.reduce((sum, day) => sum + (count(day.races) || 0), 0) : null,
       latestDate: period.days.at(-1)?.date || period.end
     };
+  });
+}
+
+// Monthly online averages give every measured minute the same weight, even on partial days.
+export function periodsForActivity(days, scale, mode) {
+  const periods = buildActivityHistory(days, scale);
+  if (mode === 'unique') return periods;
+  return periods.map(period => {
+    const stats = combineSamples(period.days);
+    return {...period, ...stats, observedDays: period.days.filter(day => day.samples > 0).length,
+      partial: stats.samples < period.calendarDays * 1440, peakDate: stats.peakAt?.slice(0, 10)};
   });
 }
 

@@ -103,6 +103,9 @@ export async function createPageHead({read, scripts, files, readyPages, faq}) {
     const {screen} = page, name = page.page || screen, home = screen === 'home';
     const sidebars = pageHasSidebarWidgets(screen);
     const sheets = [...common];
+    if (home || screen === 'polls' || screen === 'poll') {
+      sheets[sheets.indexOf('/v2/home.css')] = '/v2/styles/activity-home.css';
+    }
     if (!home) {
       sheets.push(styles.screen);
       if (contentScreens.has(screen)) sheets.push(styles.content);

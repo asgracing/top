@@ -41,6 +41,11 @@ export function visitor(time, writes = []) {
     if (request.method() === 'OPTIONS') return json({});
     if (url.pathname.endsWith('/voter-token')) return json({voter_token: 'test-only', expires_at: later(time)});
     if (url.pathname.endsWith('/hourly-votes-api/votes')) return json({items: Object.fromEntries((url.searchParams.get('event_ids') || '').split(',').map(id => [id, item(id)]))});
+    if (url.pathname === '/activity/v1/servers.json') {
+      const through = new Date(time.getTime() - 86400000).toISOString().slice(0, 10);
+      return json({version:1, servers:['main','hourly','copy-0123456789'], required:['main','hourly'],
+        popularity:{through, totals:{main:60, hourly:70}}});
+    }
     if (url.pathname === '/trophies/v1/pilots.json') return json({settled_until: '2026-12-23', pilots: {[pilot]: {days: trophyDays, titles: trophyTitles}}});
     if (request.method() === 'GET') return null;
     const body = request.postData();

@@ -1,105 +1,256 @@
-import { activityPage, activityPageForDate, buildActivityHistory, activityHourPeak } from './online-activity-model.js';
+import {activityPage, activityPageForDate, activityHourPeak, periodsForActivity} from './online-activity-model.js';
+import {activityFilters, activityState, liveCount, refreshActivity, selectActivity, today} from './activity-feed.js';
 
-export function createOnlineActivity({ getDays, esc, text, number, track }) {
-  let scale = 'days', selectedDate = '', page = 0, view = 'overview';
+export function createOnlineActivity({esc, text, number, track}) {
+  let scale = 'days', selected = '', page = 0, view = 'overview', selectedHour = null;
+  let unavailableDate = '';
   const locale = text('ru-RU', 'en-GB');
-  const dayLabel = value => new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
-  const shortDate = value => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
-  const monthLabel = value => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + '-01T00:00:00Z'));
-  const decimal = value => value == null ? '—' : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
-  const rangeLabel = period => period.start === period.end ? dayLabel(period.start) : `${dayLabel(period.start)} — ${dayLabel(period.end)}`;
-  const detail = (name, value, stat = '', note = '') => `<div${stat ? ` data-activity-stat="${stat}"` : ''}><span>${esc(name)}</span><b>${esc(value ?? '—')}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>`;
-  const today = () => new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Moscow'}).format(new Date());
-  const heading = (index,title,note='') => `<div class="pilot-activity-section-head"><div><span class="pilot-activity-section-index">${index}</span><h3>${title}</h3></div>${note ? `<span class="pilot-activity-section-note">${note}</span>` : ''}</div>`;
-  function hoursSection(day, index='03', peakOverride=undefined) {
-    const hours = Array.from({length:24},(_,hour) => day?.hours?.find(item => Number(item.hour) === hour) || {hour:String(hour).padStart(2,'0'),unique_players:null,races:null});
-    const maximum = Math.max(1,...hours.map(hour => Number(hour.unique_players) || 0));
-    return `<section class="pilot-activity-panel pilot-activity-hours">${heading(index,text('Ритм дня','Daily rhythm'),text('Уникальные пилоты · МСК','Unique drivers · MSK'))}
-      <div class="pilot-activity-hour-chart">${hours.map(hour => `<div class="${Number(hour.unique_players) === maximum ? 'is-peak' : ''}" title="${esc(`${hour.hour}:00 · ${text('уникальные пилоты','unique drivers')}: ${number(hour.unique_players)} · ${text('гонки','races')}: ${number(hour.races)}`)}"><b>${number(hour.unique_players)}</b><span class="pilot-activity-hour-track"><i style="height:${(hour.unique_players || 0)/maximum*100}%"></i></span><small>${esc(hour.hour)}</small></div>`).join('')}</div>
-      <div class="pilot-activity-hours-footer"><span>${text('Часы по московскому времени','Hours in Moscow time')}</span><b>${text('Пик активности','Peak activity')}: ${esc(peakOverride===undefined ? day?.peak_hour?.label || '—' : peakOverride ? `${peakOverride.hours[0]}:00` : '—')}</b></div></section>`;
-  }
-  function overviewHtml() {
-    const current=buildActivityHistory(getDays()).filter(period=>period.start<=today()).at(-1);
-    if(!current)return `<p class="empty">${text('История активности пока недоступна.','Activity history is not available yet.')}</p>`;
-    const day=current.days[0],peak=activityHourPeak(day);
-    return `${hoursSection(day,'01',peak)}
-      <section class="pilot-activity-panel">${heading('02',text('Сводка за день','Daily summary'),esc(dayLabel(current.start)))}<div class="pilot-activity-facts pilot-activity-overview-facts">
-        ${detail(text('Гонки','Races'),day?.races==null?'—':number(day.races),'races')}
-        ${detail(text('Среднее пилотов на гонку','Average drivers per race'),decimal(day?.avg_players_per_race),'average_per_race')}
-        ${detail(current.start===today()?text('Пик за сегодня','Today’s peak'):text('Пик за день','Daily peak'),number(peak?.value),'hourly_peak',peak?`${peak.hours[0]}:00 ${text('МСК','MSK')}`:'')}
-        ${detail(text('Трассы','Tracks'),day?(day.tracks||[]).map(track).join(', ')||'—':'—','tracks')}
-      </div></section>`;
-  }
+  const format = options => new Intl.DateTimeFormat(locale, {...options, timeZone: 'UTC'});
+  const full = format({day: 'numeric', month: 'short', year: 'numeric'});
+  const month = format({month: 'long', year: 'numeric'});
+  const short = format({day: '2-digit', month: '2-digit'});
+  const dateLabel = (date, fmt = full) => fmt.format(new Date(date + 'T00:00:00Z'));
+  const decimal = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
+  const value = n => n == null ? '—' : decimal.format(n);
+  const pad = h => String(h).padStart(2, '0');
   const size = () => scale === 'days' ? 14 : 12;
-  const history = () => buildActivityHistory(getDays(), scale);
-  function selectDate(date) {
-    selectedDate = date;
-    page = activityPageForDate(history(), date, size());
-  }
-  function renderHistory() {
-    const periods = history();
-    if (!periods.length) return `<p class="empty">${text('История активности пока недоступна.','Activity history is not available yet.')}</p>`;
-    if (!selectedDate) selectedDate = periods.at(-1).latestDate;
-    const window = activityPage(periods, page, size());
-    page = window.page;
-    let selected = window.periods.find(period => period.start <= selectedDate && period.end >= selectedDate);
-    if (!selected) {
-      selected = window.periods.at(-1);
-      selectedDate = selected.latestDate;
+  const card = (label, content, extra = '') =>
+    `<div><span>${label}</span><b>${content}</b>${extra ? '<small>' + extra + '</small>' : ''}</div>`;
+  const button = (attr, active, label) =>
+    `<button type="button" ${attr} aria-pressed="${active}">${label}</button>`;
+  const clock = stamp => stamp?.slice(11, 16) || '—';
+  const unit = () => text('МСК', 'MSK');
+  const average = () => text('Средний онлайн', 'Average online');
+  const unique = () => text('Уникальные пилоты', 'Unique drivers');
+  const peak = () => text('Пиковый онлайн', 'Peak online');
+  const coverage = () => text('Минут с данными', 'Minutes sampled');
+  const range = period => period.start <= selected && selected <= period.end;
+
+  function facts(day, online) {
+    if (!day) return empty();
+    if (online) {
+      return `<div class="pilot-activity-facts">
+        ${card(average(), value(day.average), text('за выбранный день', 'for selected day'))}
+        ${card(peak(), number(day.maximum), clock(day.peakAt) + ' ' + unit())}
+        ${card(coverage(), number(day.samples) + ' / 1 440', text('один замер в минуту', 'one sample per minute'))}
+      </div>`;
     }
-    const daily = scale === 'days', maximum = Math.max(1, ...window.periods.map(period => period.maximum || 0));
-    const height = value => Math.max(0, Math.min(100, (value || 0) / maximum * 100)).toFixed(2);
-    const selectedLabel = daily ? text('Уникальные пилоты за день','Unique drivers that day') : text('Уникальные пилоты в среднем за день','Average daily unique drivers');
-    const chart = `<section class="online-history pilot-activity-panel" aria-label="${text('История уникальных пилотов','Unique driver history')}">
-      ${heading('01',text('Архив активности','Activity archive'))}
-      <div class="online-history-scales" role="group" aria-label="${text('Масштаб истории','History scale')}">${[['days',text('Дни','Days')],['months',text('Месяцы','Months')]].map(([value, title]) => `<button type="button" data-activity-scale="${value}" aria-pressed="${scale === value}">${title}</button>`).join('')}</div>
-      <div class="online-history-navigation"><button type="button" data-activity-page="older" aria-label="${text('Более ранние даты','Earlier dates')}"${page === window.maxPage ? ' disabled' : ''}>←</button><p>${esc(rangeLabel({start:window.periods[0].start,end:window.periods.at(-1).end}))}</p><button type="button" data-activity-page="newer" aria-label="${text('Более поздние даты','Later dates')}"${page === 0 ? ' disabled' : ''}>→</button></div>
-      <p class="online-history-caption">${daily ? text('Уникальные пилоты за каждый день','Unique drivers each day') : text('Уникальные пилоты за день: среднее и максимум','Daily unique drivers: average and maximum')}</p>
-      ${daily ? '' : `<div class="online-history-legend"><span><i class="is-average"></i>${text('Среднее за день','Daily average')}</span><span><i class="is-maximum"></i>${text('Максимум за день','Daily maximum')}</span></div>`}
-      <div class="online-history-scroll" tabindex="0" aria-label="${text('График по датам; прокрутка по горизонтали','Dated chart; scroll horizontally')}"><div class="online-history-chart">${window.periods.map(period => {
-        const label = scale === 'months' ? monthLabel(period.start.slice(0,7)) : daily ? shortDate(period.start) : `${shortDate(period.start)}–${shortDate(period.end)}`;
-        const title = `${rangeLabel(period)} · ${selectedLabel}: ${decimal(period.average)}${daily ? '' : ` · ${text('максимум','maximum')}: ${number(period.maximum)} · ${text('дней с данными','days with data')}: ${period.observedDays}/${period.calendarDays}`}`;
-        return `<button type="button" class="online-history-period${period.average == null ? ' is-missing' : ''}" data-activity-date="${esc(period.latestDate)}" data-period-start="${period.start}" aria-pressed="${period.key === selected.key}" aria-label="${esc(title)}" title="${esc(title)}"><b>${decimal(period.average)}</b><span class="online-history-bar" aria-hidden="true"><i class="online-history-maximum" style="height:${height(period.maximum)}%"></i><i class="online-history-average" style="height:${height(period.average)}%"></i></span><span class="online-history-date">${esc(label)}${!daily && period.partial ? ' *' : ''}</span>${daily ? '' : `<small>${text('макс.','max.')} ${number(period.maximum)}</small>`}</button>`;
-      }).join('')}</div></div>
-      <p class="online-history-scroll-note">${text('Листайте график в сторону и выбирайте дату для подробностей.','Scroll the chart sideways and select a date for details.')}</p>
-      <p class="data-note online-history-note">${daily ? text('Все даты и часы — МСК. Дни без данных отмечены прочерком.','All dates and hours use Moscow time. Days without data show a dash.') : text('Показаны дневные значения, а не сумма уникальных пилотов за период. * Неполный период: среднее только по дням с данными.','These are daily figures, not the number of distinct drivers across the period. * Incomplete period: average uses only days with data.')}</p>
+    const highest = activityHourPeak(day);
+    return `<div class="pilot-activity-facts">
+      ${card(unique(), number(day.unique_players), text('за день', 'per day'))}
+      ${card(text('Гонки', 'Races'), number(day.races), text('В среднем пилотов', 'Avg. drivers') + ' · ' + value(day.avg_players_per_race))}
+      ${card(text('Пик за час', 'Hourly peak'), number(highest?.value), highest ? highest.hours.map(h => h + ':00').join(', ') + ' ' + unit() : '')}
+    </div>`;
+  }
+
+  function rhythm(day, online) {
+    if (!day) return '';
+    const hours = Array.from({length: 24}, (_, h) => day.hours?.find(row => Number(row.hour) === h));
+    const amount = row => online ? row?.average : row?.unique_players;
+    const high = row => online ? row?.maximum : row?.unique_players;
+    const max = Math.max(0, ...hours.map(row => high(row) ?? 0));
+    const picked = selectedHour != null && hours[selectedHour] ? selectedHour : hours.findIndex(row => high(row) === max);
+    function hint(h, row) {
+      const time = pad(h) + ':00–' + pad(h) + ':59 ' + unit();
+      if (!row) return time + ' · ' + text('нет замера', 'no data');
+      if (online) return time + ' · ' + average() + ' ' + value(row.average) + ' · ' + peak() + ' ' +
+        number(row.maximum) + ' (' + clock(row.peakAt) + ') · ' + coverage() + ' ' + row.samples + '/60';
+      return time + ' · ' + unique() + ' ' + number(row.unique_players) + ' · ' + text('Гонки', 'Races') + ' ' + number(row.races);
+    }
+    const height = n => (100 * (n || 0) / Math.max(1, max)).toFixed(2);
+    return `<section class="activity-rhythm">
+      <div class="activity-caption"><h3>${text('По часам', 'By hour')} · ${unit()}</h3>
+      <span>${online ? text('Среднее и пик', 'Average and peak') : unique()}</span></div>
+      <div class="pilot-activity-hour-chart">${hours.map((row, h) => {
+        const title = esc(hint(h, row));
+        return `<button type="button" data-activity-hour="${h}" aria-pressed="${h === picked}" aria-label="${title}" title="${title}"
+          class="${max && high(row) === max ? 'is-peak' : ''}" ${row ? '' : 'disabled'}>
+          <b>${value(amount(row))}</b>
+          <span class="pilot-activity-hour-track">${online ? '<i class="activity-high" style="height:' + height(high(row)) + '%"></i>' : ''}
+          <i style="height:${height(amount(row))}%"></i></span><small>${pad(h)}</small>
+        </button>`;
+      }).join('')}</div>
+      <p class="activity-hint" role="status">${picked >= 0 ? esc(hint(picked, hours[picked])) : text('Нет почасовых данных', 'No hourly data')}</p>
     </section>`;
-    if (!daily) return `${chart}<section class="online-history-details pilot-activity-panel" aria-live="polite">${heading('02',esc(monthLabel(selected.start.slice(0,7))),esc(rangeLabel(selected)))}<div class="pilot-activity-facts">${detail(selectedLabel,decimal(selected.average),'average')}${detail(text('Дневной максимум','Daily maximum'),number(selected.maximum),'maximum')}${detail(text('Дата максимума','Peak date'),selected.peakDate ? dayLabel(selected.peakDate) : '—')}${detail(text('Дней с данными','Days with data'),`${selected.observedDays} / ${selected.calendarDays}`)}${detail(text('Гонки за период','Races in the period'),number(selected.races))}</div><button type="button" class="online-history-drill" data-activity-drill>${text('Посмотреть по дням →','Explore daily activity →')}</button></section>`;
-    const days = buildActivityHistory(getDays());
-    const months = [...new Set(days.map(period => period.start.slice(0,7)))].reverse();
-    const month = selectedDate.slice(0,7), visible = days.filter(period => period.start.startsWith(month));
-    const day = selected.days[0];
-    return `${chart}<section class="online-history-details pilot-activity-panel" aria-live="polite">${heading('02',esc(dayLabel(selectedDate)))}<div class="online-controls"><label>${text('Месяц','Month')} <select id="v2-online-month">${months.map(value => `<option value="${value}"${value === month ? ' selected' : ''}>${esc(monthLabel(value))}</option>`).join('')}</select></label><label>${text('Дата','Date')} <select id="v2-online-date">${visible.map(period => `<option value="${period.start}"${period.start === selectedDate ? ' selected' : ''}>${esc(dayLabel(period.start))}${period.average == null ? ` · ${text('нет данных','no data')}` : ''}</option>`).join('')}</select></label></div>
-      <div class="pilot-activity-facts">${detail(selectedLabel,number(selected.average),'daily')}${detail(text('Гонки','Races'),day?.races == null ? '—' : number(day.races))}${detail(text('Среднее пилотов на гонку','Average drivers per race'),decimal(day?.avg_players_per_race))}${detail(text('Индекс активности','Activity score'),day?.activity_score == null ? '—' : `${day.activity_score}/100`)}${detail(text('Пик активности · МСК','Peak activity · MSK'),day?.peak_hour?.label)}${detail(text('Трассы','Tracks'),day ? (day.tracks || []).map(track).join(', ') || '—' : '—')}</div></section>${hoursSection(day)}`;
   }
+
+  function empty() {
+    return '<p class="empty">' + text('За выбранный период нет данных.', 'No data for the selected period.') + '</p>';
+  }
+
+  function dates(days) {
+    const byMonth = [...new Set(days.map(p => p.start.slice(0, 7)))].reverse();
+    const m = selected.slice(0, 7);
+    const option = (key, active, title) => `<option value="${key}" ${active ? 'selected' : ''}>${esc(title)}</option>`;
+    return `<div class="online-controls">
+      <select aria-label="${text('Месяц', 'Month')}" id="v2-online-month">${byMonth.map(k =>
+        option(k, k === m, dateLabel(k + '-01', month))).join('')}</select>
+      <select aria-label="${text('Дата', 'Date')}" id="v2-online-date">${days.filter(p => p.start.startsWith(m)).map(p =>
+        option(p.start, p.start === selected, dateLabel(p.start) + (p.average == null ? ' —' : ''))).join('')}</select>
+      <button type="button" data-activity-latest>${text('К последней дате', 'Latest date')}</button>
+    </div>`;
+  }
+
+  function archive(periods, online) {
+    const monthly = scale === 'months';
+    page = activityPageForDate(periods, selected, size());
+    const window = activityPage(periods, page, size());
+    const max = Math.max(1, ...window.periods.map(p => p.maximum || 0));
+    const title = online ? average() : monthly ? text('В среднем за день', 'Daily average') : unique();
+    const label = p => dateLabel(p.start, monthly ? month : short);
+    const navigate = (dir, disabled, arrow, name) =>
+      `<button type="button" data-activity-page="${dir}" aria-label="${name}" ${disabled ? 'disabled' : ''}>${arrow}</button>`;
+    return `<div class="online-history">
+      <div class="online-history-scales">${button('data-activity-scale="days"', !monthly, text('Дни', 'Days'))}
+      ${button('data-activity-scale="months"', monthly, text('Месяцы', 'Months'))}</div>
+      <div class="online-history-navigation">
+        ${navigate('older', page === window.maxPage, '←', text('Раньше', 'Earlier'))}
+        <p>${dateLabel(window.periods[0].start)} – ${dateLabel(window.periods.at(-1).latestDate)}</p>
+        ${navigate('newer', !page, '→', text('Позже', 'Later'))}
+      </div>
+      <p class="activity-key">${title}${monthly || online ? text(' · тёмный столбец — максимум', ' · dark bar shows maximum') : ''}</p>
+      <div class="online-history-scroll"><div class="online-history-chart">
+      ${window.periods.map(p => {
+        const hint = label(p) + ' · ' + title + ' ' + value(p.average);
+        const high = (monthly || online) && p.maximum != null;
+        return `<button type="button" class="online-history-period${p.average == null ? ' is-missing' : ''}" data-activity-date="${p.latestDate}"
+          aria-pressed="${range(p)}" title="${esc(hint)}" aria-label="${esc(hint + (high ? text(' · максимум ', ' · maximum ') + p.maximum : ''))}">
+          <b>${value(p.average)}</b><span class="online-history-bar">
+          ${high ? '<i class="online-history-maximum" style="height:' + p.maximum / max * 100 + '%"></i>' : ''}
+          <i class="online-history-average" style="height:${(p.average || 0) / max * 100}%"></i></span>
+          <span class="online-history-date">${esc(label(p))}${monthly && p.partial ? ' *' : ''}</span>
+        </button>`;
+      }).join('')}</div></div>
+      ${monthly ? '<p class="activity-key">' + text('* Неполный месяц. Учитываются только доступные данные.', '* Incomplete month. Available observations only.') + '</p>' : ''}
+    </div>`;
+  }
+
+  function monthly(period, online) {
+    if (!period) return empty();
+    return `<section class="online-history-details"><h3>${dateLabel(period.start, month)}</h3>
+      <div class="pilot-activity-facts">
+        ${card(online ? average() : text('Уникальных в среднем за день', 'Daily unique drivers'), value(period.average))}
+        ${card(online ? peak() : text('Дневной максимум', 'Daily maximum'), number(period.maximum),
+          period.peakDate ? dateLabel(period.peakDate) + (online ? ' · ' + clock(period.peakAt) + ' ' + unit() : '') : '')}
+        ${online ? card(coverage(), number(period.samples), text('За месяц', 'Monthly total') + ' · ' + number(period.calendarDays * 1440))
+          : card(text('Гонки', 'Races'), number(period.races), text('Дней с данными', 'Days with data') + ' · ' + period.observedDays + '/' + period.calendarDays)}
+      </div>
+      <button type="button" class="online-history-drill" data-activity-drill>${text('Перейти к дате', 'Go to date')} · ${dateLabel(selected)} →</button></section>`;
+  }
+
+  function calendar() {
+    const {days, mode} = activityState();
+    return periodsForActivity(days.filter(day => day.date <= todayKey), 'days', mode);
+  }
+  let todayKey = today();
   function render() {
-    return `<div class="pilot-activity"><div class="pilot-activity-tabs" role="tablist" aria-label="${text('Раздел активности','Activity view')}">${[['overview',text('Обзор дня','Daily overview')],['history',text('История','History')]].map(([value,title])=>`<button type="button" id="v2-activity-tab-${value}" role="tab" data-activity-tab="${value}" aria-selected="${view===value}" aria-controls="v2-activity-panel" tabindex="${view===value?0:-1}">${title}<span>${value==='overview'?text('Почасовая активность','Hourly activity'):text('Дни и месяцы','Days & months')}</span></button>`).join('')}</div><div id="v2-activity-panel" role="tabpanel" aria-labelledby="v2-activity-tab-${view}">${view==='overview'?overviewHtml():renderHistory()}</div></div>`;
+    todayKey = today();
+    const {mode, days, busy, failed, lastSample, stale} = activityState();
+    const online = mode === 'online';
+    const daily = calendar();
+    const showMonths = view === 'history' && scale === 'months';
+    const periods = showMonths ? periodsForActivity(days.filter(d => d.date <= todayKey), 'months', mode) : daily;
+    const tab = (key, title) => `<button type="button" id="v2-activity-tab-${key}" role="tab"
+      data-activity-tab="${key}" aria-selected="${view === key}" aria-controls="v2-activity-panel" tabindex="${view === key ? 0 : -1}">${title}</button>`;
+    let content;
+    if (!daily.length) {
+      content = busy ? `<p class="empty" role="status">${text('Загрузка…', 'Loading…')}</p>`
+        : failed ? `<p class="empty">${text('Статистика временно недоступна.', 'Statistics temporarily unavailable.')}</p>
+          <button type="button" data-activity-retry>${text('Повторить', 'Retry')}</button>` : empty();
+    } else {
+      if (!daily.some(range)) {
+        unavailableDate = selected;
+        selected = daily.at(-1).start;
+      }
+      const day = daily.find(range)?.days[0];
+      const tracks = day?.tracks || [];
+      const summary = showMonths ? monthly(periods.find(range), online) :
+        `<section class="online-history-details">
+          <div class="activity-caption"><h3>${dateLabel(selected)}</h3>
+          ${selected === todayKey ? '<span>' + text('Сегодня · день идёт', 'Today · in progress') + '</span>' : ''}</div>
+          ${facts(day, online)}
+          ${rhythm(day, online)}
+          ${!online && day?.activity_score != null ? `<details class="activity-tracks">
+            <summary>${text('Индекс активности', 'Activity score')} · ${day.activity_score}/100</summary>
+            ${text('Доля от рекордов выбранных серверов. Уникальные пилоты — 45%, участия в гонках — 40%, гонки — 15%.',
+              'Relative to records for the selected servers. Unique drivers 45%, race entries 40%, races 15%.')}
+          </details>` : ''}
+          ${tracks.length ? '<details class="activity-tracks"><summary>' + text('Трассы', 'Tracks') + ' · ' + tracks.length + '</summary>' + esc(tracks.map(track).join(', ')) + '</details>' : ''}
+        </section>`;
+      const notice = unavailableDate ? '<p class="activity-note" role="status">' + dateLabel(unavailableDate) +
+        text(' · данных нет. Показана последняя доступная дата.', ' · no data. Showing latest available date.') + '</p>' : '';
+      content = notice + (view === 'history' ? archive(periods, online) : '') +
+        (showMonths ? '' : dates(daily)) + summary;
+    }
+    const note = online
+      ? text('Каждую минуту считаем подключённых пилотов. Среднее и пик берём по этим замерам. Пропуски не считаем нулями.',
+        'Connected drivers are sampled once per minute. Averages and peaks use those samples. Missing minutes are excluded.')
+      : text('Каждого участника считаем один раз за час и один раз за день по времени финиша гонок.',
+        'Each driver counts once per hour and once per day, by race finish time.');
+    const stamp = lastSample ? text('Последний замер', 'Last sample') + ' · ' +
+      dateLabel(lastSample.slice(0, 10), short) + ' ' + clock(lastSample) + ' ' + unit() : '';
+    return `<div class="pilot-activity">
+      ${activityFilters(text, esc, 'v2-activity')}
+      ${online ? `<div class="activity-live"><strong>${text('Сейчас онлайн', 'Online now')} · <b data-activity-current>${number(liveCount())}</b></strong><span>${esc(stamp)}</span></div>` : ''}
+      <p class="activity-note">${note} ${unit()}.</p>
+      ${stale ? '<p role="status">' + text('Не удалось обновить. Показаны последние данные.', 'Update failed. Showing last data.') + '</p>' : ''}
+      <div class="pilot-activity-tabs" role="tablist" aria-label="${text('Период', 'Period')}">
+        ${tab('overview', text('Обзор дня', 'Daily overview'))}${tab('history', text('История', 'History'))}
+      </div>
+      <div id="v2-activity-panel" role="tabpanel" aria-labelledby="v2-activity-tab-${view}">${content}</div>
+    </div>`;
   }
+
   function change(target) {
-    if (target.id === 'v2-online-month') {
-      const matching = buildActivityHistory(getDays()).filter(period => period.start.startsWith(target.value));
-      selectDate(matching.at(-1)?.start || selectedDate);
-    } else if (target.id === 'v2-online-date') selectDate(target.value);
+    unavailableDate = '';
+    if (target.matches('[data-activity-server]')) selectActivity(activityState().mode, target.value);
+    else if (target.id === 'v2-online-month') {
+      const matches = calendar().filter(period => period.start.startsWith(target.value));
+      selected = (matches.filter(p => p.average != null).at(-1) || matches.at(-1))?.start || selected;
+    } else if (target.id === 'v2-online-date') selected = target.value;
     else return false;
+    selectedHour = null;
     return true;
   }
+
   function click(target) {
-    const tab=target.closest('[data-activity-tab]');
-    if(tab){view=tab.dataset.activityTab;return true;}
-    const scaleButton = target.closest('[data-activity-scale]');
-    const navigation = target.closest('[data-activity-page]');
-    const period = target.closest('[data-activity-date]');
-    if (scaleButton) { scale = scaleButton.dataset.activityScale; selectDate(selectedDate); }
-    else if (navigation) { page += navigation.dataset.activityPage === 'older' ? 1 : -1; }
-    else if (period) selectedDate = period.dataset.activityDate;
-    else if (target.closest('[data-activity-drill]')) { scale = 'days'; selectDate(selectedDate); }
-    else return false;
+    const b = target.closest('button')?.dataset;
+    if (!b) return false;
+    unavailableDate = '';
+    if (b.activityMode) selectActivity(b.activityMode, activityState().server);
+    else if (b.activityTab) view = b.activityTab;
+    else if (b.activityScale) scale = b.activityScale;
+    else if (b.activityPage) {
+      const {days, mode} = activityState();
+      const periods = periodsForActivity(days.filter(d => d.date <= todayKey), scale, mode);
+      const next = page + (b.activityPage === 'older' ? 1 : -1);
+      selected = activityPage(periods, next, size()).periods.at(-1)?.latestDate || selected;
+    } else if (b.activityDate) selected = b.activityDate;
+    else if (b.activityDrill !== undefined) scale = 'days';
+    else if (b.activityLatest !== undefined) selected = '';
+    else if (b.activityRetry !== undefined) refreshActivity(true);
+    else if (b.activityHour !== undefined) {
+      selectedHour = Number(b.activityHour);
+      return true;
+    } else return false;
+    selectedHour = null;
     return true;
   }
-  function keydown(event){
-    if(!event.target.closest('[data-activity-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return null;
-    view=event.key==='Home'?'overview':event.key==='End'?'history':view==='overview'?'history':'overview';
+
+  function keydown(event) {
+    if (!event.target.closest('[data-activity-tab]') || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return null;
+    view = event.key === 'Home' ? 'overview' : event.key === 'End' ? 'history' : view === 'overview' ? 'history' : 'overview';
     return `[data-activity-tab="${view}"]`;
   }
-  return {render,change,click,keydown,open(){view='overview'}};
+
+  function open(trigger) {
+    view = 'overview';
+    scale = 'days';
+    unavailableDate = '';
+    selected = trigger?.dataset.widgetDate || '';
+    selectedHour = null;
+    refreshActivity();
+  }
+
+  return {render, change, click, keydown, open};
 }

@@ -11,7 +11,7 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
       <div class="project-pilot-copy"><small>Пилот дня</small><span class="project-pilot-slot"></span>
         <div class="project-ratings"></div></div>
     </section>
-    <button type="button" class="membership-chart" data-modal="online" aria-haspopup="dialog"><span class="eyebrow">Онлайн по датам <i aria-hidden="true">↗</i></span><span class="chart"></span></button>
+    <div class="project-activity-slot"></div>
     <section class="project-goal" aria-label="Сбор средств">
       <div class="project-goal-heading"><small>Цель сбора</small><b class="project-percent"></b></div>
       <strong class="project-goal-title"></strong>
@@ -44,8 +44,12 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
     });
     side.querySelector(".project-counts").replaceChildren(...items);
   });
-  const history = stats.querySelector("#v2-chart");
-  watch(history, () => side.querySelector(".chart").replaceChildren(...Array.from(history.children, child => child.cloneNode(true))));
+  // Keep a single keyboard-accessible widget when the project moves to the sidebar.
+  const history = stats.querySelector('#v2-activity-widget');
+  const origin = document.createComment('activity');
+  history.replaceWith(origin);
+  history.classList.add('membership-chart');
+  side.querySelector('.project-activity-slot').replaceWith(history);
   const nativePilot = stats.querySelector("#v2-day-driver");
   const pilotParent=nativePilot.parentNode,pilotNext=nativePilot.nextSibling;
   const pilotClass=nativePilot.className,pilotPopup=nativePilot.getAttribute("aria-haspopup");
@@ -102,5 +106,5 @@ export function mountProjectStats(panel, stats, funding, {language="ru"}={}) {
   const observer = new MutationObserver(renderGoal);
   for (const node of [title, raised, total, percent]) observer.observe(node, {subtree:true, childList:true, characterData:true});
   observers.push(observer);
-  return ()=>{observers.forEach(o=>o.disconnect());pilotParent.insertBefore(nativePilot,pilotNext);nativePilot.className=pilotClass;if(pilotPopup===null)nativePilot.removeAttribute("aria-haspopup");else nativePilot.setAttribute("aria-haspopup",pilotPopup);side.remove();};
+  return ()=>{history.classList.remove("membership-chart");origin.replaceWith(history);observers.forEach(o=>o.disconnect());pilotParent.insertBefore(nativePilot,pilotNext);nativePilot.className=pilotClass;if(pilotPopup===null)nativePilot.removeAttribute("aria-haspopup");else nativePilot.setAttribute("aria-haspopup",pilotPopup);side.remove();};
 }

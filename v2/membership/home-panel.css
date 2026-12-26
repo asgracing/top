@@ -1,0 +1,4 @@
+/* One request for the home panel leaves room for the activity catalog. */
+@import url("./home.css");
+@import url("./native-pass.css");
+@import url("./badges.css");

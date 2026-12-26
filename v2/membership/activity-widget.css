@@ -1,0 +1,54 @@
+/* Preserve the flex allocation and intrinsic height of the production chart. */
+.project-summary #v2-activity-widget.membership-chart{flex:1 0 0px;min-height:96px;container:activity/size;display:grid;grid-template-columns:minmax(0,1fr) 25px;grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:4px 5px;padding:0;border:0}
+@media(max-height:830px) and (min-width:1001px){.project-summary #v2-activity-widget.membership-chart{min-height:63px;gap:2px 4px}}
+@media(max-width:760px){.project-summary #v2-activity-widget.membership-chart{min-height:129px}}
+#v2-activity-widget.membership-chart .activity-filters{display:flex;flex-direction:row;gap:4px;min-width:0;align-items:stretch}
+#v2-activity-widget.membership-chart .activity-modes{flex:none;gap:0;border-radius:4px;padding:0;background:#0b1725b0}
+#v2-activity-widget.membership-chart .activity-modes button{background:transparent;color:#b8c9d7;border:1px solid transparent;height:24px;min-height:0;padding:0 5px;font-size:11px;font-weight:600;border-radius:4px}
+#v2-activity-widget.membership-chart .activity-modes button[aria-pressed=true]{background:#1f403c;color:#88efc3;border-color:#3c7b70;box-shadow:none}
+#v2-activity-widget.membership-chart .activity-modes button:hover,#v2-activity-widget.membership-chart .activity-open:hover,#v2-activity-widget.membership-chart .fit-select:hover{background:#25415a;color:white}
+#v2-activity-widget.membership-chart .fit-select{position:relative;min-width:0;flex:1;display:flex;align-items:center;border:1px solid #455666;border-radius:4px;background:#142334;line-height:1;color:#e6edf6;font-size:11px;padding:0 17px 0 6px}
+#v2-activity-widget.membership-chart .fit-select::after{content:"";position:absolute;right:7px;top:calc(50% - 4px);width:5px;height:5px;border:solid #a8bcd1;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+#v2-activity-widget.membership-chart .fit-select span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#v2-activity-widget.membership-chart .fit-select select{opacity:0;position:absolute;inset:0;width:100%;height:100%;min-height:0;cursor:pointer;padding:0}
+#v2-activity-widget.membership-chart .fit-select:focus-within{outline:2px solid #98dbff}
+#v2-activity-widget.membership-chart .activity-open {min-height:0;background:#152434;border:1px solid #3e5263;border-radius:4px;text-align:center;font-size:16px;color:#b4d3e8;line-height:1;padding:0}
+#v2-activity-widget.membership-chart .chart{grid-column:1/-1;min-height:0;max-height:none;height:auto;gap:4px}
+#v2-activity-widget.membership-chart .chart-column{grid-template-rows:14px minmax(0,1fr) 13px;gap:2px;line-height:1}
+#v2-activity-widget.membership-chart .chart-column b,#v2-activity-widget.membership-chart .chart-column small{font-size:10px;font-variant-numeric:tabular-nums}
+#v2-activity-widget.membership-chart .bar-track{width:min(25px,86%)}
+#v2-activity-widget.membership-chart .bar-track span{min-height:0}
+#v2-activity-widget.membership-chart .wide-label,#v2-activity-widget.membership-chart .full-server,#v2-activity-widget.membership-chart .fit-caption{display:none}
+#v2-activity-widget.membership-chart .compact-label,#v2-activity-widget.membership-chart .short-server{display:block}
+@container activity (height < 84px){
+ #v2-activity-widget.membership-chart .chart-column{grid-template-rows:12px minmax(0,1fr) 11px;gap:1px}
+ #v2-activity-widget.membership-chart .chart-column small{font-size:9px}
+ #v2-activity-widget.membership-chart .chart::before{display:none}
+ #v2-activity-widget.membership-chart .activity-modes button{height:22px;font-size:10.5px}
+}
+@container activity (width < 223px){
+ #v2-activity-widget.membership-chart .activity-modes button{padding-inline:3px;font-size:10px}
+}
+@container activity (height >= 110px){
+ #v2-activity-widget.membership-chart .activity-filters{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 25px;grid-template-rows:26px 23px;gap:4px 5px}
+ #v2-activity-widget.membership-chart .activity-modes{grid-column:1/-1}
+ #v2-activity-widget.membership-chart .activity-modes button{height:auto;font-size:11px;line-height:1.1}
+ #v2-activity-widget.membership-chart .wide-label,#v2-activity-widget.membership-chart .full-server{display:block}
+ #v2-activity-widget.membership-chart .compact-label,#v2-activity-widget.membership-chart .short-server{display:none}
+ #v2-activity-widget.membership-chart .activity-open{grid-row:1;grid-column:2;align-self:end;height:23px}
+ #v2-activity-widget.membership-chart .activity-filters{grid-row:1}
+}
+@container activity (height >= 174px){
+ #v2-activity-widget.membership-chart .activity-filters{grid-template-rows:32px 31px auto;grid-template-columns:minmax(0,1fr) 31px;gap:6px}
+ #v2-activity-widget.membership-chart .activity-open{height:31px;width:31px;justify-self:end;margin-bottom:22px}
+ #v2-activity-widget.membership-chart .fit-caption{display:flex;justify-content:space-between;color:#b3c4d2;font-weight:600;line-height:16px;grid-column:1/-1;font-size:11px}
+ #v2-activity-widget.membership-chart .fit-caption b{color:#7be1b5}
+ #v2-activity-widget.membership-chart .activity-modes button,#v2-activity-widget.membership-chart .fit-select{font-size:12px}
+ #v2-activity-widget.membership-chart .chart-column b,#v2-activity-widget.membership-chart .chart-column small{font-size:11px}
+ #v2-activity-widget.membership-chart .bar-track{width:min(30px,84%)}
+}
+@container activity (width >= 265px) and (height >= 188px){
+ #v2-activity-widget.membership-chart .activity-filters{grid-template-rows:38px 36px auto;grid-template-columns:minmax(0,1fr) 36px}
+ #v2-activity-widget.membership-chart .activity-open{height:36px;width:36px}
+ #v2-activity-widget.membership-chart .activity-modes button,#v2-activity-widget.membership-chart .fit-select{font-size:13px}
+}

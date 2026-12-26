@@ -8,7 +8,7 @@ let state = {
   announcement: null, schedule: null, targetMs: null, voteDisabled: true,
   votes: {count: null, voted: false, pending: false, error: false},
   donations: null, donationsLoading: false, donationsError: false,
-  day: null, stats: null, winner: null, leaderboard: [], safety: [], tracks: [], online: [], onlineDays: [],
+  day: null, stats: null, winner: null, leaderboard: [], safety: [], tracks: [], onlineDays: [],
   clubs: null, clubsError: false, affiliationsRevision: 0,
 };
 let announced = false, waiting = false;

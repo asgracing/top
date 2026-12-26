@@ -15,6 +15,44 @@ const text = locator => locator.evaluate(node => node.innerText);
 const confirm = page => page.locator('dialog[open] button, [role=dialog] button').filter({visible: true, hasText: /^Подтвердить/}).first().click();
 
 const actions = {
+  async 'activity: same scope in widget, overview and archive'({open}) {
+    const {page} = await open('/', {mobile:true});
+    const date = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Moscow'}).format(time);
+    await page.route('**/activity/v1/*.json', route => {
+      const file = new URL(route.request().url()).pathname.split('/').at(-1).replace('.json','');
+      const [mode, ...name] = file.split('-');
+      const server = name.join('-');
+      const days = mode === 'online'
+        ? [{date, hours:[[9, 2, 30, 19, 32], [10, 1, 0, 0, 12]]}]
+        : [{date, unique_players:42, races:3, hours:[{hour:'08',unique_players:21,races:1},{hour:'09',unique_players:21,races:2}]}];
+      const json = file === 'servers' ? {version:1, servers:['main'], required:['main']} : {version:1,mode,server,days};
+      return route.fulfill({json,headers:{'access-control-allow-origin':'*'}});
+    });
+    const widget = page.locator('#v2-activity-widget');
+    const order = root => root.locator('[data-activity-server] option').evaluateAll(items => items.map(item => item.value));
+    const list = await order(widget);
+    assert.deepEqual(list.slice(0, 3), ['all','hourly','main']);
+    assert.equal(list.at(-1), 'copy-0123456789');
+    await widget.locator('[data-activity-mode=online]').click();
+    await widget.locator('[data-activity-server]').selectOption('main');
+    await widget.locator('[data-widget-date]:enabled').first().click();
+    const modal = page.locator('#v2-modal[open]');
+    assert.equal(await modal.locator('[data-activity-server]').inputValue(), 'main');
+    assert.deepEqual(await order(modal), list);
+    assert.equal(await modal.locator('.pilot-activity-facts b').first().textContent(), '10');
+    await modal.getByText('09:32 МСК', {exact:true}).waitFor();
+    await modal.locator('[data-activity-tab=history]').click();
+    await modal.locator('[data-activity-scale=months]').click();
+    assert.equal(await modal.locator('.pilot-activity-facts b').first().textContent(), '10');
+    await modal.locator('[data-activity-drill]').click();
+    await modal.locator('[data-activity-mode=unique]').click();
+    await modal.getByText('08:00, 09:00 МСК', {exact:true}).waitFor();
+    assert.equal(await modal.locator('.pilot-activity-facts b').first().textContent(), '42');
+    await page.keyboard.press('Escape');
+    await page.locator('#v2-site-shell:not([inert])').waitFor({state:'attached'});
+    assert.equal(await widget.locator('[data-activity-mode=unique]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await widget.locator('[data-activity-server]').inputValue(), 'main');
+  },
   async 'guide: launch and close without voting'({open}) {
     const {page, writes} = await open('/');
     const tour = page.locator('#asg-pilot-guide');
