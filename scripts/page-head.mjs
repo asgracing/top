@@ -104,7 +104,7 @@ export async function createPageHead({read, scripts, files, readyPages, faq}) {
     const sidebars = pageHasSidebarWidgets(screen);
     const sheets = [...common];
     if (home || screen === 'polls' || screen === 'poll') {
-      sheets[sheets.indexOf('/v2/home.css')] = '/v2/styles/activity-home.css';
+      sheets[sheets.indexOf('/v2/home.css')] = home ? '/v2/styles/home-page.css' : '/v2/styles/activity-home.css';
     }
     if (!home) {
       sheets.push(styles.screen);
@@ -115,7 +115,6 @@ export async function createPageHead({read, scripts, files, readyPages, faq}) {
     }
     if (sidebars || screen === 'servers') sheets.push(styles.faq);
     sheets.push('/src/styles/sport.css');
-    if (home) sheets.push('/v2/styles/home-mobile.css');
     if (withJudges.has(screen)) sheets.push('/v2/pages/moderation/moderation-live.css');
     if (screen === 'support') sheets.push(...supportStyles);
 

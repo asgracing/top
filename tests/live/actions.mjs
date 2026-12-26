@@ -199,10 +199,13 @@ const actions = {
     for (const width of [320, 375, 430]) {
       await page.setViewportSize({width, height: 690});
       const fits = await table.evaluate(panel => {
+        panel.scrollLeft = 0;
         const limit = panel.getBoundingClientRect().right;
-        return [...panel.querySelectorAll('tbody .col-elo')].every(cell => cell.getBoundingClientRect().right <= limit + 1);
+        return [...panel.querySelectorAll('tbody tr[data-row]')].every(row =>
+          ['.col-elo', '.col-safety_rating'].every(selector =>
+            row.querySelector(selector)?.getBoundingClientRect().right <= limit + 1));
       });
-      assert.ok(fits, `ELO must fit without scrolling at ${width}px`);
+      assert.ok(fits, `ELO and SR must fit without scrolling at ${width}px`);
       const photos = page.locator('footer .footer-links a:last-child');
       await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
       const reachable = await photos.evaluate(link => {
