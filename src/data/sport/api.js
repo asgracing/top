@@ -18,5 +18,12 @@ export async function readStarts(scope = '') {
   return answer;
 }
 
+/** Everything the window of a race shows in one answer: protocol, qualifying, names and numbers of races of its pilots. */
+export async function readRaceWindow(sha) {
+  const response = await fetch('/v3/live/race/' + sha, {cache: 'no-cache'});
+  if (!response.ok) throw Error('Race unavailable');
+  return response.json();
+}
+
 export const isDriverId = id => /^drv_[a-f0-9]{12}$/.test(id);
 export const isRaceId = id => /^hist_[a-f0-9]{64}$/.test(id);

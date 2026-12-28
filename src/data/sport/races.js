@@ -1,10 +1,10 @@
 // Races: the archive, the last Hourly races and one protocol.
 import {knownCar} from '../cars.js';
 import {lapTime} from '../../ui/format.js';
-import {isRaceId, readStarts, sportJson} from './api.js';
+import {isRaceId, readRaceWindow, sportJson} from './api.js';
 import {front} from './front.js';
 import {archiveRace, latestRace, pageOf, raceInfo, resultRow, stampTime} from './rows.js';
-import {addStarts, everybodyIsRead, fromOneRevision, listOnce, people, pilotName, readAllNames, rememberPilot} from './state.js';
+import {addStarts, fromOneRevision, listOnce, pilotName, rememberPeople, rememberPilot} from './state.js';
 
 export const recentHourly = async () => (await front()).hourly.map(latestRace);
 
@@ -31,11 +31,8 @@ export async function archivePage(request = {}) {
   return {items: latest.map(latestRace), page: 1, total_items: races, total_pages: Math.ceil(races / 10), archive_total: races, generated_at};
 }
 
-async function qualifying(sha) {
-  const response = await fetch('/v3/live/qualifying/' + sha);
-  const rows = response.ok ? await response.json() : [];
+function qualifying(rows) {
   if (!rows.length) return undefined;
-  if (rows.some(row => row.public_id && !people[row.public_id])) await readAllNames();
   const fastest = rows[0].best_lap_ms;
   return {status: 'available', results: rows.map(row => ({
     ...row, driver: row.public_id ? pilotName(row.public_id) : '—', car_name: knownCar(row.car_model_id),
@@ -44,12 +41,12 @@ async function qualifying(sha) {
 }
 
 /** The whole protocol of a race; id is hist_ and the SHA-256 of the result file. */
-export const race = id => fromOneRevision(async revision => {
+export async function race(id) {
   if (!isRaceId(id)) throw Error('Invalid race');
-  const sha = id.slice(5);
-  if (!everybodyIsRead(revision)) addStarts(await readStarts(sha));
-  const rows = await sportJson('race/' + sha);
-  if (!rows.length) throw Error('Unknown race');
+  // The service takes the whole answer from one revision, so there is nothing to compare or to repeat here.
+  const answer = await readRaceWindow(id.slice(5)), rows = answer.race;
+  addStarts(answer);
+  rememberPeople(answer.people);
   rows.forEach(rememberPilot);
   const results = rows.map(row => {
     const line = resultRow(row);
@@ -58,8 +55,8 @@ export const race = id => fromOneRevision(async revision => {
   });
   const fastest = results.filter(row => row.best).sort((a, b) => a.best_lap_ms - b.best_lap_ms)[0];
   return {
-    qualifying: await qualifying(sha), race_conditions: rows[0].conditions, ...raceInfo(rows[0]), results,
+    qualifying: qualifying(answer.qualifying), race_conditions: rows[0].conditions, ...raceInfo(rows[0]), results,
     winner: results.find(row => row.position === 1)?.driver, participants_count: new Set(results.map(row => row.car)).size,
     best_lap: fastest?.best_lap, best_lap_public_id: fastest?.public_id, best_lap_driver: fastest?.driver,
   };
-});
+}

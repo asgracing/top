@@ -18,7 +18,7 @@ export function rememberStarts(now) {
   starts = {now: {...starts?.now, ...now}, then: starts?.then || {}};
 }
 export const startsInRace = (race, pilot) => starts?.then?.[race + ':' + pilot];
-export const addStarts = answer => { starts = {now: answer.now, then: {...starts?.then, ...answer.then}}; };
+export const addStarts = answer => { starts = {now: {...starts?.now, ...answer.now}, then: {...starts?.then, ...answer.then}}; };
 
 /** Keeps a long list until the revision changes. */
 export function listOnce(key, read) {
@@ -89,4 +89,4 @@ export async function readPilots(ids) {
   Object.assign(people, answer.people);
   rememberStarts(answer.now);
 }
-export const readAllNames = async () => { Object.assign(people, await sportJson('people')); };
+export const rememberPeople = found => { Object.assign(people, found); };
