@@ -7,7 +7,7 @@ import {posix, resolve} from 'node:path';
 const pageScripts = ['v2/home.js', 'v2/page.js', 'src/features/site-appearance/site-appearance.js', 'src/pages/faq/faq.js', 'src/track-week/main.js',
   'v2/pages/moderation/moderation-live.js', 'src/judging/judging.js'];
 // Pages of their own do not load the shared files.
-const separateScripts = ['account/asg-lab/app.js', 'hourly/team/app.js', 'src/features/site-appearance/site-appearance.js'];
+const separateScripts = ['account/asg-lab/app.js', 'src/features/site-appearance/site-appearance.js'];
 // Shared files: what every page needs; what the home page and the pages with data need; the rest of the pages with data.
 const sharedFiles = {
   common: ['v2/page.js'],

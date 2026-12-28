@@ -48,7 +48,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
     });
   }
   function makePanel(title){const wrap=document.createElement('div');wrap.innerHTML=panel(title);return wrap.firstElementChild;}
-  const desc=screen==='settings'?text('Титул пилота, уникальный гоночный номер и отображение виджета.','Driver title, unique race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок на гоночные номера.','Bans, strikes and race-number requests.'):text('Клубы, команды и будущие часовые события.','Clubs, teams and upcoming hourly events.');
+  const desc=screen==='settings'?text('Титул пилота, уникальный гоночный номер и отображение виджета.','Driver title, unique race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок на гоночные номера.','Bans, strikes and race-number requests.'):text('Клубы и команды.','Clubs and teams.');
 
   if(screen==='settings'){
     const {mountAccountWorkspace}=await import('../../src/pages/account/account.js');
@@ -186,7 +186,8 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       localizeOps();
       const {mountPortalOpsWorkspace}=await import('../../src/pages/portal-ops/portal-ops-page.js');
       workspace=mountPortalOpsWorkspace({confirmAction});
-      root.querySelector('[data-panel="hourly"]').click();
+      // The calendar is managed in Control Center: nothing takes changes of Hourly from the site, so its tab stays hidden.
+      root.querySelector('[data-panel="clubs"]').click();
       const journal=makePanel(text('Журнал операций','Operation log'));journal.hidden=true;
       journal.querySelector('.control-panel-body').innerHTML=`<h3>${text('Операции текущего сеанса','Current session operations')}</h3><div class="control-ledger" data-ops-session></div>`;
       workspaceNode.append(journal);

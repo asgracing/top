@@ -23,7 +23,7 @@ const workingFiles = /^media\/background\.original/;
 // The screens for a broadcast: a streaming program opens them by address, so their files keep simple names.
 const broadcastFolder = 'overlay';
 // Pages outside the common template.
-const separatePages = ['account/asg-lab', 'asg-lab', 'hourly/team', 'portal-ops/asg-lab'];
+const separatePages = ['account/asg-lab', 'asg-lab', 'portal-ops/asg-lab'];
 
 const sha256 = content => createHash('sha256').update(content).digest('hex');
 /** Files that the build makes itself: path → text. */
@@ -91,6 +91,8 @@ async function writeServicePages(news) {
     if (['preview', 'old'].includes(kind) || !/(\/|\.html)$/.test(source)) continue;
     await emit(source.slice(1) + (source.endsWith('/') ? 'index.html' : ''), movedPage(target));
   }
+  // Registration of crews is not connected to V3. To bring hourly/team back, add it to separatePages and separateScripts.
+  await emit('hourly/team/index.html', movedPage('/hourly/'));
 }
 
 async function writeMetadata() {

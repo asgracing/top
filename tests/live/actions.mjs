@@ -355,12 +355,21 @@ const actions = {
     await page.waitForTimeout(500);
     assert.ok(writes.some(write => /race-number-requests\/.+\/approve/.test(write.path)), 'the approval is sent');
   },
-  async 'admin: change of an hourly race'({open}) {
-    const {page, writes} = await open('/portal-ops/', {admin: true});
-    await page.locator('#hourly-points-multiplier').fill('10');
-    await page.locator('#portal-hourly-form button[type=submit]').filter({visible: true}).first().click();
-    await page.waitForTimeout(700);
-    assert.ok(writes.some(write => write.path === '/v1/portal-ops/hourly/commands' && /10/.test(write.body)), 'the change is sent');
+  async 'admin: operations open on clubs, without the form of Hourly'({open}) {
+    const {page, state} = await open('/portal-ops/', {admin: true});
+    await page.locator('#portal-panel-clubs').waitFor();
+    assert.equal(await page.locator('[data-panel=clubs]').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('[data-panel=hourly], #portal-panel-hourly').filter({visible: true}).count(), 0);
+    await page.locator('.control-ops-toolbar button').filter({visible: true, hasText: 'Журнал операций'}).click();
+    await page.locator('.control-ops-toolbar [data-panel=clubs]').click();
+    await page.locator('#portal-panel-clubs').waitFor();
+    assert.ok(state.requests.some(request => JSON.stringify(request).includes('/v1/portal-ops/clubs-teams')));
+    assert.ok(!state.requests.some(request => JSON.stringify(request).includes('/v1/portal-ops/hourly/')), 'the schedule for editing is not requested');
+  },
+  async 'guest: the page of crews leads to the calendar'({open}) {
+    const {page} = await open('/hourly/team/?event=old&lang=ru');
+    await page.waitForURL(url => url.pathname === '/hourly/');
+    assert.equal(await page.locator('form').filter({hasText: /экипаж/i}).count(), 0);
   },
   async 'guest: laps and sectors in the window of a race'({open}) {
     const {page} = await open(race);
