@@ -53,6 +53,10 @@ function newsItem(raw) {
   return {
     id: String(raw.id || slug).trim(), slug, title,
     summary: textOf(raw, 'summary') || firstLine(raw),
+    bannerUntil: time(raw.banner_until),
+    bannerTitle: textOf(raw, 'banner_title'),
+    bannerText: textOf(raw, 'banner_text'),
+    thumbnail: textOf(raw, 'thumbnail_url'),
     published_at: String(raw.published_at || raw.date || '').trim(),
     expires_at: String(raw.expires_at || '').trim(),
     priority: Number(raw.priority) || 0, is_pinned: Boolean(raw.is_pinned),

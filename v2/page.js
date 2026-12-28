@@ -45,8 +45,8 @@ function updateLanguageLinks() {
 updateLanguageLinks();
 for (const name of ['pointerover', 'focusin', 'click']) $('language').addEventListener(name, updateLanguageLinks);
 
-const header = createHeader({$, esc, text, number, rating, driverHref, privacy,
-  newsHref: item => pageHref('news/article/') + '?slug=' + encodeURIComponent(item.slug || item.id)});
+const newsHref = item => pageHref('news/article/') + '?slug=' + encodeURIComponent(item.slug || item.id);
+const header = createHeader({$, esc, text, number, rating, driverHref, privacy, newsHref});
 if (hasSideColumns) mountSideColumns();
 
 function openServers(key, trigger) {
@@ -104,7 +104,14 @@ function openByAddress() {
 addEventListener('hashchange', openByAddress);
 
 subscribe(state => {
-  changed('header', [state.auth, state.signIn, state.news, state.invitations, state.unreadNews], () => header.update(state));
+  changed('header', [state.auth, state.signIn, state.news, state.invitations, state.unreadNews], () => {
+    header.update(state);
+    // Keep the welcome card out of the first load and skip it after the holiday.
+    if (state.signIn !== 'loading' && state.news.some(item => item.bannerUntil > Date.now())) {
+      void import('./news-banner.js').then(module => module.showNewsBanner(siteState(), newsHref))
+        .catch(notLoaded('news banner'));
+    }
+  });
   changed('open server', [state.servers, state.serversStale, state.auth?.authenticated, state.auth?.driver?.sr], presentation.refreshServer);
 });
 // Only the texts of the clocks change every second; the cards and the data stay as they are.

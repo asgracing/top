@@ -25,5 +25,11 @@ Suggested JSON fields per item:
 - `kind`
 - `priority`
 - `is_pinned`
+- `thumbnail_url_en` and `cover_image_url_en` for translated artwork
+- `banner_until` to show a welcome card until this exclusive timestamp. The article can stay published after the card ends.
+- `banner_title` and `banner_text` for the greeting. Use a local image in `/news-content/images/`.
+
+The welcome card records its first display per driver profile or guest in browser storage.
+Opening the article directly also skips the card. Closing the card leaves the bell unread.
 
 The frontend does not auto-translate article content. Titles and body text are rendered exactly as written in JSON.

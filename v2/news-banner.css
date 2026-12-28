@@ -1,0 +1,62 @@
+/* The birthday card floats above the page without moving the race controls. */
+.news-banner {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(556px, calc(100% - 28px));
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  overflow:auto;
+  border:1px solid #efc689;
+  border-radius:10px;
+  box-shadow:0 16px 72px #000c, 0 0 38px #fcb4441a;
+  background:linear-gradient(130deg,#211419,var(--ground-1) 45%,#1e1528);
+  color:var(--ink-1);
+  text-align:center;
+}
+.news-banner::backdrop {background:#04070e9e;backdrop-filter:blur(3px);}
+.news-banner a {display:block;color:inherit;padding-bottom:18px;}
+.news-banner img {display:block;width:100%;height:auto;}
+.news-banner strong {display:block;font-size:clamp(18px,3vw,23px);line-height:1.22;margin:14px auto 5px;padding:0 12px;}
+.news-banner small {display:block;text-wrap:balance;font-size:clamp(14px,2.4vw,16px);line-height:1.35;margin:0 10px 16px;color:var(--ink-4);}
+.news-banner span {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:0 18px;
+  min-height:44px;
+  border-radius:5px;
+  color:#211708;
+  background:linear-gradient(110deg,#ffeabc,var(--amber));
+  font-size:15px;
+  font-weight:700;
+}
+.news-banner b {font-size:21px;}
+.news-banner a:is(:hover,:focus-visible) span {background:#ffefcd;}
+.news-banner button {
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid #fff7;
+  background:#090a10cf;
+  font-size:26px;
+  line-height:1;
+  color:white;
+}
+.news-banner button:hover {background:var(--ground-4);}
+.news-banner button:focus-visible {outline:2px solid var(--amber);outline-offset:1px;}
+.news-banner a:focus-visible {outline:2px solid var(--amber);outline-offset:-4px;}
+@media(max-width:600px) {
+  .news-banner {margin:clamp(12px,13dvh,125px) auto auto;max-height:82dvh;}
+  .news-banner button {width:36px;height:36px;top:5px;right:5px;}
+}
+@media(max-height:540px) {
+  .news-banner {margin:auto;max-height:calc(100dvh - 16px);width:min(56dvh + 120px, calc(100% - 24px));}
+  .news-banner strong {font-size:16px;margin:6px auto 2px;}
+  .news-banner small {margin-bottom:8px;}
+  .news-banner a {padding-bottom:10px;}
+}

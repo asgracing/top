@@ -42,8 +42,8 @@ export function prepareNews(payload,language,now=Date.now()) {
     }
     return {...item,id:String(item.id||slug),slug,title,body,summary:String(localizedField(item,'summary',language)||body.find(b=>typeof b==='string')||''),
       published_at:item.published_at||item.date,kind:item.kind||'update',
-      thumbnail_url:editorialImage(item.thumbnail_url||item.image?.thumbnail||item.cover_image_url||item.image?.cover),
-      cover_image_url:editorialImage(item.cover_image_url||item.image?.cover||item.thumbnail_url||item.image?.thumbnail),
+      thumbnail_url:editorialImage(localizedField(item,'thumbnail_url',language)||item.image?.thumbnail||item.cover_image_url||item.image?.cover),
+      cover_image_url:editorialImage(localizedField(item,'cover_image_url',language)||item.image?.cover||item.thumbnail_url||item.image?.thumbnail),
       image_alt:localizedField(item,'image_alt',language)||localizedEditorial(item.image?.alt,language)||title};
   }),{isPublished:item=>!parseAsgTimestamp(item.published_at)||parseAsgTimestamp(item.published_at).getTime()<=now,
       isExpired:item=>Boolean(parseAsgTimestamp(item.expires_at)&&parseAsgTimestamp(item.expires_at).getTime()<now)});

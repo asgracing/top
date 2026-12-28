@@ -1,6 +1,43 @@
 {
   "items": [
     {
+      "id": "asg-racing-4",
+      "slug": "asg-racing-4",
+      "title": "🎂 ASG Racing — 4 года! / 🎂 ASG Racing turns four!",
+      "summary": "Спасибо, что вы с нами! Четыре круга позади. Уходим на пятый! / Thanks for being with us! Four laps down. On to lap five!",
+      "body": {
+        "ru": [
+          "28 декабря 2022 года появилось наше сообщество. За эти четыре года у многих из нас «зайду на одну гонку» превратилось в «а вы сегодня во сколько?»",
+          "Сначала узнаёшь соперника по ливрее в зеркалах, потом по голосу в Discord. А потом радуешься, что он снова на старте. Хотя ещё вчера ты десять кругов пытался отобрать у него двенадцатое место. 😄",
+          "Спасибо всем, кто выходит на старт, оставляет место в повороте, делится настройками и помогает новичкам. Отдельное спасибо тем, кто организует гонки, разбирает спорные моменты и поддерживает проект.",
+          "📸 Помните свою первую гонку в ASG? Расскажите в чате, на какой трассе всё началось. Если сохранился скриншот, покажите! Кадры из гравия тоже принимаются.",
+          "С днём рождения, ASG Racing! ❤️",
+          "Четыре круга позади. Уходим на пятый! 🏁"
+        ],
+        "en": [
+          "Our community began on 28 December 2022. Somewhere along the way, “I’ll just do one race” turned into “What time are we racing tonight?”",
+          "First you recognise a rival by their livery in your mirrors, then by their voice on Discord. And one day you’re glad to see the very same driver you spent ten laps trying to pass yesterday. All for twelfth place. 😄",
+          "Thank you to everyone who lines up on the grid, leaves room in the corners, shares setups and helps newcomers find their feet. A special thanks to everyone who organises races, reviews incidents and supports the project.",
+          "📸 Remember your first race at ASG? Tell us in the chat which track it all started on. If you still have a screenshot, let’s see it! Shots from the gravel trap count too.",
+          "Happy birthday, ASG Racing! ❤️",
+          "Four laps down. On to lap five! 🏁"
+        ]
+      },
+      "thumbnail_url": "/news-content/images/asg-racing-4/cover-640.webp",
+      "cover_image_url": "/news-content/images/asg-racing-4/cover-1280.webp",
+      "image_alt": "Ford Mustang GT3 с эмблемой ASG Racing между двумя соперниками под праздничным салютом / An ASG Racing Ford Mustang GT3 flanked by two rivals under birthday fireworks",
+      "published_at": "2026-12-28T13:24:00Z",
+      "expires_at": "",
+      "kind": "announcement",
+      "priority": 1000,
+      "is_pinned": true,
+      "thumbnail_url_en": "/news-content/images/asg-racing-4/cover-en-640.webp",
+      "cover_image_url_en": "/news-content/images/asg-racing-4/cover-en-1280.webp",
+      "banner_until": "2026-12-31T21:00:00Z",
+      "banner_title": "ASG Racing — 4 года! 🎂 / ASG Racing turns four! 🎂",
+      "banner_text": "Четыре круга позади. Уходим на пятый! 🏁 / Four laps down. On to lap five! 🏁"
+    },
+    {
       "id": "srv4-update-2026-11-26",
       "slug": "srv4-update-2026-11-26",
       "title": "Обновление SRv4: списания за инциденты снижены вдвое / SRv4 update: incident deductions halved",

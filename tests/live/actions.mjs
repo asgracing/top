@@ -265,6 +265,23 @@ const actions = {
     await page.waitForTimeout(500);
     assert.ok(writes.some(write => /\/vote$/.test(write.path)), 'the vote is sent');
   },
+  async 'guest: closing the birthday banner keeps the news unread and changing language does not show it again'({open}) {
+    const {page} = await open('/news/', {mobile: true, at: new Date('2026-12-31T20:00:00Z')});
+    const banner = page.locator('.news-banner:popover-open');
+    const article = '/news/article/?slug=asg-racing-4';
+    await banner.locator('button').click();
+    const read = () => page.evaluate(() => Boolean(JSON.parse(localStorage.getItem('asgReadNewsIds.v2'))?.['asg-racing-4']));
+    assert.equal(await read(), false);
+    await page.goto('https://asgracing.ru/en/news/');
+    await page.locator(`main a[href="/en${article}"]`).first().waitFor();
+    await page.locator(`#v2-notification-popover a[href="/en${article}"]`).waitFor({state: 'attached'});
+    assert.equal(await banner.count(), 0);
+    await page.locator('#v2-notification-trigger').click();
+    await page.locator(`#v2-notification-popover a[href="/en${article}"]`).click();
+    await page.locator('.site-article-cover').waitFor();
+    assert.equal(await read(), true);
+    assert.equal(await banner.count(), 0);
+  },
   async 'guest: news and article'({open}) {
     const {page} = await open('/news/');
     await page.locator('#site-news-kind').selectOption({index: 1});
@@ -429,9 +446,9 @@ const browser = await launch();
 let failed = 0;
 await inParallel(Object.entries(actions).filter(([name]) => name.includes(only)), 6, async ([name, action]) => {
   const opened = [];
-  const open = async (path, {admin = false, mobile = false, data} = {}) => {
+  const open = async (path, {admin = false, mobile = false, data, at = time} = {}) => {
     const writes = [];
-    const state = await openPage(browser, path, {release, time, mobile, recording: data ? cases[data](recording) : recording, fake: (admin ? signedIn : visitor)(time, writes, recording)});
+    const state = await openPage(browser, path, {release, time: at, mobile, recording: data ? cases[data](recording) : recording, fake: (admin ? signedIn : visitor)(at, writes, recording)});
     state.page.setDefaultTimeout(6000);
     opened.push(state);
     return {page: state.page, writes, state, settle: () => settle(state)};
