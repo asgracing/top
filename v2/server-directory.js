@@ -1,4 +1,4 @@
-import {countReportedPlayers, orderedServers, replaceServerCards, serverCardPilotCount} from './server-cards.js';
+import {countReportedPlayers, keepServerOrder, orderedServers, replaceServerCards, serverCardPilotCount} from './server-cards.js';
 import {resolveTrackBackgroundFile} from '../src/features/server-status/track-background.js';
 import {serverSessionLabel} from './server-session.js';
 import {serverCountryFlag, serverTrackCountry} from './server-track-flags.js';
@@ -47,9 +47,85 @@ export async function startServerDirectory({view, center, subscribe, esc, text, 
   const countries = new Intl.DisplayNames(text('ru', 'en'), {type: 'region', style: 'short'});
   const pilotLabel = text('пилотов', 'drivers');
   let signature = '';
+  // The places of the cards and the pieces drawn last time, by the key of the server.
+  let places = null;
+  let drawn = new Map();
+
+  // Every piece is a whole element of the card, so that a change of one of them leaves the others alone.
+  function cardPieces(row, index, serversStale) {
+    const stale = serversStale || row.stale;
+    const code = row.server?.track_code || row.server?.track;
+    const file = resolveTrackBackgroundFile(code);
+    const country = serverTrackCountry(file || code) ?? serverTrackCountry(row.track);
+    const warning = serverAdmission(row);
+    const state = stale ? 'stale' : row.online ? 'online' : 'offline';
+    const stateLabel = stale ? text('Данные устарели', 'Stale data') : row.online ? text('Работает', 'Running') : text('Не запущен', 'Offline');
+    const session = state === 'online' ? serverSessionLabel(row, label) : stateLabel;
+    const name = row.key === 'hourly' ? text('Часовые гонки / ASG Racing Race', 'Hourly / ASG Racing Race') : String(row.label).replace(/^ASG Racing\s+/i, '');
+    return {
+      state,
+      blocked: Boolean(warning),
+      html: {
+        '.server-directory-cover': `<span class="server-directory-cover${file ? '' : ' is-without-photo'}">
+          ${file ? coverImage(file.replace(/\.jpg$/i, ''), index) : ''}
+          <span class="server-directory-track-label">
+            ${country ? `<span class="server-directory-country">${serverCountryFlag(country)}${esc(countries.of(country))}</span>` : ''}
+            <span class="server-directory-track-name">${esc(row.track || text('Трасса неизвестна', 'Unknown track'))}</span>
+          </span>
+        </span>`,
+        '.server-directory-name': `<strong class="server-directory-name">${esc(name)}</strong>`,
+        '.server-directory-session': `<span class="server-directory-session">
+            <i class="status-dot" aria-hidden="true"></i>
+            <span${state === 'online' ? ` data-live-session="${esc(row.key)}"` : ''}>${esc(session)}</span>
+          </span>`,
+        '.server-card-count': serverCardPilotCount(row, {stale, pilotLabel}),
+        '.server-directory-access': `<span class="server-directory-access">SA ${esc(row.sa ?? '—')} · SR ${esc(row.sr ?? '—')}</span>`,
+        '.server-directory-warning': `<span class="server-directory-warning"${warning ? '' : ' hidden'}>${esc(warning || '')}</span>`,
+      },
+    };
+  }
+  function cardHtml(key, {state, blocked, html}) {
+    return `<button type="button" class="server-directory-card is-${state}${blocked ? ' is-sr-blocked' : ''}"
+        data-server="${esc(key)}" aria-haspopup="dialog" aria-controls="v2-modal">
+        ${html['.server-directory-cover']}
+        <span class="server-directory-card-body">
+          ${html['.server-directory-name']}
+          ${html['.server-directory-session']}
+          ${html['.server-card-count']}
+          ${html['.server-directory-access']}
+          <span class="server-directory-chevron" aria-hidden="true">›</span>
+          ${html['.server-directory-warning']}
+          <span class="server-card-sr-only">${text('Пилоты и карта трассы', 'Drivers & track map')}</span>
+        </span>
+      </button>`;
+  }
+  // The card of the track of the week keeps these pieces inside too, hidden, and reads them.
+  function updateCard(card, before, next) {
+    if (before.state !== next.state) card.classList.replace(`is-${before.state}`, `is-${next.state}`);
+    card.classList.toggle('is-sr-blocked', next.blocked);
+    for (const [selector, html] of Object.entries(next.html)) {
+      if (html !== before.html[selector]) card.querySelector(selector).outerHTML = html;
+    }
+  }
+  function drawCards(rows, serversStale) {
+    const next = new Map(rows.map((row, index) => [row.key, cardPieces(row, index, serversStale)]));
+    const cards = new Map([...grid.querySelectorAll('button[data-server]')].map(card => [card.dataset.server, card]));
+    const sameCards = next.size > 0 && [...next.keys()].join() === [...drawn.keys()].join()
+      && [...next.keys()].every(key => cards.has(key));
+    if (sameCards) {
+      for (const [key, pieces] of next) updateCard(cards.get(key), drawn.get(key), pieces);
+    } else {
+      replaceServerCards(grid, [...next].map(([key, pieces]) => cardHtml(key, pieces)).join('')
+        || `<p class="page-empty" role="status">${text('Данные серверов пока недоступны.', 'Server data is not available yet.')}</p>`, [center]);
+    }
+    drawn = next;
+  }
+
   await trackWeekIsKnown();
   const unsubscribe = subscribe(model => {
-    const rows = orderedServers(model.servers);
+    // Pilots join and leave all the time. Sorted by their number again, the cards ran away from the finger.
+    const rows = places ? keepServerOrder(model.servers, places) : orderedServers(model.servers);
+    if (!places && rows.length && !model.serversStale) places = rows.map(row => row.key);
     const current = JSON.stringify([rows, model.serversStale, model.auth?.authenticated, model.auth?.driver?.sr]);
     if (current === signature) return;
     signature = current;
@@ -58,39 +134,7 @@ export async function startServerDirectory({view, center, subscribe, esc, text, 
     const driversCount = String(number(countReportedPlayers(rows, model.serversStale)));
     if (online.textContent !== onlineCount) online.textContent = onlineCount;
     if (drivers.textContent !== driversCount) drivers.textContent = driversCount;
-    replaceServerCards(grid, rows.map((row, index) => {
-      const stale = model.serversStale || row.stale;
-      const code = row.server?.track_code || row.server?.track;
-      const file = resolveTrackBackgroundFile(code);
-      const country = serverTrackCountry(file || code) ?? serverTrackCountry(row.track);
-      const warning = serverAdmission(row);
-      const state = stale ? 'stale' : row.online ? 'online' : 'offline';
-      const stateLabel = stale ? text('Данные устарели', 'Stale data') : row.online ? text('Работает', 'Running') : text('Не запущен', 'Offline');
-      const session = state === 'online' ? serverSessionLabel(row, label) : stateLabel;
-      const name = row.key === 'hourly' ? text('Часовые гонки / ASG Racing Race', 'Hourly / ASG Racing Race') : String(row.label).replace(/^ASG Racing\s+/i, '');
-      return `<button type="button" class="server-directory-card is-${state}${warning ? ' is-sr-blocked' : ''}"
-        data-server="${esc(row.key)}" aria-haspopup="dialog" aria-controls="v2-modal">
-        <span class="server-directory-cover${file ? '' : ' is-without-photo'}">
-          ${file ? coverImage(file.replace(/\.jpg$/i, ''), index) : ''}
-          <span class="server-directory-track-label">
-            ${country ? `<span class="server-directory-country">${serverCountryFlag(country)}${esc(countries.of(country))}</span>` : ''}
-            <span class="server-directory-track-name">${esc(row.track || text('Трасса неизвестна', 'Unknown track'))}</span>
-          </span>
-        </span>
-        <span class="server-directory-card-body">
-          <strong class="server-directory-name">${esc(name)}</strong>
-          <span class="server-directory-session">
-            <i class="status-dot" aria-hidden="true"></i>
-            <span${state === 'online' ? ` data-live-session="${esc(row.key)}"` : ''}>${esc(session)}</span>
-          </span>
-          ${serverCardPilotCount(row, {stale, pilotLabel})}
-          <span class="server-directory-access">SA ${esc(row.sa ?? '—')} · SR ${esc(row.sr ?? '—')}</span>
-          <span class="server-directory-chevron" aria-hidden="true">›</span>
-          ${warning ? `<span class="server-directory-warning">${esc(warning)}</span>` : ''}
-          <span class="server-card-sr-only">${text('Пилоты и карта трассы', 'Drivers & track map')}</span>
-        </span>
-      </button>`;
-    }).join('') || `<p class="page-empty" role="status">${text('Данные серверов пока недоступны.', 'Server data is not available yet.')}</p>`, [center]);
+    drawCards(rows, model.serversStale);
     view.querySelector('#server-directory-updated').textContent = model.updatedAt
       ? text('Последнее обновление: ', 'Last updated: ') + date(model.updatedAt) : '';
   });

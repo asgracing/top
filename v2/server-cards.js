@@ -15,6 +15,13 @@ export function orderedServers(servers = []) {
     (b.players ?? 0) - (a.players ?? 0));
 }
 
+/** The places given earlier; servers that appeared later go to the end. */
+export function keepServerOrder(servers, keys) {
+  const places = new Map(keys.map((key, index) => [key, index]));
+  const place = ({key}) => places.get(key) ?? keys.length;
+  return orderedServers(servers).sort((a, b) => place(a) - place(b));
+}
+
 export function countReportedPlayers(servers, snapshotStale) {
   if (snapshotStale) return null;
   let total = null;

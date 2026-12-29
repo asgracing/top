@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {countReportedPlayers, orderedServers} from '../../v2/server-cards.js';
+import {countReportedPlayers, keepServerOrder, orderedServers} from '../../v2/server-cards.js';
 import {serverCountryFlag, serverTrackCountry} from '../../v2/server-track-flags.js';
 
 test('all 25 ACC tracks resolve to the corresponding country and a vector flag', () => {
@@ -40,6 +40,14 @@ test('server cards pin Hourly and Main, then use player count and the existing t
   assert.deepEqual(orderedServers(servers.map(row =>
     row.key === 'sunset' ? {...row, players: 18} : row)).map(row => row.key).slice(0, 4),
     ['hourly', 'main', 'sunset', 'nurburgring']);
+});
+
+test('a card keeps its place while pilots come and go, a new server goes to the end', () => {
+  const servers = [{key: 'hourly', players: 0}, {key: 'main', players: 1}, {key: 'monza', players: 7}, {key: 'spa', players: 3}];
+  const places = orderedServers(servers).map(row => row.key);
+  const later = [{key: 'hourly', players: 0}, {key: 'zolder', players: 30}, {key: 'main', players: 1}, {key: 'monza', players: 0}, {key: 'spa', players: 25}];
+  assert.deepEqual(keepServerOrder(later, places).map(row => row.key), ['hourly', 'main', 'monza', 'spa', 'zolder']);
+  assert.deepEqual(keepServerOrder(later.slice(0, 3), places).map(row => row.key), ['hourly', 'main', 'zolder']);
 });
 
 test('player totals include available counts when other server data is stale or missing', () => {
