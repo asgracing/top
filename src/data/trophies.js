@@ -4,13 +4,13 @@ import {notLoaded} from '../shared/not-loaded.js';
 
 const day = /^\d{4}-\d{2}-\d{2}$/, period = /^\d{4}-(0[1-9]|1[0-2])$/, slug = /^[a-z0-9][a-z0-9_-]{0,79}$/;
 
-/** Only what the page can show: days as [date, points or null], titles as {slug, period}, the newest last. */
+/** Only what the page can show: days as [date, points or null] or, since 29.12.2026, [date, null, gain of Elo]; titles as {slug, period}, the newest last. */
 export function parseTrophies(list, id) {
   if (!list?.pilots || typeof list.pilots !== 'object') return null;
   const {days = [], titles = []} = Object.hasOwn(list.pilots, id) ? list.pilots[id] : {};
   if (!Array.isArray(days) || !Array.isArray(titles)) return null;
   return {
-    days: days.filter(row => day.test(row?.[0])).map(([date, points]) => [date, Number.isFinite(points) ? points : null]),
+    days: days.filter(row => day.test(row?.[0])).map(([date, points, elo]) => Number.isFinite(elo) ? [date, null, elo] : [date, Number.isFinite(points) ? points : null]),
     titles: titles.filter(row => slug.test(row?.slug) && period.test(row.period)).map(({slug, period}) => ({slug, period})),
   };
 }

@@ -110,6 +110,7 @@ body[data-v2] .driver-day-profile {font-size:22px;font-weight:700;line-height:1.
 body[data-v2] a.driver-day-profile:hover {color:#8edaff;}
 body[data-v2] .driver-day-stats {grid-template-columns:repeat(3,minmax(0,1fr));}
 body[data-v2] .driver-day-stats>div {min-width:0;}
+body[data-v2] .driver-day-stats>[data-day-stat="elo-gain"] {grid-column:1/-1;}
 body[data-v2] .driver-day-stats span {white-space:normal;}
 body[data-v2] .driver-day-lap {padding:12px 0;border-top:1px solid #63799055;border-bottom:1px solid #63799055;}
 body[data-v2] .driver-day-lap-details {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:5px;}

@@ -57,6 +57,16 @@ test('the window lists the newest first and explains calculated days', () => {
   assert.match(windowHtml({days: [], titles: titles(1)}, 'en'), /\/en\/hourly\/championship\/\?slug=season-1/);
 });
 
+test('days decided by Elo show the gain, and the note tells when the rule changed', () => {
+  const html = windowHtml({days: [['2026-12-28', 323], ['2026-12-29', null, 1359]], titles: []}, 'ru');
+  assert.match(html, /29\.12\.2026<\/time><b>\+1\s359 Elo</);
+  assert.match(html, /323 очк\./);
+  assert.match(html, /До 29\.12\.2026 победителя дня определяли очки/);
+  assert.doesNotMatch(html, /по расчёту/);
+  assert.doesNotMatch(windowHtml({days: [['2026-12-30', null, 5]], titles: []}, 'en'), /decided by points|calculated/);
+  assert.deepEqual(parseTrophies({pilots: {a: {days: [['2026-12-29', null, 359], ['2026-12-28', 323, 'x']]}}}, 'a').days, [['2026-12-29', null, 359], ['2026-12-28', 323]]);
+});
+
 test('the list of trophies: an unknown pilot has none, broken rows are left out', () => {
   assert.equal(parseTrophies(null, 'a'), null);
   assert.equal(parseTrophies({pilots: {a: {days: 5}}}, 'a'), null);
