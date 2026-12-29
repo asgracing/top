@@ -50,6 +50,13 @@ export const eloGuide = () => `<section class="stage-help"><h3>${tr('Как ра
         'The bonus requires at least 8 cars in the split. Single-driver cars with confirmed, distinct grid positions must account for at least 80% of the split. The longest distance among them must be at least 3 laps. Only timed drivers completing at least 90% of that distance are compared.',
       ),
   ],
+  [
+    tr('Лучший круг', 'Best lap'),
+    tr(
+      'В гонках со стартом с 29.12.2026 20:00 МСК лучший круг сплита добавляет 10% к изменению ELO: +100 становится +110, а −100 становится −90. Нужен чистый круг и не меньше половины кругов лидера класса. Во время калибровки бонуса нет.',
+      'In races started from 29 December 2026, 20:00 Moscow time, the best lap of the split adds 10% of the ELO change: +100 becomes +110, and −100 becomes −90. It needs a valid lap and at least half the laps of the class leader. There is no bonus during calibration.',
+    ),
+  ],
 ])
   + `<h4>${tr('Ранги ELO', 'ELO ranks')}</h4>${rankTable()}</section>`;
 
