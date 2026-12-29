@@ -6,8 +6,8 @@ const firstLightDelay = 900;
 const shortestWait = 1000;
 const longestWait = 3000;
 const stalledAfter = 5000;
-// Nobody reacts faster than this: such a press was a guess.
-const fastestHuman = 100;
+// Match the leaderboard threshold in milliseconds.
+const minimumReaction = 50;
 const poleTime = 200;
 const goodTime = 300;
 // A second press right after the reaction must not press the buttons of the result.
@@ -61,7 +61,7 @@ function loadStyles(signal) {
 function readRecord() {
   try {
     const value = Number(localStorage.getItem(recordKey));
-    return value >= fastestHuman ? value : undefined;
+    return value >= minimumReaction ? value : undefined;
   } catch {
     return undefined;
   }
@@ -244,7 +244,7 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
       finish("jump");
     } else if (state === "go") {
       const reaction = Math.round(time - goTime);
-      if (reaction < fastestHuman) finish("jump");
+      if (reaction < minimumReaction) finish("jump");
       else finish(reaction < poleTime ? "pole" : reaction < goodTime ? "good" : "slow", reaction);
     }
   }
