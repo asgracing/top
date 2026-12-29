@@ -1,3 +1,4 @@
+import { startBoard } from "./garland-board.js";
 // The hidden game of the garland: five start lights go on one by one, go out at a random moment,
 // and the visitor presses a mouse button or Space as fast as possible.
 const lightInterval = 800;
@@ -114,6 +115,8 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
   const later = (action, delay) => timers.push(window.setTimeout(action, delay));
   const formatTime = value => `${(value / 1000).toFixed(3).replace(".", text === texts.ru ? "," : ".")} ${text.seconds}`;
 
+  const board = startBoard(dialog, formatTime, text === texts.ru, calm);
+
   function reset() {
     for (const timer of timers) window.clearTimeout(timer);
     for (const glow of glows) glow.remove();
@@ -179,6 +182,7 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
   function finish(ending, reaction) {
     reset();
     state = "result";
+    board.finish(reaction);
     resultTime = performance.now();
     snow.freeze(false);
     host.classList.remove("asg-start-dark");
@@ -214,7 +218,7 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
     });
   }
 
-  function run() {
+  async function run() {
     reset();
     state = "ready";
     find("hint").hidden = false;
@@ -223,6 +227,8 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
     dialog.focus();
     snow.freeze(true);
     host.classList.add("asg-start-dark");
+    const delay = await board.begin();
+    if (state !== "ready" || !dialog.open) return;
     lamps.forEach((lamp, index) => later(() => {
       state = "waiting";
       lamp.classList.add("is-lit");
@@ -230,7 +236,7 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
       void chime(67, 2);
     }, firstLightDelay + index * lightInterval));
     const wait = shortestWait + Math.random() * (longestWait - shortestWait);
-    later(lightsOut, firstLightDelay + (lamps.length - 1) * lightInterval + wait);
+    later(lightsOut, delay ?? firstLightDelay + (lamps.length - 1) * lightInterval + wait);
   }
 
   function press(time) {
@@ -260,11 +266,14 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
     if (event.code === "Space" && !event.repeat && state !== "result") press(event.timeStamp);
   });
   // The page under the game stays where it was.
-  dialog.addEventListener("wheel", event => event.preventDefault(), { passive: false });
+  dialog.addEventListener("wheel", event => {
+    if (!event.target.closest(".asg-grid-times")) event.preventDefault();
+  }, { passive: false });
   dialog.addEventListener("contextmenu", event => event.preventDefault());
   dialog.addEventListener("close", () => {
     reset();
     state = "closed";
+    board.close();
     snow.freeze(false);
     host.classList.remove("asg-start-dark");
     dialog.remove();
