@@ -1,44 +1,29 @@
-import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,SUBMISSION_FIELDS,RULE_LINKS} from './rules-content.js';
+import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,RULE_LINKS} from './rules-content.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const mounted = new WeakMap();
 const COPY = {
   ru:{title:'Правила сообщества и гонок',intro:'Уважение к участникам. Предсказуемость на трассе. Чистая борьба.',
-    racing:'На трассе',penalties:'Штрафы',community:'Сообщество',appeals:'Репорты и протесты',
+    racing:'На трассе',penalties:'Штрафы',community:'Сообщество',reports:'Репорт',examples:'Примеры',
     racingLead:'Регламент закрытых гонок · 03.10.2026',communityLead:'Общение и участие в сообществе ASG Racing',
     penaltiesLead:'Нарушение, последствия и соответствующее наказание — в одном месте.',
     code:'Пункт',violation:'Нарушение',sanction:'Наказание',reference:'Подробнее в Discord',notes:'Дополнения к штрафной сетке',
-    report:'Подать репорт',protest:'Подать протест',reportIntro:'Укажите участников, точный момент и доказательства. Используйте шаблон при подаче репорта в Discord.',
-    protestIntro:'Если вы не согласны с наказанием, изложите обстоятельства и приложите доказательства по этому шаблону.',
-    template:'Шаблон обращения',copy:'Скопировать шаблон',copied:'Шаблон скопирован.',copyFailed:'Не удалось скопировать автоматически. Выделите текст шаблона и скопируйте его вручную.',
-    reportChannel:'Канал репортов',strikeChannel:'Канал страйков',bans:'Баны и страйки на сайте',
-    templateHint:'Это шаблон для копирования. Обращение подаётся в Discord, сайт его не отправляет.',
     penaltiesKey:'Обозначения',dt:'Проезд через питлейн',sg:'Остановка в боксах на 30 секунд',dsq:'Дисквалификация',strike:'Страйк',ban:'Блокировка',
-    overlapTitle:'Где начинается база соперника',overlapCaption:'База начинается от оси заднего колеса. До поворота передний бампер атакующего должен войти в эту зону; при перекрытии обоим пилотам необходимо оставлять место.',
+    overlapTitle:'Где начинается база соперника',
     ahead:'Впереди идущий',attacking:'Атакующий',axle:'Ось заднего колеса',zone:'База соперника',
     copyright:'© 2026 ASG Racing. Все права защищены.',original:'Официальный текст — на русском языке.',
   },
   en:{title:'Community and racing rules',intro:'Respect for participants. Predictable driving. Clean racing.',
-    racing:'On track',penalties:'Penalties',community:'Community',appeals:'Reports & appeals',
+    racing:'On track',penalties:'Penalties',community:'Community',reports:'Report',examples:'Examples',
     racingLead:'Closed-race regulations · 03 Oct 2026',communityLead:'Communication and participation in the ASG Racing community',
     penaltiesLead:'Violations, consequences and the applicable penalties in one place.',
     code:'Rule',violation:'Violation',sanction:'Penalty',reference:'Read more on Discord',notes:'Additional penalty provisions',
-    report:'Submit a report',protest:'Submit an appeal',reportIntro:'Identify the participants, exact moment and evidence. Use the template when reporting an incident on Discord.',
-    protestIntro:'If you disagree with a penalty, explain the circumstances and provide evidence using this template.',
-    template:'Submission template',copy:'Copy template',copied:'Template copied.',copyFailed:'Automatic copying failed. Select the template text and copy it manually.',
-    reportChannel:'Report channel',strikeChannel:'Strike channel',bans:'Bans and strikes on the website',
-    templateHint:'This is a copyable template. Submit it on Discord; the website does not send it.',
     penaltiesKey:'Abbreviations',dt:'Drive through the pit lane',sg:'30-second stop-and-go',dsq:'Disqualification',strike:'Strike',ban:'Ban',
-    overlapTitle:'Where overlap begins',overlapCaption:'The overlap zone begins at the rear axle. Before turn-in, the attacker’s front bumper must enter this zone; with overlap, both drivers must leave space.',
+    overlapTitle:'Where overlap begins',
     ahead:'Car ahead',attacking:'Attacker',axle:'Rear axle',zone:'Overlap zone',
     copyright:'© 2026 ASG Racing. All rights reserved.',original:'The Russian text is the official version. English is a translation.',
   },
 };
-export function submissionTemplate(kind, language='ru') {
-  const lang = language === 'en' ? 'en' : 'ru';
-  if (!Object.hasOwn(SUBMISSION_FIELDS,kind)) throw new Error('Unknown submission template');
-  return SUBMISSION_FIELDS[kind].map((field,index) => `${index+1}. ${field[lang]}`).join('\n');
-}
 function external(url, text) { return `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(text)} <span aria-hidden="true">↗</span></a>`; }
 function sectionHtml(section,lang,copy,table=false) {
   const targets={'2.1':'penalties-contact','2.2':'penalties-rejoin','2.4':'penalties-contact'};
@@ -49,22 +34,95 @@ function sectionHtml(section,lang,copy,table=false) {
     ? `<table><caption class="asg-rules-sr">${escape(section.title[lang])}</caption><thead><tr><th scope="col">${copy.code}</th><th scope="col">${copy.violation}</th><th scope="col">${copy.sanction}</th></tr></thead><tbody>${rows}</tbody></table>`
     : `<ol class="asg-rule-list">${rows}</ol>`}</section>`;
 }
+// The threshold passes through the centres of the blue car's rear wheels.
+// Switch only the attacking car's position to isolate the decisive crossing.
 function overlapFigure(c) {
-  return `<figure class="asg-rules-diagram"><h3>${c.overlapTitle}</h3><svg viewBox="0 0 720 260" role="img" aria-label="${escape(c.overlapCaption)}"><rect x="8" y="8" width="704" height="244" rx="12" fill="#101f2c"/><path d="M24 30H696M24 230H696" stroke="#e4edf5" stroke-width="4"/><path d="M24 130H696" stroke="#638096" stroke-dasharray="14 14"/><path d="M330 30H578V128H330Z" fill="#44d6b1" fill-opacity=".12"/><path d="M330 35V220" stroke="#44d6b1" stroke-width="2" stroke-dasharray="7 5"/><g fill="#243f54" stroke="#a9c3d8" stroke-width="2"><rect x="284" y="56" width="294" height="64" rx="19"/><rect x="372" y="64" width="88" height="48" rx="8"/><path d="M330 49V127M525 49V127"/></g><g fill="#573040" stroke="#ff6c89" stroke-width="2"><rect x="72" y="145" width="300" height="64" rx="19"/><rect x="165" y="153" width="88" height="48" rx="8"/></g><path d="M620 89H668M654 76L668 89L654 102" fill="none" stroke="#e4edf5" stroke-width="3"/><text x="290" y="49" fill="#dce8f2" font-size="14">${escape(c.ahead)}</text><text x="80" y="140" fill="#ff9eb0" font-size="14">${escape(c.attacking)}</text><text x="345" y="245" fill="#7ce8cc" font-size="13">${escape(c.axle)}</text><text x="395" y="29" fill="#7ce8cc" font-size="13">${escape(c.zone)}</text></svg><figcaption>${escape(c.overlapCaption)}</figcaption></figure>`;
+  const ru = c === COPY.ru;
+  const bumper = ru ? 'Край бампера' : 'Bumper edge';
+  const axle = ru ? 'Задняя ось соперника' : 'Opponent’s rear axle';
+  const text = ru
+    ? 'Вход в базу засчитывается в момент, когда край переднего бампера атакующего пересекает линию задней оси соперника. Если это произошло до начала поворота, оба пилота обязаны оставить друг другу место.'
+    : 'Overlap begins the moment the leading edge of the attacker’s front bumper crosses the line through the other car’s rear axle. If this happens before turn-in, both drivers must leave each other room.';
+  const car = (x,y,color) => `<g transform="translate(${x} ${y})" fill="${color}" stroke="${color}" stroke-width="2" stroke-linejoin="round">
+    <path d="M4 4H185Q215 4 236 16L240 25V54L236 63Q215 75 185 75H4Q0 65 0 40T4 4Z" fill-opacity=".25"/>
+    <path d="M16 1V78M53 4L85 14H146L177 4M53 75L85 65H146L177 75" fill="none"/>
+    <path d="M60 20L93 13V66L60 59ZM145 13L175 19Q184 39 175 60L145 66Z" fill="#0d1926"/>
+    <path d="M37 4H71M37 75H71M167 4H201M167 75H201" stroke="#050d16" stroke-width="7"/>
+    <path d="M223 13L231 23M223 66L231 56" stroke="white" stroke-width="4"/></g>`;
+  const panel = crossed => {
+    const key = crossed ? 'after' : 'before';
+    const title = crossed ? (ru ? 'Вход в базу есть' : 'Overlap established') : (ru ? 'Входа в базу ещё нет' : 'No overlap yet');
+    const detail = crossed ? (ru ? 'Передний бампер пересёк линию' : 'Front bumper has crossed the line') : (ru ? 'Передний бампер не дошёл до линии' : 'Front bumper is short of the line');
+    const accent = crossed ? '#68e8c3' : '#ffcb71';
+    const axis = 264;
+    const edge = axis + (crossed ? 9 : -13);
+    return `<div class="overlap-state">
+      <strong style="color:${accent}">${title}</strong>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 276" role="img" aria-labelledby="overlap-${key}-title" font-family="Manrope,Arial,sans-serif">
+        <title id="overlap-${key}-title">${title}. ${detail}.</title>
+        <rect width="480" height="276" rx="6" fill="#0a1724"/>
+        <path d="M0 36H480M0 141H480M0 248H480" stroke="#284055" stroke-width="1.4"/>
+        <rect x="264" y="36" width="130" height="212" fill="#43d8b0" fill-opacity=".12"/>
+        <path d="M34 87H125M114 77L125 87L114 97" stroke="#86a4be" stroke-width="3" fill="none"/>
+        <g id="overlap-${key}-leader">${car(axis-54,49,'#66c3ff')}</g>
+        <g id="overlap-${key}-attacker">${car(edge-240,155,'#ff708d')}</g>
+        <g id="overlap-${key}-threshold" stroke="#78ebd2">
+          <path d="M264 35V248" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M264 53V124" stroke-width="3"/>
+          <circle cx="264" cy="53" r="4" fill="#78ebd2"/>
+          <circle cx="264" cy="124" r="4" fill="#78ebd2"/>
+        </g>
+        <g id="overlap-${key}-bumper" stroke="${accent}">
+          <path d="M${edge} 179V210" stroke-width="4" stroke-linecap="round"/>
+          <path d="M${edge} 195H306" stroke-width="1.5"/>
+          <circle cx="${edge}" cy="195" r="3.5" fill="${accent}"/>
+        </g>
+        <g font-size="17" font-weight="700">
+          <text x="264" y="25" text-anchor="middle" fill="#8debd5">${axle}</text>
+          <text x="314" y="201" fill="${accent}">${bumper}</text>
+          <text x="329" y="268" fill="#8debd5" text-anchor="middle" font-size="15">${c.zone}</text>
+        </g>
+      </svg>
+      <span>${detail}</span>
+    </div>`;
+  };
+  return `<figure class="asg-rules-diagram" id="asg-rules-overlap">
+    <h3>${c.overlapTitle}</h3>
+    <div class="overlap-pair">${panel(false)}${panel(true)}</div>
+    <figcaption>${text}</figcaption>
+  </figure>`;
 }
-function submissionCard(kind,lang,c) {
-  const title = c[kind];
-  return `<section class="asg-rule-section asg-rule-submission"><header><h3>${title}</h3><span class="asg-rules-type">${kind==='report'?'REPORT':'APPEAL'}</span></header><p>${c[kind+'Intro']}</p><label><span class="asg-rules-sr">${c.template}: ${title}</span><textarea readonly rows="${SUBMISSION_FIELDS[kind].length+1}" spellcheck="false" data-rules-template="${kind}">${escape(submissionTemplate(kind,lang))}</textarea></label><div class="asg-rules-actions"><button type="button" data-rules-copy="${kind}">${c.copy}</button>${kind==='report'?external(RULE_LINKS.report,c.reportChannel):external(RULE_LINKS.strikes,c.strikeChannel)}</div><p class="asg-rules-copy-status" data-rules-copy-status="${kind}" role="status" aria-live="polite"></p></section>`;
+
+// The two entry points use the same intake form in v2/reports.
+function reportGuide(lang) {
+  const tx = (ru,en) => lang === 'en' ? en : ru;
+  const prefix = tx('','/en');
+  const entries = [
+    [tx('Из архива гонок','From the race archive'),tx('Откройте «Архив» → «Архив гонок». Найдите гонку по дате и трассе и откройте результаты.', 'Go to Archive → Race archive. Find the race by date and circuit and open the results.')],
+    [tx('Из профиля пилота','From a driver profile'),tx('В профиле пилота откройте «История гонок». Нажмите на строку нужного заезда, чтобы открыть результаты.', 'Open Race history in the driver’s profile. Select the race row to see the results.')],
+  ];
+  const steps = [
+    [tx('Выберите пилота','Choose the driver'),tx('В результатах нажмите «Подать репорт» рядом с пилотом, на которого подаёте жалобу. Гонка и пилот уже будут выбраны. При необходимости добавьте других участников инцидента.', 'Click “Submit report” beside the driver you want to report. The race and driver are preselected. Add other drivers involved if needed.')],
+    [tx('Опишите эпизод','Describe the incident'),tx('Укажите круг и поворот, действия пилотов и последствия. Выберите нарушение. Добавьте до 10 доступных HTTPS-ссылок на доказательства, каждую с новой строки. Для каждого видео укажите время от начала ролика, например 02:14.', 'Give the lap, corner, actions and consequences. Choose the infringement. Add up to 10 accessible HTTPS evidence links, one per line. Give the timestamp from the start of each video, for example 02:14.')],
+    [tx('Проверьте и отправьте','Review and send'),tx('Нажмите «Проверить репорт». Сверьте гонку, пилотов и материалы. До нажатия «Отправить репорт» это черновик. Если прошло больше 24 часов, укажите причину задержки.', 'Click “Review report”. Check the race, drivers and evidence. Your report is a draft until you submit it. After 24 hours, explain the delay.')],
+    [tx('Следите за решением','Follow the decision'),tx('После регистрации нажмите «Открыть репорт». В карточке дела можно читать ответы судьи и добавлять материалы. Вернуться к делу можно через раздел «Репорты».', 'Once registered, click “Open report”. Follow the judge’s replies and add evidence in the case. Return to the case through Reports.')],
+  ];
+  return `<div class="rule-report"><h3>${tx('Как подать репорт на сайте','How to report an incident')}</h3>
+    <p>${tx('Войдите через Steam и откройте результаты гонки одним из двух способов.','Sign in through Steam and use either route to the race results.')}</p>
+    <div class="rule-entries">${entries.map(([title,body])=>`<section><h4>${title}</h4><p>${body}</p></section>`).join('')}</div>
+    <ol class="asg-rule-list">${steps.map(([title,body],i)=>`<li><span class="asg-rule-code">0${i+1}</span><div><strong>${title}</strong><p>${body}</p></div></li>`).join('')}</ol>
+    <nav><a href="${prefix}/races/">${tx('Открыть архив гонок','Open race archive')} →</a><a href="${prefix}/reports/">${tx('Перейти к репортам','Go to reports')} →</a></nav></div>`;
 }
 export function renderRules(language='ru') {
   const lang = language === 'en' ? 'en' : 'ru', c = COPY[lang];
-  const titles = ['racing','penalties','community','appeals'];
+  const titles = ['racing','penalties','community','reports','examples'];
   const panel = (id,html) => `<section id="asg-rules-panel-${id}" role="tabpanel" aria-labelledby="asg-rules-tab-${id}" tabindex="0"${id==='racing'?'':' hidden'}>${html}</section>`;
   return `<article class="asg-rules" lang="${lang}"><header class="asg-rules-hero"><p class="asg-rules-eyebrow">ASG RACING / RULEBOOK</p><h2>${c.title}</h2><p>${c.intro}</p><div class="asg-rules-edition"><span>10.12.2026</span><span>${c.original}</span></div></header><nav class="asg-rules-tabs" role="tablist" aria-label="${c.title}">${titles.map((id,i)=>`<button type="button" id="asg-rules-tab-${id}" role="tab" data-rules-tab="${id}" aria-controls="asg-rules-panel-${id}" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}"><span aria-hidden="true">0${i+1}</span>${c[id]}</button>`).join('')}</nav>
-  ${panel('racing',`<p class="asg-rules-lead">${c.racingLead}</p><nav class="asg-rules-index" aria-label="${c.racing}">${RACING_SECTIONS.map(s=>`<a href="#asg-rules-${s.id}" data-rules-jump="${s.id}">${escape(s.title[lang])} ↓</a>`).join('')}</nav>${RACING_SECTIONS.map(s=>sectionHtml(s,lang,c)).join('')}${overlapFigure(c)}`)}
+  ${panel('racing',`<p class="asg-rules-lead">${c.racingLead}</p><nav class="asg-rules-index" aria-label="${c.racing}">${RACING_SECTIONS.map(s=>`<a href="#asg-rules-${s.id}" data-rules-jump="${s.id}">${escape(s.title[lang])} ↓</a>`).join('')}<a data-rules-jump="overlap" href="#asg-rules-overlap">${c.overlapTitle} ↓</a></nav>${RACING_SECTIONS.map(s=>sectionHtml(s,lang,c)).join('')}${overlapFigure(c)}`)}
   ${panel('penalties',`<p class="asg-rules-lead">${c.penaltiesLead}</p><dl class="asg-rules-key">${[['DT',c.dt],['SG30',c.sg],['DSQ',c.dsq],['STRIKE',c.strike],['BAN',c.ban]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${PENALTY_SECTIONS.map(s=>sectionHtml(s,lang,c,true)).join('')}<aside class="asg-rules-note"><h3>${c.notes}</h3><ul>${PENALTY_NOTES.map(note=>`<li>${escape(note[lang])}</li>`).join('')}</ul></aside>`)}
   ${panel('community',`<p class="asg-rules-lead">${c.communityLead}</p>${COMMUNITY_SECTIONS.map(s=>sectionHtml(s,lang,c)).join('')}`)}
-  ${panel('appeals',`<p class="asg-rules-note">${c.templateHint}</p>${submissionCard('report',lang,c)}${submissionCard('protest',lang,c)}<p class="asg-rules-related"><a href="${lang==='en'?'/en/bans/':'/bans/'}">${c.bans} ↗</a></p>`)}
+  ${panel('reports',reportGuide(lang))}
+  ${panel('examples','<div data-examples></div>')}
   <footer class="asg-rules-copyright"><strong>${c.copyright}</strong><p>${escape(COPYRIGHT[lang])}</p></footer></article>`;
 }
 export function mountRules(host, language='ru') {
@@ -78,7 +136,19 @@ export function mountRules(host, language='ru') {
   host.innerHTML = renderRules(lang);
   const controller = new AbortController(), options={signal:controller.signal};
   const tabs=[...host.querySelectorAll('[data-rules-tab]')];
+  const target = host.querySelector('[data-examples]');
+  const dialog = host.closest('dialog');
+  dialog?.addEventListener('close',()=>controller.abort(),options);
+  let player;
   function select(tab,focus=false) {
+    if (tab.dataset.rulesTab === 'examples') {
+      player ??= import('./examples.js').then(({mountExamples})=>{
+        if (target.isConnected && !controller.signal.aborted) mountExamples(target,lang,controller.signal);
+      }).catch(()=>{
+        player = null;
+        target.textContent = lang === 'en' ? 'Reopen the tab to try again.' : 'Не удалось загрузить примеры. Откройте вкладку ещё раз.';
+      });
+    } else target.dispatchEvent(new Event('pause'));
     for (const button of tabs) {
       const active=button===tab;
       button.setAttribute('aria-selected',String(active)); button.tabIndex=active?0:-1;
@@ -94,20 +164,13 @@ export function mountRules(host, language='ru') {
       if(target!==undefined){event.preventDefault();select(tabs[target],true);}
     },options);
   }
-  host.addEventListener('click',async event=>{
+  host.addEventListener('click', event=>{
     const jump=event.target.closest('[data-rules-jump]');
     if(jump&&host.contains(jump)){
       event.preventDefault();
       host.querySelector('#asg-rules-'+jump.dataset.rulesJump)?.scrollIntoView({block:'start'});
       return;
     }
-    const button=event.target.closest('[data-rules-copy]');
-    if(!button||!host.contains(button)||button.disabled)return;
-    const kind=button.dataset.rulesCopy, status=host.querySelector(`[data-rules-copy-status="${kind}"]`);
-    button.disabled=true;
-    try { await navigator.clipboard.writeText(submissionTemplate(kind,lang)); if(!controller.signal.aborted)status.textContent=c.copied; }
-    catch { if(!controller.signal.aborted){status.textContent=c.copyFailed;host.querySelector(`[data-rules-template="${kind}"]`).select();} }
-    finally { if(!controller.signal.aborted)button.disabled=false; }
   },options);
   const cleanup=()=>controller.abort();
   mounted.set(host,cleanup);

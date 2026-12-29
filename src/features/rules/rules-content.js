@@ -5,8 +5,6 @@ const item = (code, ru, en, extra = {}) => ({code, text:pair(ru,en), ...extra});
 const section = (id, ru, en, items, extra = {}) => ({id, title:pair(ru,en), items, ...extra});
 export const RULES_VERSION = '20261210strikedecay';
 export const RULE_LINKS = Object.freeze({
-  report:'https://discord.com/channels/1000721957978910740/1491160572601831575',
-  strikes:'https://discord.com/channels/1000721957978910740/1543262134236876970',
   contacts:'https://discord.com/channels/1000721957978910740/1559908078453923840/1559908230686318693',
   rejoin:'https://discord.com/channels/1000721957978910740/1559908078453923840/1559908290597490701',
   blue:'https://discord.com/channels/1000721957978910740/1559908078453923840/1559908348348989461',
@@ -141,26 +139,3 @@ export const COPYRIGHT = pair(
   'Данный свод правил является интеллектуальной собственностью администрации проекта ASG Racing и разработан с учётом специфики сообщества. Полное или частичное копирование, заимствование формулировок, адаптация или публикация данного текста на сторонних ресурсах (серверах, сайтах, форумах) без предварительного письменного согласия правообладателя категорически запрещены. Нарушение данного запрета повлечёт за собой меры по защите авторских прав в рамках платформ размещения.',
   'These rules are the intellectual property of the ASG Racing project administration and were developed for this community. Copying all or part of the text, borrowing its wording, adapting it or publishing it on third-party resources (servers, websites or forums) without prior written permission from the rights holder is strictly prohibited. Violations will result in copyright protection measures through the hosting platforms.'
 );
-export const SUBMISSION_FIELDS = {
-  report:[
-    pair('Дата и время: 03.10.26, 12:00–15:00','Date and time: 03 Oct 2026, 12:00–15:00'),
-    pair('Сервер: ASG Server Monza — Live Leaderboard','Server: ASG Server Monza — Live Leaderboard'),
-    pair('Ваш никнейм: [укажите никнейм]','Your nickname: [enter nickname]'),
-    pair('Никнейм нарушителя: [укажите никнейм]','Other driver’s nickname: [enter nickname]'),
-    pair('Нарушение: [контакт с разворотом / неспортивное поведение / другое]','Violation: [contact causing a spin / unsporting conduct / other]'),
-    pair('Доказательство: [ссылка на видео или скриншот]','Evidence: [video or screenshot link]'),
-    pair('Реплей: круг 5, время 08:43, ваш номер 415, номер нарушителя 221','Replay: lap 5, time 08:43, your number 415, other driver’s number 221'),
-    pair('Чего хотите добиться: [предупреждение / страйк / бан]','Requested outcome: [warning / strike / ban]'),
-    pair('Дополнения: [свободная форма]','Additional information: [free text]'),
-  ],
-  protest:[
-    pair('Дата и время: 03.10.26, 12:00–15:00','Date and time: 03 Oct 2026, 12:00–15:00'),
-    pair('Место: [Discord / сервер / страйк / сайт]','Where: [Discord / server / strike / website]'),
-    pair('Ваш никнейм: [укажите никнейм]','Your nickname: [enter nickname]'),
-    pair('С чем вы не согласны: [незаслуженный бан или наказание]','What you disagree with: [unjustified ban or penalty]'),
-    pair('Доказательство: [ссылка на видео, скриншот или репорт в Discord]','Evidence: [video, screenshot or Discord report link]'),
-    pair('Реплей, если имеется: круг 2, время 04:30, ваш номер 324','Replay, if available: lap 2, time 04:30, your number 324'),
-    pair('Чего хотите добиться: [например, снятие блокировки]','Requested outcome: [for example, removal of a ban]'),
-    pair('Дополнения: [свободная форма]','Additional information: [free text]'),
-  ],
-};

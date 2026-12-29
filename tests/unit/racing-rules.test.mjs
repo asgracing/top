@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,RULE_LINKS,COPYRIGHT} from '../../src/features/rules/rules-content.js';
-import {renderRules,submissionTemplate} from '../../src/features/rules/rules-view.js';
+import {renderRules} from '../../src/features/rules/rules-view.js';
 
 test('rulebook preserves every supplied community provision and penalty row in RU/EN',()=>{
   assert.deepEqual(COMMUNITY_SECTIONS.map(s=>s.items.length),[7,6,10]);
@@ -32,28 +32,47 @@ test('published penalty notes explain the strike expiry rule in both languages',
   assert.match(renderRules('ru'),/один страйк за 60 дней.*от предыдущего сгорания/);
   assert.match(renderRules('en'),/One strike expires every 60 days.*from the last expiry/);
 });
-test('templates retain all nine report and eight appeal fields and reject unknown kinds',()=>{
-  for(const lang of ['ru','en']){
-    assert.equal(submissionTemplate('report',lang).split('\n').length,9);
-    assert.equal(submissionTemplate('protest',lang).split('\n').length,8);
-    assert.match(submissionTemplate('report',lang),/415.*221/);
-  }
-  assert.throws(()=>submissionTemplate('__proto__'),/Unknown/);
-  assert.throws(()=>submissionTemplate('constructor'),/Unknown/);
-});
 test('rendered reader has accessible tabs, hidden panels, three tables and safe links',()=>{
   for(const lang of ['ru','en']){
     const html=renderRules(lang);
-    assert.equal((html.match(/role="tab"/g)||[]).length,4);
-    assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);
-    assert.equal((html.match(/tabindex="0" hidden/g)||[]).length,3);
+    assert.equal((html.match(/role="tab"/g)||[]).length,5);
+    assert.equal((html.match(/role="tabpanel"/g)||[]).length,5);
+    assert.equal((html.match(/tabindex="0" hidden/g)||[]).length,4);
     assert.equal((html.match(/<table>/g)||[]).length,3);
-    assert.equal((html.match(/<textarea /g)||[]).length,2);
-    assert.match(html,/data-rules-copy="report"/);
-    assert.match(html,/data-rules-copy="protest"/);
+    const report=html.split('id="asg-rules-panel-reports"')[1].split('id="asg-rules-panel-examples"')[0];
+    assert.doesNotMatch(report,/Discord|textarea/i);
+    assert.match(report,/История гонок|Race history/);
+    assert.match(report,/\/races\//);
+    assert.match(report,/\/reports\//);
+    assert.match(html,/Передний бампер|Front bumper/);
+    assert.match(html,/data-examples/);
     assert.ok(html.includes(COPYRIGHT[lang]));
     assert.equal(new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])).size,[...html.matchAll(/\bid="([^"]+)"/g)].length);
     for(const link of Object.values(RULE_LINKS)){assert.equal(new URL(link).protocol,'https:');assert.equal(new URL(link).hostname,'discord.com');}
     assert.doesNotMatch(html,/<script|onerror=|javascript:/i);
+  }
+});
+
+import {episode,road} from '../../src/features/rules/episodes.js';
+test('Monza lanes preserve the two exits, space on return and both double moves',()=>{
+  for (const turn of [0,1]) {
+    const side=turn?-1:1;
+    for(let mode=0;mode<6;mode++){
+      const {lane,tracks}=episode(turn,mode);
+      assert.equal(lane(.165,1),side*.37);
+      for(const track of tracks){
+        assert.equal(track.length,151);
+        assert.ok(track.every(row=>Object.values(row).every(Number.isFinite)));
+      }
+    }
+    const room=mode=>(.5+episode(turn,mode).lane(.82,1))*road-1;
+    assert.ok(room(1)>=2);
+    assert.ok(room(4)<2);
+    const two=episode(turn,2).lane;
+    assert.ok(two(.52,1)*side<0&&two(.8,1)*side>0);
+    const right=episode(turn,5).lane;
+    assert.ok(right(.49,1)>right(.36,1));
+    assert.equal(right(.5,1),right(.68,1));
+    assert.ok(right(.80,1)>right(.68,1));
   }
 });
