@@ -25,6 +25,35 @@
   .stage-bands { grid-template-columns:1fr; }
 }
 
+/* SR appeal from a driver profile or race results */
+dialog.stage-form { width:min(600px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
+.stage-form form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:clamp(16px,4vw,24px); line-height:1.5; overflow-wrap:anywhere; }
+.stage-form h3 { font-size:21px; line-height:1.2; }
+.stage-form .stage-incident { display:grid; gap:4px; background:var(--ground-2); border-left:3px solid var(--red); padding:10px 12px; }
+.stage-form .stage-incident span, .stage-form p { color:var(--ink-6); }
+.stage-form label { display:grid; gap:6px; font-weight:700; }
+.stage-form :is(input,textarea) {
+  min-width:0; width:100%; padding:10px 12px; border:1px solid #52677e; border-radius:4px;
+  background:var(--ground-2); color:inherit; font:inherit; font-size:16px; font-weight:400;
+}
+.stage-form input::placeholder { color:var(--ink-8); }
+.stage-form textarea { resize:vertical; min-height:90px; }
+.stage-form :is(input,textarea,button):focus-visible { outline:2px solid #89cef2; outline-offset:2px; }
+.stage-form small { display:block; margin-top:6px; font-size:13px; color:var(--ink-8); }
+.stage-form [role=alert] { color:#ff8999; }
+.stage-form [role=alert]:empty { display:none; }
+.stage-form .stage-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; }
+.stage-form .button { min-height:42px; padding:9px 16px; font-size:14px; }
+.stage-form .button:disabled { opacity:.6; cursor:default; }
+@media(max-width:420px) {
+  .stage-form form { gap:12px; line-height:1.4; }
+  .stage-form .button { flex:auto; padding:8px; }
+}
+@media(max-height:680px) {
+  .stage-form form { gap:10px; padding:14px; }
+  .stage-form textarea { height:90px; }
+}
+
 /* Best laps and the sectors under a lap */
 .stand-server { display:block; font-size:10px; color:#9fb0c5; line-height:12px; max-width:175px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
 button.stand-lap { background:none; border:0; color:inherit; cursor:pointer; font:inherit; white-space:nowrap; padding:2px 0; display:inline-flex; align-items:center; gap:5px; }

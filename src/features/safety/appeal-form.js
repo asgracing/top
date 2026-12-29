@@ -10,16 +10,26 @@ const problems = {
 };
 const conflict = () => tr('Проверьте актуальность списания и статус дела.', 'Check the current deduction and case status.');
 
-function formMarkup(episode) {
-  return `<form><h3>${tr('Апелляция по SR', 'SR appeal')}</h3><p>${escapeHtml(episode)}</p><p>${tr(
+function formMarkup(episode, drivers) {
+  return `<form>
+    <h3 id="appeal-title">${tr('Апелляция по SR', 'SR appeal')}</h3>
+    <div class="stage-incident"><strong>${escapeHtml(episode)}</strong><span>${escapeHtml(drivers)}</span></div>
+    <p>${tr(
     'Укажите таймкод и объясните, почему оспариваете списание. Участники получат 24 часа на ответ. Затем судья примет решение.',
     'Include the timestamp and explain the appeal. Participants have 24 hours to reply before a judge can rule.')}</p>
     <label>${tr('Описание', 'Description')}<textarea required maxlength="500" rows="4"></textarea></label>
-    <label>${tr('Ссылка на видео', 'Video URL')}<input aria-describedby="video-guide" type="url" placeholder="https://" required maxlength="2048" pattern="https://.+" /></label>
-    <small id="video-guide">${tr(
-    'Откройте судьям просмотр по ссылке без запроса доступа. Покажите имена участников, номер круга и эпизод с нескольких секунд до контакта и до его последствий. ',
-    'Allow stewards to watch via the link without requesting access. Show participant names, lap number, the lead-up and aftermath.')}</small>
-    <p role="alert"></p><button type="button">${tr('Отмена', 'Cancel')}</button><button type="submit">${tr('Подать апелляцию', 'File appeal')}</button></form>`;
+    <div>
+      <label>${tr('Ссылка на видео', 'Video URL')}<input aria-describedby="video-guide" type="url" placeholder="https://" required maxlength="2048" pattern="https://.+" /></label>
+      <small id="video-guide">${tr(
+        'Откройте судьям просмотр по ссылке без запроса доступа. Покажите имена участников, номер круга и эпизод с нескольких секунд до контакта и до его последствий.',
+        'Allow stewards to watch via the link without requesting access. Show participant names, lap number, the lead-up and aftermath.')}</small>
+    </div>
+    <p role="alert"></p>
+    <div class="stage-actions">
+      <button type="button" class="button">${tr('Отмена', 'Cancel')}</button>
+      <button type="submit" class="button primary">${tr('Подать апелляцию', 'File appeal')}</button>
+    </div>
+  </form>`;
 }
 
 function showAccepted(button, id) {
@@ -40,7 +50,10 @@ function showAccepted(button, id) {
 export function openAppealForm(button, {race, pilot, item, kind}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'stage-form';
-  dialog.innerHTML = formMarkup(button.closest('article').querySelector('div').innerText);
+  dialog.setAttribute('aria-labelledby', 'appeal-title');
+  // The recording link is a separate action, not part of the incident.
+  const charge = button.closest('.stage-charge');
+  dialog.innerHTML = formMarkup(charge.querySelector('strong').textContent, charge.querySelector('small').textContent);
   const [text, video, alert, submit] = ['textarea', 'input', '[role=alert]', '[type=submit]'].map(selector => dialog.querySelector(selector));
   dialog.querySelector('[type=button]').onclick = () => dialog.close();
   dialog.onclose = () => dialog.remove();

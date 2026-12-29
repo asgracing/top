@@ -149,6 +149,41 @@ const actions = {
     assert.ok(await lap.locator('.lap-facts>span').count() > 0, 'the facts of the lap');
     assert.ok(await page.locator('svg').filter({visible: true}).count() > 0, 'the charts are drawn');
   },
+  async 'guest: SR appeal from a contact in the driver profile'({open}) {
+    const {page} = await open(driver);
+    await page.route('**/v3/live/sr/**', route => route.fulfill({json: {
+      leader: 5, pilot: {validLaps: 4, invalidLaps: 1, cleanDrivingSr: 0.1, contactAllowanceSr: 0, accPenaltySr: 0,
+        contacts: [{incidentId: 1, kind: 'OneSide', sr: -0.2}], accPenalties: [], delta: -0.1},
+      incidents: [{incidentId: 1, kind: 2, raceElapsedMs: 33548, cars: [
+        {carId: 1, raceNumber: 777, lapNumber: 1, driverIds: ['drv_f46727fa9e5b']},
+        {carId: 2, raceNumber: 765, driverIds: ['drv_0123456789ab']},
+      ]}],
+    }}));
+    await page.route('**/v1/asg-replay/has/*', route => route.fulfill({status: 204}));
+    await page.route('**/v3/api/race/*', route => route.fulfill({json: [{pilot: 'drv_0123456789ab', car: 2, driver: 'Pilot 0765'}]}));
+    await page.locator('#profile-tab-sr').click();
+    const incident = page.locator('#profile-sr-breakdown .stage-charge').first();
+    await incident.locator('.race-replay-open').waitFor();
+    await incident.getByText('Pilot 0765').waitFor();
+    await incident.locator('[data-dispute]').click();
+    const dialog = page.locator('dialog.stage-form');
+    await dialog.waitFor();
+    for (const width of [1400, 320]) {
+      await page.setViewportSize({width, height: 640});
+      const description = await dialog.locator('textarea').boundingBox();
+      const video = await dialog.locator('input[type=url]').boundingBox();
+      assert.ok(video.y >= description.y + description.height, 'video field below description');
+      assert.ok(Math.min(video.width, description.width) >= (await dialog.boundingBox()).width * 0.8, 'fields use the width of the dialog');
+      assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), 'no horizontal scrolling');
+    }
+    assert.match(await text(dialog), /#777.*#765 Pilot 0765/);
+    assert.doesNotMatch(await text(dialog), /Открыть запись гонки/);
+    await page.keyboard.press('Tab');
+    assert.ok(await dialog.locator('input[type=url]').evaluate(node => node === document.activeElement));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state: 'detached'});
+    assert.ok(await incident.locator('[data-dispute]').evaluate(node => node === document.activeElement));
+  },
   async 'guest: trophies of a pilot'({open}) {
     const {page} = await open(driver);
     assert.equal(await page.locator('.cup-levels .is-earned').count(), 4, 'earned levels');
