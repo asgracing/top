@@ -1,6 +1,5 @@
 import {notLoaded} from '../../src/shared/not-loaded.js';
-import {esc, STATUS} from './model.js';
-import {ACTION_LABELS} from './ux.js';
+import {esc} from './model.js';
 import {subscribe} from '../../src/data/site-state.js';
 const BASE='https://auth.asgracing.ru',lang=()=>document.documentElement.lang==='en'?'en':'ru';
 const tx=(ru,en)=>lang()==='en'?en:ru;
@@ -10,7 +9,6 @@ const word=(map,key)=>{
  return tx(...pair);
 };
 const date=t=>new Date(t*1000).toLocaleString(lang()==='en'?'en-GB':'ru-RU');
-const labels=ACTION_LABELS;
 let auth=null,me=null,styles=false,sessionRevision=0;
 function style(){if(styles)return;styles=true;const link=document.createElement('link');link.rel='stylesheet';link.href='/v2/reports/reports.css';document.head.append(link);}
 async function identity(){const revision=sessionRevision,payload=await fetch(BASE+'/v1/me',{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():{});if(revision!==sessionRevision)return identity();auth=payload;const result=await request('/v1/reports/me').catch(()=>null);if(revision!==sessionRevision)return identity();me=result;return me;}
@@ -42,36 +40,18 @@ export async function mountReportsPage(root){
  if(me?.global_unban===true){
   const button=document.createElement('button');
   button.type='button';button.textContent=tx('Полный разбан','Full unban');
-  button.onclick=openGlobalUnban;entry.querySelector('.report-entry-actions').append(button);
+  button.onclick=async()=>{
+   try {
+    const {openGlobalUnban}=await import('./judicial.js');
+    openGlobalUnban({dialog,tx,field,area,request,word,errorText});
+   } catch (error) {
+    dialog(errorText(error));
+   }
+  };
+  entry.querySelector('.report-entry-actions').append(button);
  }
 }
 
-function openGlobalUnban(){
- const modal=dialog(tx('Полный разбан','Full unban'));
- const body=modal.querySelector('.report-body');
- body.innerHTML=`<p>${tx('Действие снимет все основания блокировки и действующие страйки, восстановит SR и сохранит историю.','This clears all ban grounds and active strikes, restores SR and keeps the audit history.')}</p><form>${field(tx('Публичный ID пилота','Pilot public ID'),'target','text','required maxlength="160"')}${area(tx('Причина разбана','Reason for unban'),'reason','required minlength="20" maxlength="500"')}<label><input type="checkbox" required>${tx('Подтверждаю снятие всех оснований блокировки','I confirm removal of all ban grounds')}</label><button>${tx('Отправить на Main','Send to Main')}</button></form><p role="status" aria-live="polite"></p>`;
- const form=body.querySelector('form'),notice=body.querySelector('[role=status]');
- const key=crypto.randomUUID();
- let command;
- form.onsubmit=async event=>{
-  event.preventDefault();
-  const button=form.querySelector('button'),data=new FormData(form);button.disabled=true;
-  try{
-   if(!command){
-    const payload={target_public_id:data.get('target').trim(),reason:data.get('reason').trim()};
-    command=(await request('/v1/reports/global-unbans',{payload},key)).command_id;
-    form.querySelectorAll('input,textarea').forEach(input=>input.disabled=true);
-    button.textContent=tx('Проверить квитанцию','Check receipt');
-   }
-   const result=await request('/v1/reports/global-unbans/'+encodeURIComponent(command));
-   notice.textContent=result.status==='applied'&&result.result?.global_banned
-    ?tx('Команда применена. Действует более новое основание блокировки.','Applied. A newer ban ground is active.')
-    :word(STATUS,result.status==='leased'?'pending':result.status);
-   if(result.status==='applied'||result.status==='rejected')return;
-  }catch(error){notice.textContent=errorText(error);}
-  button.disabled=false;
- };
-}
 export async function mountCase(root,id){const module=await import('./case.js');return module.mountCase(root,id,{identity,request,style,tx,lang,date,errorText,login,actionForm});}
 async function actionForm(root,c,action){try{const module=await import('./judicial.js');module.actionForm(root,c,action,{tx,word,select,area,field,options,request,mountCase,errorText});}catch(error){root.querySelector('[data-action-form]').textContent=errorText(error);}}
 export function installReports(){

@@ -1,4 +1,4 @@
-import {esc,OUTCOME,SANCTION,TWO_STRIKES,sanctionPair,reasonsOf,reasonChoice,bindReasons,readReasons,reasonFields,reasonText} from './model.js';
+import {esc,STATUS,OUTCOME,SANCTION,TWO_STRIKES,sanctionPair,reasonsOf,reasonChoice,bindReasons,readReasons,reasonFields,reasonText} from './model.js';
 import {BAN_DAYS,MAX_BAN_DAYS,banTermChoices,readBanDays} from '../../src/shared/ban-term.js';
 import {ACTION_LABELS as labels,REQUEST_PRESETS,profileId,parseRaceElapsed,formatRaceElapsed,readEvidence} from './ux.js';
 // Что у пилота уже есть. Без свежих данных Main форма честно говорит, что не знает.
@@ -69,4 +69,31 @@ export function actionForm(root,c,action,{tx,word,select,area,field,options,requ
  host.querySelector('form').addEventListener('input',()=>host.querySelector('[data-preview]').replaceChildren());
  host.querySelector('form').addEventListener('change',()=>host.querySelector('[data-preview]').replaceChildren());
  host.scrollIntoView({block:'nearest'});
+}
+
+export function openGlobalUnban({dialog,tx,field,area,request,word,errorText}){
+ const modal=dialog(tx('Полный разбан','Full unban'));
+ const body=modal.querySelector('.report-body');
+ body.innerHTML=`<p>${tx('Действие снимет все основания блокировки и действующие страйки, восстановит SR и сохранит историю.','This clears all ban grounds and active strikes, restores SR and keeps the audit history.')}</p><form>${field(tx('Публичный ID пилота','Pilot public ID'),'target','text','required maxlength="160"')}${area(tx('Причина разбана','Reason for unban'),'reason','required minlength="20" maxlength="500"')}<label><input type="checkbox" required>${tx('Подтверждаю снятие всех оснований блокировки','I confirm removal of all ban grounds')}</label><button>${tx('Отправить на Main','Send to Main')}</button></form><p role="status" aria-live="polite"></p>`;
+ const form=body.querySelector('form'),notice=body.querySelector('[role=status]');
+ const key=crypto.randomUUID();
+ let command;
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const button=form.querySelector('button'),data=new FormData(form);button.disabled=true;
+  try{
+   if(!command){
+    const payload={target_public_id:data.get('target').trim(),reason:data.get('reason').trim()};
+    command=(await request('/v1/reports/global-unbans',{payload},key)).command_id;
+    form.querySelectorAll('input,textarea').forEach(input=>input.disabled=true);
+    button.textContent=tx('Проверить квитанцию','Check receipt');
+   }
+   const result=await request('/v1/reports/global-unbans/'+encodeURIComponent(command));
+   notice.textContent=result.status==='applied'&&result.result?.global_banned
+    ?tx('Команда применена. Действует более новое основание блокировки.','Applied. A newer ban ground is active.')
+    :word(STATUS,result.status==='leased'?'pending':result.status);
+   if(result.status==='applied'||result.status==='rejected')return;
+  }catch(error){notice.textContent=errorText(error);}
+  button.disabled=false;
+ };
 }
