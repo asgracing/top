@@ -9,14 +9,9 @@ import {pageRegistry} from '../../v2/page-registry.js';
 import {articles} from '../../scripts/seo/pages.mjs';
 import {nodes, escape} from '../../scripts/seo/html-source.mjs';
 import {redirects, redirectFor} from '../../scripts/root-redirects.mjs';
+import {buildLimits, exceededLimits} from '../page-limits.mjs';
 
 const ORIGIN = 'https://asgracing.ru';
-// The most that scripts and styles of one page may weigh, in KB after compression, and how many files there may be.
-const LIMITS = {
-  default: {kilobytes: 235, files: 22},
-  '/': {kilobytes: 185, files: 21},
-  ...Object.fromEntries(['/about/', '/instructions/', '/join/', '/faq/', '/documents/', '/privacy/', '/cookies/', '/404/'].map(page => [page, {kilobytes: 135, files: 17}])),
-};
 const text = path => readFile(resolve(dist, path), 'utf8');
 const files = new Set((await readdir(dist, {recursive: true, withFileTypes: true}))
   .filter(entry => entry.isFile()).map(entry => posix.join(entry.parentPath.slice(dist.length).replaceAll('\\', '/'), entry.name).replace(/^\//, '')));
@@ -125,10 +120,10 @@ for (const page of pageRegistry) {
   }
   let bytes = 0;
   for (const path of wanted) bytes += await size(path);
-  heaviest.push({page: page.target.ru, kilobytes: Math.round(bytes / 1024), files: wanted.size, limit: LIMITS[page.target.ru] || LIMITS.default});
+  heaviest.push({page: page.target.ru, kilobytes: Math.round(bytes / 1024), files: wanted.size});
 }
-const over = heaviest.filter(row => row.kilobytes > row.limit.kilobytes || row.files > row.limit.files);
+const over = heaviest.flatMap(row => exceededLimits(row.page, row, buildLimits(row.page)));
 heaviest.sort((a, b) => b.kilobytes - a.kilobytes);
 if (process.env.WEIGHTS) for (const row of heaviest) console.log(`${String(row.kilobytes).padStart(5)} KB ${String(row.files).padStart(3)} files  ${row.page}`);
-assert.deepEqual(over.map(({page, kilobytes, files: count}) => `${page}: ${kilobytes} KB, ${count} files`), [], 'pages became too heavy');
+assert.deepEqual(over, [], 'pages became too heavy');
 console.log(`Build: ${pageRegistry.length * 2} pages, ${files.size} files, ${addresses} local addresses, ${redirects.length} old addresses; the heaviest page is ${heaviest[0].page}, ${heaviest[0].kilobytes} KB in ${heaviest[0].files} files`);
