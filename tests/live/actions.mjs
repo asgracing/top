@@ -247,6 +247,61 @@ const actions = {
     await page.locator('#site-roster-search').fill(' no such pilot ');
     await page.waitForFunction(count => [...document.querySelectorAll('main [data-rating-driver]')].filter(node => node.getClientRects().length).length < count, before);
   },
+  async 'server: mobile live timing keeps the table under the finger'({open}) {
+    const {page} = await open('/servers/', {admin:true, mobile:true});
+    // Supply real stream events to the dialog without relying on a race being in progress.
+    await page.evaluate(() => {
+      window.EventSource = class extends EventTarget {
+        constructor() { super(); window.testStream = this; }
+        close() {}
+      };
+    });
+    await page.locator('.server-directory-card[data-server="main"]').click();
+    const body = page.locator('#v2-modal[open] .modal-body');
+    await body.locator('.server-roster-scroll').waitFor();
+    const update = async (lap, complete = true) => {
+      await page.evaluate(({lap, complete}) => {
+        const drivers = {};
+        for (let i = 1; complete && i <= 24; i++) {
+          drivers[i] = {position:i, car_id:i, race_number:i, name:'Driver ' + i,
+            lap_count:i === 1 ? lap : 0, pit_state:i === 2 && lap === 2 ? 'pit' : '', connected:true};
+        }
+        const updated_at = new Date().toISOString();
+        const patch = {id:'main', status:'online', source:'acc-local-telemetry', track_code:'monza',
+          drivers, classification:{}, spectators:{}, players_online:24, drivers_connected:24,
+          telemetry_state:'live', roster_complete:complete, updated_at, observed_at:updated_at};
+        const data = JSON.stringify({sequence:lap, base:0, hub_epoch:'test', server_time_ms:Date.now(),
+          delivery:'direct', buffer_ms:500, history:[], patch});
+        window.testStream.dispatchEvent(new MessageEvent('telemetry', {data}));
+      }, {lap, complete});
+      await page.clock.fastForward(1100);
+      if (complete) assert.match(await text(body.locator('.pilot-meta').first()), new RegExp('^' + lap + ' '));
+    };
+    await update(1);
+    const table = await body.locator('.server-roster-scroll').elementHandle();
+    const position = () => body.evaluate((panel, table) => {
+      const row = panel.querySelector('tbody tr');
+      return {top:panel.scrollTop, left:table.scrollLeft, y:row.getBoundingClientRect().top,
+        connected:table.isConnected, focused:document.activeElement === table};
+    }, table);
+    await table.evaluate(node => {
+      node.focus({preventScroll:true});
+      const panel = node.closest('.modal-body');
+      panel.scrollTop = node.getBoundingClientRect().top - panel.getBoundingClientRect().top + 40;
+      node.scrollLeft = 145;
+    });
+    const before = await position();
+    assert.ok(before.top > 0 && before.left > 0 && before.focused);
+    await update(2);
+    assert.equal(await text(body.locator('.pilot-pit').first()), 'PIT');
+    assert.deepEqual(await position(), before);
+    await update(3, false);
+    assert.equal(await body.locator('tbody tr').count(), 24);
+    assert.deepEqual(await position(), before);
+    await update(4);
+    assert.equal(await body.locator('.pilot-pit').count(), 0);
+    assert.deepEqual(await position(), before);
+  },
   async 'guest: server window'({open}) {
     const {page} = await open('/servers/');
     await page.locator('.server-directory-card.is-online').first().click();

@@ -13,6 +13,7 @@ import {trackScenes} from '../src/shared/track-scenes.js';
 import {resolveTrackBackgroundFile} from '../src/features/server-status/track-background.js';
 import {serverSessionLabel} from './server-session.js';
 import {renderServerRoster} from '../src/features/server-status/roster.js';
+import {refreshServerDialog} from './server-dialog.js';
 import {serverPilotCount} from '../src/features/server-status/live-details.js';
 import {serverConditions} from '../src/features/server-status/conditions.js';
 import {LiveServerStream} from '../src/features/server-status/live-stream.js';
@@ -177,16 +178,16 @@ export function createPresentation({$,getModel,esc,text,label,date,number,rating
         }
         return;
       }
-      const body=$('modal-body'),scroll=body.querySelector('.server-roster-scroll'),left=scroll?.scrollLeft||0,top=body.scrollTop;
-      const focused=body.contains(document.activeElement)?document.activeElement?.getAttribute('href'):null;
-      const mapToggleFocused=document.activeElement===body.querySelector('.track-map-summary');
-      const oldMap=body.querySelector('.server-track-map svg'),oldPath=oldMap?.querySelector('.track-outline')?.getAttribute('d');
-      $('modal-title').textContent=title;body.innerHTML=html;body.scrollTop=top;
-      const updated=body.querySelector('.server-roster-scroll');if(updated)updated.scrollLeft=left;
-      const newMap=body.querySelector('.server-track-map svg');
-      if(serverStream?.latest()&&serverStream.delivery!=='relay'&&oldPath&&newMap?.querySelector('.track-outline')?.getAttribute('d')===oldPath)newMap.replaceWith(oldMap);
-      if(focused)[...body.querySelectorAll('a[href]')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
-      if(mapToggleFocused)body.querySelector('.track-map-summary')?.focus({preventScroll:true});
+      const body = $('modal-body');
+      if ($('modal-title').textContent !== title) $('modal-title').textContent = title;
+      if (kind === 'server') {
+        const animated = serverStream?.latest() && serverStream.goodDelivery === 'direct';
+        refreshServerDialog(body, html, animated);
+      } else {
+        const top = body.scrollTop;
+        body.innerHTML = html;
+        body.scrollTop = top;
+      }
     };
     const phase=s=>s.stale?text('Данные устарели','Stale data'):serverSessionLabel(s,label);
     if(!key){
