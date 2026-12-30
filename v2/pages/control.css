@@ -1,6 +1,25 @@
 @import url('/styles/components/portal-ops-clubs.css?v=20261103clubs1');
 /* Native private-page controls arranged in the approved R21/R22 grids. */
 .v2-control {display:grid;gap:10px;min-width:0;}
+#driver-name {scroll-margin-top:96px;}
+.driver-names,.driver-names .name-content,.driver-names .name-request,.driver-names form {display:grid;gap:14px;min-width:0;overflow-wrap:anywhere;}
+.driver-names .name-preview {color:#a5dffe;font-size:14px;overflow-wrap:anywhere;}
+.driver-names .name-bar {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.driver-names small,.driver-names p,.driver-names label {color:#b1c8d7;font-size:13px;line-height:1.5;margin:0;}
+.driver-names label {display:grid;gap:5px;min-width:0;}
+.driver-names strong {font-size:20px;color:#f4f8ff;}
+.driver-names .name-code {display:inline-block;color:#97dcff;font-size:13px;letter-spacing:.08em;background:#1a3d56;padding:3px 8px;border-radius:5px;vertical-align:2px;}
+.driver-names .name-request {background:#10273a;border:1px solid #315369;border-radius:10px;padding:14px;}
+.driver-names .name-fields {display:grid;grid-template-columns:1fr 1.3fr 86px;gap:10px;}
+.driver-names input {width:100%;min-width:0;box-sizing:border-box;color:#f2f9ff;padding:10px;background:#081926;border:1px solid #415d71;border-radius:6px;}
+.driver-names input[name=code] {text-transform:uppercase;}
+.driver-names .button {justify-self:start;}
+.driver-names [role=status] {font-size:13px;color:#9cdbfb;}
+.driver-names .name-similar {margin:0;padding:10px 12px;color:#ffd79a;background:#33270f;border:1px solid #6d5320;border-radius:8px;}
+.driver-names .name-search {grid-template-columns:1fr auto;align-items:end;}
+.driver-names [data-kind=error],.driver-names .name-declined {color:#ffb596;}
+.driver-names [data-kind=success] {color:#84dfbc;}
+@media(max-width:620px){.driver-names .name-fields{grid-template-columns:1fr;}.driver-names .name-bar{align-items:start;}}
 .v2-control [hidden] {display:none!important;}
 .v2-control * {box-sizing:border-box;}
 .v2-control .control-native-host {border:0;background:none;padding:0;}

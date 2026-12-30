@@ -194,6 +194,7 @@ export function normalizeAuthPayload(payload) {
   };
   return {
     authenticated: true,
+    ...(payload.driver_names_enabled === true ? {driverNamesEnabled: true} : {}),
     linked: Boolean(driver),
     driver,
     steam,

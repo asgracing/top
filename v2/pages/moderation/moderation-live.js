@@ -46,7 +46,7 @@ function compact(node) {
   back.href =
     base +
     "/moderation/#" +
-    (["numbers", "board", "journal", "sanctions"].includes(previous)
+    (["numbers", "names", "board", "journal", "sanctions"].includes(previous)
       ? previous
       : "sanctions");
   node.classList.add("modCompact");
@@ -75,6 +75,7 @@ function workspace(columns) {
     ["reports", t("Репорты", "Reports"), "/reports/"],
     ["sanctions"],
     ["numbers"],
+    ["names"],
     ["polls", t("Опросы", "Polls"), "/moderation/polls/"],
     ["journal", t("Журнал", "Activity")],
   ]) {
@@ -99,7 +100,7 @@ function workspace(columns) {
     history.replaceState(null, "", "#" + key);
     for (const [id, b] of Object.entries(buttons))
       b.setAttribute("aria-pressed", String(key === id));
-    if (key === "numbers" && !area.querySelector("#moderation-target").hidden) {
+    if (["numbers","names"].includes(key) && !area.querySelector("#moderation-target").hidden) {
       area.querySelector("#moderation-target").hidden = true;
       area.dataset.restorePilot = "1";
     }
@@ -108,7 +109,7 @@ function workspace(columns) {
       delete area.dataset.restorePilot;
     }
     columns.hidden = ["board", "journal"].includes(key);
-    columns.classList.toggle("numberMode", key === "numbers");
+    columns.classList.toggle("numberMode", ["numbers","names"].includes(key));
     board.hidden = key !== "board";
     journal.hidden = key !== "journal";
     if (key === "journal") {
@@ -228,7 +229,7 @@ function workspace(columns) {
       journal.textContent = "";
       return;
     }
-    (Object.hasOwn(buttons, location.hash.slice(1))
+    (Object.hasOwn(buttons, location.hash.slice(1)) && !buttons[location.hash.slice(1)].hidden
       ? buttons[location.hash.slice(1)]
       : buttons.sanctions
     ).click();

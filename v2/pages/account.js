@@ -41,6 +41,13 @@ export function startAccountPage({view,text,esc,rating,language,subscribe,showDi
     const links=body.querySelector(':scope>.account-actions');
     const heroLinks=document.createElement('div');heroLinks.className='control-actions';hero.append(heroLinks);
     if(links)for(const a of links.querySelectorAll('a')){a.classList.add('button');if(a.href.includes('/account/settings/'))a.classList.add('primary');heroLinks.append(a);}
+    if(auth.driverNamesEnabled && auth.linked){
+      const link=document.createElement('a');
+      link.className='button';
+      link.href=siteHref('account/settings/',language)+'#driver-name';
+      link.textContent=text('Игровое имя','In-game name');
+      heroLinks.append(link);
+    }
     const selected=auth.titles?.active;
     const pending=auth.preferences?.pendingRequest;
     const summary=document.createElement('div');summary.className='control-summary';

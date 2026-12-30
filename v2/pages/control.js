@@ -1,4 +1,5 @@
 import markup from './control-content.js';
+import {mountDriverNames} from './driver-names.js';
 import {normalizeAuthPayload,withRatings} from '../../src/features/auth/auth-model.js';
 import {changeDiscord} from '../../src/data/session.js';
 import {discordActions} from '../../src/ui/discord-actions.js';
@@ -15,6 +16,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
   view.innerHTML=`<div class="page-breadcrumb"><a href="${siteHref('',language)}">${text('Главная','Home')}</a><span>/</span><b>${names[screen]}</b></div><nav class="control-navigation" aria-label="${text('Кабинет и управление','Account & management')}"></nav><div id="v2-control-root" class="v2-control"></div>`;
   const root=document.getElementById('v2-control-root'),navigation=view.querySelector('.control-navigation');
   let currentAuth=null,authKey='',workspace,confirming=false,refreshPending=null;
+  let updateNameReview;
   function navigate(auth){
     navigation.innerHTML=['account','settings',...(auth?.permissions?.moderationIssue?['moderation']:[]),...(auth?.permissions?.portalManage?['ops']:[])].map(key=>`<a class="button${key===screen?' active':''}" href="${siteHref(paths[key],language)}"${key===screen?' aria-current="page"':''}>${names[key]}</a>`).join('');
     if (screen === 'moderation') navigation.insertAdjacentHTML('beforeend',`<a class="button" href="${siteHref('reports/',language)}">${text('Репорты','Reports')}</a><a class="button" href="${siteHref('moderation/polls/',language)}">${text('Опросы','Polls')}</a>`);
@@ -48,7 +50,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
     });
   }
   function makePanel(title){const wrap=document.createElement('div');wrap.innerHTML=panel(title);return wrap.firstElementChild;}
-  const desc=screen==='settings'?text('Титул пилота, уникальный гоночный номер и отображение виджета.','Driver title, unique race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок на гоночные номера.','Bans, strikes and race-number requests.'):text('Клубы и команды.','Clubs and teams.');
+  const desc=screen==='settings'?text('Данные пилота, гоночный номер и отображение виджета.','Driver details, race number and widget appearance.'):screen==='moderation'?text('Баны, страйки и рассмотрение заявок пилотов.','Bans, strikes and driver requests.'):text('Клубы и команды.','Clubs and teams.');
 
   if(screen==='settings'){
     const {mountAccountWorkspace}=await import('../../src/pages/account/account.js');
@@ -78,11 +80,18 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         }
         left.append(card);
       }
+      if(auth.driverNamesEnabled){
+        const card=makePanel(text('Игровое имя','In-game name'));
+        card.id='driver-name';
+        left.prepend(card);
+        mountDriverNames(card.querySelector('.control-panel-body'),auth,{text,esc,confirmAction});
+        if(location.hash==='#driver-name')requestAnimationFrame(()=>card.scrollIntoView({block:'start'}));
+      }
       const widget=makePanel(text('Отображение виджета','Widget appearance'));
       widget.querySelector('.control-panel-body').innerHTML=`${help(text('Настройки вашего виджета пилота для трансляции.','Settings for your personal driver widget.'))}<button class="button" id="driver-overlay-toggle" aria-expanded="false" aria-controls="driver-overlay-manager">${text('Настроить виджет','Configure widget')}</button><section id="driver-overlay-manager" class="account-overlay-manager" hidden></section>`;
       right.append(widget);
       const linked=makePanel(text('Связанные аккаунты','Linked accounts'));
-      linked.querySelector('.control-panel-body').innerHTML=`<div class="control-linked"><span>Steam</span><b>${esc(auth.steam?.personaName||auth.driver?.displayName||text('Связан','Linked'))}</b></div><div class="control-linked"><span>Discord</span><b>${auth.discord?.linked?text('Связан','Linked'):text('Не связан','Not linked')}</b></div><div class="control-actions" data-discord-actions></div>${help(text('Имена и аватар берутся из Steam.','Name and avatar come from Steam.'))}`;
+      linked.querySelector('.control-panel-body').innerHTML=`<div class="control-linked"><span>Steam</span><b>${esc(auth.steam?.personaName||text('Связан','Linked'))}</b></div><div class="control-linked"><span>Discord</span><b>${auth.discord?.linked?text('Связан','Linked'):text('Не связан','Not linked')}</b></div><div class="control-actions" data-discord-actions></div>${help(text('Аватар берётся из Steam.','Your avatar comes from Steam.'))}`;
       for(const [change,name] of discordActions(auth)){
         const button=document.createElement('button');button.type='button';button.className='button';button.textContent=name;
         button.onclick=()=>{
@@ -123,13 +132,24 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       // The same native fields, ordered as in the prototype's two-column form.
       const fields=['moderation-reason','moderation-event','moderation-comment','moderation-evidence'].map(id=>form.querySelector('#'+id).closest('label'));
       const warning=form.querySelector('.moderation-warning');fields.forEach(field=>form.insertBefore(field,warning));form.querySelector('.moderation-grid').remove();
-      left.append(sanctionCard,numberCard);
+      const nameTab=document.createElement('button'),nameCard=makePanel(text('Игровые имена','In-game names'));
+      nameTab.className='button';nameTab.dataset.modView='names';nameTab.textContent=text('Игровые имена','In-game names');
+      nameTab.hidden=nameCard.hidden=true;tabRow.append(nameTab);
+      const nameBody=nameCard.querySelector('.control-panel-body');
+      updateNameReview=auth=>{
+        nameTab.hidden=!(auth.driverNamesEnabled&&auth.permissions?.moderationIssue);
+        nameBody.replaceChildren();
+        if(!nameCard.hidden)(nameTab.hidden?tabRow.querySelector('[data-mod-view="sanctions"]'):nameTab).click();
+      };
+      left.append(sanctionCard,numberCard,nameCard);
       right.innerHTML=panel(text('Состояние операции','Operation state'),'<div id="v2-moderation-status" class="control-status-flow"></div>')+panel(text('Проверка доступа','Access check'),help(text('Действия доступны только модераторам. Защищённые аккаунты нельзя выбрать для санкции.','Actions are available to moderators only. Protected accounts cannot be sanctioned.'))+`<a class="button" href="${siteHref('bans/',language)}">${text('Публичный список банов','Public ban list')} ↗</a>`);
       const log=makePanel(text('Журнал модерации','Moderation log'));
       log.querySelector('.control-panel-body').innerHTML=help(text('Операции текущего сеанса.','Operations in the current session.'))+'<div class="control-ledger" id="v2-moderation-log"></div>';right.insertBefore(log,right.lastElementChild);
       workspaceNode.replaceChildren(tabRow,columns);
       tabRow.querySelectorAll('button').forEach(button=>button.onclick=()=>{
-        const numbersOpen=button.dataset.modView==='numbers';sanctionCard.hidden=numbersOpen;numberCard.hidden=!numbersOpen;
+        const numbersOpen=button.dataset.modView==='numbers',namesOpen=button===nameTab&&!nameTab.hidden;
+        sanctionCard.hidden=numbersOpen||namesOpen;numberCard.hidden=!numbersOpen;nameCard.hidden=!namesOpen;
+        if(namesOpen)mountDriverNames(nameBody,currentAuth,{text,esc,confirmAction,language,review:true});
         tabRow.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
       });
       const {mountModerationWorkspace}=await import('../../src/pages/moderation/moderation-page.js');
@@ -137,7 +157,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       const status=root.querySelector('#v2-moderation-status');
       const journal=root.querySelector('#v2-moderation-log');let lastMessage='';
       new MutationObserver(()=>{
-        const current=root.querySelector(sanctionCard.hidden?'#race-number-review-message':'#moderation-message');
+        const current=root.querySelector(!nameCard.hidden?'#driver-name-status':sanctionCard.hidden?'#race-number-review-message':'#moderation-message');
         status.textContent=current?.textContent||text('Нет ожидающих действий.','No pending actions.');status.dataset.kind=current?.dataset.kind||'';
         if(current?.textContent&&current.dataset.kind&&current.textContent!==lastMessage){lastMessage=current.textContent;const entry=document.createElement('article');entry.textContent=lastMessage;entry.dataset.kind=current.dataset.kind;journal.prepend(entry);}
       }).observe(left,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','data-kind']});
@@ -215,7 +235,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
     const auth=model.auth;if(!auth)return;
     const key=JSON.stringify(auth);if(key===authKey)return;authKey=key;currentAuth=auth;
     if(confirming&&(!auth.authenticated||(screen==='moderation'&&!auth.permissions?.moderationIssue)||(screen==='ops'&&!auth.permissions?.portalManage)))document.getElementById('v2-modal').close();
-    navigate(auth);workspace.update(auth);wireLinks();
+    updateNameReview?.(auth);navigate(auth);workspace.update(auth);wireLinks();
     if(screen!=='settings'&&!auth.authenticated){
       const gate=root.querySelector(screen==='ops'?'#portal-ops-gate':'#moderation-gate');
       const failed=model.signIn==='error';

@@ -4,7 +4,7 @@ import {readStarts, sportJson} from './api.js';
 /** Names of pilots by public_id. */
 export let people = {};
 let starts = null;
-let everybodyRevision = null, frontVersion = null;
+let everybodyRevision = null, frontVersion = null, nameVersion = null;
 let everybodyRead = Promise.resolve();
 const lists = new Map();
 
@@ -28,6 +28,12 @@ export function listOnce(key, read) {
 
 /** The first answer of the page: names of the visible pilots and their numbers of races. */
 export function useFront(front) {
+  // A name can be approved or released between two races.
+  if ((front.nameVersion ?? null) !== nameVersion) {
+    nameVersion = front.nameVersion ?? null;
+    frontVersion = everybodyRevision = null;
+    lists.clear();
+  }
   if (everybodyRevision === front.version) return;
   if (frontVersion === front.version) {
     // The same races: what was read since then stays.
