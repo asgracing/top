@@ -374,7 +374,7 @@ async function card(parent, c, now) {
   if (!c.live) element(node, 'h3', tr('Материалы заявителя', 'Applicant evidence'));
   for (const [desc, url] of c.live ? [] : c.materials) {
     element(node, 'p', desc);
-    link(node, tr('Открыть видео', 'Watch video'), url);
+    if (url) link(node, tr('Открыть видео', 'Watch video'), url);
   }
   if (Object.keys(c.answers).length) element(node, 'h3', tr('Ответы участников', 'Participant replies'));
   for (const [id, a] of Object.entries(c.answers)) {
@@ -434,7 +434,7 @@ async function card(parent, c, now) {
     const more = element(node, 'details');
     element(more, 'summary', tr('Дополнить материалы', 'Add evidence'));
     const desc = field(more, tr('Комментарий', 'Comment'));
-    const url = field(more, tr('Видео HTTPS', 'HTTPS video'), 'input');
+    const url = field(more, tr('Видео HTTPS (необязательно)', 'HTTPS video (optional)'), 'input');
     button(more, tr('Добавить', 'Add'), () =>
       send('file', {
         race: c.race,

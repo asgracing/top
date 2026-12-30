@@ -8,7 +8,10 @@ const base = 'https://auth.asgracing.ru/v1/asg-replay/';
 const known = new Map();
 function hasRecording(sha) {
   if (!known.has(sha)) known.set(sha, fetch(base + 'has/' + sha, {credentials: 'include', cache: 'no-store'})
-    .then(response => response.status === 204).catch(error => { known.delete(sha); return notLoaded('recording of the race', false)(error); }));
+    .then(response => {
+      if (response.status !== 204) known.delete(sha);
+      return response.status === 204;
+    }).catch(error => { known.delete(sha); return notLoaded('recording of the race', false)(error); }));
   return known.get(sha);
 }
 
@@ -23,6 +26,7 @@ export async function addRecordingButton(place, race, at = {}, {text = tr('От�
     textContent: text});
   link.style.cssText = 'display:inline-block;width:auto';
   place.append(link);
+  return link;
 }
 
 /**

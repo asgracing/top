@@ -15,11 +15,11 @@ function formMarkup(episode, drivers) {
     <h3 id="appeal-title">${tr('Апелляция по SR', 'SR appeal')}</h3>
     <div class="stage-incident"><strong>${escapeHtml(episode)}</strong><span>${escapeHtml(drivers)}</span></div>
     <p>${tr(
-    'Укажите таймкод и объясните, почему оспариваете списание. Участники получат 24 часа на ответ. Затем судья примет решение.',
-    'Include the timestamp and explain the appeal. Participants have 24 hours to reply before a judge can rule.')}</p>
+    'Объясните, почему оспариваете списание. Участники получат 24 часа на ответ. Затем судья примет решение.',
+    'Explain why you are appealing this deduction. Participants have 24 hours to reply before a judge can rule.')}</p>
     <label>${tr('Описание', 'Description')}<textarea required maxlength="500" rows="4"></textarea></label>
     <div>
-      <label>${tr('Ссылка на видео', 'Video URL')}<input aria-describedby="video-guide" type="url" placeholder="https://" required maxlength="2048" pattern="https://.+" /></label>
+      <label>${tr('Ссылка на видео (необязательно)', 'Video URL (optional)')}<input aria-describedby="video-guide" type="url" placeholder="https://" maxlength="2048" pattern="https://.+" /></label>
       <small id="video-guide">${tr(
         'Откройте судьям просмотр по ссылке без запроса доступа. Покажите имена участников, номер круга и эпизод с нескольких секунд до контакта и до его последствий.',
         'Allow stewards to watch via the link without requesting access. Show participant names, lap number, the lead-up and aftermath.')}</small>

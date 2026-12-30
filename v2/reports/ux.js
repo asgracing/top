@@ -48,7 +48,33 @@ export function nextStep(c,me,tx){
  if(c.decision)return tx('Ознакомьтесь с решением. Возможность апелляции указана в действиях по репорту.','Read the decision. Available appeal options appear in the report actions.');
  return c.assigned_id?tx('Судья изучает материалы. Можно добавить пояснение.','The judge is reviewing the evidence. You can add an explanation.'):tx('Репорт ждёт назначения судьи.','The report is waiting for a judge.');
 }
+// Use the same format in a report and when submitting an appeal against its decision.
+export function parseRaceElapsed(value) {
+ const text=String(value??'').trim();
+ if(!text)return null;
+ if(!/^(?:\d{1,2}:)?\d{1,2}:[0-5]\d$/.test(text))return NaN;
+ const parts=text.split(':').map(Number);
+ if(parts.length===3&&parts[1]>=60)return NaN;
+ const seconds=parts.reduce((total,part)=>total*60+part,0);
+ return seconds<=172800?seconds:NaN;
+}
+export function formatRaceElapsed(seconds) {
+ if(!Number.isInteger(seconds)||seconds<0)return '';
+ const minutes=Math.floor(seconds/60),rest=String(seconds%60).padStart(2,'0');
+ return minutes<60?minutes+':'+rest:Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0')+':'+rest;
+}
+export function readEvidence(value) {
+ const links=String(value||'').split('\n').map(link=>link.trim()).filter(Boolean);
+ if(links.length>10||links.some(link=>{
+  try{
+   const url=new URL(link);
+   return !/^https:\/\/[^/]/i.test(link)||url.protocol!=='https:'||!url.hostname||url.username||url.password||link.length>1000||/[\x00-\x1f\\]/.test(link);
+  }catch{return true;}
+ }))throw Error('invalid_evidence_url');
+ return links;
+}
+
 export function momentValue(data){
  const base=String(data._ux?.location??data.moment??'').trim(),time=String(data._ux?.video_moment||'').trim();
- return time?`${base}\nВидео / Video: ${time}`:base;
+ return time&&data.evidence?.length?[base,`Видео / Video: ${time}`].filter(Boolean).join('\n'):base;
 }

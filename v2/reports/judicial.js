@@ -1,6 +1,6 @@
 import {esc,OUTCOME,SANCTION,TWO_STRIKES,sanctionPair,reasonsOf,reasonChoice,bindReasons,readReasons,reasonFields,reasonText} from './model.js';
 import {BAN_DAYS,MAX_BAN_DAYS,banTermChoices,readBanDays} from '../../src/shared/ban-term.js';
-import {ACTION_LABELS as labels,REQUEST_PRESETS,profileId} from './ux.js';
+import {ACTION_LABELS as labels,REQUEST_PRESETS,profileId,parseRaceElapsed,formatRaceElapsed,readEvidence} from './ux.js';
 // Что у пилота уже есть. Без свежих данных Main форма честно говорит, что не знает.
 function currentSanctions(c,id,tx){const now=c.current_sanctions?.[id];if(!now)return tx('Текущие санкции сейчас недоступны','Current sanctions are unavailable right now');return tx('Сейчас у пилота','Driver now has')+': '+tx('страйков','strikes')+' '+now.active_strikes+'/3 · '+(now.global_banned?tx('бан действует','banned'):tx('бана нет','no ban'));}
 const count=f=>f?.sanction==='strike'?f.strikes||1:0;
@@ -23,6 +23,12 @@ export function actionForm(root,c,action,{tx,word,select,area,field,options,requ
  const verdict=action==='decide'||action==='amend';
  if(verdict)fields=(action==='amend'?`<p>${tx('Санкции этого дела приведутся к новому решению, у сторон начнётся новый срок апелляции — 24 часа. Прежнее решение останется в истории.','The sanctions of this case will follow the new decision and a new 24-hour appeal period starts. The previous decision stays in the history.')}</p>`+area(tx('Почему решение исправляется','Why the decision is corrected'),'reason','required minlength="20" maxlength="1000"'):'')+area(tx('Решение и мотивировка','Decision and reasoning'),'summary','required minlength="20" maxlength="1000"')+c.accused.map((id,i)=>`<fieldset><legend>${esc(c.race.drivers[id]||id)}</legend><p data-current-sanctions>${esc(currentSanctions(c,id,tx))}</p><label>${tx('Вывод по пилоту','Finding for this driver')}<select name="outcome_${i}" required><option value="">${tx('Выберите вывод','Choose a finding')}</option>${options(OUTCOME)}</select></label><label>${tx('Наказание','Sanction')}<select name="sanction_${i}" required><option value="">${tx('Выберите наказание','Choose a sanction')}</option>${options(CHOICES)}</select></label>${termFields(i,tx)}<p data-two-strikes hidden>${tx('Объясните в мотивировке, почему нужны два страйка. Сгорают по очереди: первый через 60 дней, второй ещё через 60.','Explain in the reasoning why two strikes are needed. They expire one after another: the first after 60 days, the second 60 days later.')}</p>${reasonChoice('reason_'+i,reasonsOf((action==='amend'&&c.decision.findings.find(f=>f.public_id===id))||c),tx)}<p>${tx('Отметьте подтверждённые нарушения. Несколько нарушений дают одно наказание.','Mark the confirmed violations. Several violations lead to one sanction.')}</p></fieldset>`).join('')+(c.status==='awaiting_evidence'?`<label class="report-choice"><input type="checkbox" name="evidence_complete">${tx('Все запрошенные доказательства получены — ожидание можно завершить','All requested evidence has arrived — the wait can end')}</label>`:'');
  else if(action!=='claim')fields=area(tx(action==='internal_note'?'Заметка (видна только судьям)':'Причина / пояснение',action==='internal_note'?'Note (visible only to judges)':'Reason / explanation'),['comment','evidence','internal_note'].includes(action)?'text':'reason','required minlength="5" maxlength="2000"');
+ if(action==='appeal'){
+  const time=formatRaceElapsed(c.race_elapsed_seconds);
+  fields+=`<p>${esc(c.race.title)}${time?' · '+esc(tx('От старта','From race start'))+' '+esc(time):''}${c.moment?' · '+esc(c.moment):''}</p>`;
+  fields+=field(tx('Уточнить время от старта (ММ:СС, необязательно)','Refine time from race start (MM:SS, optional)'),'race_elapsed','text','maxlength="8"');
+  fields+=area(tx('Ссылки на видео или файлы (необязательно)','Video or file links (optional)'),'evidence','');
+ }
  if(action==='appeal'&&Date.now()/1000>c.decision_at+86400)fields+=area(tx('Почему апелляция подана позже 24 часов?','Why is this appeal over 24 hours late?'),'late_reason','required minlength="5" maxlength="1000"');
  if(action==='evidence')fields+=area(tx('Ссылки на доказательства (каждая с новой строки)','Evidence links (one per line)'),'evidence','required');
  if(action==='exception')fields+=select(tx('Принять после срока?','Accept after deadline?'),'accept',{'':['Выберите решение','Choose a decision'],yes:['Принять','Accept'],no:['Отклонить','Reject']},'');
@@ -48,7 +54,13 @@ export function actionForm(root,c,action,{tx,word,select,area,field,options,requ
    if(verdict){p.findings=c.accused.map((id,i)=>{const chosen=p['outcome_'+i]==='upheld'?p['sanction_'+i]:'none',two=chosen==='strike_two',days=chosen==='ban'?readBanDays(p['term_'+i],p['days_'+i]):null;if(days===undefined)throw Error('invalid_ban_term');return {public_id:id,outcome:p['outcome_'+i],sanction:two?'strike':chosen,...reasonFields(readReasons(host,'reason_'+i)),...(two?{strikes:2}:{}),...(days?{ban_days:days}:{})};});Object.keys(p).filter(k=>/^(outcome_|sanction_|reason_|term_|days_)/.test(k)).forEach(k=>delete p[k]);if(action==='decide')p.evidence_complete=p.evidence_complete==='on';}
    if(action==='exception'){if(!p.accept)throw Error('invalid_exception');p.accept=p.accept==='yes';}
    if(action==='appoint_reviewer')p.reviewer_id=profileId(p.reviewer_id);
-   if(action==='evidence')p.evidence=p.evidence.split('\n').map(x=>x.trim()).filter(Boolean);
+   if(action==='evidence'||action==='appeal')p.evidence=readEvidence(p.evidence);
+   if(action==='appeal'){
+    const seconds=parseRaceElapsed(p.race_elapsed);
+    if(Number.isNaN(seconds))throw Error('invalid_race_elapsed_seconds');
+    if(seconds!==null)p.race_elapsed_seconds=seconds;
+    delete p.race_elapsed;
+   }
    draftPayload=p;
    if(!verdict){await send();return;}
    const preview=host.querySelector('[data-preview]');preview.innerHTML=`<h3>${tx('Проверьте решение перед публикацией','Review before publishing')}</h3><p class="report-pre">${esc(p.summary)}</p>${p.findings.map(f=>`<p>${esc(c.race.drivers[f.public_id]||f.public_id)}: ${esc(word(OUTCOME,f.outcome))} · ${esc(tx(...sanctionPair(f)))} · ${esc(reasonText(f,tx))}</p>${strikeWarning(c,f,tx)?`<p class="report-application-error" data-strike-warning>${esc(strikeWarning(c,f,tx))}</p>`:''}`).join('')}<p>${tx('После публикации решение будет сохранено, а его применение начнётся отдельно.','Publishing saves the decision. Its application is tracked separately.')}</p><button type="button" data-publish>${tx('Опубликовать решение','Publish decision')}</button>`;preview.querySelector('button').onclick=send;
