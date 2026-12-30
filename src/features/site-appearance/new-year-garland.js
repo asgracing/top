@@ -17,7 +17,6 @@ const lamps = [
 // This many red bulbs in a row, no other colour touched, open the start lights.
 const redsToStart = 5;
 const trailLifetime = 12_000;
-const missDuration = 720;
 
 const bellPartials = [
   [1, .022, .014, .63],
@@ -99,18 +98,7 @@ export function mountGarland(host, snow) {
   let trailGlows = [];
   let trailTimer;
   let gameRequest;
-  let misses = 0;
-  let hintTimer;
-  const progress = document.createElement("div");
-  progress.className = "asg-trail";
-  progress.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < redsToStart; i++) progress.append(document.createElement("i"));
-  const hint = document.createElement("div");
-  hint.className = "asg-trail-hint";
-  hint.setAttribute("role", "status");
-  hint.textContent = document.documentElement.lang.startsWith("en")
-    ? "🎅 Red bulbs only! Avoid the other colours."
-    : "🎅 Только красные! Остальные не трогай…";
+  let progress;
 
   function createGlow() {
     const element = document.createElement("span");
@@ -147,23 +135,27 @@ export function mountGarland(host, snow) {
     return element;
   }
 
-  function hideHint() {
-    window.clearTimeout(hintTimer);
-    hint.remove();
-  }
-
   function clearTrail() {
     window.clearTimeout(trailTimer);
-    progress.remove();
-    progress.classList.remove("is-missed");
     for (const element of trailGlows) element.remove();
     trail = [];
     trailGlows = [];
   }
 
+  function reset() {
+    leave();
+    clearTrail();
+    progress?.clear();
+  }
+
   function loadGame() {
     gameRequest ??= import("./garland-start.js").then(({ createStartGame }) =>
-      createStartGame({ host, lights, visibleBulbs, lightBulb, chime, snow, signal }))
+      createStartGame({ host, lights, visibleBulbs, lightBulb, chime, snow, signal, redsToStart }))
+      .then(game => {
+        progress = game.progress;
+        if (trail.length >= 2) progress.show(trail.length);
+        return game;
+      })
       .catch(error => {
         gameRequest = undefined;
         throw error;
@@ -180,52 +172,23 @@ export function mountGarland(host, snow) {
     }
   }
 
-  function showProgress() {
-    for (const [index, lamp] of [...progress.children].entries()) {
-      lamp.classList.toggle("is-lit", index < trail.length);
-    }
-    if (progress.isConnected) return;
-    hideHint();
-    const anchor = host === document.body ? lights : host;
-    const top = anchor.getBoundingClientRect().bottom + 6;
-    progress.style.top = top + "px";
-    hint.style.top = top + 42 + "px";
-    document.body.append(progress);
-  }
-
-  // Only a visible streak counts as an attempt. Passing over the wire stays a secret.
-  function miss() {
-    window.clearTimeout(trailTimer);
-    trail = [];
-    progress.classList.add("is-missed");
-    for (const glow of trailGlows) glow.classList.replace("asg-new-year-bulb-held", "asg-trail-miss");
-    trailTimer = window.setTimeout(clearTrail, missDuration);
-    if (++misses === 3) {
-      misses = 0;
-      document.body.append(hint);
-      hintTimer = window.setTimeout(() => hint.remove(), 2800);
-    }
-  }
-
   /** Keep the first red secret. Only distinct bulbs advance the start lights. */
   function followRed(bulb) {
     if (trail.includes(bulb)) return;
-    if (progress.classList.contains("is-missed")) clearTrail();
     trail.push(bulb);
     window.clearTimeout(trailTimer);
-    trailTimer = window.setTimeout(clearTrail, trailLifetime);
+    trailTimer = window.setTimeout(reset, trailLifetime);
     if (trail.length < 2) return;
     void loadGame().catch(() => {});
     for (const lit of trail.slice(trailGlows.length)) trailGlows.push(lightBulb(lit, "red"));
-    showProgress();
+    progress?.show(trail.length);
     if (trail.length < redsToStart) return;
-    misses = 0;
     leave();
     window.clearTimeout(trailTimer);
     // Let the fifth lamp register before handing over to the game.
     trailTimer = window.setTimeout(() => {
       const bulbs = trail;
-      clearTrail();
+      reset();
       void openGame(bulbs);
     }, 240);
   }
@@ -274,7 +237,11 @@ export function mountGarland(host, snow) {
     glow.hidden = false;
     if (color !== "red" && trail.length >= 2) {
       void chime(62, 1, true);
-      miss();
+      if (progress) {
+        progress.miss(trailGlows);
+        trailGlows = [];
+      }
+      clearTrail();
       return;
     }
     void chime(note);
@@ -284,11 +251,6 @@ export function mountGarland(host, snow) {
 
   host.addEventListener("pointermove", hover, { passive: true, signal });
   host.addEventListener("pointerleave", leave, { signal });
-  function reset() {
-    leave();
-    clearTrail();
-    hideHint();
-  }
   window.addEventListener("resize", reset, { signal });
   document.addEventListener("visibilitychange", reset, { signal });
   return () => {

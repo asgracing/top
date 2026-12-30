@@ -1,3 +1,4 @@
+import { createProgress } from "./garland-progress.js";
 import { startBoard } from "./garland-board.js";
 // The hidden game of the garland: five start lights go on one by one, go out at a random moment,
 // and the visitor presses a mouse button or Space as fast as possible.
@@ -75,7 +76,7 @@ function saveRecord(value) {
   }
 }
 
-export async function createStartGame({ host, lights, visibleBulbs, lightBulb, chime, snow, signal }) {
+export async function createStartGame({ host, lights, visibleBulbs, lightBulb, chime, snow, signal, redsToStart }) {
   await loadStyles(signal);
   const text = texts[document.documentElement.lang.startsWith("en") ? "en" : "ru"];
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -286,6 +287,7 @@ export async function createStartGame({ host, lights, visibleBulbs, lightBulb, c
   signal.addEventListener("abort", stop, { once: true });
 
   return {
+    progress: createProgress(host, lights, redsToStart),
     /** chosen: the five red bulbs the visitor found. */
     open(chosen) {
       if (state !== "closed") return;

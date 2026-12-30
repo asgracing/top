@@ -39,6 +39,7 @@ async function play(guest) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     await move(240, 75);
     await move(695, 65);
+    await progress.waitFor({ timeout: 2500 });
     assert.equal(await progress.locator(".is-lit").count(), 2);
     await move(240, 75); // Visiting the same red again does not advance the counter.
     await move(397, 55); // Just inside the painted edge of the green bulb.
