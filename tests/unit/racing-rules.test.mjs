@@ -1,7 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,RULE_LINKS,COPYRIGHT} from '../../src/features/rules/rules-content.js';
-import {renderRules} from '../../src/features/rules/rules-view.js';
+import {renderRules,rulesTarget} from '../../src/features/rules/rules-view.js';
+
+test('rules links have five tabs and six stable replay numbers on each of the two straights', () => {
+  assert.equal(rulesTarget('#rules').tab, 'racing');
+  for (const tab of ['racing','penalties','community','reports','examples']) {
+    assert.equal(rulesTarget('#rules-' + tab).tab, tab);
+  }
+  for (const [suffix, turn] of [['',0], ['/lesmo',1]]) {
+    for (let n = 1; n <= 6; n++) {
+      assert.deepEqual(rulesTarget('#rules-examples/' + n + suffix), {tab:'examples', mode:n-1, turn});
+    }
+  }
+  for (const hash of ['#rules-other','#rules-racing/2','#rules-examples/0','#rules-examples/7',
+    '#rules-examples/3/extra','#rules-examples/1/lesmo/2','#tour-rules','#rules-%']) {
+    assert.equal(rulesTarget(hash), null, hash);
+  }
+});
 
 test('rulebook preserves every supplied community provision and penalty row in RU/EN',()=>{
   assert.deepEqual(COMMUNITY_SECTIONS.map(s=>s.items.length),[7,6,10]);

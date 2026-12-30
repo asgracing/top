@@ -19,7 +19,7 @@ import {formatMoscowDateTime,moscowDateKey} from '../../src/shared/time.js';
 import {createCarLapsLoader} from './cars-laps-model.js';
 import {paintRace} from './views/race-modal.js';
 import {createPageData} from './data.js';
-import {screenPath,siteHref,localHref} from '../site-routing.js';
+import {screenPath,siteHref,localHref,isRulesHash} from '../site-routing.js';
 import {eventKind as resolveKind} from '../models.js';
 import {ratingsWithDay} from '../rating-period.js';
 
@@ -205,7 +205,7 @@ export async function startPage(api) {
     view.querySelectorAll('a[href]').forEach(a=>{
       const url=new URL(a.getAttribute('href'),location.href);
       // The rules are a window of the current page.
-      if([location.origin,'https://asgracing.ru'].includes(url.origin)&&!screenPath(url.pathname)&&url.hash==='#rules')a.dataset.modal='rules';
+      if([location.origin,'https://asgracing.ru'].includes(url.origin)&&!screenPath(url.pathname)&&isRulesHash(url.hash))a.dataset.modal='rules';
       else a.setAttribute('href',localHref(a.getAttribute('href'),language));
     });
     if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target&&view.contains(target))target.scrollIntoView({block:'start'});}

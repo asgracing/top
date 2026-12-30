@@ -7,6 +7,8 @@ export const movedRoutes = {'events/': 'hourly/championship/', 'hourly/privacy/'
 /** Separate pages with one address for both languages. */
 export const isSeparatePage = path => /^(asg-lab|account\/asg-lab|portal-ops\/asg-lab|hourly\/team)\//.test(path);
 
+export const isRulesHash = hash => /^#rules(?:-|$)/.test(hash);
+
 /** '/en/driver/?id=1', '/v2/ru/driver/' and '/old/driver/index.html' are all 'driver/'; the home page is ''. */
 export const screenPath = (address = '') => String(address).split(/[?#]/)[0].replace(/^\/+/, '')
   .replace(/^(v2\/(ru|en)|old\/en|old|ru|en)(\/|$)/, '')

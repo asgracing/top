@@ -9,7 +9,20 @@
 .asg-rules-hero>p:not(.asg-rules-eyebrow){color:#b8c7d2;margin:0 0 18px}
 .asg-rules-edition{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:11px;color:var(--rules-muted)}
 .asg-rules-edition span:first-child{color:#79e3bf;font-variant-numeric:tabular-nums}
-.asg-rules-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 18px;padding:0}
+.asg-rules-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0;padding:0}
+.asg-rules-share{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px;color:var(--rules-muted);font-size:12px;margin:5px 0 10px}
+.asg-rules-share span{margin:0 5px 0 2px}
+.asg-rules-share .short{display:none}
+.asg-rules-share button{border:0;border-radius:4px;background:transparent;color:#91d3ef;min-height:32px;padding:4px 8px;font-weight:700}
+.asg-rules-share button:hover{background:#203d53;color:white}
+.asg-rules-share input{flex-basis:100%;min-width:0;border:1px solid #52748f;border-radius:4px;background:#102232;color:white;padding:7px}
+@media(max-width:600px){
+ .asg-rules-share{justify-content:center;font-size:11px;gap:2px;margin:2px 0 4px}
+ .asg-rules-share span{display:none}
+ .asg-rules-share .short{display:inline;margin:0 1px}
+ .asg-rules-share button{padding:3px 6px;min-height:36px}
+}
+@media(max-width:359px){.asg-rules-share .short{display:none}}
 .asg-rules-tabs button{display:flex;gap:9px;align-items:center;justify-content:center;min-height:48px;padding:9px 10px;border:1px solid #466077;border-radius:5px;color:var(--ink-5);background:#102232;font-size:13px;font-weight:750;line-height:1.3}
 .asg-rules-tabs button span{color:#7995aa;font-size:10px;font-variant-numeric:tabular-nums}
 .asg-rules-tabs button[aria-selected=true]{background:#632638;border-color:#ed5977;color:#fff}
@@ -64,7 +77,6 @@ body[data-v2] #v2-modal[data-kind=rules] .modal-body{padding:20px}
 .rule-report nav a{padding:9px 15px;border:1px solid #486079;border-radius:5px;font-weight:750;font-size:13px}
 .rule-report nav a:first-child{border-color:#ed5977;background:#632638;color:white}
 .asg-rules:has(#asg-rules-panel-examples:not([hidden])) .asg-rules-hero{display:none}
-.asg-rules:has(#asg-rules-panel-examples:not([hidden])) .asg-rules-tabs{margin-bottom:12px}
 .ex-head,.ex-hud,.ex-controls{display:flex;align-items:center;gap:12px}
 .ex-head{justify-content:space-between;margin:0 0 13px}
 .ex-head span,.ex-hud small{color:#9cb3c7;font-size:12px}

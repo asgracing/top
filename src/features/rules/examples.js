@@ -171,7 +171,7 @@ function backdrop(w,h,ratio,geo,events,turn,mode,tx) {
 }
 
 // Keep playback scoped to this tab. No timers or canvases survive dialog close.
-export function mountExamples(root,lang,signal) {
+export function mountExamples(root,lang,signal,{turn,mode},onSelect) {
   const tx=(ru,en)=>lang==='en'?en:ru;
   const turns=tx(['Аскари → Параболика','Лесмо 1 → Лесмо 2'],['Ascari → Parabolica','Lesmo 1 → Lesmo 2']);
   const titles=tx(['Обычная линия','Защита и возврат','Два перекрытия','Идеальная линия → защита','Возврат без места','Две защиты вправо'],
@@ -207,7 +207,7 @@ export function mountExamples(root,lang,signal) {
   const canvas=get('canvas'),ctx=canvas.getContext('2d');
   const range=get('input'),play=get('[data-play]'),reverse=get('[data-reverse]');
   const stage=get('.ex-stage'),time=get('output'),rate=get('select');
-  let turn=0,mode=5,geo,events,draw,ms=0,preview=true,frame=0,way=0,previous=0;
+  let geo,events,draw,ms=0,preview=true,frame=0,way=0,previous=0;
   function paint() {
     if(!draw)return;
     const event=draw(ctx,ms);
@@ -296,6 +296,7 @@ export function mountExamples(root,lang,signal) {
     if(b.hasAttribute('data-case'))mode=Number(b.dataset.case);
     if(b.hasAttribute('data-turn'))turn=Number(b.dataset.turn);
     update();
+    onSelect(mode,turn);
   },{signal});
   range.oninput=()=>{
     preview=false;

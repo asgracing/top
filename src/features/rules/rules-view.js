@@ -1,10 +1,20 @@
 import {COMMUNITY_SECTIONS,RACING_SECTIONS,PENALTY_SECTIONS,PENALTY_NOTES,COPYRIGHT,RULE_LINKS} from './rules-content.js';
+import {isRulesHash,siteHref} from '../../../v2/site-routing.js';
+
+/** Replay numbers are permanent, independent of the order of the allowed and prohibited moves. */
+export function rulesTarget(hash) {
+  const match = /^#rules(?:-(racing|penalties|community|reports|examples))?(?:\/([1-6])(\/lesmo)?)?$/.exec(hash);
+  if (!match || (match[2] && match[1] !== 'examples')) return null;
+  if (!match[2]) return {tab: match[1] || 'racing'};
+  return {tab: 'examples', mode: Number(match[2]) - 1, turn: match[3] ? 1 : 0};
+}
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const mounted = new WeakMap();
 const COPY = {
   ru:{title:'Правила сообщества и гонок',intro:'Уважение к участникам. Предсказуемость на трассе. Чистая борьба.',
     racing:'На трассе',penalties:'Штрафы',community:'Сообщество',reports:'Репорт',examples:'Примеры',
+    copy:'Скопировать ссылку',shortCopy:'Копировать',toRules:'На правила',toTab:'На вкладку',toExample:'На пример',copied:'Готово ✓',
     racingLead:'Регламент закрытых гонок · 03.10.2026',communityLead:'Общение и участие в сообществе ASG Racing',
     penaltiesLead:'Нарушение, последствия и соответствующее наказание — в одном месте.',
     code:'Пункт',violation:'Нарушение',sanction:'Наказание',reference:'Подробнее в Discord',notes:'Дополнения к штрафной сетке',
@@ -15,6 +25,7 @@ const COPY = {
   },
   en:{title:'Community and racing rules',intro:'Respect for participants. Predictable driving. Clean racing.',
     racing:'On track',penalties:'Penalties',community:'Community',reports:'Report',examples:'Examples',
+    copy:'Copy link',shortCopy:'Copy',toRules:'All rules',toTab:'This tab',toExample:'This example',copied:'Copied ✓',
     racingLead:'Closed-race regulations · 03 Oct 2026',communityLead:'Communication and participation in the ASG Racing community',
     penaltiesLead:'Violations, consequences and the applicable penalties in one place.',
     code:'Rule',violation:'Violation',sanction:'Penalty',reference:'Read more on Discord',notes:'Additional penalty provisions',
@@ -118,6 +129,14 @@ export function renderRules(language='ru') {
   const titles = ['racing','penalties','community','reports','examples'];
   const panel = (id,html) => `<section id="asg-rules-panel-${id}" role="tabpanel" aria-labelledby="asg-rules-tab-${id}" tabindex="0"${id==='racing'?'':' hidden'}>${html}</section>`;
   return `<article class="asg-rules" lang="${lang}"><header class="asg-rules-hero"><p class="asg-rules-eyebrow">ASG RACING / RULEBOOK</p><h2>${c.title}</h2><p>${c.intro}</p><div class="asg-rules-edition"><span>10.12.2026</span><span>${c.original}</span></div></header><nav class="asg-rules-tabs" role="tablist" aria-label="${c.title}">${titles.map((id,i)=>`<button type="button" id="asg-rules-tab-${id}" role="tab" data-rules-tab="${id}" aria-controls="asg-rules-panel-${id}" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}"><span aria-hidden="true">0${i+1}</span>${c[id]}</button>`).join('')}</nav>
+  <div class="asg-rules-share" role="group" aria-label="${c.copy}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+    <span>${c.copy}</span><span class="short">${c.shortCopy}</span>
+    <button type="button" data-rules-copy="rules" aria-live="polite">${c.toRules}</button>
+    <button type="button" data-rules-copy="tab" aria-live="polite">${c.toTab}</button>
+    <button type="button" data-rules-copy="example" aria-live="polite" hidden>${c.toExample}</button>
+    <input readonly hidden aria-label="${c.copy}">
+  </div>
   ${panel('racing',`<p class="asg-rules-lead">${c.racingLead}</p><nav class="asg-rules-index" aria-label="${c.racing}">${RACING_SECTIONS.map(s=>`<a href="#asg-rules-${s.id}" data-rules-jump="${s.id}">${escape(s.title[lang])} ↓</a>`).join('')}<a data-rules-jump="overlap" href="#asg-rules-overlap">${c.overlapTitle} ↓</a></nav>${RACING_SECTIONS.map(s=>sectionHtml(s,lang,c)).join('')}${overlapFigure(c)}`)}
   ${panel('penalties',`<p class="asg-rules-lead">${c.penaltiesLead}</p><dl class="asg-rules-key">${[['DT',c.dt],['SG30',c.sg],['DSQ',c.dsq],['STRIKE',c.strike],['BAN',c.ban]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${PENALTY_SECTIONS.map(s=>sectionHtml(s,lang,c,true)).join('')}<aside class="asg-rules-note"><h3>${c.notes}</h3><ul>${PENALTY_NOTES.map(note=>`<li>${escape(note[lang])}</li>`).join('')}</ul></aside>`)}
   ${panel('community',`<p class="asg-rules-lead">${c.communityLead}</p>${COMMUNITY_SECTIONS.map(s=>sectionHtml(s,lang,c)).join('')}`)}
@@ -125,8 +144,46 @@ export function renderRules(language='ru') {
   ${panel('examples','<div data-examples></div>')}
   <footer class="asg-rules-copyright"><strong>${c.copyright}</strong><p>${escape(COPYRIGHT[lang])}</p></footer></article>`;
 }
-export function mountRules(host, language='ru') {
+// Keep the selected link available for manual copying when the browser blocks clipboard access.
+function bindCopy(share,lang,options) {
+  const field = share.querySelector('input');
+  const home = new URL(siteHref('',lang),location.origin);
+  let reset;
+  function clear() {
+    field.hidden = true;
+    reset?.();
+  }
+  share.addEventListener('click', async event => {
+    const button = event.target.closest('[data-rules-copy]');
+    if (!button) return;
+    clear();
+    // Share a public address without profile IDs, filters or other current-page parameters.
+    const url = home.href + button.dataset.hash;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (options.signal.aborted || url !== home.href + button.dataset.hash) return;
+      clear();
+      const label = button.textContent;
+      button.textContent = COPY[lang].copied;
+      const timer = setTimeout(clear,1600);
+      reset = () => {
+        clearTimeout(timer);
+        button.textContent = label;
+        reset = null;
+      };
+    } catch {
+      if (options.signal.aborted || url !== home.href + button.dataset.hash) return;
+      field.value = url;
+      field.hidden = false;
+      field.select();
+    }
+  },options);
+  return clear;
+}
+
+export function mountRules(host, language='ru', hash) {
   mounted.get(host)?.();
+  const initial = rulesTarget(hash);
   const lang = language === 'en' ? 'en' : 'ru', c = COPY[lang];
   if (!document.querySelector('link[data-asg-rules-style]')) {
     const style = document.createElement('link');
@@ -138,12 +195,41 @@ export function mountRules(host, language='ru') {
   const tabs=[...host.querySelectorAll('[data-rules-tab]')];
   const target = host.querySelector('[data-examples]');
   const dialog = host.closest('dialog');
-  dialog?.addEventListener('close',()=>controller.abort(),options);
+  const returnHash = isRulesHash(location.hash) ? '' : location.hash;
+  dialog?.addEventListener('close',()=>{
+    if (!dialog.open && isRulesHash(location.hash)) {
+      history.replaceState(history.state,'',location.pathname + location.search + returnHash);
+    }
+    controller.abort();
+  },options);
+  const share = host.querySelector('.asg-rules-share');
+  const clearCopy = bindCopy(share,lang,options);
+  share.querySelector('[data-rules-copy="rules"]').dataset.hash = '#rules';
+  const tabButton = share.querySelector('[data-rules-copy="tab"]');
+  const exampleButton = share.querySelector('[data-rules-copy="example"]');
+  const replay = {mode:initial?.mode ?? 5, turn:initial?.turn ?? 0};
+  const exampleHash = (mode,turn) => '#rules-examples/' + (mode + 1) + (turn ? '/lesmo' : '');
+  exampleButton.dataset.hash = exampleHash(replay.mode,replay.turn);
+  let chosen = initial?.mode != null;
+
+  // Replace only the fragment. Switching replays must not fill the browser's history.
+  function setAddress(hash) {
+    clearCopy();
+    if (location.hash !== hash) history.replaceState(history.state,'',hash);
+  }
+  function selectExample(mode,turn) {
+    chosen = true;
+    exampleButton.dataset.hash = exampleHash(mode,turn);
+    setAddress(exampleButton.dataset.hash);
+  }
   let player;
   function select(tab,focus=false) {
-    if (tab.dataset.rulesTab === 'examples') {
+    const examples = tab.dataset.rulesTab === 'examples';
+    tabButton.dataset.hash = '#rules-' + tab.dataset.rulesTab;
+    exampleButton.hidden = !examples;
+    if (examples) {
       player ??= import('./examples.js').then(({mountExamples})=>{
-        if (target.isConnected && !controller.signal.aborted) mountExamples(target,lang,controller.signal);
+        if (target.isConnected && !controller.signal.aborted) mountExamples(target,lang,controller.signal,replay,selectExample);
       }).catch(()=>{
         player = null;
         target.textContent = lang === 'en' ? 'Reopen the tab to try again.' : 'Не удалось загрузить примеры. Откройте вкладку ещё раз.';
@@ -155,6 +241,8 @@ export function mountRules(host, language='ru') {
       host.querySelector('#'+button.getAttribute('aria-controls')).hidden=!active;
     }
     if(focus)tab.focus();
+    if (tab.dataset.rulesTab === 'racing' && location.hash !== '#rules-racing') setAddress('#rules');
+    else setAddress(examples && chosen ? exampleButton.dataset.hash : tabButton.dataset.hash);
   }
   for (const tab of tabs) {
     tab.addEventListener('click',()=>select(tab),options);
@@ -172,6 +260,7 @@ export function mountRules(host, language='ru') {
       return;
     }
   },options);
+  select(tabs.find(tab=>tab.dataset.rulesTab===initial?.tab) || tabs[0]);
   const cleanup=()=>controller.abort();
   mounted.set(host,cleanup);
   return cleanup;

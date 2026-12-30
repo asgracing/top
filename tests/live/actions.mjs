@@ -15,6 +15,44 @@ const text = locator => locator.evaluate(node => node.innerText);
 const confirm = page => page.locator('dialog[open] button, [role=dialog] button').filter({visible: true, hasText: /^Подтвердить/}).first().click();
 
 const actions = {
+  async 'rules: share the open tab and the exact Monza replay'({open}) {
+    const {page} = await open('/hourly/#rules-examples/3/lesmo', {mobile:true});
+    const modal = page.locator('#v2-modal[open]');
+    await modal.locator('[data-rules-tab="examples"][aria-selected="true"]').waitFor();
+    assert.equal(await text(modal.locator('[data-case][aria-pressed="true"]')), 'Два перекрытия');
+    assert.equal(await text(modal.locator('[data-turn][aria-pressed="true"]')), 'Лесмо 1 → Лесмо 2');
+    // Keep the user's clipboard untouched, including when running locally.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async link => { window.copiedLink = link; };
+    });
+    async function checkCopy(kind, hash) {
+      await modal.locator('[data-rules-copy="' + kind + '"]').click();
+      assert.equal(await page.evaluate(() => window.copiedLink), 'https://asgracing.ru/' + hash);
+    }
+    await checkCopy('rules', '#rules');
+    await checkCopy('tab', '#rules-examples');
+    await checkCopy('example', '#rules-examples/3/lesmo');
+    await modal.getByText('Аскари → Параболика', {exact:true}).click();
+    await modal.getByText('Защита и возврат', {exact:true}).click();
+    await checkCopy('example', '#rules-examples/2');
+    await modal.locator('[data-rules-tab="reports"]').click();
+    await checkCopy('tab', '#rules-reports');
+    await page.keyboard.press('Escape');
+    await page.waitForURL('https://asgracing.ru/hourly/');
+    await page.reload();
+    assert.equal(await modal.count(), 0);
+  },
+  async 'rules: direct addresses work on the home page and between tabs'({open}) {
+    const {page} = await open('/en/#rules');
+    for (const tab of ['racing','penalties','community','reports','examples']) {
+      if (tab !== 'racing') await page.goto('https://asgracing.ru/en/#rules-' + tab);
+      await page.locator('#v2-modal[open] [data-rules-tab="' + tab + '"][aria-selected="true"]').waitFor();
+    }
+    await page.locator('[data-examples] canvas').waitFor();
+    await page.goto('https://asgracing.ru/en/#rules-examples/1');
+    await page.locator('[data-case="0"][aria-pressed="true"]').waitFor();
+    assert.equal(await text(page.locator('[data-turn][aria-pressed="true"]')), 'Ascari → Parabolica');
+  },
   async 'activity: same scope in widget, overview and archive'({open}) {
     const {page} = await open('/', {mobile:true});
     const date = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Moscow'}).format(time);

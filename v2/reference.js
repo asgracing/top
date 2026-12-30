@@ -7,11 +7,6 @@ const waiting = text('Загружаем…', 'Loading…');
 const failed = text('Не удалось загрузить. Закройте окно и попробуйте ещё раз.', 'Could not load. Close this window and try again.');
 
 const titles = {rules: label('rules'), elo: label('elo'), safety: 'Safety Rating · SRv5 1.3'};
-const load = {
-  rules: async () => { const {mountRules} = await import('../src/features/rules/rules-view.js'); return body => mountRules(body, language); },
-  elo: async () => { const {eloGuide} = await import('../src/features/safety/rating-guides.js'); return body => { body.innerHTML = eloGuide(); }; },
-  safety: async () => { const {safetyGuide} = await import('../src/features/safety/rating-guides.js'); return body => { body.innerHTML = safetyGuide(); }; },
-};
 export const isReference = key => key in titles;
 
 export async function showReference(key, trigger) {
@@ -20,9 +15,14 @@ export async function showReference(key, trigger) {
   $('modal').dataset.kind = key;
   $('modal-eyebrow').textContent = 'ASG RACING / ' + key.toUpperCase();
   try {
-    const draw = await load[key]();
     // The visitor may have closed the window or opened another one meanwhile.
-    if (isOpen(key)) draw(body);
+    if (key === 'rules') {
+      const {mountRules} = await import('../src/features/rules/rules-view.js');
+      if (isOpen(key)) mountRules(body, language, trigger ? trigger.hash : location.hash);
+    } else {
+      const {eloGuide, safetyGuide} = await import('../src/features/safety/rating-guides.js');
+      if (isOpen(key)) body.innerHTML = (key === 'elo' ? eloGuide : safetyGuide)(language);
+    }
   } catch {
     if (isOpen(key)) body.textContent = failed;
   }

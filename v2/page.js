@@ -13,7 +13,7 @@ import {isReference, showReference, showTrackGuide} from './reference.js';
 import {serverAdmission} from './server-admission.js';
 import {serverSessionLabel} from './server-session.js';
 import {mountSideColumns} from './side-columns.js';
-import {entityHref, languageHref} from './site-routing.js';
+import {entityHref, languageHref, isRulesHash} from './site-routing.js';
 import {presentation} from './windows.js';
 
 const followsServers = hasSideColumns || screen === 'servers';
@@ -96,10 +96,11 @@ document.addEventListener('click', event => {
   if (event.target.closest?.('a[href]')?.protocol === 'javascript:') event.preventDefault();
 }, true);
 
-const references = {rules: 'rules', 'elo-about': 'elo', 'safety-about': 'safety'};
+const references = {'#elo-about': 'elo', '#safety-about': 'safety'};
 function openByAddress() {
-  const key = references[decodeURIComponent(location.hash.slice(1))];
+  const key = isRulesHash(location.hash) ? 'rules' : references[location.hash];
   if (key) void showReference(key);
+  else if ($('modal').open && $('modal').dataset.kind === 'rules') $('modal').close();
 }
 addEventListener('hashchange', openByAddress);
 
