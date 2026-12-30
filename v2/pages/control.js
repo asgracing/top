@@ -1,5 +1,4 @@
 import markup from './control-content.js';
-import {mountDriverNames} from './driver-names.js';
 import {normalizeAuthPayload,withRatings} from '../../src/features/auth/auth-model.js';
 import {changeDiscord} from '../../src/data/session.js';
 import {discordActions} from '../../src/ui/discord-actions.js';
@@ -7,6 +6,16 @@ import {siteHref,localHref} from '../site-routing.js';
 
 // Approved control-page composition over the existing authenticated controllers.
 // There are no preview identities, sample queues, or alternative API contracts.
+// Only the settings and the review tab need the names, the other pages do not load them.
+async function openDriverNames(host,auth,options,isCurrent=()=>true){
+  try{
+    const {mountDriverNames}=await import('./driver-names.js');
+    if(host.isConnected&&isCurrent())mountDriverNames(host,auth,options);
+  }catch{
+    if(host.isConnected&&isCurrent())host.textContent=options.text('Раздел не загрузился. Обновите страницу.','This section did not load. Refresh the page.');
+  }
+}
+
 export async function startControlPage({view,screen,text,esc,language,subscribe,showDialog}) {
   const names={account:text('Личный кабинет','My account'),settings:text('Настройки профиля','Profile settings'),moderation:text('Модерация','Moderation'),ops:'Portal Operations'};
   const paths={account:'account/',settings:'account/settings/',moderation:'moderation/',ops:'portal-ops/'};
@@ -84,7 +93,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
         const card=makePanel(text('Игровое имя','In-game name'));
         card.id='driver-name';
         left.prepend(card);
-        mountDriverNames(card.querySelector('.control-panel-body'),auth,{text,esc,confirmAction});
+        openDriverNames(card.querySelector('.control-panel-body'),auth,{text,esc,confirmAction});
         if(location.hash==='#driver-name')requestAnimationFrame(()=>card.scrollIntoView({block:'start'}));
       }
       const widget=makePanel(text('Отображение виджета','Widget appearance'));
@@ -149,7 +158,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       tabRow.querySelectorAll('button').forEach(button=>button.onclick=()=>{
         const numbersOpen=button.dataset.modView==='numbers',namesOpen=button===nameTab&&!nameTab.hidden;
         sanctionCard.hidden=numbersOpen||namesOpen;numberCard.hidden=!numbersOpen;nameCard.hidden=!namesOpen;
-        if(namesOpen)mountDriverNames(nameBody,currentAuth,{text,esc,confirmAction,language,review:true});
+        if(namesOpen){const auth=currentAuth;openDriverNames(nameBody,auth,{text,esc,confirmAction,language,review:true},()=>currentAuth===auth&&!nameCard.hidden);}
         tabRow.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
       });
       const {mountModerationWorkspace}=await import('../../src/pages/moderation/moderation-page.js');
