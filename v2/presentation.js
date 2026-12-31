@@ -18,6 +18,7 @@ import {serverPilotCount} from '../src/features/server-status/live-details.js';
 import {serverConditions} from '../src/features/server-status/conditions.js';
 import {LiveServerStream} from '../src/features/server-status/live-stream.js';
 import {animateLiveMap} from '../src/features/server-status/live-map.js';
+import {showLiveLink} from '../src/features/server-status/live-viewer.js';
 import {changeHistoryDay,periodBody,periodControls,periodPoints} from './rating-period.js';
 import {watchActivity} from './activity-feed.js';
 import {createOnlineActivity} from './online-activity.js';
@@ -219,6 +220,7 @@ export function createPresentation({$,getModel,esc,text,label,date,number,rating
     const conditions=serverConditions(stale?{...s.server,stale:true}:s.server);
     const conditionsHtml=`<div class="server-conditions"><span>${text('Условия','Conditions')}</span><b>${text('Воздух','Air')} ${esc(conditions.air)} · ${text('Трасса','Track')} ${esc(conditions.track)}</b><b><span aria-hidden="true">💧</span> ${text('Дождь','Rain')} ${esc(conditions.rain)} · <span aria-label="${text('Время в игре','In-game time')}">${esc(conditions.time)}</span></b></div>`;
     draw(s.label,`<div class="server-parameter-row">${detail(label('track'),s.track||'—')}${detail(label('admission'),`SA ${s.sa??'—'} / SR ${s.sr??'—'}`)}${detail(label('session'),phase(s))}${detail(label('players'),serverPilotCount(s.server))}${conditionsHtml}</div>${serverAdmission(s)?`<p class="server-sr-warning" role="note">${esc(serverAdmission(s))}</p>`:''}<p class="data-note server-search-note">${label('serverSearch')}</p><p class="data-note server-delivery" role="status">${delivery}</p>${roster}<p class="data-note server-updated">${text('Последнее обновление','Last update')}: ${date(s.server?.updated_at||m.updatedAt)}</p>`,'server',trigger);
+    showLiveLink($('modal'),s.online&&!stale?key:null,m.auth.driver?.publicId,text('Прямой эфир сервера · откроется в новой вкладке','Live broadcast of the server · opens in a new tab'));
   }
   $('modal-body').addEventListener('change',e=>{
     const id=e.target.id;

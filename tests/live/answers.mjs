@@ -108,6 +108,7 @@ export function signedIn(time, writes = [], recording = new Map()) {
     }
     // An administrator is a judge as well, and every race of the check has a recording.
     if (url.pathname.startsWith('/v1/asg-replay/has/')) return {status: 204, headers: allow};
+    if (url.pathname === '/v1/asg-live/access') return {status: 204, headers: allow};
     return answers[url.pathname] ? json(answers[url.pathname]) : null;
   };
 }

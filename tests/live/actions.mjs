@@ -302,6 +302,47 @@ const actions = {
     assert.equal(await body.locator('.pilot-pit').count(), 0);
     assert.deepEqual(await position(), before);
   },
+  async 'server: LIVE button for a viewer of the broadcast'({open}) {
+    const link = '#v2-modal[open] .server-live-link';
+    for (const [path, card] of [['/servers/', '.server-directory-card.is-online'], ['/', '.server-widget-card[data-state=online]']]) {
+      const {page} = await open(path, {admin: true});
+      const servers = page.locator(card).filter({visible: true});
+      for (const index of [0, 1]) {
+        const key = await servers.nth(index).getAttribute('data-server');
+        await servers.nth(index).click();
+        await page.locator(link).waitFor();
+        assert.equal(await page.locator(link).getAttribute('href'), 'https://auth.asgracing.ru/v1/asg-live/?server=' + key);
+        assert.equal(await page.locator(link).count(), 1);
+        await page.keyboard.press('Escape');
+      }
+      await servers.first().click();
+      for (const width of [1400, 390, 320]) {
+        await page.setViewportSize({width, height: 700});
+        const button = await page.locator(link).boundingBox(), close = await page.locator('#v2-modal .modal-close').boundingBox();
+        const title = await page.locator('#v2-modal-title').boundingBox();
+        assert.ok(button.x >= title.x + title.width && close.x >= button.x + button.width, 'title, LIVE and close stand in a row at ' + width);
+        assert.ok(close.x + close.width <= width, 'the heading fits ' + width);
+      }
+    }
+  },
+  async 'server: no LIVE button without the right to watch'({open}) {
+    const {page} = await open('/servers/', {admin: true});
+    let asked = 0;
+    await page.route('**/v1/asg-live/access', route => {
+      asked++;
+      return route.fulfill({status: 403, headers: {'access-control-allow-origin': 'https://asgracing.ru', 'access-control-allow-credentials': 'true'}});
+    });
+    const answer = page.waitForResponse('**/v1/asg-live/access');
+    await page.locator('.server-directory-card.is-online').first().click();
+    await (await answer).finished();
+    await page.clock.fastForward(5000);
+    assert.equal(await page.locator('.server-live-link').count(), 0);
+    assert.equal(asked, 1);
+    const guest = await open('/servers/');
+    await guest.page.locator('.server-directory-card.is-online').first().click();
+    await guest.page.locator('.server-signin-card').waitFor();
+    assert.equal(await guest.page.locator('.server-live-link').count(), 0);
+  },
   async 'guest: server window'({open}) {
     const {page} = await open('/servers/');
     await page.locator('.server-directory-card.is-online').first().click();

@@ -1,5 +1,21 @@
 body[data-v2] #v2-modal[data-kind="server-signin"] {width:min(620px,calc(100vw - 24px));}
 body[data-v2] #v2-modal[data-kind="server-signin"] .modal-head h2 {overflow-wrap:anywhere;}
+.server-live-link {display:none;}
+body[data-v2] #v2-modal[data-kind="server"] .modal-head {align-items:flex-start;gap:10px;}
+body[data-v2] #v2-modal[data-kind="server"] .modal-head>div {min-width:0;}
+body[data-v2] #v2-modal[data-kind="server"] .modal-close {position:static;}
+#v2-modal[data-kind="server"] .server-live-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
+  min-height:42px;padding:0 16px;border-radius:3px;
+  background:#d3121f;color:#fff;font-size:15px;font-weight:800;letter-spacing:.08em;text-decoration:none;
+}
+#v2-modal[data-kind="server"] .server-live-link::before {content:"";width:8px;height:8px;border-radius:50%;background:#fff;}
+#v2-modal[data-kind="server"] .server-live-link:hover {background:#b40e19;}
+#v2-modal[data-kind="server"] .server-live-link:focus-visible {outline:2px solid #fff3d5;outline-offset:3px;}
+@media (max-width:480px) {
+  #v2-modal[data-kind="server"] .server-live-link {padding:0 11px;font-size:13px;letter-spacing:.05em;}
+  #v2-modal[data-kind="server"] .server-live-link::before {content:none;}
+}
 .server-signin-card {
   display:grid;justify-items:start;gap:14px;padding:clamp(20px,5vw,36px);
   border:1px solid #e7be634f;border-radius:8px;
