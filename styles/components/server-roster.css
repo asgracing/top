@@ -58,7 +58,12 @@
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-position { text-align:center; color:var(--ink-8); }
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-identity { display:table-cell; min-width:0; }
 .server-roster-table .pilot-line { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; min-width:0; white-space:nowrap; }
-.server-roster-table .pilot-line .pilot-number { color:#fbd572; font-size:11px; white-space:nowrap; }
+.server-roster-table .pilot-line .pilot-number { min-width:34px; padding:0 5px; border-radius:3px; background:var(--plate); color:var(--plate-ink); font-size:12px; font-weight:800; line-height:20px; text-align:center; white-space:nowrap; }
+.pilot-number[data-plate=admin] { --plate:#000; --plate-ink:#fff; }
+.pilot-number[data-plate=bronze] { --plate:#e00000; --plate-ink:#fff; }
+.pilot-number[data-plate=silver] { --plate:#666; --plate-ink:#fff; }
+.pilot-number:is([data-plate=gold],[data-plate=platinum]) { --plate:#fff; --plate-ink:#000; }
+.pilot-number[data-plate=unknown] { --plate:#253749; --plate-ink:#dbe6f2; }
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-name { display:block; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink-3); font-weight:700; font-size:13px; }
 .server-roster-table .pilot-meta { display:inline; margin:0; font-size:10px; color:var(--ink-8); white-space:nowrap; }
 .server-roster-scroll .server-roster-table.server-driver-list .pilot-ratings { display:table-cell; padding:8px 6px; }

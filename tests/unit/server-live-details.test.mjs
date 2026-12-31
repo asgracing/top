@@ -46,6 +46,14 @@ test('shared roster escapes the new interval/pit display and retains old rows',(
   assert.equal((html.match(/<th scope/g)||[]).length,7);
 });
 
+test('number plates take the category of the game and stay neutral without it',()=>{
+  const plate=category=>renderServerRoster({server:server(),drivers:[{name:'Pilot',car_number:175,driver_category:category}],
+    lang:'ru',esc:v=>String(v),renderName:()=>'',renderRatings:()=>'',renderCar:()=>''}).match(/<span class="pilot-number"[^<]*/)[0];
+  const kinds=[0,1,2,3,4].map(category=>plate(category).match(/data-plate="(\w+)"/)[1]);
+  assert.deepEqual(kinds,['bronze','silver','gold','platinum','admin']);
+  for(const missing of [undefined,null,-1,5])assert.match(plate(missing),/data-plate="unknown" title="Категория не передана">175$/);
+});
+
 test('shared server map precedes roster heading and rows with explicit collapsed state',()=>{
   const html=renderServerRoster({server:{...server(),track_code:'spa'},drivers:[],lang:'en',
     esc:v=>String(v),renderName:()=>'',renderRatings:()=>'',renderCar:()=>'',

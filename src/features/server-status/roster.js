@@ -2,6 +2,15 @@ import {formatTelemetryLap, sessionBestLapMs, lapHighlight} from './telemetry.js
 import {driverInterval, driverPitLabel, serverPilotCount} from './live-details.js';
 import {renderTrackMap} from './track-map.js';
 
+// The plates have the colours of LIVE. The feed sends the category of the game, 0-3, and 4 for an administrator of ASG.
+const PLATES = ['bronze','silver','gold','platinum','admin'];
+function numberPlate(driver, number, ru, esc) {
+  const kind = PLATES[driver.driver_category] || 'unknown';
+  const title = kind === 'admin' ? (ru ? 'Администратор ASG' : 'ASG administrator')
+    : kind === 'unknown' ? (ru ? 'Категория не передана' : 'Category not available') : kind[0].toUpperCase() + kind.slice(1);
+  return `<span class="pilot-number" data-plate="${kind}" title="${title}">${number == null ? '—' : esc(number)}</span>`;
+}
+
 // Both maintained server dialogs share timing, lap-deficit and pit rendering.
 export function renderServerRoster({server, drivers, lang, esc, renderName, renderRatings, renderCar, emptyMessage,
   showHeading=false,mapExpanded=true}) {
@@ -20,7 +29,7 @@ export function renderServerRoster({server, drivers, lang, esc, renderName, rend
     const title = tone => tone === 'session-best' ? (ru ? 'Лучший круг сессии' : 'Session best lap')
       : tone === 'personal-best' ? (ru ? 'Лучший круг пилота' : 'Personal best lap') : '';
     return `<tr><td class="pilot-position">${esc(Number.isInteger(driver.position) && driver.position > 0 ? driver.position : '—')}</td>
-      <td class="pilot-identity" title="${esc(name)}"><div class="pilot-line"><span class="pilot-number">${raceNumber == null ? '—' : '#'+esc(raceNumber)}</span>${renderName(driver)}<small class="pilot-meta">${pit ? `<span class="pilot-pit" title="${esc(pit)}" aria-label="${esc(pit)}">${pitBadge}</span> ` : ''}${meta}</small></div></td>
+      <td class="pilot-identity" title="${esc(name)}"><div class="pilot-line">${numberPlate(driver, raceNumber, ru, esc)}${renderName(driver)}<small class="pilot-meta">${pit ? `<span class="pilot-pit" title="${esc(pit)}" aria-label="${esc(pit)}">${pitBadge}</span> ` : ''}${meta}</small></div></td>
       <td class="pilot-interval">${esc(driverInterval(server,driver,lang))}</td>
       <td class="pilot-best-lap server-lap is-${colors.best}" title="${title(colors.best)}">${formatTelemetryLap(lap.best_lap_ms)}</td>
       <td class="pilot-last-lap server-lap is-${colors.last}" title="${title(colors.last)}">${formatTelemetryLap(lap.last_lap_ms)}</td>
