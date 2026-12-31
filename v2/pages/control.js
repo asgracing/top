@@ -2,6 +2,7 @@ import markup from './control-content.js';
 import {normalizeAuthPayload,withRatings} from '../../src/features/auth/auth-model.js';
 import {changeDiscord} from '../../src/data/session.js';
 import {discordActions} from '../../src/ui/discord-actions.js';
+import {notLoaded} from '../../src/shared/not-loaded.js';
 import {siteHref,localHref} from '../site-routing.js';
 
 // Approved control-page composition over the existing authenticated controllers.
@@ -145,9 +146,23 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       nameTab.className='button';nameTab.dataset.modView='names';nameTab.textContent=text('Игровые имена','In-game names');
       nameTab.hidden=nameCard.hidden=true;tabRow.append(nameTab);
       const nameBody=nameCard.querySelector('.control-panel-body');
+      // The tab shows how many requests wait. The queue comes in pages of 50, so a longer one is "50+".
+      const showNameCount=({rows,more})=>{
+        nameTab.textContent=text('Игровые имена','In-game names')+(rows.length?` · ${rows.length}${more?'+':''}`:'');
+      };
+      const countNames=async auth=>{
+        try{
+          const response=await fetch('https://auth.asgracing.ru/v1/moderation/driver-name-requests?offset=0',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(9000)});
+          if(!response.ok)throw new Error(`names ${response.status}`);
+          const queue=await response.json();
+          if(currentAuth===auth)showNameCount(queue);
+        }catch(error){notLoaded('driver name requests')(error);}
+      };
       updateNameReview=auth=>{
         nameTab.hidden=!(auth.driverNamesEnabled&&auth.permissions?.moderationIssue);
         nameBody.replaceChildren();
+        showNameCount({rows:[]});
+        if(!nameTab.hidden)void countNames(auth);
         if(!nameCard.hidden)(nameTab.hidden?tabRow.querySelector('[data-mod-view="sanctions"]'):nameTab).click();
       };
       left.append(sanctionCard,numberCard,nameCard);
@@ -158,7 +173,7 @@ export async function startControlPage({view,screen,text,esc,language,subscribe,
       tabRow.querySelectorAll('button').forEach(button=>button.onclick=()=>{
         const numbersOpen=button.dataset.modView==='numbers',namesOpen=button===nameTab&&!nameTab.hidden;
         sanctionCard.hidden=numbersOpen||namesOpen;numberCard.hidden=!numbersOpen;nameCard.hidden=!namesOpen;
-        if(namesOpen){const auth=currentAuth;openDriverNames(nameBody,auth,{text,esc,confirmAction,language,review:true},()=>currentAuth===auth&&!nameCard.hidden);}
+        if(namesOpen){const auth=currentAuth;openDriverNames(nameBody,auth,{text,esc,confirmAction,language,review:true,onQueue:queue=>queue?showNameCount(queue):countNames(auth)},()=>currentAuth===auth&&!nameCard.hidden);}
         tabRow.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
       });
       const {mountModerationWorkspace}=await import('../../src/pages/moderation/moderation-page.js');

@@ -6,7 +6,7 @@ const queue = 'moderation/driver-name-requests';
 const assigned = 'moderation/driver-names';
 const format = name => [name.first,name.last].filter(Boolean).join(' ');
 
-export function mountDriverNames(body, auth, {text:t,esc,confirmAction,language,review=false}) {
+export function mountDriverNames(body, auth, {text:t,esc,confirmAction,language,review=false,onQueue}) {
   const root = document.createElement('div');
   root.className='driver-names';
   root.innerHTML=`<div class="name-bar"><span id="driver-name-status" role="status"></span>
@@ -204,7 +204,11 @@ export function mountDriverNames(body, auth, {text:t,esc,confirmAction,language,
     try{
       const state=await api(!review?mine:inForce?assigned+'?offset='+offset+'&q='+encodeURIComponent(search):queue+'?offset='+offset);
       if(!active())return;
-      if(review)(inForce?names:moderation)(state);
+      if(review){
+        (inForce?names:moderation)(state);
+        // Only the first page tells how many wait. After any other list the count is read again.
+        onQueue?.(!inForce&&!offset?state:null);
+      }
       else if(state.publicId===auth.driver.publicId){
         pilot(state);
         if(state.displayName!==auth.driver.displayName)void refreshSession();

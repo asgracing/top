@@ -483,6 +483,30 @@ const actions = {
     await page.waitForTimeout(500);
     assert.ok(writes.some(write => /race-number-requests\/.+\/approve/.test(write.path)), 'the approval is sent');
   },
+  async 'admin: the names tab shows how many requests wait'({open}) {
+    const {page, writes, settle} = await open('/moderation/', {admin: true});
+    const tab = page.locator('[data-mod-view=names]');
+    assert.equal(await text(tab), 'Игровые имена · 2', 'the number is there before the tab is opened');
+    let left = 1, more = false;
+    await page.route('**/v1/moderation/driver-name-requests?offset=0', async route => {
+      const rows = Array.from({length: left}, (_, index) => ({requestId: 'left_' + index, publicId: 'drv_00000000000a', current: 'Pilot', pending: {first: 'New', last: 'Name', code: 'NEW'},
+        version: 1, canReview: true, similarCount: 0, similar: []}));
+      await route.fulfill({json: {rows, more}, headers: {'access-control-allow-origin': 'https://asgracing.ru', 'access-control-allow-credentials': 'true'}});
+    });
+    const names = page.locator('.driver-names'), shown = label => page.waitForFunction(label => document.querySelector('[data-mod-view=names]').textContent === label, label);
+    await tab.click();
+    await shown('Игровые имена · 1');
+    left = 0;
+    await names.locator('[data-name=approve]').first().click();
+    await confirm(page);
+    await shown('Игровые имена');
+    assert.ok(writes.some(write => /driver-name-requests\/.+\/approve/.test(write.path)), 'the approval is sent');
+    left = 50;
+    more = true;
+    await names.locator('[data-name=refresh]').click();
+    await shown('Игровые имена · 50+');
+    await settle();
+  },
   async 'admin: operations open on clubs, without the form of Hourly'({open}) {
     const {page, state} = await open('/portal-ops/', {admin: true});
     await page.locator('#portal-panel-clubs').waitFor();
