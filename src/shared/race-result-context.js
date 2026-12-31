@@ -1,3 +1,4 @@
+import {splitAverages, splitBadges} from '../ui/split-elo.js';
 // One result context for modals, standalone pages and the retained classic UI.
 import {sectorLine} from '../ui/laps.js';
 import {raceResultUrl, resultTab} from './race-result-links.js';
@@ -7,7 +8,7 @@ export function mergeResultContext(race, context = {}) {
   const merged = {...race, ...context};
   if (!merged.qualifying) return merged;
   const ratings = new Map((race.results || []).filter(row => row.public_id).map(row => [row.public_id, row]));
-  const fields = ['elo', 'elo_internal_rating', 'elo_category_id', 'safety_rating_after', 'safety_rating', 'safety_category'];
+  const fields = ['split', 'race_id', 'elo', 'elo_internal_rating', 'elo_category_id', 'safety_rating_after', 'safety_rating', 'safety_category'];
   return {...merged, qualifying: {...merged.qualifying, results: (merged.qualifying.results || []).map(row => {
     const historical = ratings.get(row.public_id) || {};
     const values = Object.fromEntries(fields.filter(key => historical[key] != null).map(key => [key, historical[key]]));
@@ -56,15 +57,16 @@ export function renderResultTabs(race, raceHTML, api, id = 'race-results') {
   const q = mergeResultContext(race).qualifying || {status: 'missing'};
   let qualifyingHTML;
   if (q.status === 'available' && Array.isArray(q.results) && q.results.length) {
+    const groups = splitAverages(race.results || []);
     const rows = q.results.map(row => {
       const badge = {...row, elo_rating_delta: null, elo_delta: null, safety_delta: null, safety_rating_delta: null};
       const car = row.car_name || row.car_name_raw;
       const carHTML = api.carMarkup && (car || row.car_model_id != null) ? api.carMarkup(car, row.car_model_id) : label(car || '—');
       const gap = row.gap_ms != null && Number.isFinite(Number(row.gap_ms)) && Number(row.gap_ms) >= 0
         ? '+' + (Number(row.gap_ms) / 1000).toFixed(3) : row.gap || '—';
-      return `<tr><td><b>${label(row.position ?? '—')}</b></td><td><span class="result-driver-identity">${row.race_number == null ? '' : `<small>#${label(row.race_number)}</small>`}${pageDriver(row)}</span></td><td>${label(row.best_lap || '—')}${sectorLine(row)}</td><td>${carHTML}</td><td>${label(gap)}</td><td>${row.elo == null ? '—' : raceRating(badge, 'elo') || '—'}</td><td>${(row.safety_rating_after ?? row.safety_rating) == null ? '—' : raceRating(badge, 'sr') || '—'}</td></tr>`;
+      return `<tr><td><b>${label(row.position ?? '—')}</b></td><td><span class="result-driver-identity">${row.race_number == null ? '' : `<small>#${label(row.race_number)}</small>`}${pageDriver(row)}</span></td>${groups.length ? `<td>${splitBadges(groups, row.split ?? null)}</td>` : ''}<td>${label(row.best_lap || '—')}${sectorLine(row)}</td><td>${carHTML}</td><td>${label(gap)}</td><td>${row.elo == null ? '—' : raceRating(badge, 'elo') || '—'}</td><td>${(row.safety_rating_after ?? row.safety_rating) == null ? '—' : raceRating(badge, 'sr') || '—'}</td></tr>`;
     }).join('');
-    qualifyingHTML = `<div class="page-table-scroll table-wrap"><table class="page-table results-table race-results-grid qualifying-table"><thead><tr>${['№', tx('Пилот', 'Driver'), tx('Круг квалификации', 'Qualifying lap'), tx('Машина', 'Car'), tx('Отставание', 'Gap'), 'ELO', 'SR'].map(value => `<th>${label(value)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="page-help">${label(tx('ELO и SR — сохранённый контекст этой гонки.', 'ELO and SR use this race’s saved rating context.'))}</p>`;
+    qualifyingHTML = `<div class="page-table-scroll table-wrap"><table class="page-table results-table race-results-grid qualifying-table"><thead><tr>${['№', tx('Пилот', 'Driver'), ...(groups.length ? [tx('Сплит гонки · ELO', 'Race split · ELO')] : []), tx('Круг квалификации', 'Qualifying lap'), tx('Машина', 'Car'), tx('Отставание', 'Gap'), 'ELO', 'SR'].map(value => `<th>${label(value)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="page-help">${label(tx('ELO и SR — сохранённый контекст этой гонки.', 'ELO and SR use this race’s saved rating context.'))}</p>`;
   } else {
     const message = q.status === 'ambiguous' ? tx('Связь с квалификацией не подтверждена.', 'The qualifying session could not be verified.') : q.status === 'not_applicable' ? tx('Заезд проходил без квалификации.', 'This event had no qualifying session.') : tx('Данные квалификации недоступны.', 'Qualifying data is unavailable.');
     qualifyingHTML = `<p class="site-empty empty" role="status">${label(message)}</p>`;

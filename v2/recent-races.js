@@ -1,3 +1,4 @@
+import {raceVenue} from '../src/shared/server-display-name.js';
 import {trackName} from '../src/ui/format.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
 import {bindPagination} from './pages/pagination.js';
@@ -83,7 +84,7 @@ export function createRecentRaces({$,getModel,presentation,showDialog,pushDialog
       const summary=fixture.recent.find(r=>r.race_id===id);
       const race=await data.race(id,{...summary,_data_namespace:summary?._data_namespace||'hourly'});
       if(current!==ticket||!$('modal').open||$('modal').dataset.kind!=='home-race')return;
-      $('modal-title').textContent=views.trackName(views.trackCode(race))+' · '+text('Результаты гонки','Race results');
+      $('modal-title').textContent=raceVenue(race,views.trackName(views.trackCode(race)))+' · '+text('Результаты гонки','Race results');
       $('modal').style.setProperty('--modal-track',`url('${trackScenes.cover(race,views.safeTrack(race),true)}')`);
       modalApi.viewer={publicId:getModel()?.auth?.driver?.publicId,authenticated:getModel()?.auth?.authenticated};
       paintRace(race,modalApi);

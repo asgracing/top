@@ -622,3 +622,89 @@ body .page-table.results-table tbody tr[data-podium-place="3"] td:first-child {c
  .is-pace .lap-facts>span+span {padding-left:9px;}
  .profile-stat-grid>.page-metric:last-child:nth-child(3n+1) {grid-column:1/-1;}
 }
+
+/* The available width is the profile column, after the achievements sidebar. */
+#profile-history-content {container:race-history / inline-size;scroll-margin-top:44px;}
+#profile-history-content .page-table-tools {flex-wrap:wrap;gap:8px;padding-block:8px;}
+#profile-history-content .page-table {table-layout:fixed;min-width:0;font-variant-numeric:tabular-nums;}
+#profile-history-content .page-table thead th {padding:8px 5px;white-space:nowrap;}
+#profile-history-content .page-table tr[data-page-race]>td {
+  height:43px;padding:4px 5px;font-size:13px;line-height:16px;white-space:nowrap;
+}
+#profile-history-content .page-table th:nth-child(1) {width:8.2%;}
+#profile-history-content .page-table th:nth-child(2) {width:max(190px,16cqi);}
+#profile-history-content .page-table th:nth-child(3) {width:7.4%;}
+#profile-history-content .page-table th:is(:nth-child(4),:nth-child(6),:nth-child(7)) {width:4.4%;}
+#profile-history-content .page-table th:nth-child(5) {width:5.4%;}
+#profile-history-content .page-table th:nth-child(8) {width:8.2%;}
+#profile-history-content .page-table th:nth-child(10) {width:8.1%;}
+#profile-history-content .page-table th:nth-child(11) {width:9.6%;}
+#profile-history-content .page-table th:nth-child(12) {width:8.5%;}
+#profile-history-content .page-table :is(th,td):nth-child(n+3):not(:nth-child(9)) {text-align:center;}
+#profile-history-content .profile-race-date {flex-direction:column;align-items:flex-start;gap:1px;}
+#profile-history-content .profile-uncounted {padding:1px 4px;}
+#profile-history-content .page-table tr[data-page-race] .history-venue {font-size:14px;line-height:17px;font-weight:700;}
+#profile-history-content .history-venue .stand-server {font-size:11.5px;line-height:15px;font-weight:400;color:#b5c9dc;max-width:100%;}
+#profile-history-content .history-venue {overflow:hidden;text-overflow:ellipsis;}
+#profile-history-content .history-car .car-cell>span {white-space:normal;line-height:14px;}
+#profile-history-content .history-car {display:block;color:#c2d3e2;font-size:12px;}
+#profile-history-content .car-cell {display:flex;align-items:center;gap:5px;min-width:0;}
+#profile-history-content .car-cell img {width:28px;height:18px;}
+#profile-history-content .stand-lap {font-size:12.5px;line-height:18px;gap:3px;}
+#profile-history-content .rating-badge[data-rating-kind] {min-width:0;line-height:16px;height:22px;padding:2px 5px;white-space:nowrap;}
+#profile-history-content .rating-badge[data-rating-kind] small {border-left:1px solid #bdcde480;margin-left:3px;padding-left:4px;}
+#profile-history-content .split-badges {vertical-align:middle;}
+@container race-history (max-width:1120px) {
+  #profile-history-content .page-table th:nth-child(2) {width:178px;}
+  #profile-history-content .page-table thead th {padding-inline:3px;font-size:10px;}
+  #profile-history-content .page-table tr[data-page-race]>td {padding-inline:3px;font-size:12px;}
+  #profile-history-content .history-venue .stand-server,#profile-history-content .history-car {font-size:11px;}
+  #profile-history-content .rating-badge[data-rating-kind] {padding-inline:4px;font-size:11.5px;}
+}
+/* Keep the same row and controls when a full table no longer fits next to the sidebar. */
+@container race-history (max-width:929px) {
+  #profile-history-content .page-table,#profile-history-content tbody,
+  #profile-history-content tr:not([data-page-race]),#profile-history-content td[colspan] {display:block;}
+  #profile-history-content thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;}
+  #profile-history-content tr[data-page-race] {
+    display:grid;align-items:center;gap:4px 6px;padding:7px 2px;border-bottom:1px solid #6379904a;
+    grid-template-columns:minmax(140px,1.75fr) minmax(74px,1fr) repeat(4,minmax(48px,.72fr)) minmax(78px,1fr);
+    grid-template-areas:"venue date start finish places points split" "car lap gap gap elo elo sr";
+  }
+  #profile-history-content .page-table tr[data-page-race]>td {min-width:0;padding:0;height:auto;border:none;line-height:17px;}
+  #profile-history-content tr[data-page-race] td:not(:nth-child(1),:nth-child(2),:nth-child(9))::before {
+    content:attr(data-label);display:block;font-size:10px;color:#a9bed1;line-height:14px;font-weight:500;white-space:nowrap;
+  }
+  #profile-history-content td:nth-child(1) {grid-area:date;}
+  #profile-history-content td:nth-child(2) {grid-area:venue;}
+  #profile-history-content td:nth-child(3) {grid-area:split;}
+  #profile-history-content td:nth-child(4) {grid-area:start;}
+  #profile-history-content td:nth-child(5) {grid-area:finish;}
+  #profile-history-content td:nth-child(6) {grid-area:places;}
+  #profile-history-content td:nth-child(7) {grid-area:points;}
+  #profile-history-content td:nth-child(8) {grid-area:lap;}
+  #profile-history-content td:nth-child(9) {grid-area:car;}
+  #profile-history-content td:nth-child(10) {grid-area:gap;}
+  #profile-history-content td:nth-child(11) {grid-area:elo;}
+  #profile-history-content td:nth-child(12) {grid-area:sr;}
+  #profile-history-content .profile-race-date {align-items:center;}
+  #profile-history-content .history-venue .stand-server {white-space:normal;}
+  #profile-history-content tr[data-page-race] td:nth-child(n+4):nth-child(-n+7)::before {display:inline;margin-right:4px;}
+  #profile-history-content .stand-splits>div {gap:4px 14px;}
+}
+@container race-history (max-width:589px) {
+  #profile-history-content .page-search {width:100%;}
+  #profile-history-content tr[data-page-race] {
+    grid-template-columns:1.08fr 1fr 1fr 1.12fr;column-gap:3px;
+    grid-template-areas:"venue venue date date" "start finish places points" "car car lap gap" "split elo elo sr";
+  }
+  #profile-history-content .profile-race-date {align-items:flex-end;}
+  #profile-history-content .stand-lap {font-size:12px;gap:2px;}
+  #profile-history-content .stand-splits {padding:4px;}
+  #profile-history-content .page-table tr[data-page-race]>td:nth-child(4) {text-align:left;}
+  #profile-history-content .page-table tr[data-page-race]>td:nth-child(7) {text-align:right;}
+}
+@container race-history (max-width:345px) {
+  #profile-history-content .rating-badge[data-rating-kind] {padding-inline:3px;font-size:11px;}
+  #profile-history-content .rating-badge[data-rating-kind] small {font-size:9px;margin-left:2px;padding-left:3px;}
+}

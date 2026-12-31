@@ -47,6 +47,7 @@ export function raceInfo(row) {
   return {
     race_id: 'hist_' + row.sha, finished_at: stampTime(row.stamp), track: row.track, track_code: row.track,
     game_time: row.game_time, wet: row.wet, average_elo: row.average_elo, server_name: serverName(row),
+    split_averages: row.split_averages,
     source: 'open', event_type: kind, kind, competition_mode: kind,
   };
 }

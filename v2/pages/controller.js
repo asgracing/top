@@ -1,3 +1,4 @@
+import {raceVenue} from '../../src/shared/server-display-name.js';
 import {notLoaded} from '../../src/shared/not-loaded.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {trackScenes} from '../../src/shared/track-scenes.js';
@@ -268,7 +269,7 @@ export async function startPage(api) {
     const ticket=++loadTicket;showDialog(text('Результаты гонки','Race results'),`<p role="status">${text('Загрузка…','Loading…')}</p>`,trigger);
     try{const r=await data.race(id,fixture.results[id] || fixture.recent.find(r=>r.race_id===id));if(ticket!==loadTicket||!document.getElementById('v2-modal').open)return;fixture.results[id]=r;
       const modal=document.getElementById('v2-modal');modal.dataset.kind='page-race';modal.style.setProperty('--modal-track',`url('${trackScenes.cover(r,views.safeTrack(r),true)}')`);
-      document.getElementById('v2-modal-title').textContent=trackName(r.track_code||r.track)+' · '+text('Результаты гонки','Race results');modalApi.viewer={publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated};paintRace(r,{...modalApi,resultTab:screen==='race'?state.raceTab:'race'});highlightResults();
+      document.getElementById('v2-modal-title').textContent=raceVenue(r,trackName(r.track_code||r.track))+' · '+text('Результаты гонки','Race results');modalApi.viewer={publicId:model?.auth?.driver?.publicId,authenticated:model?.auth?.authenticated};paintRace(r,{...modalApi,resultTab:screen==='race'?state.raceTab:'race'});highlightResults();
     }catch{if(ticket===loadTicket)document.getElementById('v2-modal-body').innerHTML=`<p>${text('Результаты временно недоступны.','Results temporarily unavailable.')}</p><button class="button" data-page-race="${esc(id)}">${text('Повторить','Retry')}</button>`;}
   }
   function openEvent(e,trigger){presentation.openEvent(trigger,e,{html:()=>views.joinControls(e,{disclosure:false}),vote:()=>toggle(e)});}
@@ -417,7 +418,7 @@ export async function startPage(api) {
       await loadArchive(true);
     }else if(screen==='race') {
       fixture.results[state.id]=await data.raceFromLink(params);
-      if(!view.querySelector('[data-introduction]'))document.title=views.trackName(views.trackCode(fixture.results[state.id]))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';
+      if(!view.querySelector('[data-introduction]'))document.title=raceVenue(fixture.results[state.id],views.trackName(views.trackCode(fixture.results[state.id])))+' · '+text('Результаты гонки','Race results')+' · ASG Racing';
       paint();
     }else{
       const strikeModule=import('../../src/pages/driver/strike-status.js').catch(notLoaded('strikes'));

@@ -22,24 +22,63 @@
 .site-summary .page-metric>small a {font-size:12px;}
 .site-track-cell {display:flex;align-items:center;gap:7px;}
 .site-track-cell img {width:42px;height:29px;object-fit:cover;flex-shrink:0;border-radius:2px;}
-#site-archive-content .page-table {font-size:13px;}
-#site-archive-content .event-kind {font-size:10px;}
-#site-archive-content td {padding:8px 9px;}
-#site-archive-content .archive-table td {white-space:nowrap;height:42px;}
-#site-archive-content .archive-table {table-layout:fixed;min-width:1760px;}
-#site-archive-content .archive-table th:nth-child(1) {width:6%;}
-#site-archive-content .archive-table th:nth-child(2) {width:31%;}
-#site-archive-content .archive-table th:nth-child(3) {width:9%;}
-#site-archive-content .archive-table th:nth-child(4) {width:23%;}
-#site-archive-content .archive-table th:nth-child(5) {width:5%;}
-#site-archive-content .archive-table th:nth-child(6) {width:7%;}
-#site-archive-content .archive-table th:nth-child(7) {width:17%;}
-#site-archive-content .archive-table th:nth-child(8) {width:2%;}
-#site-archive-content .archive-inline {display:flex;align-items:center;gap:9px;flex-wrap:nowrap;}
-#site-archive-content .archive-inline>a {max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#site-archive-content .site-track-cell>b {flex-shrink:0;}
-#site-archive-content .archive-server {font-size:12px;color:#adc3d5;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#site-archive-content .archive-car {display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:#adc3d5;}
+/* Keep the two track lines as the height reference. The lap time and driver share one line. */
+#site-archive-content .archive-table {table-layout:fixed;width:100%;font-variant-numeric:tabular-nums;}
+#site-archive-content .archive-table th {padding:8px 6px;white-space:nowrap;}
+#site-archive-content .archive-table td {height:43px;padding:4px 6px;font-size:13px;line-height:16px;white-space:nowrap;}
+#site-archive-content .archive-table th:nth-child(1) {width:clamp(89px,6vw,118px);}
+#site-archive-content .archive-table th:nth-child(2) {width:clamp(212px,15vw,276px);}
+#site-archive-content .archive-table th:nth-child(3) {width:clamp(115px,7.5vw,146px);}
+#site-archive-content .archive-table th:nth-child(5) {width:clamp(55px,4vw,76px);}
+#site-archive-content .archive-table th:nth-child(6) {width:clamp(58px,4.3vw,82px);}
+#site-archive-content .archive-table th:nth-child(7) {width:clamp(254px,21vw,410px);}
+#site-archive-content .archive-table th:nth-child(8) {width:clamp(218px,16.5vw,310px);}
+#site-archive-content .archive-table th:nth-child(9) {width:24px;}
+#site-archive-content .archive-table :is(th,td):is(:nth-child(5),:nth-child(6),:nth-child(9)) {text-align:center;}
+#site-archive-content .event-kind {font-size:10px;white-space:nowrap;}
+#site-archive-content .site-track-cell {gap:8px;min-width:0;}
+#site-archive-content .site-track-cell img {width:44px;height:30px;border-radius:3px;}
+#site-archive-content .site-track-cell>div {min-width:0;}
+#site-archive-content .site-track-cell b {display:block;font-size:14px;line-height:17px;}
+#site-archive-content .archive-server {display:block;font-size:11.5px;line-height:15px;color:#b5c9dc;}
+#site-archive-content .archive-inline {display:flex;align-items:center;gap:7px;min-width:0;}
+#site-archive-content .archive-inline>:is(a,span),#site-archive-content .site-track-cell :is(b,.archive-server) {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%;
+}
+#site-archive-content .archive-fastest {font-size:12px;line-height:16px;}
+#site-archive-content .archive-fastest .best-lap-value {flex:none;font-size:12.5px;line-height:16px;}
+#site-archive-content .archive-fastest a {font-size:12px;font-weight:600;}
+#site-archive-content .archive-car {display:inline-flex;align-items:center;font-size:11.5px;color:#adc3d5;}
+#site-archive-content .archive-car .car-cell {gap:5px;min-width:0;}
+#site-archive-content .archive-car img {width:28px;height:18px;flex:none;}
+#site-archive-content .archive-car .car-cell>span {overflow:hidden;text-overflow:ellipsis;}
+#site-archive-content .split-badges {display:flex;gap:4px;align-items:center;}
+#site-archive-content .archive-table .rating-badge {font-size:12px;line-height:1;min-width:42px;height:22px;padding:2px 5px;}
+@media(min-width:1440px) {
+  #site-archive-content .archive-table:has(.split-pair:nth-child(5)) th:nth-child(7) {width:clamp(394px,23.5vw,446px);}
+}
+@media(min-width:1200px) and (max-width:1679px) {
+  #site-archive-content .archive-winner {flex-direction:column;align-items:flex-start;gap:0;}
+  #site-archive-content .archive-car img {width:24px;height:16px;}
+  #site-archive-content .archive-server {font-size:11px;}
+}
+@media(min-width:781px) and (max-width:1439px) {
+  #site-archive-content .archive-table th:nth-child(7) {width:249px;}
+  #site-archive-content .site-track-cell {gap:6px;}
+  #site-archive-content .site-track-cell img {width:40px;}
+  #site-archive-content .archive-table :is(th,td) {padding-inline:4px;}
+  #site-archive-content .split-badges:has(.split-pair:nth-child(5)) {
+    display:inline-grid;grid-template-columns:repeat(3,max-content);gap:2px 5px;vertical-align:middle;
+  }
+  #site-archive-content .split-badges:has(.split-pair:nth-child(5)) :is(.rating-badge,.split-number) {height:16px;font-size:11px;}
+  #site-archive-content .split-pair .rating-badge {min-width:39px;font-size:11px;padding:2px 4px;}
+}
+@media(min-width:781px) and (max-width:1269px) {
+  #site-archive-content .archive-table th:nth-child(7) {width:189px;}
+  #site-archive-content .split-badges {display:inline-grid;grid-template-columns:repeat(3,max-content);gap:2px 4px;vertical-align:middle;}
+  #site-archive-content .split-badges:has(.split-pair:nth-child(4):last-child) {grid-template-columns:repeat(2,max-content);}
+  #site-archive-content .split-badges:has(.split-pair:nth-child(4)) :is(.rating-badge,.split-number) {height:16px;font-size:11px;}
+}
 .results-table .personal-lap-value {color:inherit;font-weight:500;text-shadow:none;}
 .kind-public {--kind-color:#b6bec6;color:#cbd0d5;border-color:#9ca5ae80;background:#58616a55;}
 #page-view .best-lap-value {color:#c49aff;text-shadow:0 0 10px #a855f72b;}
@@ -252,3 +291,81 @@
 .site-join-bar p {margin:4px 0 0;color:var(--muted);font-size:13px;}
 .site-join-actions {display:flex;gap:8px;flex-wrap:wrap;}
 @media (max-width:760px) {.site-join-bar {padding:12px;}.site-join-actions,.site-join-actions>.button {width:100%;text-align:center;}}
+
+/* On tablets, pair the winner with the best lap and keep the ratings together. */
+@media(min-width:781px) and (max-width:1199px) {
+ #site-archive-content .archive-table,#site-archive-content .archive-table tbody {display:block;min-width:0;}
+ #site-archive-content .archive-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+ #site-archive-content .archive-table tr {
+   display:grid;grid-template-columns:105px minmax(165px,1fr) minmax(203px,1.5fr) 77px 105px 12px;
+   align-items:center;gap:3px 6px;padding:5px 3px;border-bottom:1px solid #6379904a;
+ }
+ #site-archive-content .archive-table td {height:auto;min-width:0;padding:0;border:none;font-size:12px;}
+ #site-archive-content .archive-table td:nth-child(1) {grid-area:1/1;}
+ #site-archive-content .archive-table td:nth-child(2) {grid-area:1/2/3/3;}
+ #site-archive-content .archive-table td:nth-child(3) {grid-area:2/1;}
+ #site-archive-content .archive-table td:nth-child(4) {grid-area:1/3;}
+ #site-archive-content .archive-table td:nth-child(5) {grid-area:1/4;text-align:left;}
+ #site-archive-content .archive-table td:nth-child(6) {grid-area:1/5;text-align:right;}
+ #site-archive-content .archive-table td:nth-child(7) {grid-area:2/4/3/6;}
+ #site-archive-content .archive-table td:nth-child(8) {grid-area:2/3;}
+ #site-archive-content .archive-table td:nth-child(9) {grid-area:1/6/3/7;}
+ #site-archive-content .archive-winner a {flex:none;}
+ #site-archive-content .archive-car {min-width:24px;}
+ #site-archive-content .archive-server {font-size:11px;}
+}
+@media(min-width:781px) and (max-width:960px) {
+ #site-archive-content .site-track-cell img {display:none;}
+}
+@media(max-width:1199px) {
+ #site-archive-content .archive-table td:nth-child(5)::before {content:'Пилотов · ';}
+ html[lang=en] #site-archive-content .archive-table td:nth-child(5)::before {content:'Drivers · ';}
+ #site-archive-content .archive-table td:nth-child(6)::before {content:'Ср. ELO ';}
+ html[lang=en] #site-archive-content .archive-table td:nth-child(6)::before {content:'Avg ELO ';}
+}
+/* Fit a complete race, including both means, into a phone-width row. */
+@media(max-width:780px) {
+ #site-archive-content .archive-table {display:block;min-width:0;white-space:normal;}
+ #site-archive-content .archive-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+ #site-archive-content .archive-table tbody {display:block;}
+ #site-archive-content .archive-table tr {
+   display:grid;grid-template-columns:1fr auto auto;align-items:center;
+   column-gap:7px;row-gap:5px;padding:11px 3px;border-bottom:1px solid #6379904a;
+ }
+ #site-archive-content .archive-table td {height:auto;min-width:0;padding:0;border:none;white-space:normal;font-size:12px;}
+ #site-archive-content .archive-table td:nth-child(1) {grid-area:1/2;text-align:right;white-space:nowrap;color:#c2d1e1;}
+ #site-archive-content .archive-table td:nth-child(2) {grid-area:1/1;}
+ #site-archive-content .site-track-cell {gap:7px;}
+ #site-archive-content .site-track-cell img {width:40px;height:30px;}
+ #site-archive-content .archive-server {font-size:11px;}
+ #site-archive-content .archive-table td:nth-child(3) {grid-area:2/1;}
+ #site-archive-content .archive-table td:nth-child(5) {grid-area:2/2/3/-1;text-align:right;color:#adbed0;}
+ #site-archive-content .archive-table td:nth-child(6) {grid-area:3/1;display:flex;align-items:center;gap:5px;color:#b7cada;}
+ #site-archive-content .archive-table td:nth-child(7) {grid-area:3/1/4/-1;justify-self:end;max-width:calc(100% - 103px);}
+ #site-archive-content .split-badges {gap:4px;justify-content:flex-end;}
+ #site-archive-content .split-number {height:20px;}
+ #site-archive-content .split-pair .rating-badge {height:20px;}
+ #site-archive-content .archive-table .rating-badge {min-width:38px;font-size:11px;padding:3px 4px;}
+ #site-archive-content .archive-table td:nth-child(4) {grid-area:4/1/5/-1;}
+ #site-archive-content .archive-table td:nth-child(8) {grid-area:5/1/6/-1;}
+ #site-archive-content .archive-table td:nth-child(4) .archive-inline::before {content:'Победа';color:#adbed0;font-size:11px;}
+ html[lang=en] #site-archive-content .archive-table td:nth-child(4) .archive-inline::before {content:'Winner';}
+ #site-archive-content .archive-table td:nth-child(9) {grid-area:1/3;}
+ #site-archive-content .archive-car {font-size:11px;}
+}
+@media(max-width:505px) {
+ #site-archive-content .split-badges:has(.split-pair:nth-child(5)) {max-width:176px;}
+}
+@media(max-width:387px) {
+ #site-archive-content .archive-table td:nth-child(7) {max-width:calc(100% - 96px);}
+ #site-archive-content .split-badges:has(.split-pair:nth-child(4):last-child) {max-width:116px;}
+ #site-archive-content .archive-winner a {flex:none;max-width:calc(100% - 80px);}
+}
+@media(max-width:349px) {
+ #site-archive-content .site-track-cell img {display:none;}
+}
+@media(max-width:377px), (min-width:781px) and (max-width:860px) {
+ #site-archive-content .archive-winner {font-size:11px;gap:4px;}
+ #site-archive-content .archive-car {font-size:10.5px;}
+ #site-archive-content .archive-car img {display:none;}
+}

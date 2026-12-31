@@ -5,3 +5,11 @@ export function trimServerNameAffixes(value) {
     .replace(/\s*(?:\|\s*)?!rank\b.*$/i, '')
     .trim();
 }
+
+// Preserve the circuit when it is not already part of the public server name.
+export function raceVenue(race, circuit) {
+  const server = trimServerNameAffixes(race.server_name);
+  if (!server || server === 'ASG Racing') return circuit;
+  if (!circuit || server.toLowerCase().includes(circuit.toLowerCase())) return server;
+  return circuit + ' · ' + server;
+}

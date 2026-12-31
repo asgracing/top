@@ -314,3 +314,42 @@ body[data-v2] .faq-promo {
 body[data-v2] .stream-preview {
   background-image:linear-gradient(135deg,#101a25a0,#32204eaa),var(--asg-backdrop,none);
 }
+
+/* Keep a split's strength beside its title even when the results scroll horizontally. */
+.results-table .split-heading > th {
+  padding:9px 10px;
+  text-align:left;
+  background:#21364a;
+  border-block:1px solid #38536b;
+  color:#f3f8ff;
+}
+.split-line, .split-mean, .split-badges, .split-pair {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.split-line {position:sticky;left:10px;gap:16px;font-size:12px;}
+.split-mean {padding-left:16px;border-left:1px solid #476078;color:#c3d3e2;font-weight:500;text-transform:none;}
+.split-badges {gap:12px;flex-wrap:wrap;}
+.split-pair {gap:0;font-size:11px;line-height:1;color:#b7cada;}
+.split-number {
+  display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:22px;
+  color:#c0d2e6;background:#233447;border:1px solid #455b71;border-right:none;border-radius:3px 0 0 3px;
+}
+.split-word {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+.split-line .rating-badge, .split-pair .rating-badge, .archive-table .rating-badge {
+  display:inline-flex;justify-content:center;align-items:center;min-width:46px;font-size:12px;line-height:1.3;padding:3px 6px;margin:0;
+}
+.split-mean .rating-badge {font-size:13px;}
+.split-pair .rating-badge {border-radius:0 3px 3px 0;line-height:1;min-width:42px;height:22px;padding:2px 5px;}
+.race-summary-grid b>.rating-badge, .page-metric b>.rating-badge {
+  display:inline-flex;width:fit-content;font-size:16px;line-height:1.25;margin:0;
+}
+.overall-place {display:block;font-size:12px;color:#b1c6dc;font-weight:400;line-height:1.5;}
+@media(max-width:680px) {
+  .split-line {gap:10px;}
+  .split-mean {gap:6px;padding-left:10px;}
+  .race-summary-grid>div:last-child:nth-child(5) {grid-column:1/-1;display:flex;align-items:center;gap:10px;}
+}

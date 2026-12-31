@@ -1,3 +1,4 @@
+import {averageBadge, splitAverages} from './split-elo.js';
 // Lap times with sectors: the button in a table opens a line with the laps of the pilot.
 import {lapNumber, lapMs, lapSectors, lapValid} from '../data/sport/rows.js';
 import {escapeHtml, lapTime, tr} from './format.js';
@@ -70,11 +71,17 @@ export function splitRows(rows, line) {
     if (!splits.has(split)) splits.set(split, []);
     splits.get(split).push(row);
   }
-  if (splits.size < 2) return rows.map(line).join('');
+  const averages = splitAverages(rows);
+  if (!averages.length) return rows.map(line).join('');
+  const grouped = splits.size > 1;
   return [...splits.keys()].sort((a, b) => (a || Infinity) - (b || Infinity)).map(split => {
-    const cars = splits.get(split).sort((a, b) => (a.split_position ?? Infinity) - (b.split_position ?? Infinity));
-    return '<tr class="split-heading"><th colspan="12" style="padding:14px 10px;background:#21364a;color:white;text-align:left">'
-      + (split ? tr('Сплит ', 'Split ') + split : tr('Без сплита', 'Unassigned')) + ' · ' + cars.length + '</th></tr>'
-      + cars.map(car => line({...car, overall: car.position, position: car.split_position ?? car.position})).join('');
+    const cars = splits.get(split);
+    // A single split only needs a heading. Keep the protocol's order and positions.
+    if (grouped) cars.sort((a, b) => (a.split_position ?? Infinity) - (b.split_position ?? Infinity));
+    const average = averages.find(group => group.split === split);
+    const title = split ? tr('Сплит ', 'Split ') + split : tr('Без сплита', 'Unassigned');
+    const rating = average ? `<span class="split-mean">${tr('Средний ELO', 'Average ELO')} ${averageBadge(average.elo)}</span>` : '';
+    return `<tr class="split-heading"><th colspan="12" scope="rowgroup"><span class="split-line"><b>${title} · ${cars.length}</b>${rating}</span></th></tr>`
+      + cars.map(car => line(grouped ? {...car, overall: car.position, position: car.split_position ?? car.position} : car)).join('');
   }).join('</tbody><tbody>');
 }
