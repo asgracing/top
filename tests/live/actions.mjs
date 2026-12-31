@@ -457,6 +457,126 @@ const actions = {
     await page.waitForTimeout(500);
     assert.ok(writes.some(write => write.path === '/v1/moderation/commands'), 'the decision is sent');
   },
+  async 'judging: the questions about the rules keep the answers'({open}) {
+    const {page} = await open('/moderation/', {admin: true});
+    const sent = [], marks = {}, headers = {'access-control-allow-origin': 'https://asgracing.ru', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type,x-csrf-token'};
+    const question = number => ({id: 'p0' + number, title: 'Вопрос ' + number, now: 'Было', offer: 'Стало', why: 'Причина'});
+    const answer = (by, id, answer, comment = '') => {
+      marks[id] ??= {last: 0, history: []};
+      marks[id].last++;
+      marks[id].history.push({by, answer, comment});
+    };
+    let conflict = true;
+    answer('drv_other', 'p01', 'unknown', 'Чужое мнение');
+    await page.route('**/v1/moderation/judging**', route => {
+      const request = route.request(), rules = request.url().endsWith('batch=a-rules-091');
+      if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+      if (request.method() === 'POST') {
+        const mark = request.postDataJSON();
+        sent.push(mark);
+        // Another judge has just answered the first question.
+        if (conflict) {
+          conflict = false;
+          return route.fulfill({status: 409, json: {detail: 'marks_changed'}, headers});
+        }
+        answer('drv_f46727fa9e5b', mark.episode, mark.answer, mark.comment);
+      }
+      const batches = ['a-rules-091', 'b01'], common = {batches, hidden: [], people: {drv_other: 'Judge 2'}, rules: {names: {}, penalties: {}}, script: {}, claude: {}};
+      return route.fulfill({headers, json: rules || request.method() === 'POST' ? {...common, batch: 'a-rules-091', marks, episodes: [question(1), question(2), {id: 'own'}]} : {...common, batch: 'b01', marks: {}, episodes: []}});
+    });
+    await page.goto('about:blank');
+    await page.goto('https://asgracing.ru/moderation/#judging-rules');
+    const title = page.locator('#judging h1'), shown = value => title.filter({hasText: value}).waitFor();
+    await shown('1. Вопрос 1');
+    assert.equal(await page.locator('#judging').getByText('Чужое мнение').count(), 0, 'the opinion of others is hidden before the own answer');
+    await page.locator('#judging [data-a=agree]').click();
+    await shown('2. Вопрос 2');
+    assert.deepEqual(sent.map(mark => [mark.batch, mark.episode, mark.answer, mark.source]), Array(2).fill(['a-rules-091', 'p01', 'confirm', 'claude']), 'the answer is sent again after a conflict');
+    await page.locator('#judging [data-a=other]').click();
+    await page.locator('#judging textarea').fill('Моё предложение');
+    await page.clock.fastForward(31000);
+    assert.equal(await page.locator('#judging textarea').inputValue(), 'Моё предложение', 'an update does not clear the text');
+    await page.locator('#judging form .yes').click();
+    await shown('Итоги');
+    const total = await text(page.locator('#judging .totals'));
+    assert.ok(total.includes('Чужое мнение') && total.includes('Моё предложение'), total);
+    await page.locator('#judging [data-back]').click();
+    await page.locator('#judging .torules').waitFor();
+    assert.equal(new URL(page.url()).hash, '#judging');
+  },
+  async 'judging: a card and its question about the rules open each other'({open}) {
+    const {page} = await open('/moderation/', {admin: true});
+    const headers = {'access-control-allow-origin': 'https://asgracing.ru', 'access-control-allow-credentials': 'true'};
+    const side = {speed: 100}, episode = id => ({id, race: 'a'.repeat(64), t: 60, lap: 1, server: 'hourly', track: 'monza', front: 11, back: 22, force: 1, facts: {cost_front: side, cost_back: side}});
+    const cards = [{batch: 'b01', id: 'e02', card: 'b01e02', race: 'a'.repeat(64), t: 60, text: 'Пример из карточки', judge: 'Штраф', offer: 'Без штрафа'}];
+    const questions = [{id: 'p01', title: 'Первый вопрос', now: 'Было', offer: 'Стало', why: 'Причина'}, {id: 'p02', title: 'Вопрос с примером', now: 'Было', offer: 'Стало', why: 'Причина', cards}, {id: 'own'}];
+    const decision = {answer: 'incident', by: 'drv_other', at: 1}, common = {batches: ['a-rules-091', 'b01', 'b02'], hidden: [], people: {}, rules: {version: '1', names: {}, penalties: {asg: {}}}, script: {}, claude: {}};
+    // The second card has no decision in the first run and has one in the second.
+    let marks = {};
+    await page.route('**/v1/moderation/judging**', route => {
+      const url = new URL(route.request().url()), batch = url.searchParams.get('batch') || 'b02';
+      if (/fragments|maps/.test(url.pathname)) return route.fulfill({status: 404, json: {}, headers});
+      return route.fulfill({headers, json: batch === 'a-rules-091' ? {...common, batch, marks: {}, episodes: questions} : {...common, batch, marks: batch === 'b01' ? marks : {}, episodes: ['e01', 'e02'].map(episode)}});
+    });
+    await page.goto('about:blank');
+    await page.goto('https://asgracing.ru/moderation/#judging');
+    const judging = page.locator('#judging'), shown = value => judging.locator('h1').filter({hasText: value}).waitFor();
+    await judging.locator('.torules').filter({hasText: 'Правила контактов · 2'}).click();
+    await shown('1. Первый вопрос');
+    await judging.locator('.list [data-q=p02]').click();
+    await judging.locator('[data-a=other]').click();
+    await judging.locator('.edit textarea').fill('Недописанное');
+    await judging.locator('[data-card]').click();
+    await shown('Эпизод 2');
+    assert.equal(await judging.locator('.batches select').inputValue(), 'b01', 'the batch of the example is open');
+    assert.equal(await judging.locator('[data-ask]').count(), 0, 'the question would tell the decision of another judge');
+    marks = {e02: {last: 1, decision, history: [decision]}};
+    await page.clock.fastForward(31000);
+    await judging.locator('[data-ask]').filter({hasText: 'Вопрос с примером'}).click();
+    await shown('2. Вопрос с примером');
+    assert.equal(await judging.locator('.edit textarea').inputValue(), 'Недописанное', 'the text waits for the judge');
+  },
+  async 'judging: every proposal has a tick and any decision takes a comment'({open}) {
+    const {page} = await open('/moderation/', {admin: true});
+    const sent = [], marks = {}, headers = {'access-control-allow-origin': 'https://asgracing.ru', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type,x-csrf-token'};
+    const side = {speed: 100}, episode = id => ({id, race: 'a'.repeat(64), t: 60, lap: 1, server: 'hourly', track: 'monza', front: 11, back: 22, force: 1, facts: {cost_front: side, cost_back: side}});
+    const blame = {fault: 22, rule: '2.2', penalty: '5s', why: ['Причина'], confidence: 0.9}, nobody = {fault: null, penalty: null, why: ['Причина'], confidence: 0.6};
+    await page.route('**/v1/moderation/judging**', route => {
+      const request = route.request();
+      if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+      if (/fragments|maps/.test(request.url())) return route.fulfill({status: 404, json: {}, headers});
+      if (request.method() === 'POST') {
+        const mark = request.postDataJSON();
+        sent.push(mark);
+        const decision = {...mark, by: 'drv_f46727fa9e5b', at: 1};
+        marks[mark.episode] = {last: sent.length, decision, history: [decision]};
+      }
+      const both = {e01: blame, e02: blame, e03: blame};
+      return route.fulfill({headers, json: {batch: 'b01', batches: ['b01'], hidden: [], people: {}, marks, rules: {version: '1', names: {2.2: 'Правило'}, penalties: {asg: {}}},
+        script: both, claude: both, codex: {e01: nobody, e02: nobody, e03: nobody}, episodes: ['e01', 'e02', 'e03'].map(episode)}});
+    });
+    await page.goto('about:blank');
+    await page.goto('https://asgracing.ru/moderation/#judging');
+    const judging = page.locator('#judging'), note = judging.locator('.note textarea'), shown = number => judging.locator('h1').filter({hasText: 'Эпизод ' + number}).waitFor();
+    await shown(1);
+    assert.deepEqual(await judging.locator('.tick').evaluateAll(all => all.map(button => button.getAttribute('aria-label'))), ['Верно у скрипта', 'Верно у Claude', 'Верно у Codex']);
+    await judging.locator('.tick[data-a=script]').click();
+    await shown(2);
+    await note.fill('Почему никто не виноват');
+    await judging.locator('[data-a=incident]').click();
+    await shown(3);
+    assert.equal(await note.inputValue(), '', 'the comment stays with its episode');
+    await note.fill('Начал писать');
+    await judging.locator('[data-a=change]').click();
+    assert.equal(await judging.locator('form textarea').inputValue(), 'Начал писать', 'the text moves to the form');
+    await judging.locator('.tick[data-a=codex]').click();
+    await page.waitForFunction(() => document.querySelector('#judging .tick[data-a=codex]').getAttribute('aria-pressed') === 'true');
+    assert.deepEqual(sent.map(mark => [mark.episode, mark.answer, mark.source, mark.comment]), [['e01', 'confirm', 'both', ''], ['e02', 'incident', undefined, 'Почему никто не виноват'], ['e03', 'confirm', 'codex', 'Начал писать']]);
+    await judging.locator('.filters [data-f=all]').click();
+    await judging.locator('.list [data-e=e01]').click();
+    await shown(1);
+    assert.deepEqual(await judging.locator('.tick').evaluateAll(all => all.map(button => button.getAttribute('aria-pressed'))), ['true', 'true', 'false'], 'equal proposals are ticked together');
+  },
   async 'admin: ban with a term'({open}) {
     const {page, writes} = await open('/moderation/', {admin: true});
     await page.locator('#moderation-search').fill('Pilot');
