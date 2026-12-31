@@ -91,7 +91,7 @@ export function mountDriverNames(body, auth, {text:t,esc,confirmAction,language,
         ${!s.assigned&&s.gameName&&s.gameName.length<=35?button('use-current',t('Вставить текущее имя','Use current name')):''}</div>`;
       content.append(form);
       if(s.assigned)for(const key of ['first','last','code']) form.elements[key].value=s.assigned[key];
-      const clean=key=>form.elements[key].value.trim().replace(/ +/g,' ');
+      const clean=key=>form.elements[key].value.trim().replace(/\s+/g,' ');
       const preview=()=>{
         const name=[clean('first'),clean('last')].filter(Boolean).join(' ');
         form.querySelector('output').textContent=`${name||'—'} · ${clean('code').toUpperCase()||'—'} · ${name.length}/35`;
@@ -109,8 +109,11 @@ export function mountDriverNames(body, auth, {text:t,esc,confirmAction,language,
       form.onsubmit=event=>{
         event.preventDefault();
         const next={first:clean('first'),last:clean('last'),code:clean('code').toUpperCase()};
-        if(!format(next)||format(next).length>35||!/^[\p{L} ’'-]+$/u.test(format(next)))
-          return notice(t('Введите имя или фамилию. Используйте буквы, пробелы, дефис или апостроф.','Enter a first or last name. Use letters, spaces, hyphens or apostrophes.'),'error');
+        // The same rule as in Auth and Access: any visible character, but no emoji outside the base plane.
+        if(format(next).length>35||!/[\p{L}\p{N}]/u.test(format(next)))
+          return notice(t('Введите имя или фамилию до 35 знаков, хотя бы с одной буквой или цифрой.','Enter a first or last name of up to 35 characters with at least one letter or digit.'),'error');
+        if(/[\p{C}\u{10000}-\u{10FFFF}]/u.test(format(next)))
+          return notice(t('Уберите из имени эмодзи и невидимые знаки.','Remove emoji and invisible characters from the name.'),'error');
         if(s.assigned&&['first','last','code'].every(k=>next[k]===s.assigned[k]))
           return notice(t('Это имя уже закреплено.','This name is already assigned.'));
         send(mine+'/requests',s,{first_name:next.first,last_name:next.last,short_name:next.code});
