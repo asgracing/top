@@ -1,4 +1,5 @@
 // Small pieces shared by the section «Один шанс», the banner of the home page and the line in «Гонки дня».
+import {titleParts} from '../src/features/one-shot/event-model.js';
 import {mediaHref} from '../src/data/one-shot.js';
 import {trackScenes} from '../src/shared/track-scenes.js';
 import {esc, language, pageHref, text} from './page-tools.js';
@@ -27,11 +28,9 @@ export function minutes(value) {
   const last = value % 10, teen = value % 100 > 10 && value % 100 < 15;
   return value + (teen || last === 0 || last > 4 ? ' минут' : last === 1 ? ' минута' : ' минуты');
 }
-/** The last word has the colour of the event. */
 export function markedName(event) {
-  const words = eventName(event).trim().split(/\s+/);
-  if (words.length < 2) return esc(words[0]);
-  return esc(words.slice(0, -1).join(' ')) + ` <em>${esc(words.at(-1))}</em>`;
+  const [title, accent] = titleParts(eventName(event));
+  return esc(title) + (accent ? ` <em>${esc(accent)}</em>` : '');
 }
 /** The picture of the organizer, otherwise the track at the time and in the weather of the race. */
 export function eventCover(event, wide = false) {

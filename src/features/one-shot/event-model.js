@@ -2,6 +2,14 @@
 // Nothing here touches the page, so every state is checked by tests/unit/one-shot-event.test.mjs.
 import {parseAsgTimestamp} from '../../shared/time.js';
 
+// Match only a complete final weight, so ordinary titles keep their last-word accent.
+export function titleParts(name) {
+  const weight = name.trim().match(/^(.+?)\s+([+−–-]?\d+(?:[.,]\d+)?)\s+(кг|kg)$/i);
+  if (weight) return [weight[1], weight[2] + '\u00a0' + weight[3]];
+  const words = name.trim().split(/\s+/);
+  return words.length < 2 ? [words[0], ''] : [words.slice(0, -1).join(' '), words.at(-1)];
+}
+
 const MINUTE = 60000, DAY = 24 * 60 * MINUTE;
 const themes = ['standard', 'winter', 'night', 'fire'];
 const slugShape = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -83,7 +91,7 @@ export function normalizeEntries(raw, event) {
   if (!Array.isArray(raw?.entries)) return null;
   const entries = raw.entries.map((entry, index) => ({
     order: index + 1, name: String(entry.name || '—'), id: entry.public_id || null, number: entry.race_number ?? null,
-    sr: entry.sr ?? null, elo: entry.elo ?? null, tier: ['pro', 'vip'].includes(entry.tier) ? entry.tier : null,
+    sr: entry.sr ?? null, elo: entry.elo ?? null, tier: ['pro', 'vip', 'supporter'].includes(entry.tier) ? entry.tier : null,
     at: entry.at || null, queue: count(entry.queue) || null, me: entry.me === true,
   }));
   const mine = entries.find(entry => entry.me);

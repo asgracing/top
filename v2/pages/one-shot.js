@@ -1,18 +1,19 @@
 // «Один шанс»: the section with all one-off events and the page of one event. The address of an event never changes,
 // its content follows the time: announcement, race, preliminary results, official results.
 import {changeEntry, loadEntries, loadEvents, loadResults, mediaHref} from '../../src/data/one-shot.js';
+import {rating} from '../page-tools.js';
 import {carName} from '../../src/data/cars.js';
 import {signInUrl} from '../../src/data/session.js';
 import {siteState} from '../../src/data/site-state.js';
-import {askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
+import {titleParts, askAgainIn, calendarFile, entryState, eventStage, litLamps, nextEvent, pastEvents, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 import {prizeName} from '../../src/features/one-shot/prize-name.js';
 import {weatherLink} from '../../src/features/weather/forecast.js';
 import {notLoaded} from '../../src/shared/not-loaded.js';
 import {lapTime} from '../../src/ui/format.js';
 import {eloMultiplier, eloText} from '../elo-duration.js';
-import {clockOf, dayWithYear, eventCover, eventDay, eventHref, eventName, eventWhen, markedName, minutes, moment, shortDay} from '../one-shot-parts.js';
+import {clockOf, dayWithYear, eventCover, eventHref, eventName, eventWhen, markedName, minutes, moment, shortDay} from '../one-shot-parts.js';
 
-const ROWS = 10, REFRESH = 60000;
+const ROWS = 15, REFRESH = 60000;
 /** The pilot pressed the button and was sent to Steam: the request is finished right after Steam brings them back. */
 const intention = 'asgOneShotJoin', intentionLife = 10 * 60000;
 
@@ -28,8 +29,21 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
 
   /* Rewards */
   const tiers = {pro: 'PRO', vip: 'VIP', supporter: 'Supporter'};
-  const places = prize => (prize.from === prize.to ? prize.from : prize.from + '–' + prize.to) + text(' место', prize.from === prize.to ? ' place' : ' places');
+  const places = prize => prize.from === prize.to ? prize.from + text(' место', ' place') : prize.from + '–' + prize.to + text(' места', ' places');
   const gift = prize => prize ? `<span class="os-gift is-${esc(prize.kind)}">${esc(prizeName(prize, text, language))}</span>` : '';
+  // Keep the organizer's wording intact, including delivery and subscription terms.
+  function description(event) {
+    const full = event.summary?.[language] || '';
+    const sentences = full.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ])/u);
+    return {lead: sentences.slice(0, 2).join(' '), rest: sentences.slice(2).join(' ')};
+  }
+
+  function admissionFor({server = {}}) {
+    return [server.sr_requirement > 0 && 'ASG SR ' + server.sr_requirement,
+      server.safety_rating_requirement > 0 && 'SA ' + server.safety_rating_requirement,
+      server.track_medals_requirement > 0 && text('Медали трассы ', 'Track medals ') + server.track_medals_requirement].filter(Boolean).join(' · ');
+  }
+
   function rewards(event) {
     // Up to three first places with a prize are shown as cards, everything else as lines.
     const cards = event.prizes.filter(prize => prize.kind === 'prize' && prize.from === prize.to && prize.to <= 3), lines = event.prizes.filter(prize => !cards.includes(prize));
@@ -37,7 +51,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     return `<section class="panel os-panel"><h2>${text('Награды', 'Rewards')}</h2>
       ${cards.length ? `<div class="os-prizes" data-count="${cards.length}">${cards.map(prize => `<div class="os-prize" data-place="${prize.from}">${prize.image ? `<img src="${esc(mediaHref(prize.image))}" alt="" loading="lazy" data-hide-broken>` : ''}<div><i>${prize.from}</i><b>${esc(prize.title?.[language])}</b></div></div>`).join('')}</div>` : ''}
       <ul class="os-bands">${lines.map(prize => `<li><b>${places(prize)}</b>${gift(prize)}</li>`).join('')}
-      ${event.badge ? `<li><b>${text('Все на финише', 'Every finisher')}</b><span class="os-gift">${text('Знак', 'Badge')} «${esc(event.badge[language])}»</span></li>` : ''}</ul></section>`;
+      ${event.badge ? `<li><b>${text('Все на финише', 'Every finisher')}</b><span class="os-gift">${text('Знак', 'Badge')} «${esc(event.badge[language])}»</span></li>` : ''}</ul>${description(event).rest ? `<p class="os-sub">${esc(description(event).rest)}</p>` : ''}</section>`;
   }
 
   /* Windows */
@@ -65,6 +79,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
   /** Clock and lamps change every second, everything else only when it has to. */
   function runClock(root, event, onStage) {
     let stage = eventStage(event, Date.now());
+    let green = Date.now() >= event.greenAt;
     const tick = () => {
       const now = Date.now(), current = eventStage(event, now), clock = root.querySelector('[data-os-clock]');
       if (clock) {
@@ -72,7 +87,11 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         clock.textContent = (days ? days + text(' д ', ' d ') : '') + rest;
       }
       root.querySelectorAll('.os-lights i').forEach((lamp, index) => lamp.classList.toggle('is-lit', index < litLamps(event, now)));
-      if (current !== stage) { stage = current; onStage?.(); }
+      if (current !== stage || green !== (now >= event.greenAt)) {
+        stage = current;
+        green = now >= event.greenAt;
+        onStage?.();
+      }
     };
     tick();
     setInterval(() => { if (!document.hidden) tick(); }, 1000);
@@ -94,7 +113,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     const live = event && eventStage(event, now) === 'live';
     const hero = event ? `<section class="os-hero"><img src="${esc(eventCover(event, true))}" alt="${esc(event.race.track_name)}">
         <div class="os-copy">${mark(slogan)}<h1><a href="${eventHref(event)}">${markedName(event)}</a></h1>${keyFacts(event)}</div>
-        <div class="os-side"><span class="os-label${live ? ' is-live' : ''}">${live ? text('Идёт гонка', 'Racing now') : text('Ближайший ивент', 'Next event')}</span><div class="os-clock" data-os-clock role="timer" aria-live="off"></div>${live ? '' : lamps}
+        <div class="os-side"><span class="os-label${live ? ' is-live' : ''}">${live ? text('Идёт гонка', 'Racing now') : event.qualifying ? text('До квалификации', 'To qualifying') : text('До старта', 'To start')}</span><div class="os-clock" data-os-clock role="timer" aria-live="off"></div>${live ? '' : lamps}
           ${facts(shortRewards(event))}<div class="os-actions"><a class="os-go" href="${eventHref(event)}">${live ? text('Открыть ивент', 'Open the event') : text('Условия и запись', 'Details and sign-up')}</a></div></div></section>`
       : `<section class="panel os-panel os-idle"><div>${mark(slogan)}<h1>${text('Следующий ивент готовится', 'The next event is on its way')}</h1><p class="os-lead">${text('Дату и условия объявим здесь, в Telegram и Discord. А пока каждый вечер идёт гонка дня.', 'The date and the rules will be announced here, in Telegram and Discord. Until then there is a race every evening.')}</p></div>
         <div class="os-actions"><a class="os-go" href="${pageHref('hourly/')}">${text('Гонки дня', 'Daily races')}</a></div></section>`;
@@ -124,7 +143,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     return rows;
   }
   function keyFacts(event) {
-    const tags = [event.rated ? text('Идёт в рейтинг', 'Rated') : text('Без рейтинга', 'Unrated'), event.damage === 0 && text('Без повреждений', 'No damage'), event.restrictor > 0 && text(`Рестриктор ${event.restrictor}%`, `${event.restrictor}% restrictor`)].filter(Boolean);
+    const tags = [event.race.car_restriction?.mode === 'single_model' && text('Одна модель', 'Single model'), event.rated ? text('Идёт в рейтинг', 'Rated') : text('Без рейтинга', 'Unrated'), event.damage === 0 && text('Без повреждений', 'No damage'), event.restrictor > 0 && text(`Рестриктор ${event.restrictor}%`, `${event.restrictor}% restrictor`)].filter(Boolean);
     return `<div class="os-key"><span>${eventWhen(event)}</span><span>${esc(event.race.track_name)}</span><span>${minutes(event.raceMinutes)}</span></div><div class="os-tags">${tags.map(tag => `<span>${tag}</span>`).join('')}</div>`;
   }
 
@@ -134,13 +153,18 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     let event = events.find(item => item.slug === slug);
     if (!event) return problem(text('Такого ивента нет', 'No such event'), text('Проверь ссылку или выбери ивент в разделе.', 'Check the link or choose an event in the section.'));
     document.title = eventName(event) + ' · ASG Racing';
+    // Let the page scroll to the information cards instead of reserving a permanent row.
+    const shell = view.closest('.site-shell');
+    const links = shell?.querySelector(':scope > .knowledge');
+    if (links) view.after(links);
     const seen = {entries: false, results: false};
     let awaitingSignup = false;
     let entries = null, entriesFailed = false, results = null, resultsFailed = false, busy = false, note = '', pendingSince = 0, nextAsk = 0;
 
     view.innerHTML = crumbs(event) + `<div class="os" data-theme="${event.theme}"><div data-part="hero"></div><div data-part="results"></div>
-      <div class="os-two"><div class="os-column"><div data-part="entries"></div><div data-part="difference"></div><div data-part="rewards"></div></div>
+      <div class="os-two"><div class="os-column"><div data-part="entries"></div><div data-part="difference"></div><div id="os-rewards" tabindex="-1" data-part="rewards"></div></div>
       <div class="os-column"><div data-part="programme"></div><div data-part="conditions"></div></div></div></div>`;
+    let query = '', sort = '', direction = -1;
     const drawn = {};
     /** Draws a part only when its text has changed: focus and open rows stay. */
     function put(name, html) {
@@ -155,7 +179,15 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
     function draw() {
       put('hero', hero());
       put('results', resultTable());
+      const input = view.querySelector('[data-search]');
+      const cursor = input && input === document.activeElement ? input.selectionStart : null;
       put('entries', entryTable());
+      updateRows();
+      if (cursor != null && !input.isConnected) {
+        const next = view.querySelector('[data-search]');
+        next?.focus({preventScroll: true});
+        next?.setSelectionRange(cursor, cursor);
+      }
       put('difference', difference(event));
       put('rewards', rewards(event));
       put('programme', programmeList());
@@ -167,9 +199,15 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       const stage = eventStage(event, Date.now()), title = `<h1>${markedName(event)}</h1>`;
       const number = event.number ? text('Ивент № ', 'Event No. ') + event.number + ' · ' : '';
       const done = ['waiting', 'provisional', 'official'].includes(stage);
+      const prizes = event.prizes.length || event.badge;
+      const summary = prizes ? description(event).lead : event.summary?.[language];
+      const last = event.prizes.at(-1)?.to;
+      const continuous = event.prizes.every((prize, i) => prize.from === (event.prizes[i - 1]?.to || 0) + 1);
+      const bands = last > 1 && continuous ? text(`Места 1–${last}`, `Places 1–${last}`) : '';
+      const jump = prizes ? `<a class="os-jump" href="#os-rewards">🏆 ${text('Награды', 'Rewards')}${bands ? ' · ' + bands : ''} ↓</a>` : '';
       const copy = done ? mark(number + text('завершён ', 'finished on ') + dayWithYear(event.startsAt)) + title + podium()
         : mark(number + (stage === 'cancelled' ? text('отменён', 'cancelled') : text('проводится один раз', 'held only once'))) + title
-          + (event.summary ? `<p class="os-lead">${esc(event.summary[language])}</p>` : '') + keyFacts(event);
+          + keyFacts(event) + (summary ? `<p class="os-lead">${esc(summary)}</p>` : '') + jump;
       return `<section class="os-hero"><img src="${esc(eventCover(event, true))}" alt="${esc(event.race.track_name)}"><div class="os-copy">${copy}</div><div class="os-side">${side(stage)}</div></section>`;
     }
     function side(stage) {
@@ -182,15 +220,15 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
           <div class="os-when">${qualifying ? text('до старта гонки', 'to the start of the race') : text('до финиша', 'to the finish')}</div>${facts([server.name && [text('Сервер в ACC', 'Server in ACC'), esc(server.name)], entries && [text('Записались', 'Signed up'), entries.taken + text(' из ', ' of ') + entries.places]])}
           <div class="os-actions">${event.stream ? `<a class="os-go" href="${esc(event.stream)}" target="_blank" rel="noopener noreferrer">${text('Смотреть трансляцию', 'Watch the broadcast')}</a>` : ''}${qualifying ? entryButton() : ''}${windowButtons}</div>`;
       }
-      return `<span class="os-label">${event.qualifying ? text('До квалификации', 'To qualifying') : text('До старта', 'To the start')}</span><div class="os-clock" data-os-clock role="timer" aria-live="off"></div><div class="os-when">${eventDay(event)}</div>${lamps}
-        <div class="os-actions">${entryButton()}${windowButtons}<button type="button" class="os-link" data-os="calendar">${text('Добавить в мой календарь', 'Add to my calendar')}</button></div>`;
+      return `<span class="os-label">${event.qualifying ? text('До квалификации', 'To qualifying') : text('До старта', 'To the start')}</span><div class="os-clock" data-os-clock role="timer" aria-live="off"></div>${lamps}
+        <div class="os-actions">${admissionFor(event.race) ? `<p class="os-note">${text("Допуск", "Requirements")} · ${esc(admissionFor(event.race))}</p>` : ""}${entryButton()}${windowButtons}<button type="button" class="os-link" data-os="calendar">${text('Добавить в мой календарь', 'Add to my calendar')}</button></div>`;
     }
 
     function entryButton() {
       const state = entryState(event, entries, Date.now()), closes = moment(event.entry.closesAt), {server = {}} = event.race;
       const line = (words, kind = '') => `<p class="os-note${kind}" role="status">${words}</p>`;
       const button = (words, disabled = busy) => `<button type="button" class="os-go" data-os="join"${disabled ? ' disabled' : ''}>${busy ? text('Сохраняем…', 'Saving…') : words}</button>`;
-      const count = entries && event.entry.byList ? `<span class="os-count">${text('Записались', 'Signed up')} <b>${entries.taken}</b> ${text('из', 'of')} ${entries.places}</span>` : '';
+      const count = entries && event.entry.byList ? `<span class="os-count">${text('Записались', 'Signed up')} <b>${entries.taken}</b> ${text('из', 'of')} ${entries.places} · ${text('Свободно', 'Available')} ${Math.max(0, entries.places - entries.taken)}</span><progress aria-label="${text('Занято мест', 'Seats taken')}" max="${entries.places || 1}" value="${entries.taken}"></progress>` : '';
       const failure = note ? line(note, ' is-error') : '';
       const mine = (words, hint) => `<div class="os-in"><b>${words}</b>${Date.now() < event.entry.closesAt ? `<button type="button" class="os-link" data-os="leave"${busy ? ' disabled' : ''}>${busy ? text('Сохраняем…', 'Saving…') : text('Отменить запись', 'Cancel entry')}</button>` : ''}</div>${line(hint, ' is-good')}`;
       const steam = siteState().auth?.authenticated ? text('Записаться', 'Sign up') : text('Записаться через Steam', 'Sign up through Steam');
@@ -203,7 +241,7 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         case 'open': return line(text(`Запись не нужна: заходи на сервер ${server.name ? '«' + esc(server.name) + '»' : 'ивента'}, пока есть места.`, `No sign-up needed: join ${server.name ? '“' + esc(server.name) + '”' : 'the server of the event'} while there are places.`));
         case 'soon': return line(text('Запись откроется ', 'Sign-up opens on ') + moment(event.entry.opensAt) + '.');
         case 'closed': return count + line(text('Запись закрыта. На сервер попадут только записавшиеся.', 'Sign-up is closed. Only pilots from the list can join the server.'));
-        case 'signed': return count + failure + mine(text('Ты записан', 'You are in'), text('Место за тобой. Заходи на сервер с того же Steam.', 'Your place is reserved. Join the server with the same Steam account.') + (server.password ? text(' Пароль: ', ' Password: ') + `<b class="ym-hide-content">${esc(server.password)}</b>` : ''));
+        case 'signed': return count + failure + mine(text('Ты записан', 'You are in'), text('Заходи с того же Steam.', 'Join with the same Steam account.')) + (server.password ? `<div class="os-password ym-hide-content"><b>••••••</b><button type="button" class="os-link" data-os="reveal">${text('Показать пароль', 'Show password')}</button><button type="button" class="os-link" data-os="copy">${text('Копировать', 'Copy')}</button></div>` : '');
         case 'queued': return count + failure + mine(text('Ты в очереди: ', 'You are in the queue: ') + entries.me.queue, text('Место достанется, если кто-то отменит запись или не придёт к квалификации.', 'You get a place when someone cancels or does not come to qualifying.'));
         case 'blocked': return count + line(blockedText(), ' is-error');
         case 'full': return count + line(text('Мест нет, очередь для этого ивента не ведётся.', 'No places left, and this event has no queue.'));
@@ -256,8 +294,51 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       const waiting = entries.entries.length - entries.taken;
       const about = !entries.entries.length ? text(`Пока никого. Мест ${entries.places}, первое может быть твоим.`, `Nobody yet. There are ${entries.places} places, the first one can be yours.`)
         : `<b>${entries.taken}</b> ${text('из', 'of')} ${entries.places}${waiting ? `, ${text('в очереди', 'in the queue')} ${waiting}` : ''}. ${event.entry.queue && !waiting ? text('Когда места кончатся, новые записи встанут в очередь.', 'When the places run out, new entries go to the queue.') : ''}`;
-      const rows = entries.entries.map((entry, index) => `<tr${entry.me ? ' class="is-me"' : index >= ROWS && !seen.entries ? ' hidden' : ''}><td>${entry.queue ? `<span title="${text('Очередь', 'Queue')}">+${entry.queue}</span>` : entry.order}</td><td>${driver(entry)}${entry.tier ? `<span class="os-gift is-${entry.tier}">${tiers[entry.tier]}</span>` : ''}</td><td class="is-wide">${entry.number ? '#' + entry.number : '—'}</td><td>${entry.sr == null ? '—' : Number(entry.sr).toFixed(2)}</td><td>${entry.elo == null ? '—' : number(Math.round(entry.elo))}</td><td class="is-wide">${shortDay(entry.at)}</td></tr>`).join('');
-      return `<section class="panel os-panel os-entries">${head}<p class="os-sub">${about}</p>${rows ? `<div class="os-scroll"><table class="os-table"><thead><tr><th>#</th><th>${text('Пилот', 'Driver')}</th><th class="is-wide">${text('Номер', 'Number')}</th><th>ASG SR</th><th>Elo</th><th class="is-wide">${text('Записан', 'Signed up')}</th></tr></thead><tbody>${rows}</tbody></table></div>${showAll('entries', entries.entries.length)}` : ''}</section>`;
+      const label = text('Имя или номер', 'Name or number');
+      const filter = entries.entries.length > ROWS ? `<input type="search" data-search aria-label="${label}" placeholder="${label}" value="${esc(query)}">` : '';
+      if (!filter) query = '';
+      const header = (key, name) => `<th data-column="${key}"><button type="button" data-os="sort" data-key="${key}">${name} <span>↕</span></button></th>`;
+      const rows = entries.entries.map(entry => {
+        const pilot = {public_id: entry.id, elo: entry.elo, safety_rating: entry.sr};
+        const num = entry.number != null ? `<b class="profile-number">#${esc(String(entry.number))}</b>` : '—';
+        const order = entry.queue ? `<span title="${text('Очередь', 'Queue')}">+${entry.queue}</span>` : entry.order;
+        return `<tr data-order="${entry.order}"${entry.me ? ' class="is-me"' : ''}><td>${order}</td>
+          <td>${driver(entry)}${entry.tier ? `<span class="os-gift is-${entry.tier}">${tiers[entry.tier]}</span>` : ''}<span class="os-narrow"> ${num}</span></td>
+          <td class="is-wide">${num}</td><td>${rating(pilot, 'elo')}</td><td>${rating(pilot, 'sr')}</td><td class="is-wide">${shortDay(entry.at)}</td></tr>`;
+      }).join('');
+      return `<section class="panel os-panel os-entries"><div class="os-tools">${head}${filter}</div><p class="os-sub">${about}</p>
+        ${rows ? `<div class="os-scroll"><table class="os-table"><thead><tr><th>#</th><th>${text('Пилот', 'Driver')}</th><th class="is-wide">${text('Номер', 'Number')}</th>${header('elo', 'Elo')}${header('sr', 'SR')}<th class="is-wide">${text('Записан', 'Signed up')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p hidden role="status">${text('Никого не нашли', 'No matches')}</p>${showAll('entries', entries.entries.length)}` : ''}</section>`;
+    }
+
+    // Keep registration order and queue numbers independent of the display order.
+    function updateRows() {
+      const panel = view.querySelector('.os-entries');
+      const body = panel?.querySelector('tbody');
+      if (!body) return;
+      const key = query.trim().toLowerCase();
+      const rows = [...body.rows];
+      const data = row => entries.entries[row.dataset.order - 1];
+      rows.sort((a, b) => {
+        const x = data(a)[sort], y = data(b)[sort];
+        return Number(x == null) - Number(y == null) || (x != null && y != null && direction * (x - y)) || data(a).order - data(b).order;
+      });
+      let matched = 0;
+      rows.forEach((row, i) => {
+        const entry = data(row);
+        const hit = entry.name.toLowerCase().includes(key) || (entry.number != null && ('#' + entry.number).includes(key));
+        row.hidden = !hit || (!key && !seen.entries && i >= ROWS && !entry.me);
+        if (hit) matched++;
+        if (body.rows[i] !== row) body.insertBefore(row, body.rows[i]);
+      });
+      panel.querySelector('[role=status]').hidden = matched > 0;
+      const more = panel.querySelector('.is-more');
+      if (more) more.hidden = Boolean(key);
+      for (const th of panel.querySelectorAll('[data-column]')) {
+        const active = th.dataset.column === sort;
+        th.setAttribute('aria-sort', active ? direction > 0 ? 'ascending' : 'descending' : 'none');
+        th.querySelector('span').textContent = active ? direction > 0 ? '↑' : '↓' : '↕';
+      }
     }
 
     function programmeList() {
@@ -271,8 +352,9 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
         finish: [text('Финиш', 'Finish'), text('Предварительные итоги появятся здесь же', 'Preliminary results appear on this page')],
         rewards: [text('Награды', 'Rewards'), text('После проверки судьями', 'After the check by the judges')],
       };
-      const rows = programme(event, Date.now()).filter(step => step.key !== 'rewards' || event.prizes.length || event.badge);
-      return `<section class="panel os-panel"><h2>${text('Программа, МСК', 'Schedule, MSK')}</h2><ol class="os-steps">${rows.map(({key, at, on}) => `<li${on ? ' class="is-now" aria-current="step"' : ''}><b>${at ? clockOf(at) : text('позже', 'later')}</b><span>${words[key][0]}<small>${words[key][1]}</small></span></li>`).join('')}</ol></section>`;
+      const now = Date.now();
+      const rows = programme(event, now).filter(step => step.key !== 'rewards' || event.prizes.length || event.badge);
+      return `<section class="panel os-panel"><h2>${text('Программа, МСК', 'Schedule, MSK')}</h2><ol class="os-steps">${rows.map(({key, at, on}) => `<li${on ? ' class="is-now" aria-current="step"' : at && at < now ? ' class="is-past"' : ''}><b>${at ? clockOf(at) : text('позже', 'later')}</b><span>${words[key][0]}<small>${words[key][1]}</small></span></li>`).join('')}</ol></section>`;
     }
 
     let tick = null;
@@ -351,8 +433,36 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
       document.getElementById('v2-modal-eyebrow').textContent = text('Один шанс', 'One Shot');
     }
 
+    async function copyPassword(button) {
+      try {
+        await navigator.clipboard.writeText(event.race.server.password);
+        button.textContent = text('Скопировано', 'Copied');
+      } catch {
+        button.textContent = text('Скопируй вручную', 'Copy manually');
+      }
+    }
+
+    view.addEventListener('input', ({target}) => {
+      if (!target.matches('[data-search]')) return;
+      query = target.value;
+      updateRows();
+    });
     view.addEventListener('click', ({target}) => {
       const button = target.closest('[data-os]'), action = button?.dataset.os;
+      if (action === 'reveal') {
+        const shown = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(shown));
+        button.previousElementSibling.textContent = shown ? event.race.server.password : '••••••';
+        button.textContent = shown ? text('Скрыть', 'Hide') : text('Показать пароль', 'Show password');
+      }
+      if (action === 'copy') {
+        void copyPassword(button);
+      }
+      if (action === 'sort') {
+        direction = sort === button.dataset.key ? -direction : -1;
+        sort = button.dataset.key;
+        updateRows();
+      }
       if (action === 'details') openDetails(event, button);
       if (action === 'weather') openWeather(event, button);
       if (action === 'join') { if (siteState().auth?.authenticated) void change(true); else askSteam(button); }
@@ -389,18 +499,25 @@ export async function startOneShotPage({view, screen, language, text, esc, numbe
   function conditions(event) {
     const {race, entry} = event, {server = {}, rules = {}, weather = {}, session = {}, game_time: hour} = race, car = race.car_restriction || {}, elo = eloMultiplier(race);
     const reserve = [entry.pro && 'PRO ' + entry.pro, entry.vip && 'VIP ' + entry.vip].filter(Boolean).join(', ');
-    const admission = [server.sr_requirement > 0 && 'ASG SR ' + server.sr_requirement, server.safety_rating_requirement > 0 && 'SA ' + server.safety_rating_requirement, server.track_medals_requirement > 0 && text('медали трассы: ', 'track medals: ') + server.track_medals_requirement].filter(Boolean).join(' · ');
-    return `<section class="panel os-panel"><h2>${text('Условия', 'Conditions')}</h2>${facts([
+    const admission = admissionFor(race);
+    const [, accent] = titleParts(eventName(event));
+    const adjustment = /^[+−–-]\d.*\u00a0(кг|kg)$/i.test(accent);
+    const group = (title, rows) => `<h3>${title}</h3>${facts(rows)}`;
+    return `<section class="panel os-panel"><h2>${text('Условия', 'Conditions')}</h2>${group(text('Трасса и погода', 'Track and weather'), [
       [text('Трасса', 'Track'), esc(race.track_name)],
       weather.ambient_temp_c != null && [text('Погода', 'Weather'), `${weather.ambient_temp_c} °C, ${weather.rain_level > 0 ? text('возможен дождь', 'rain is possible') : weather.cloud_level >= .65 ? text('пасмурно', 'overcast') : text('без дождя', 'dry')}`],
       hour?.hour_of_day != null && [text('Игровое время', 'In-game time'), `${String(hour.hour_of_day).padStart(2, '0')}:00, ${session.time_multiplier === 0 ? text('время стоит', 'time stands still') : `${text('время', 'time')} ×${session.time_multiplier ?? 1}`}`],
-      [text('Машины', 'Cars'), car.mode === 'single_model' ? esc(car.car_model_name || text('одна модель', 'one model')) : text('все ', 'all ') + esc(server.car_group || 'GT3')],
+    ])}${group(text('Автомобиль', 'Car'), [
+      [text('Машины', 'Cars'), car.mode === 'single_model' ? esc(car.car_model_name || carName(car.car_model_id) || text('одна модель', 'one model')) : text('все ', 'all ') + esc(server.car_group || 'GT3')],
+      adjustment && [text('Изменение массы', 'Weight adjustment'), esc(accent)],
+      [text('Рестриктор', 'Restrictor'), event.restrictor + '%'],
+    ])}${group(text('Допуск', 'Entry requirements'), [
       [text('Вход', 'Entry'), entry.byList ? text('только по записи через Steam', 'only by Steam sign-up') : text('свободный', 'open')],
       entry.places && [text('Мест', 'Places'), entry.places + (reserve ? text(', из них ', ', including ') + reserve : '')],
       admission && [text('Допуск', 'Admission'), admission],
+    ])}${group(text('Регламент', 'Rules'), [
       [text('Пит-стоп', 'Pit stop'), rules.mandatory_pitstop_count ? rules.mandatory_pitstop_count + (rules.mandatory_pitstop_refuelling_required ? text(', с дозаправкой', ', with refuelling') : '') : text('по желанию', 'optional')],
       event.damage != null && [text('Повреждения', 'Damage'), event.damage === 0 ? text('выключены', 'off') : event.damage + '%'],
-      event.restrictor > 0 && [text('Рестриктор', 'Restrictor'), text(`${event.restrictor}% у всех машин`, `${event.restrictor}% for every car`)],
       [text('Рейтинг', 'Rating'), event.rated ? [`${text('очки', 'points')} ×${race.points_multiplier ?? 1}`, elo && 'Elo ' + eloText(elo, language), 'SR'].filter(Boolean).join(' · ') : text('не меняется', 'does not change')],
     ])}</section>`;
   }

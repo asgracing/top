@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {askAgainIn, calendarFile, entryState, eventStage, fromProtocol, litLamps, nextEvent, normalizeEntries, normalizeEvent, normalizeResults, pastEvents, prizeOf, programme, timeLeft} from '../../src/features/one-shot/event-model.js';
 
+import {titleParts} from '../../src/features/one-shot/event-model.js';
+
+test('the highlighted weight includes the value and its unit in both languages', () => {
+  assert.deepEqual(titleParts('Aston Martin · −600 кг'), ['Aston Martin ·', '−600\u00a0кг']);
+  assert.deepEqual(titleParts('Paul Ricard · -600 kg'), ['Paul Ricard ·', '-600\u00a0kg']);
+  assert.deepEqual(titleParts('Night Race'), ['Night', 'Race']);
+  assert.deepEqual(titleParts('Spa'), ['Spa', '']);
+});
+
 const HOUR = 3600000, DAY = 24 * HOUR;
 const raw = (more = {}) => ({
   slug: 'first-lap', name: {ru: 'Первый круг года', en: 'First lap'}, theme: 'winter', damage_percent: 0, restrictor_percent: 20, badge: {ru: 'Знак'},
