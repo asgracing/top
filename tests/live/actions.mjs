@@ -241,6 +241,35 @@ const actions = {
     const hidden = await page.locator('.achievement-collection').evaluate(list => list.scrollHeight - list.clientHeight);
     assert.ok(hidden <= 1, `the whole list is visible, hidden ${hidden} px`);
   },
+  async 'guest: full team after a transfer on desktop and mobile'({open}) {
+    for (const mobile of [false, true]) {
+      const {page} = await open((mobile ? '/en' : '') + '/teams/detail/?slug=who-is-that', {mobile, data:'transfer'});
+      const table = page.locator('#site-roster-content .page-table-scroll');
+      assert.equal(await table.locator('tbody tr').count(), 4);
+      assert.match(await text(page.locator('.site-summary')), /4\/4/);
+      assert.match(await text(page.locator('.site-join-bar')), mobile ? /Team full/ : /Состав заполнен/);
+      assert.equal(await page.locator('a[href*="membership_target="]').count(), 0);
+      assert.equal(await page.locator('.site-join-bar a[href*="affiliation_target="]').count(), 1);
+      assert.ok(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'roster fits the panel');
+      const first = table.locator('tbody tr').first();
+      assert.match(await text(first), /1182/);
+      assert.match(await text(first), /6\.00/);
+      await page.locator('#site-roster-search').fill('  ' + (await text(first.locator('td').first())).trim().split(/\s+/).at(-1) + '  ');
+      assert.ok(await table.locator('tbody tr').count() > 0);
+    }
+  },
+  async 'guest: team capacity and join links across rankings'({open}) {
+    const {page, settle} = await open('/teams/?tab=teams');
+    for (const context of ['general','hourly','championship']) {
+      if (context !== 'general') await page.locator('#site-catalog-context').selectOption(context);
+      await settle();
+      const cards = page.locator('.site-entity-card');
+      const full = cards.filter({has:page.locator('a[href*="slug=who-is-that"]')});
+      assert.match(await text(full), /4\/4/);
+      assert.equal(await full.locator('a[href*="membership_target="]').count(), 0);
+      assert.ok(await cards.locator('a[href*="membership_target="]').count() > 0);
+    }
+  },
   async 'guest: club roster search'({open}) {
     const {page} = await open('/clubs/?slug=wall-enjoyers');
     const rating = page.locator('main [data-rating-driver]').filter({visible: true}), before = await rating.count();

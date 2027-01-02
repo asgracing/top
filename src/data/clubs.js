@@ -49,13 +49,16 @@ export async function loadMembers() {
 export const memberOf = (id, kind) => members.get(id)?.[kind];
 
 const ratings = new Map();
+const pending = new Map();
 /** context: general, hourly or championship. */
 export function clubRatings(context) {
-  if (!ratings.has(context)) {
-    ratings.set(context, loadPublicRatingSnapshot({client, dataBaseUrl: CLUBS, context}).then(snapshot => {
-      if (context === 'general') change({clubs: snapshot, clubsError: false});
+  if (!pending.has(context)) {
+    const previous = ratings.get(context);
+    pending.set(context, loadPublicRatingSnapshot({client, dataBaseUrl: CLUBS, context, previous}).then(snapshot => {
+      ratings.set(context, snapshot);
+      if (context === 'general' && snapshot !== previous) change({clubs: snapshot, clubsError: false});
       return snapshot;
-    }).catch(error => { ratings.delete(context); throw error; }));
+    }).finally(() => pending.delete(context)));
   }
-  return ratings.get(context);
+  return pending.get(context);
 }

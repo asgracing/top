@@ -2,7 +2,7 @@ import {notLoaded} from '../../src/shared/not-loaded.js';
 import {client as votes} from '../../src/data/votes.js';
 import {loadDriverDirectory} from '../../src/shared/driver-directory.js';
 import {normalizeChampionshipStatus} from '../../src/pages/hourly/championship-status.js';
-import {loadPublicRatingSnapshot} from '../../src/pages/clubs-teams/rating-model.js';
+import {clubRatings} from '../../src/data/clubs.js';
 import {loadEntityDetail} from '../../src/pages/clubs-teams/detail-model.js';
 import {resolveCatalogAssetUrl} from '../../src/pages/clubs-teams/catalog-model.js';
 import {normalizeNewsPayload} from '../../src/shared/data-schema.js';
@@ -75,7 +75,7 @@ export function createPageData() {
   }
   const entityBase=publicUrl('public-cache-clubs-teams/'),client={requestJson:url=>readJson(String(url))};
   async function catalog(context='general') {
-    const snapshot=await loadPublicRatingSnapshot({client,dataBaseUrl:entityBase,context});
+    const snapshot=await clubRatings(context);
     const decorate=e=>({...e,local_asset:resolveCatalogAssetUrl(entityBase,snapshot.pointer.snapshot_id,e.asset)});
     return readCatalog(context,{...snapshot,clubs:snapshot.clubs.map(decorate),teams:snapshot.teams.map(decorate)});
   }

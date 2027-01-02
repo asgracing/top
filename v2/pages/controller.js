@@ -109,7 +109,7 @@ export async function startPage(api) {
       driverAppearance.update(state.id,raw.profiles[state.id],model?.auth);
     }).catch(()=>{appearanceLoading=null;});
   }
-  const data=createPageData(),raw={profiles:{},car_models:{},schedule:{items:[]},club_rankings:{},seasons:{},entities:{},entity_details:{}},fixture={profiles:raw.profiles,achievements:{},results:{},recent:[],captured_at:null};
+  const data=createPageData(),raw={profiles:{},car_models:{},schedule:{items:[]},club_rankings:{},seasons:{},entity_details:{}},fixture={profiles:raw.profiles,achievements:{},results:{},recent:[],captured_at:null};
   Object.assign(state,{selectedCar:params.get('car'),carQuery:params.get('q')||'',brand:params.get('brand')||'',carPage:Math.max(1,Number(params.get('page'))||1),carSort:params.get('sort')||'races',carDirection:params.get('direction')==='asc'?'asc':'desc',compare:[]});
   Object.assign(state,{period:params.get('period')==='month'?'month':'week',bansQuery:params.get('q')||'',bansPage:Math.max(1,Number(params.get('page'))||1)});
   Object.assign(state,{newsQuery:params.get('q')||'',newsKind:params.get('kind')||'',newsPage:Math.max(1,Number(params.get('page'))||1),communityPage:Math.max(1,Number(params.get('page'))||1),historyQuery:params.get('q')||'',historyStatus:params.get('status')||''});
@@ -217,7 +217,6 @@ export async function startPage(api) {
     const ticket=++catalogTicket;raw.catalogLoading=true;raw.catalogError=false;
     const content=document.getElementById('site-catalog-content');if(content){content.style.minHeight=content.getBoundingClientRect().height+'px';content.inert=true;content.setAttribute('aria-busy','true');content.innerHTML=entityViews.catalogContent();}
     try {
-      if(initial){const general=await data.catalog();raw.entities.clubs=general.clubs;raw.entities.teams=general.teams;raw.club_rankings.general=general;}
       const ranking=await data.catalog(state.catalogContext);if(ticket!==catalogTicket)return;
       raw.club_rankings[state.catalogContext]=ranking;raw.entitiesUpdated=ranking.pointer.completed_at;raw.catalogLoading=false;
       if(initial)paint();else document.getElementById('site-catalog-content').innerHTML=entityViews.catalogContent();syncCatalogUrl();

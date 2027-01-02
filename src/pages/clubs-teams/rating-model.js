@@ -76,13 +76,18 @@ async function loadPages({ client, snapshotRoot, entityType, context, ratingRunI
   return mergeCatalogPages([first, ...remaining], entityType);
 }
 
-export async function loadPublicRatingSnapshot({ client, dataBaseUrl, context = "general" }) {
+export async function loadPublicRatingSnapshot({ client, dataBaseUrl, context = "general", previous }) {
   const normalizedContext = normalizeRatingContext(context);
   const base = `${String(dataBaseUrl).replace(/\/+$/, "")}/`;
   const pointer = validateCurrentPointer(await client.requestJson(
     new URL("current.json", base),
     { retries: 1, cache: "no-store" }
   ));
+  // Recheck the pointer on each visit. Only the files of a specific snapshot are immutable.
+  if (previous?.context === normalizedContext && previous.pointer.snapshot_id === pointer.snapshot_id
+    && previous.pointer.content_sha256 === pointer.content_sha256 && previous.pointer.rating_run_id === pointer.rating_run_id) {
+    return previous;
+  }
   const snapshotRoot = new URL(`snapshots/${pointer.snapshot_id}/`, base);
   const [clubs, teams] = await Promise.all([
     loadPages({ client, snapshotRoot, entityType: "club", context: normalizedContext, ratingRunId: pointer.rating_run_id, snapshotId: pointer.snapshot_id }),

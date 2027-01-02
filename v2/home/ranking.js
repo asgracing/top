@@ -138,8 +138,7 @@ function loadTracks() {
 async function read() {
   const {table, page, track, sort, direction, session, context} = chosen;
   if (table === 'clubs') {
-    answer.clubs = await catalog(context, await clubRatings(context));
-    return;
+    return catalog(context, await clubRatings(context));
   }
   const query = $('search').value.trim();
   return ranking(table, page, track, {query, sort, direction, session});
@@ -155,7 +154,9 @@ async function load() {
   try {
     const result = await read();
     if (current !== request) return;
-    if (result) {
+    if (chosen.table === 'clubs') {
+      answer.clubs = result;
+    } else if (result) {
       answer.rows = chosen.table === 'safety' ? result.items.map(normalizeSafetyRow) : result.items;
       answer.total = result.total_items;
       chosen.page = result.page;

@@ -106,4 +106,10 @@ test("loads clubs and teams from one active context snapshot", async () => {
     `https://data.asgracing.ru/public-cache-clubs-teams/snapshots/${snapshotId}/ratings/hourly/clubs/page-1.json`,
     `https://data.asgracing.ru/public-cache-clubs-teams/snapshots/${snapshotId}/ratings/hourly/teams/page-1.json`
   ]);
+  const options = {client, dataBaseUrl: "https://data.asgracing.ru/public-cache-clubs-teams", context: "hourly", previous: result};
+  assert.equal(await loadPublicRatingSnapshot(options), result);
+  assert.equal(requested.length, 4);
+  const stale = {...result, pointer: {...result.pointer, snapshot_id: "earlier"}};
+  assert.notEqual(await loadPublicRatingSnapshot({...options, previous: stale}), stale);
+  assert.equal(requested.length, 7);
 });

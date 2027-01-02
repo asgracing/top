@@ -22,6 +22,14 @@ export function loadRecording(file = resolve(import.meta.dirname, 'recording.jso
 const change = (recording, pattern, edit) => new Map([...recording].map(([key, answer]) => pattern.test(key) && answer.status === 200 ? [key, edit(answer)] : [key, answer]));
 const edited = edit => answer => { const value = JSON.parse(answer.body); edit(value); return json(value); };
 export const cases = {
+  // The broker got the transfer after the last standings delivery.
+  transfer: recording => change(change(recording, /details\/teams\/who-is-that\.json/, edited(team => {
+    Object.assign(team.roster[0], {elo:1182, safety_rating:6});
+  })), /\/v3\/api\/standings$/, edited(scores => {
+    const team = Object.values(scores['general/teams']).find(row => row.slug === 'who-is-that');
+    team.members = {};
+    team.members_count = 3;
+  })),
   emptyCalendar: recording => change(change(recording, /hourly-data\/schedule\.json/, edited(value => { value.items = []; })), /hourly-data\/announcement\.json/, () => json({}, 404)),
   serversOff: recording => change(recording, /telemetry\/v1\/status|server_status\.json/, () => json({detail: 'unavailable'}, 503)),
   plainPilot: recording => change(recording, /\/v1\/drivers\/[^/]+\/appearance$/, () => json({tier: null, effect: null, paddock_version: 1})),
