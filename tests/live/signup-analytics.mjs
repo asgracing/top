@@ -63,10 +63,25 @@ async function signup(browser, result) {
   assert.deepEqual(await goals(page), expected);
   // Check both renderers with synthetic text that also needs HTML escaping.
   if (result === 'place') {
-    const masked = page.locator('[data-part="hero"] .ym-hide-content');
-    assert.equal(await masked.first().innerText(), event.race.server.password);
+    const masked = page.locator('[data-part="hero"] .os-password.ym-hide-content');
+    const value = masked.locator('b');
+    const toggle = masked.locator('[data-os="reveal"]');
+    assert.equal(await value.innerText(), '••••••');
+    // Capture the copy inside the test without touching the system clipboard.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copied = text; }}});
+    });
+    await masked.locator('[data-os="copy"]').click();
+    assert.equal(await page.evaluate(() => window.copied), event.race.server.password);
+    assert.equal(await value.innerText(), '••••••');
+    await toggle.click();
+    assert.equal(await value.innerText(), event.race.server.password);
+    await toggle.click();
+    assert.equal(await value.innerText(), '••••••');
     await page.locator('[data-os="details"]').first().click();
     assert.equal(await page.locator('.event-connection .ym-hide-content').innerText(), event.race.server.password);
+  } else {
+    assert.equal(await page.locator('.os-password').count(), 0);
   }
   await page.reload();
   await settle(state);
