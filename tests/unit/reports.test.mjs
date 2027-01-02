@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {actionsFor,reportButton} from '../../v2/reports/model.js';
 import {normalizeNotifications,notificationTarget} from '../../src/features/auth/personal-notifications.js';
-import {parseRaceLink,profileId,raceLink,resolveRace,driverLabel} from '../../v2/reports/ux.js';
+import {contactGroups,contactLap} from '../../v2/reports/contacts.js';
+import {racer} from '../../v2/reports/presentation.js';
+import {parseRaceLink,profileId,raceLink,resolveRace,driverLabel,carNumbers} from '../../v2/reports/ux.js';
 test('report notifications link only to validated case IDs',()=>{
  const id='rpt_'+'a'.repeat(24);
  const n=normalizeNotifications({items:[{id:1,event_type:'report.submitted',details:{report_id:id,url:'javascript:alert(1)',steam_id:'private'}}]}).items[0];
@@ -48,4 +50,21 @@ test('pilot choices use numbers from the selected race and preserve duplicate-na
  assert.equal(driverLabel(race,'drv_b'),'#73 / #74 · Same Name');
  assert.equal(driverLabel(race,'drv_c'),'#— · No number');
  assert.equal(driverLabel({...race,driver_numbers:{drv_a:[true,-1,1000,'<script>']}},'drv_a'),'#— · Same Name');
+});
+
+test('a contact from the recording gives the moment, contacts with the author come first',()=>{
+ const contact=(incidentId,raceElapsedMs,...pilots)=>({incidentId,raceElapsedMs,cars:pilots.map((id,i)=>({driverIds:[id],lapNumber:3+i,raceNumber:10+i}))});
+ const shared=contact(2,90500,'drv_b','drv_a');
+ const answers=[{incidents:[contact(3,200000,'drv_b','drv_c'),shared,contact(1,5000,'drv_b')]},{incidents:[shared,contact(4,100,'drv_a','drv_c')]},null];
+ const groups=contactGroups(answers,'drv_a',['drv_b']);
+ assert.deepEqual(groups.own.map(item=>item.incidentId),[2]);
+ assert.deepEqual(groups.other.map(item=>item.incidentId),[3]);
+ assert.equal(contactLap(shared,'drv_a',['drv_b']),4);
+ assert.equal(contactLap(groups.other[0],'drv_a',['drv_b']),3);
+});
+test('a driver is shown with the car number of the race only when it is recorded',()=>{
+ const race={drivers:{drv_a:'A'},driver_numbers:{drv_a:[7,12],drv_b:[0,'x']}},tx=ru=>ru;
+ assert.equal(carNumbers(race,'drv_a'),'#7 / #12');
+ assert.match(racer(race,'drv_a',race.drivers,tx,'ru'),/#7 \/ #12.*driver\/\?id=drv_a/);
+ assert.doesNotMatch(racer(race,'drv_b',race.drivers,tx,'ru'),/#/);
 });
